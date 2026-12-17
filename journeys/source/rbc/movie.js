@@ -1,4 +1,4 @@
-import { player, cinemaMode, factIcon } from '../shared/player.ts'
+import { player, cinemaMode, factIcon, updateTip } from '../shared/player.ts'
 import { blood as timeline } from '../shared/timeline.ts'
 let position = timeline.sample(0)
 import { offset, routeAt } from './route.js'
@@ -6,7 +6,7 @@ import { locate, overview } from './locator.js'
 import { creditNotice } from './torso.js'
 import { journeyState } from './circuit.js'
 import { stage } from './stage.js'
-import { chapters, terms, beats, duration, mechanism, refs } from './story.js'
+import { chapters, terms, duration, mechanism, refs } from './story.ts'
 import { clamp, ease, occupancy, cyan, gold, mint, violet, red } from './geometry.js'
 import { exploration } from '../shared/explore.js'
 import { connect } from '../shared/connect.js'
@@ -81,7 +81,7 @@ const poses = {
   Iron: 494,
   Transferrin: 515,
 }
-const stamps = chapters.map((x) => x[0])
+const stamps = chapters.map((x) => x.start)
 const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
 $('duration').textContent = fmt(timeline.length)
 $('scrub').max = timeline.length
@@ -107,7 +107,7 @@ const colors = {
 }
 for (let [i, c] of chapters.entries()) {
   const b = document.createElement('button')
-  b.innerHTML = '<b>' + String(i + 1).padStart(2, '0') + '</b>' + c[1]
+  b.innerHTML = '<b>' + String(i + 1).padStart(2, '0') + '</b>' + c.short
   b.onclick = () => jump(i)
   $('chapters').append(b)
 }
@@ -128,7 +128,20 @@ for (let [i, items] of view.actors.entries())
     a.button = b
     a.leader = g
   }
+// Local seconds in each insert. Pulmonary arteries leave the right side,
+// while pulmonary veins arrive at the left before ventricular ejection.
+const rightHeart = { vena: 9, atrium: 12, ventricle: 25, valves: 18, pulmonary: 41 }
+const leftHeart = { pulmonary: 5, atrium: 12, valves: 16, ventricle: 25, aorta: 32 }
 const route = {
+  termTarget(key) {
+    const left = key === 'aorta' || (index === 6 && Object.hasOwn(leftHeart, key))
+    const times = left ? leftHeart : rightHeart
+    if (!Object.hasOwn(times, key)) return
+    return {
+      title: left ? 'Left heart' : 'Right heart',
+      time: timeline.start(left ? 'left' : 'right') + times[key],
+    }
+  },
   get current() {
     if (!position.insert) return null
     const { cue, id } = journeyState(position)
@@ -209,7 +222,7 @@ const route = {
     const d = document.createElement('details')
     d.innerHTML =
       '<summary>What does the clock mean?</summary><p>' +
-      chapters[i][4] +
+      chapters[i].life +
       '. The film compresses development and repeats one example circulation. Measured times refer to the named event. The life stages are not dated predictions for a particular cell.</p>'
     panel.append(d)
   },
@@ -239,10 +252,10 @@ function inspect(actor, term) {
     reset()
     return
   }
-  const def = term || Object.values(terms).find((v) => v[3].split('|').includes(actor.name))
-  $('heading').textContent = def?.[0] || actor.name
-  $('eyebrow').textContent = 'Inspect  /  ' + chapters[index][2]
-  $('copy').textContent = def?.[2] || chapters[index][3]
+  const def = term || Object.values(terms).find((v) => v.labels.includes(actor.name))
+  $('heading').textContent = def?.name || actor.name
+  $('eyebrow').textContent = 'Inspect  /  ' + chapters[index].place
+  $('copy').textContent = def?.description || chapters[index].title
   $('back').hidden = false
   film.classList.add('detail')
   reset()
@@ -267,8 +280,6 @@ function seekFilm(seconds) {
   const i = stamps.findLastIndex((start) => start <= sec)
   if (i !== index) {
     clear()
-    const old = $('chapters').children[index]
-    if (old?.dataset.original) old.innerHTML = old.dataset.original
     index = i
     $('leaders').replaceChildren()
     document.querySelectorAll('#tags .tag').forEach((el) => el.remove())
@@ -355,12 +366,12 @@ function back() {
 function sources() {
   play(false)
   ui.close()
-  const keys = chapters[index][7].split(' ')
-  if (choice) keys.unshift(choice[4])
+  const keys = chapters[index].sources.split(' ')
+  if (choice) keys.unshift(choice.ref)
   if (position.insert) keys.unshift('heart', 'cardiac')
   if (index === 7) keys.unshift('sickle')
   const link = (k) => {
-    const [name, url, note] = refs[k]
+    const { title: name, url, note } = refs[k]
     return (
       '<p><a href="' +
       url +
@@ -373,14 +384,15 @@ function sources() {
   }
   $('notes').innerHTML =
     '<small>' +
-    chapters[index][2] +
+    chapters[index].place +
     '</small><h2>Sources & limits</h2><p>Film seconds describe playback. The clock names a life stage or a measured example. Motion, cell counts and travel between scales are illustrative.</p>' +
     Array.from(new Set(keys)).map(link).join('') +
     '<details><summary>Geometry & credits</summary><p>The red cell profile adapts the med-assets blood-cell study. The opening uses a BodyParts3D body and skeleton with a separately fitted organ group. The gold trace follows a signal through circulation schematically. It does not trace an individual vessel. The cutaway, marrow cells, air sacs, vessels and splenic gaps are teaching illustrations.</p>' +
     ['anatomy', 'organs', 'cardiac'].map(link).join('') +
-    '<p>Both anatomy sources use <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>. Surfaces have been cropped, simplified, fitted and recolored. No endorsement implied.</p>' +
+    '<p>BodyParts3D and the TotalSegmentator organ surfaces use <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>. Surfaces have been cropped, simplified, fitted and recolored. No endorsement implied.</p>' +
     link('oxy') +
     link('deoxy') +
+    link('tf') +
     '<p>Protein Data Bank coordinates are <a href="https://www.rcsb.org/pages/usage-policy" rel="noopener" target="_blank">public domain data</a>. Three.js license included in this file.</p></details><p>G for glossary · D for layers · M for camera · C for cinema or clean view · F for full screen · Escape to return.</p>'
   $('notes').querySelector('details').append(creditNotice())
   info.showModal()
@@ -400,7 +412,7 @@ const ui = exploration({
   film,
   icon,
   button,
-  beats,
+  beats: chapters,
   mechanism,
   terms,
   refs,
@@ -408,23 +420,20 @@ const ui = exploration({
   get: () => ({
     index,
     sec: position.elapsed,
-    actors: (i) => ([5, 6, 8].includes(i) ? [...actors(i), { name: 'Cardiac' }] : actors(i)),
+    actors,
     mode,
   }),
-  openTerm: (dest, term, key) => {
-    if (term[3] === 'Cardiac') {
+  openTerm: ({ chapter: dest, time }, term) => {
+    if (time !== undefined) {
       clear()
-      const left = key === 'aorta' || (index === 6 && key !== 'vena')
-      seekFilm(
-        timeline.start(left ? 'left' : 'right') +
-          ({ vena: 8, atrium: 12, ventricle: 25, valves: 18, pulmonary: 41, aorta: 32 }[key] || 15),
-      )
+      reset()
+      seekFilm(time)
       choice = term
       $('back').hidden = false
       return
     }
     leave()
-    const match = (o) => term[3].split('|').includes(o.name)
+    const match = (o) => term.labels.includes(o.name)
     let a =
       (index === dest && actorsNow().find((o) => match(o) && inScene(o.o))) ||
       actors(dest).find(match)
@@ -553,7 +562,7 @@ $('scale').onclick = () => {
     ['Hemoglobin', 6, 'deoxy'],
   ]) {
     let a = document.createElement('a')
-    a.href = refs[source][1]
+    a.href = refs[source].url
     a.target = '_blank'
     a.rel = 'noopener'
     a.innerHTML =
@@ -562,7 +571,7 @@ $('scale').onclick = () => {
       ' ↗</b><span>' +
       n.toLocaleString('en-US') +
       ' nm</span><small>' +
-      refs[source][0] +
+      refs[source].title +
       '</small><i style="--pos:' +
       Math.log10(n) * 20 +
       '%"></i>'
@@ -658,7 +667,7 @@ function dimensions(model, frame) {
   }
   locate(frame)
   if (index === 0 && !selected) $('eyebrow').textContent = frame.region
-  $('life').querySelector('b').textContent = chapters[index][4]
+  $('life').querySelector('b').textContent = chapters[index].life
 }
 const openingStrip = [
   [0, 'Kidney → blood → marrow'],
@@ -670,7 +679,7 @@ const openingStrip = [
   [53, 'Hormone signal → cell survival'],
 ]
 const openingHeadings = [
-  [0, chapters[0][3]],
+  [0, chapters[0].title],
   [10, 'A signal from the kidney'],
   [16, 'Into the blood'],
   [22, 'One signal, many destinations'],
@@ -715,8 +724,8 @@ function overlay(model, frame) {
 }
 function render() {
   const c = chapters[index],
-    time = sec - c[0],
-    cue = c[8].findLast((m) => m[0] <= time)
+    time = sec - c.start,
+    cue = c.cues.findLast((m) => m.at <= time)
   const frame = routeAt(sec, position)
   frame.arriving = position.id === 'age' || (!position.insert && frame.t >= 442 && frame.t < 447)
   if (position.insert) {
@@ -744,9 +753,9 @@ function render() {
   })
   if (!selected) {
     $('heading').textContent =
-      index === 0 ? openingHeadings.findLast(([start]) => start <= sec)[1] : c[3]
-    $('eyebrow').textContent = c[2]
-    if ($('copy').innerHTML !== ui.marked(cue[2])) $('copy').innerHTML = ui.marked(cue[2])
+      index === 0 ? openingHeadings.findLast(([start]) => start <= sec)[1] : c.title
+    $('eyebrow').textContent = c.place
+    if ($('copy').innerHTML !== ui.marked(cue.text)) $('copy').innerHTML = ui.marked(cue.text)
   }
   dimensions(model, frame)
   overlay(model, frame)
@@ -764,8 +773,8 @@ function render() {
   $('film').classList.toggle('inCircuit', !!frame.trip)
   if (frame.trip) {
     const { cue, id, heart } = frame.trip
-    $('heading').textContent = choice?.[0] || cue[1]
-    $('copy').textContent = choice?.[2] || cue[2]
+    $('heading').textContent = choice?.name || cue[1]
+    $('copy').textContent = choice?.description || cue[2]
     $('eyebrow').textContent = cue[3]
     $('strip').hidden = false
     $('strip').dataset.last = 'circuit'
@@ -810,17 +819,7 @@ function render() {
       $('scaleCaption').textContent = 'Schematic transition'
     }
   }
-  const activeChapter = $('chapters').children[index]
-  if (activeChapter) {
-    if (!activeChapter.dataset.original) activeChapter.dataset.original = activeChapter.innerHTML
-    const text = frame.trip
-      ? { right: 'Right heart', left: 'Left heart', return: 'Veins' }[frame.trip.id]
-      : null
-    if (text && activeChapter.textContent !== text) activeChapter.textContent = text
-    if (!text && activeChapter.innerHTML !== activeChapter.dataset.original)
-      activeChapter.innerHTML = activeChapter.dataset.original
-  }
-  const rate = frame.trip ? ['Slow motion', 'Illustrative transit'] : c.slice(5, 7)
+  const rate = frame.trip ? ['Slow motion', 'Illustrative transit'] : [c.fact, c.detail]
   const fact = rate.join('|')
   if ($('rate').dataset.value !== fact) {
     $('rate').dataset.value = fact
@@ -833,7 +832,7 @@ function render() {
       l = a.leader
     const visible =
       active.includes(a) &&
-      (!playing || a.name === cue[1]) &&
+      (!playing || a.name === cue.focus) &&
       (!selected || a === selected) &&
       mode !== 2
     b.hidden = !visible
@@ -875,10 +874,11 @@ function render() {
         )
       : 1
   for (let id of ['tags', 'story', 'facts', 'strip', 'life']) $(id).style.opacity = opacity
-  $('copy').style.opacity = playing && !reduce && cue[0] ? ease(time - cue[0], 0, 0.42) : 1
+  $('copy').style.opacity = playing && !reduce && cue.at ? ease(time - cue.at, 0, 0.42) : 1
+  updateTip(placed.length > 0)
   $('time').textContent = fmt(position.elapsed)
   $('scrub').value = position.elapsed
-  $('scrub').setAttribute('aria-valuetext', c[1] + ' ' + fmt(position.elapsed))
+  $('scrub').setAttribute('aria-valuetext', c.short + ' ' + fmt(position.elapsed))
   dirty = false
 }
 function tick(now) {
@@ -906,6 +906,7 @@ function flightToggle() {
   $('flight').setAttribute('aria-pressed', String(!reduce))
 }
 player({
+  refresh: () => (dirty = true),
   button,
   resize,
   reset,

@@ -4,6 +4,7 @@ type Controls = {
   play: (value: boolean) => void
   scrub: (seconds: number) => void
   orbit: (yaw: number, pitch: number) => void
+  refresh: () => void
   resize: () => void
   reset: () => void
   zoom: (factor: number) => void
@@ -31,6 +32,15 @@ export function cinemaMode(mode: number) {
   else el('hint').hidden = true
 }
 export const clampPitch = (value: number) => Math.max(-1.5, Math.min(1.5, value))
+export function updateTip(hasLabels: boolean, isolated = false) {
+  const tip = el('tip')
+  const message = isolated
+    ? 'Drag to rotate · Scroll to zoom'
+    : hasLabels && !el('film').classList.contains('nolabel')
+      ? 'Drag to orbit · Select a label to inspect'
+      : 'Drag to orbit · Open Layers to look closer'
+  if (tip.textContent !== message) tip.textContent = message
+}
 export function player(c: Controls) {
   const { button, state } = c,
     canvas = el('world'),
@@ -60,6 +70,7 @@ export function player(c: Controls) {
     'M2 12Q12-4 22 12Q12 28 2 12M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
     () => {
       el('labels').setAttribute('aria-pressed', String(!el('film').classList.toggle('nolabel')))
+      c.refresh()
     },
     'Labels',
   )

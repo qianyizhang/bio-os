@@ -2,7 +2,7 @@
 
 Open [the self-contained film](../../DNA-to-protein.html) in a current WebGL 2 browser. No server, installation or internet connection is needed for playback. Source links open external sites. See the [shared standard](../../design.md) for the teaching approach.
 
-Space toggles play. G opens the glossary. D opens layers. M toggles camera motion. C cycles captions and clean video. Escape returns to the player. The silent film lasts 7 minutes 21 seconds. The first 20 seconds lead from the body into marrow. **Home** rewinds to that approach. **Cell** enters the developing cell directly. It introduces the hemoglobin subunit beta (HBB) gene and follows its message through the cell. Reduced motion starts paused. At 3:08, follow the message through the pore. The opening stays with the channel. At 6:14, inspect the iron site inside the folded chain. **Layers → See through obstructions** starts on at both sites. Switch it off and orbit to see what lies in front.
+Space toggles play. G opens the glossary. D opens layers. M toggles camera motion. C cycles captions and clean video. Escape returns to the player. The silent film lasts 7 minutes 21 seconds. The first 20 seconds lead from the body into marrow. **Home** rewinds to that approach. **Cell** enters the developing cell directly. It introduces the hemoglobin subunit beta (HBB) gene and follows its message through the cell. Reduced motion starts paused. Select **Red marrow** in the glossary to see the cutaway at 0:08. **Back to film** returns to the original playhead. At 3:08, follow the message through the pore. The opening stays with the channel. At 6:14, inspect the iron site inside the folded chain. **Layers → See through obstructions** starts on at both sites. Switch it off and orbit to see what lies in front.
 
 ## Rebuild
 
@@ -18,7 +18,7 @@ The test suite launches installed Google Chrome headlessly with an isolated, off
 
 | Owner | Responsibility |
 | --- | --- |
-| [story.js](story.js) | Chapter timing, short cues, term associations, subject and outcome summaries |
+| [story.ts](story.ts) | Chapter timing, short cues, term associations, subject and outcome summaries |
 | [movie.js](movie.js) | Three.js actors, authored movement, evidence, directed camera and controls |
 | [forms.js](../shared/forms.js) | Continuous strands, beveled base plates, folded ribbons, local separation and reduced background surfaces |
 | [erythroblast.js](../shared/erythroblast.js) and [shapes.js](../shared/shapes.js) | Shared cutaway cell, chromatin, organelles, geometry and materials |
@@ -28,7 +28,7 @@ The test suite launches installed Google Chrome headlessly with an isolated, off
 | [page.html](../shared/page.html) and [ui.css](../shared/ui.css) | Player markup, styles and reflow |
 | [build.mjs](../build.mjs) | Bundle code, local models, CSS and Three.js license into the offline HTML |
 
-The first two numbers in a chapter are authored cue and movement coordinates. The [timeline](../shared/timeline.ts) maps them to playback time. The mapping lets a camera move span several short cues. Neither is an experimental clock.
+Each chapter uses `start` for the cue track and `motion` for the movement track. The [timeline](../shared/timeline.ts) maps them to playback time. The mapping lets a camera move span several short cues. Neither is an experimental clock.
 
 ## Molecular inputs
 

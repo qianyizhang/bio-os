@@ -8,7 +8,7 @@ for (const [key, [v, f]] of Object.entries(source)) {
   const xyz = new Int16Array(Uint8Array.from(Buffer.from(v, 'base64')).buffer)
   const faces = new Uint16Array(Uint8Array.from(Buffer.from(f, 'base64')).buffer)
   // Preserve the near aperture. The orientation shot needs much less organ detail.
-  const bone = ['struts', 'cortex', 'femur'].includes(key)
+  const bone = ['struts', 'cortex', 'femur', 'spine'].includes(key)
   const [idx] = opt.simplify(
     new Uint32Array(faces),
     new Float32Array(xyz),

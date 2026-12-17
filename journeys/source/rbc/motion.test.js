@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { T, disc, inner, passageAt, occupancy, V } from './geometry.js'
-import { terms, chapters, refs, beats } from './story.js'
+import { terms, chapters, refs } from './story.ts'
 import { curve } from './atlas.json'
 const cell = disc(new T.Group())
 const points = cell.geometry.getAttribute('position')
@@ -22,9 +22,9 @@ assert.equal(occupancy(315), 1)
 assert.equal(occupancy(420), 0.75)
 assert(curve[40] > 74 && curve[40] < 76 && curve[100] > 97 && curve[100] < 99)
 assert(curve.every((v, i) => !i || v > curve[i - 1]))
-for (const [i, chapter] of chapters.entries()) {
-  for (const key of chapter[7].split(' ')) assert(refs[key], key)
-  for (const term of beats[i].vocab.split(' ')) assert(refs[terms[term][4]], term)
+for (const chapter of chapters) {
+  for (const key of chapter.sources.split(' ')) assert(refs[key], key)
+  for (const term of chapter.vocab.split(' ')) assert(refs[terms[term].ref], term)
 }
 console.log('Verified channel clearance, site sequence, reference curve and evidence keys.')
 
@@ -32,7 +32,7 @@ console.log('Verified channel clearance, site sequence, reference curve and evid
 // film frame. Frame changes are allowed for the local inset only.
 import { routeAt, offset, openingEnd, site, nestUnit, vessels } from './route.js'
 import { bodyMap } from './torso.js'
-import { duration } from './story.js'
+import { duration } from './story.ts'
 let prev = routeAt(0)
 for (let f = 1; f <= duration * 24; f++) {
   const now = routeAt(f / 24)
@@ -56,7 +56,7 @@ for (let f = 1; f <= duration * 24; f++) {
   }
   prev = now
 }
-assert.equal(routeAt(openingEnd).t, chapters[1][0] - offset)
+assert.equal(routeAt(openingEnd).t, chapters[1].start - offset)
 assert(vessels.at(-1).getPointAt(1).distanceTo(site) < 1e-6)
 assert.equal(routeAt(43).local, 'bone')
 assert.equal(routeAt(58).local, 'cell')

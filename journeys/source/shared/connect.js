@@ -5,49 +5,52 @@ const valid = (n, lo, hi, fallback) => (Number.isFinite(n) && n >= lo && n <= hi
 export function connect({ id, duration, ui, seek, play, state, restore }) {
   const params = new URLSearchParams(location.hash.slice(1))
   const routes = links[id] || []
+  const linked = params.get('journey') === '1'
+  const returning = linked && !params.has('from')
+  const settings = ui.settings
+  const read = (key, max, fallback) => valid(Number.parseFloat(params.get(key)), 0, max, fallback)
+  const labels = document.getElementById('labels'),
+    speed = document.getElementById('speed')
+  if (returning) {
+    const flags = params.get('layers') || ''
+    if (/^[01]{7}$/.test(flags)) {
+      for (const [i, k] of ['anatomy', 'activity', 'map', 'scale', 'rate', 'code'].entries()) {
+        settings[k] = flags[i] === '1'
+        if (i >= 2)
+          document
+            .getElementById('film')
+            .classList.toggle('no' + k[0].toUpperCase() + k.slice(1), !settings[k])
+      }
+      if ((flags[6] === '1') !== (labels.getAttribute('aria-pressed') === 'true')) labels.click()
+    }
+    for (const key of ['reveal', 'interior', 'timing']) settings[key] = params.get(key) !== '0'
+    settings.surface = params.get('surface') !== '0'
+    settings.opacity = read('opacity', 75, settings.opacity)
+    speed.selectedIndex = Math.floor(read('speed', speed.options.length - 1, 2))
+  }
+  seek(linked ? read('at', duration, 0) : 0)
+  if (returning)
+    restore({
+      zoom: read('zoom', 4, 1) || 1,
+      yaw: read('yaw', 2 * Math.PI, 0),
+      pitch: read('pitch', 4, 2) - 2,
+      reduce: params.get('steady') === '1',
+    })
   const control = document.getElementById('companion')
   control.hidden = !routes.length
+  let previous = control
   for (const [i, route] of routes.entries()) {
     const link = i ? control.cloneNode(false) : control
     if (i) {
       link.removeAttribute('id')
-      control.after(link)
+      previous.after(link)
+      previous = link
     }
     const other = route.id
     setup(link, route, other)
   }
   function setup(link, route, other) {
-    const linked = params.get('journey') === '1'
     const back = linked && params.get('from') === other
-    const settings = ui.settings
-    const read = (key, max, fallback) => valid(Number.parseFloat(params.get(key)), 0, max, fallback)
-    const labels = document.getElementById('labels'),
-      speed = document.getElementById('speed')
-    if (linked && !back) {
-      const flags = params.get('layers') || ''
-      if (/^[01]{7}$/.test(flags)) {
-        for (const [i, k] of ['anatomy', 'activity', 'map', 'scale', 'rate', 'code'].entries()) {
-          settings[k] = flags[i] === '1'
-          if (i >= 2)
-            document
-              .getElementById('film')
-              .classList.toggle('no' + k[0].toUpperCase() + k.slice(1), !settings[k])
-        }
-        if ((flags[6] === '1') !== (labels.getAttribute('aria-pressed') === 'true')) labels.click()
-      }
-      for (const key of ['reveal', 'interior', 'timing']) settings[key] = params.get(key) !== '0'
-      settings.surface = params.get('surface') !== '0'
-      settings.opacity = read('opacity', 75, settings.opacity)
-      speed.selectedIndex = Math.floor(read('speed', speed.options.length - 1, 2))
-    }
-    if (link === control) seek(linked ? read('at', duration, 0) : 0)
-    if (linked && !back)
-      restore({
-        zoom: read('zoom', 4, 1) || 1,
-        yaw: read('yaw', 2 * Math.PI, 0),
-        pitch: read('pitch', 4, 2) - 2,
-        reduce: params.get('steady') === '1',
-      })
     const label = (back ? 'Return to ' : '') + route.title
     link.title = label + ' · opens the companion HTML file in this folder'
     link.setAttribute('aria-label', label)
@@ -104,5 +107,5 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
       location.assign('./' + route.file + '#' + next)
     }
   }
-  return params.get('journey') === '1'
+  return linked
 }

@@ -96,7 +96,7 @@ The film follows one messenger ribonucleic acid (mRNA) copied from the human [he
 | Give each unfamiliar term a visual introduction. | List new terms first, then familiar ones. Search across the journey. |
 | Leave room for narration. Make the action intelligible on mute. | Show who acts, the input, the output and the limits of the explanation. |
 
-A glossary detour should take the viewer to the actual object or its relevant demonstration. Back returns to the moment they left. Choosing another chapter deliberately starts a new route. Resume gently returns the camera to its path.
+A glossary button names the scene it opens. **Aorta** leads to **Left heart**, and **Red marrow** leads to the femur cutaway. **Back to film** returns to the moment the viewer left. Keep chapter names stable during inserts and offer label inspection only when a label is visible. Choosing another chapter deliberately starts a new route. Resume gently returns the camera to its path.
 
 For recording, keep a captioned pass and a clean pass on the same timeline. Both should work in a 16:9 frame. Respect reduced motion and offer a steady camera.
 

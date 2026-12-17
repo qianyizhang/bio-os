@@ -2,8 +2,8 @@ import * as T from 'three'
 
 // Playback seconds are distinct from physical transit times. Existing shots
 // after the benchmark use the original animation track, shifted once here.
-export const openingEnd = 63
-export const offset = openingEnd - 50
+import { openingEnd, offset } from '../shared/timeline.ts'
+export { openingEnd, offset }
 import { kidney, vessels, site, approachToMarrow } from '../shared/geography.js'
 export { kidney, spleen, site, branches, vessels, nestUnit } from '../shared/geography.js'
 const smooth = (t, a, b) => T.MathUtils.smoothstep(t, a, b)

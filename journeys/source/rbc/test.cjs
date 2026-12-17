@@ -24,6 +24,7 @@ async function test() {
   const errors = [],
     requests = []
   try {
+    await require('../shared/connect.test.cjs')(browser)
     const p = await browser.newPage({
       viewport: { width: 1440, height: 900 },
       offline: true,
@@ -52,6 +53,9 @@ async function test() {
     }
     await p.goto(offlineFile)
     await el('#heading:not(:empty)').waitFor()
+    await click('#sources')
+    assert.equal(await el('#notes details a[href*="/3V83"]').count(), 1)
+    await click('#close')
     const chapters = el('#chapters button')
     assert.equal(await chapters.count(), 11)
     for (let i = 0; i < 11; i++) {
@@ -155,6 +159,8 @@ async function test() {
         assert(Math.hypot(xx - x, yy - y) < 0.3, 'Locator discontinuity at ' + t)
       }
       await seekFilm(clip.start + clip.seconds / 2)
+      assert.match(await text('#tip'), /Layers/)
+      assert.match(await el('#chapters button[aria-current=true]').textContent(), /^\d\d/)
       await click('#glossary')
       assert(await el('.def').count())
       await click('#dismiss')
@@ -162,6 +168,29 @@ async function test() {
     for (const t of [290, 346, 382, 441, 445, 354]) await checkReveal(p, seekFilm, t)
     await checkReveal(p, seekFilm, 290, 'Interior detail')
     await checkReveal(p, seekFilm, 285, 'Open ahead')
+    for (const [filter, title, destination, origin] of [
+      ['Aorta', 'Left heart', 'left', 90],
+      ['Heart valves', 'Right heart', 'right', 90],
+      ['Pulmonary circulation', 'Left heart', 'left', 434],
+    ]) {
+      await seekFilm(origin)
+      await click('#glossary')
+      await p.getByText('All terms', { exact: true }).click()
+      await el('#filter').fill(filter)
+      await el('.def')
+        .filter({ hasText: filter })
+        .getByRole('button', { name: 'See in ' + title + ' →' })
+        .first()
+        .click()
+      await afterFrame()
+      assert.equal(blood.sample(Number(await clock())).id, destination)
+      if (filter === 'Pulmonary circulation')
+        assert.match(await text('#eyebrow'), /Pulmonary veins/i)
+      assert.match(await text('#back'), /Back to film/)
+      await click('#back')
+      await afterFrame()
+      assert.equal(await clock(), String(origin))
+    }
     // Both passes through the heart share a fact even when their parent chapters differ.
     for (const t of [290, 434, 290]) {
       await seekFilm(t)

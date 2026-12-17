@@ -80,23 +80,31 @@ export function exploration({
     drawer.scrollTop = 0
     $('dismiss').focus()
   }
-  function follow(key) {
-    let { index, sec } = get(),
-      dest = find(key, index)
-    const t = terms[key]
-    if (origin === null) origin = sec
-    close(false)
-    openTerm(dest, t, key)
-    $('back').focus()
-  }
-  function find(key, index) {
-    let labels = terms[key][3].split('|')
-    const inChapter = (i) =>
+  // Resolve the button text and its destination together. Some terms
+  // point to a timed insert that has no selectable actor in a chapter.
+  function target(key, index) {
+    const insert = route.termTarget?.(key)
+    if (insert) return { ...insert, label: 'See in ' + insert.title + ' →' }
+    const { labels } = terms[key]
+    const matches = (i) =>
       get()
         .actors(i)
         .some((a) => labels.includes(a.name))
-    if (inChapter(index)) return index
-    return beats.findIndex((b, i) => inChapter(i))
+    const chapter = matches(index) ? index : beats.findIndex((_, i) => matches(i))
+    if (chapter < 0) return null
+    return {
+      chapter,
+      label:
+        chapter === index && !route.current
+          ? 'Inspect model →'
+          : 'See in ' + beats[chapter].short + ' →',
+    }
+  }
+  function follow(key, dest) {
+    if (origin === null) origin = get().sec
+    close(false)
+    openTerm(dest, terms[key], key)
+    $('back').focus()
   }
   function glossary(index) {
     const scene = route.current ?? beats[index]
@@ -110,14 +118,15 @@ export function exploration({
     function results() {
       const search = normalize($('filter').value.trim())
       const matches = (k) => {
-        const text = normalize(terms[k].slice(0, 3).join(' ') + ' ' + k)
+        const { name, description } = terms[k]
+        const text = normalize([name, description, k].join(' '))
         return text.includes(search) || text.replaceAll('ribonucleic acid', 'rna').includes(search)
       }
       let names = Object.keys(terms)
       const thisScene = scene.vocab.split(' ')
       const known = new Set(beats.slice(0, index).flatMap((x) => x.vocab.split(' ')))
       let groups = all
-        ? [['All terms', names.sort((a, b) => terms[a][0].localeCompare(terms[b][0]))]]
+        ? [['All terms', names.sort((a, b) => terms[a].name.localeCompare(terms[b].name))]]
         : [
             ['New here', thisScene.filter((x) => !known.has(x))],
             ['Seen earlier', thisScene.filter((x) => known.has(x))],
@@ -128,29 +137,23 @@ export function exploration({
         if (search)
           active.sort(
             (a, b) =>
-              Number(terms[b][0].toLowerCase().includes(search)) -
-              Number(terms[a][0].toLowerCase().includes(search)),
+              Number(terms[b].name.toLowerCase().includes(search)) -
+              Number(terms[a].name.toLowerCase().includes(search)),
           )
         if (!active.length) continue
         let h = document.createElement('h3')
         h.textContent = title
         list.append(h)
         for (let k of active) {
-          let [name, color, description, labels, ref] = terms[k]
+          const { name, color, description, ref } = terms[k]
           let d = document.createElement('div')
           d.className = 'def'
           d.innerHTML =
             '<strong class="' + color + '">' + name + '</strong><p>' + description + '</p>'
-          let dest = find(k, index)
-          if (dest >= 0)
-            d.append(
-              goButton(
-                dest === index ? 'Inspect model →' : 'See in ' + beats[dest].short + ' →',
-                () => follow(k),
-              ),
-            )
+          const dest = target(k, index)
+          if (dest) d.append(goButton(dest.label, () => follow(k, dest)))
           let link = document.createElement('a')
-          link.href = refs[ref][1]
+          link.href = refs[ref].url
           link.target = '_blank'
           link.rel = 'noopener'
           link.textContent = 'Source ↗'
@@ -236,7 +239,7 @@ export function exploration({
       '</div>'
     const key = route.closeUp
     if (key && terms[key]) {
-      const [name, color, description] = terms[key]
+      const { name, color, description } = terms[key]
       const info = document.createElement('details')
       info.className = 'closeUp'
       info.innerHTML =
@@ -264,8 +267,8 @@ export function exploration({
         info.prepend(levels)
         info.prepend(info.querySelector('summary'))
       }
-      if (find(key, index) >= 0)
-        info.append(goButton('Inspect in the film →', () => follow(key), 'row'))
+      const dest = target(key, index)
+      if (dest) info.append(goButton(dest.label, () => follow(key, dest), 'row'))
       panel.append(info)
     }
     for (let [key, name] of [

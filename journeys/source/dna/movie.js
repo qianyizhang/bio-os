@@ -3,7 +3,7 @@ import overview from '../assets/overview.json'
 import { revealPath } from '../shared/reveal.js'
 import { approachToMarrow, site } from '../shared/geography.js'
 import { globinSkin } from '../shared/density.js'
-import { player, cinemaMode, factIcon } from '../shared/player.ts'
+import { player, cinemaMode, factIcon, updateTip } from '../shared/player.ts'
 import { gene as timeline } from '../shared/timeline.ts'
 let position = timeline.sample(0)
 import { connect } from '../shared/connect.js'
@@ -32,7 +32,7 @@ import {
   globinRibbon,
   clearLoops,
 } from '../shared/forms.js'
-import { beats, terms, extraRefs, mechanism } from './story.js'
+import { beats, terms, refs, mechanism } from './story.ts'
 import { exploration } from '../shared/explore.js'
 import { surroundings } from './surroundings.js'
 import { measurements } from './scale.js'
@@ -1224,99 +1224,6 @@ function stop() {
     strip('stop', 0)
   }
 }
-const refs = {
-  ...extraRefs,
-  chromatin: [
-    'Nucleosome core · 1AOI',
-    'https://www.rcsb.org/structure/1AOI',
-    'Structure summary. Neighboring ribbons winding around protein cores illustrate DNA packaging. The hand-drawn paths do not represent the measured position of this gene.',
-  ],
-  methionine: [
-    'Initiation of human globin synthesis',
-    'https://pubmed.ncbi.nlm.nih.gov/497224/',
-    'Abstract · human and rabbit adult globin chains. The initial methionine can be removed during elongation. Our ribbon follows the mature chain.',
-  ],
-  anatomy: [
-    'BodyParts3D and TotalSegmentator',
-    'https://zenodo.org/records/10047263',
-    'BodyParts3D skeleton with fitted organs from case s1233. The highlighted femur contains an illustrative enlarged marrow niche. The two source bodies are different.',
-  ],
-  cell: [
-    'Human erythroblasts',
-    'https://pmc.ncbi.nlm.nih.gov/articles/PMC8864112/',
-    'Human erythropoiesis by electron microscopy. Discussion of histology reference diameters for basophilic erythroblasts. The stage and organelle arrangement here are illustrative.',
-  ],
-  gene: [
-    'Hemoglobin subunit beta (HBB) · European Nucleotide Archive V00499.1',
-    'https://www.ebi.ac.uk/ena/browser/view/V00499.1',
-    'Human β-globin genomic sequence. The strip uses the first coding bases and the final stop. Selected triplets are aligned for reading. Helix colors and RNA markers do not encode the full sequence.',
-  ],
-  dna: [
-    'B-DNA geometry',
-    'https://www.ncbi.nlm.nih.gov/books/NBK21134/',
-    'Brown, Genomes, chapter 1, “The double helix has structural flexibility.” Approximate rise of 0.34 nm per base pair.',
-  ],
-  rna: [
-    'From DNA to RNA',
-    'https://www.ncbi.nlm.nih.gov/books/NBK26887/',
-    'Alberts et al., Molecular Biology of the Cell, chapter 6. Transcription, capping, splicing, 3′ end formation and nuclear export. These processes can overlap.',
-  ],
-  pol: [
-    'Transcription and splicing times',
-    'https://pubmed.ncbi.nlm.nih.gov/24035393/',
-    'Martin et al. (2013), abstract. Labeled β-globin reporters in living human cells. 3–6 kilobases per minute converts to 50–100 bases per second. Intron timing includes transcription and excision. These rates do not time this particular erythroblast.',
-  ],
-  pore: [
-    'Pore diameter and symmetry',
-    'https://pmc.ncbi.nlm.nih.gov/articles/PMC10054137/',
-    'Nuclear pore cytoplasmic ring study, introduction. Approximate vertebrate outer diameter and eightfold architecture.',
-  ],
-  export: [
-    'Single-message export',
-    'https://pubmed.ncbi.nlm.nih.gov/20844488/',
-    'Grünwald and Singer (2010), abstract. Labeled β-actin mRNA in mouse cells. The total includes docking, transport and release. This is a comparison across transcripts and species.',
-  ],
-  read: [
-    'From RNA to protein',
-    'https://www.ncbi.nlm.nih.gov/books/NBK26829/',
-    'Alberts et al., chapter 6. Codon table, initiator tRNA, peptide transfer, translocation, stop recognition and protein folding. Many factors, energy carriers and intermediate states are omitted.',
-  ],
-  speed: [
-    'Translation speed',
-    'https://pubmed.ncbi.nlm.nih.gov/22056041/',
-    'Ingolia et al. (2011), harringtonine run-off linear fit in mouse embryonic stem cells. An average elongation rate, separate from initiation and termination.',
-  ],
-  beta: [
-    'Human β-globin · P68871',
-    'https://www.uniprot.org/uniprotkb/P68871/entry',
-    'UniProt sequence and processing features. The 147-residue product loses its initial methionine. The mature chain corresponds to residues 2–147.',
-  ],
-  heme: [
-    'Hemoglobin assembly',
-    'https://pmc.ncbi.nlm.nih.gov/articles/PMC4040894/',
-    'Heme and erythropoiesis, discussion of HbA assembly. Heme is a cofactor. The subunits move apart and together here to reveal composition.',
-  ],
-  '8XRJ': [
-    'Polymerase II · Protein Data Bank 8XRJ',
-    'https://www.rcsb.org/structure/8XRJ',
-    'Kujirai et al. Human RNA polymerase II, chains A–L. DNA, RNA and nucleosome from the deposit are excluded. A surface span of roughly 15 nm comes from the simplified mesh.',
-  ],
-  '6QZP': [
-    'Human ribosome · Protein Data Bank 6QZP',
-    'https://www.rcsb.org/structure/6QZP',
-    'Natchiar et al. Subunits grouped by L and S author chains, excluding tRNA S6. The larger mesh spans about 28 nm. The interface is opened and the decoding events are staged in front.',
-  ],
-  '1EHZ': [
-    'tRNA · Protein Data Bank 1EHZ',
-    'https://www.rcsb.org/structure/1EHZ',
-    'Shi and Moore. Yeast phenylalanine tRNA, chain A, used only to show the shape. About 7 nm from the anticodon center to the 3′ oxygen in this deposit.',
-  ],
-  '2HHB': [
-    'Deoxyhemoglobin · Protein Data Bank 2HHB',
-    'https://www.rcsb.org/structure/2HHB',
-    'Fermi et al. Human α chains A and C, β chains B and D. Cα traces and heme atoms in their deposited arrangement at the end. Approximate extents from coordinate spans.',
-  ],
-}
 const shots = [
   cell,
   () => helix(false),
@@ -1359,7 +1266,7 @@ let cursor = 0,
 const clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
 beats.forEach((b, i) => {
   const el = document.createElement('button')
-  el.innerHTML = '<b>' + String(i + 1).padStart(2, '0') + '</b>' + b[3]
+  el.innerHTML = '<b>' + String(i + 1).padStart(2, '0') + '</b>' + b.short
   el.onclick = () => jump(i)
   $('chapters').append(el)
 })
@@ -1464,9 +1371,6 @@ function isolate(t) {
 
   film.classList.toggle('isolated', isolated)
   film.classList.toggle('detail', !!t)
-  $('tip').textContent = isolated
-    ? 'Drag to rotate · Scroll to zoom'
-    : 'Drag to orbit · Select a label to inspect'
 }
 function inspect(t, concept = null) {
   selection = t
@@ -1474,17 +1378,17 @@ function inspect(t, concept = null) {
   if (t) play(false)
   isolate(t)
   const b = beats[index]
-  $('eyebrow').textContent = t ? 'Inspect  /  ' + b[3] : b[4]
+  $('eyebrow').textContent = t ? 'Inspect  /  ' + b.short : b.place
   const shortTitle = {
     '40S subunit': 'Small subunit',
     '60S subunit': 'Large subunit',
     'HBB gene': 'β-globin gene',
   }
-  $('heading').textContent = t ? shortTitle[t.name] || t.name : b[5]
+  $('heading').textContent = t ? shortTitle[t.name] || t.name : b.title
   delete $('copy').dataset.cue
   if (t) {
     const full =
-      concept?.[0] ||
+      concept?.name ||
       {
         'Transfer RNA': 'Transfer ribonucleic acid (tRNA)',
         '40S subunit': '40 Svedbergs (40S)',
@@ -1493,7 +1397,8 @@ function inspect(t, concept = null) {
         'mRNA cargo': 'Messenger ribonucleic acid (mRNA)',
       }[t.name]
     $('copy').textContent =
-      (full && full !== $('heading').textContent ? full + ' · ' : '') + (concept?.[2] || t.detail)
+      (full && full !== $('heading').textContent ? full + ' · ' : '') +
+      (concept?.description || t.detail)
   }
   const termKey = $('termKey')
   termKey.replaceChildren()
@@ -1514,13 +1419,12 @@ function inspect(t, concept = null) {
     ][index]
     for (let id of ids) {
       const line = document.createElement('span')
-      line.className = terms[id][1]
-      line.textContent = terms[id][0]
+      line.className = terms[id].color
+      line.textContent = terms[id].name
       termKey.append(line)
     }
   }
   $('back').hidden = !t
-  $('back').textContent = t ? '← Back to film' : ''
   for (let tag of tags) {
     tag.b.classList.toggle('active', tag === t)
     tag.b.setAttribute('aria-pressed', String(t === tag))
@@ -1758,7 +1662,7 @@ function setCamera() {
 }
 
 function actors(i) {
-  const base = bases[beats[i][2]].tags
+  const base = bases[beats[i].scene].tags
   if (i === 7) return manyTags
   if (i === 11) return finalTags
   return base
@@ -1770,7 +1674,7 @@ function chapter(i) {
   }
   index = i
   let beat = beats[i]
-  step = beat[2]
+  step = beat.scene
   stripIndex = ''
   $('strip').hidden = true
   tags = actors(i)
@@ -1784,7 +1688,7 @@ function chapter(i) {
     b.setAttribute('aria-current', String(i === j)),
   )
   $('rate').innerHTML =
-    icon(factIcon(beat[7])) + '<div>' + beat[7] + '<span>' + beat[8] + '</span></div>'
+    icon(factIcon(beat.fact)) + '<div>' + beat.fact + '<span>' + beat.detail + '</span></div>'
 }
 $('rate').onclick = showSources
 $('scale').onclick = () => {
@@ -1804,10 +1708,10 @@ $('scale').onclick = () => {
     '<small>Reference lengths</small><h2>How small is it?</h2><p>Compare each length with a 15,000 nm developing red cell. The dots use a logarithmic scale. Each interval is ten times larger.</p><div id="sizes"><div class="axis"><span>1</span><span>10</span><span>100</span><span>1k</span><span>10k</span><span>100k nm</span></div></div>'
   for (let [name, n, source, scenes] of sizes) {
     const row = document.createElement('a')
-    row.href = refs[source][1]
+    row.href = refs[source].url
     row.target = '_blank'
     row.rel = 'noopener'
-    row.title = refs[source][0]
+    row.title = refs[source].title
     const count = Math.round(15000 / n)
     const note =
       n === 15000 ? 'Example diameter' : '~' + count.toLocaleString('en-US') + '× across cell'
@@ -1837,11 +1741,11 @@ function showSources() {
   let s = beats[index]
   $('notes').innerHTML =
     '<small>' +
-    s[4] +
+    s.place +
     '</small><h2>Sources & limits</h2><p>Film seconds show teaching time. Study timings refer to the systems named below.</p><p><b>Scale.</b> In the body view a millimeter (mm) is one million nanometers (nm). The bar is at the depth of the left femur. It pauses for the enlarged marrow view and then tracks each named subject at its center depth. The reference cell is 15,000 nm across. Insets, adjacent objects and shortened strands may use different scales. Travel, cutaways and background counts are illustrative.</p>' +
-    [...new Set([...s[9].split(' '), ...(term ? [term[4]] : [])])]
+    [...new Set([...s.sources.split(' '), ...(term ? [term.ref] : [])])]
       .map((k) => {
-        let [title, url, text] = refs[k]
+        const { title, url, note: text } = refs[k]
         return (
           '<p><a target="_blank" rel="noopener" href="' +
           url +
@@ -1855,7 +1759,7 @@ function showSources() {
       .join('') +
     '<details><summary>Models and credits</summary><p>Surfaces derived from smoothed atomic densities. Subunits and strands are independently positioned for visibility. No molecular dynamics or verified docking is implied.</p><p>' +
     ['8XRJ', '6QZP', '1EHZ', '2HHB']
-      .map((k) => '<a href="' + refs[k][1] + '" target="_blank" rel="noopener">' + k + '</a>')
+      .map((k) => '<a href="' + refs[k].url + '" target="_blank" rel="noopener">' + k + '</a>')
       .join(' · ') +
     ' via the Protein Data Bank · <a href="https://www.rcsb.org/pages/usage-policy" target="_blank" rel="noopener">Worldwide Protein Data Bank public domain dedication</a>. Three.js release 180. License included in this file.</p></details><p>Space plays or pauses. M switches camera flight on or off. C cycles guided, captioned and clean views. G opens the glossary. D opens layers. L toggles labels. F toggles full screen. Home rewinds. Escape returns to the guided view.</p>'
   $('notes').append(creditNotice())
@@ -1880,10 +1784,10 @@ function seekFilm(seconds) {
   position = timeline.sample(seconds)
   const t = position.track
   sec = clamp(t, 0, filmLength)
-  let i = beats.findLastIndex((b) => b[0] <= sec),
+  let i = beats.findLastIndex((b) => b.start <= sec),
     b = beats[i],
-    end = beats[i + 1] || [filmLength, 115]
-  cursor = mix(b[1], end[1], (sec - b[0]) / (end[0] - b[0]))
+    end = beats[i + 1] || { start: filmLength, motion: 115 }
+  cursor = mix(b.motion, end.motion, (sec - b.start) / (end.start - b.start))
   wide = smooth(sec, 195, 202) * (1 - smooth(sec, 212, 220))
   if (reduce) wide = i === 7 ? 1 : 0
   if (i !== index) chapter(i)
@@ -1946,12 +1850,12 @@ const cueTargets = [
 ]
 function render() {
   const b = beats[index],
-    elapsed = sec - b[0],
-    left = (beats[index + 1]?.[0] || filmLength) - sec
-  const cue = b[6].findLast((c) => c[0] <= elapsed) || b[6][0]
-  if (!selection && !inBody() && $('copy').dataset.cue !== index + '/' + cue[0]) {
-    $('copy').innerHTML = ui.marked(cue[1])
-    $('copy').dataset.cue = index + '/' + cue[0]
+    elapsed = sec - b.start,
+    left = (beats[index + 1]?.start || filmLength) - sec
+  const cue = b.cues.findLast((c) => c.at <= elapsed) || b.cues[0]
+  if (!selection && !inBody() && $('copy').dataset.cue !== index + '/' + cue.at) {
+    $('copy').innerHTML = ui.marked(cue.text)
+    $('copy').dataset.cue = index + '/' + cue.at
   }
   setCamera()
   skinEnabled = ui.settings.surface
@@ -2000,7 +1904,7 @@ function render() {
     for (const node of tip.children)
       node.hidden = $('copy').textContent.toLowerCase().includes(node.textContent.toLowerCase())
   }
-  $('copy').style.opacity = playing && !reduce && cue[0] ? smooth(elapsed - cue[0], 0, 0.38) : 1
+  $('copy').style.opacity = playing && !reduce && cue.at ? smooth(elapsed - cue.at, 0, 0.38) : 1
   $('tags').style.opacity =
     reduce || selection
       ? 1
@@ -2060,7 +1964,7 @@ function render() {
       t.l.lastChild.setAttribute('cy', y)
       let strength = selection && selection !== t ? 0.3 : 1
       if (playing && !selection) {
-        const focus = cueTargets[index][b[6].indexOf(cue)]
+        const focus = cueTargets[index][b.cues.indexOf(cue)]
         if (t.name !== focus) strength = 0
       }
       t.b.style.pointerEvents = strength < 0.05 ? 'none' : 'auto'
@@ -2095,13 +1999,19 @@ function render() {
     film.classList.remove('approach')
     $('map').classList.remove('body', 'bone')
     if (!selection) {
-      $('eyebrow').textContent = b[4]
-      $('heading').textContent = b[5]
+      $('eyebrow').textContent = b.place
+      $('heading').textContent = b.title
     }
   }
+  updateTip(
+    !inBody() &&
+      $('tags').style.visibility !== 'hidden' &&
+      tags.some((tag) => tag.b.style.visibility === 'visible'),
+    isolated,
+  )
   scrub.value = position.elapsed
   $('time').textContent = clock(position.elapsed)
-  scrub.setAttribute('aria-valuetext', b[3] + ' ' + clock(position.elapsed))
+  scrub.setAttribute('aria-valuetext', b.short + ' ' + clock(position.elapsed))
   $('prev').disabled = index === 0
   $('next').disabled = index === beats.length - 1
   dirty = false
@@ -2198,6 +2108,9 @@ const finalTags = [
 tags = [...manyTags, ...tags]
 const ui = exploration({
   route: {
+    termTarget(key) {
+      if (key === 'marrow') return { title: 'Red marrow', time: timeline.start('geography') + 8 }
+    },
     restart() {
       inspect(null)
       reset()
@@ -2261,17 +2174,11 @@ const ui = exploration({
       const key = { 2: 'pol', 3: 'pol', 4: 'export', 6: 'humanSpeed', 7: 'poly' }[i]
       if (!key) return
       const d = document.createElement('details')
-      d.innerHTML = '<summary>What was measured?</summary><p>' + refs[key][2] + '</p>'
+      d.innerHTML = '<summary>What was measured?</summary><p>' + refs[key].note + '</p>'
       panel.append(d)
     },
   },
-  beats: beats.map(([start, , , short, place, title, , , , , vocab]) => ({
-    start,
-    short,
-    place,
-    title,
-    vocab,
-  })),
+  beats,
   terms,
   mechanism,
   $,
@@ -2279,8 +2186,16 @@ const ui = exploration({
   icon,
   button,
   get: () => ({ index, sec: position.elapsed, actors, mode }),
-  openTerm: (dest, t, key) => {
-    const proposed = actors(dest).find((a) => t[3].split('|').includes(a.name))
+  openTerm: ({ chapter: dest, time }, t, key) => {
+    if (time !== undefined) {
+      inspect(null)
+      reset()
+      seekFilm(time)
+      term = t
+      $('back').hidden = false
+      return
+    }
+    const proposed = actors(dest).find((a) => t.labels.includes(a.name))
     const needFrame =
       position.insert ||
       dest !== index ||
@@ -2324,6 +2239,7 @@ const measure = measurements({
   film,
 })
 player({
+  refresh: () => (dirty = true),
   button,
   resize,
   reset,
@@ -2335,7 +2251,7 @@ player({
   state: () => ({ yaw, pitch, playing, mode }),
   step: (d) => jump(index + d),
   exit: () => {
-    if (selection) ui.back()
+    if (selection || term) ui.back()
     else cinema(0)
   },
   scrub: (t) => {

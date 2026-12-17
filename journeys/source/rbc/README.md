@@ -11,7 +11,7 @@ Choose **Squeeze** to revisit the cell in circulation. The ruler spans 5,000 nan
 - **Globin** revisits the same developing cell as [the gene-to-protein film](../../DNA-to-protein.html). The companion control opens that film paused. **Return** restores the playhead, camera offset, speed and layers. Keep both files together for these jumps. Each film plays independently.
 - **Load** and **Deliver** use the same heme pockets. The dots count bound oxygen molecules on one illustrated protein. **Oxygen curve** describes average occupancy in a population under standard conditions. The slider changes the reference reading independently of the movie.
 - **Space** plays or pauses. **G** opens the glossary. **D** opens layers. **M** switches the camera motion setting. **C** cycles through a captioned recording view and a clean view. **Escape** exits. The silent film runs for 11 minutes 46 seconds.
-- Select the small locator to see the current site on the whole body and jump to a chapter. The locator follows a representative route. The life stage, biological timing and playhead are separate. [Scene sources](story.js) are available in the player through **Sources**. The links to original publications need a connection.
+- Select the small locator to see the current site on the whole body and jump to a chapter. The locator follows a representative route. The life stage, biological timing and playhead are separate. [Scene sources](story.ts) are available in the player through **Sources**. The links to original publications need a connection.
 
 ## Build and verify
 
@@ -27,7 +27,7 @@ npm test
 
 | File | Responsibility |
 | --- | --- |
-| [story.js](story.js) | Timed captions, scene vocabulary, scope and evidence |
+| [story.ts](story.ts) | Timed captions, scene vocabulary, scope and evidence |
 | [stage.js](stage.js) | Camera, object routes, transitions and selectable landmarks |
 | [route.js](route.js) and [locator.js](locator.js) | Signal progress, branches, body and local inset coordinates, site labels and expanded map |
 | [smooth.mjs](smooth.mjs) | Surface refinement at preparation time for the kidneys and spleen and at load time for the cutaway |
@@ -55,7 +55,7 @@ Run `python rbc/prepare.py` for the oxygen reference and binding sites. Regenera
 - Both anatomy sources use [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Adaptations include cropping, mesh simplification, coordinate conversion, fitting, selective smoothing and subdivision, quantization, recomputed normals and new materials. Retain the credits and modification notes when sharing footage. The [distribution credits and license](organ-notices.txt) are embedded under **Sources → Geometry & credits**.
 - The model ruler uses the depth of the femur landmark. At 0:46 it pauses for an illustrative enlargement. The cells share a fixed transform at the selected opening, with exaggerated dimensions for visibility. The gold path denotes a circulating signal. Its curve and speed are illustrative.
 
-**Heart.** Use the map to jump to **Right heart**, **Left heart** or **Return**. The [wall and its chambers](../assets/heart_section.py) share a frame with the four Cardiac Atlas valve assemblies. The film stretches the heartbeat for teaching. The cut face contracts with the wall and the enlarged cell travels independently through the opening. The route and surface relief are illustrative. Coronary anatomy and fluid mechanics remain outside this model.
+**Heart.** Use the map to jump to **Right heart**, **Left heart** or **Return**. The numbered chapter buttons keep their original destinations during these passages. The [wall and its chambers](../assets/heart_section.py) share a frame with the four Cardiac Atlas valve assemblies. The film stretches the heartbeat for teaching. The cut face contracts with the wall and the enlarged cell travels independently through the opening. The route and surface relief are illustrative. Coronary anatomy and fluid mechanics remain outside this model.
 
 **Layers.** At 4:50, switch **See through obstructions** off to see how the moving leaflet hides the cell. At 7:25, try the same control where the blue vessel crosses the aorta. **Interior detail** adds tissue shading and cords. **Open ahead** keeps the next chamber visible before the crossing. All three start on. The [motion comparison](../../prototypes/heart/README.md) isolates each effect.
 

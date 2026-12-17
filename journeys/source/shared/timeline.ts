@@ -44,9 +44,12 @@ const insert = (id: string, at: number, seconds: number): Segment => ({
   ...shot(id, at, at, seconds),
   insert: true,
 })
+// Authored coordinates stay fixed when playback durations change.
+export const openingEnd = 63
+export const offset = openingEnd - 50
 export const blood = timeline([
-  shot('signal', 0, 63),
-  shot('divide', 63, 109),
+  shot('signal', 0, openingEnd),
+  shot('divide', openingEnd, 109),
   shot('globin', 109, 149),
   shot('exit', 149, 194, 52),
   shot('mature', 194, 237),
