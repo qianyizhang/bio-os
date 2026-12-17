@@ -1,8 +1,14 @@
 import fs from 'node:fs'
-import { build } from 'esbuild'
+import { build, transform } from 'esbuild'
 const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
-for (const [id, name] of Object.entries({ dna: 'DNA-to-protein', rbc: 'RBC-lifecycle' })) {
-  if (process.argv[2] && process.argv[2] !== id) continue
+const films = {
+  dna: { name: 'DNA-to-protein', title: 'DNA to protein · Human β-globin' },
+  rbc: { name: 'RBC-lifecycle', title: 'Life of a red blood cell' },
+}
+const only = process.argv[2]
+if (only && !films[only]) throw Error('Choose dna or rbc')
+for (const [id, { name, title }] of Object.entries(films)) {
+  if (only && only !== id) continue
   const { outputFiles } = await build({
     entryPoints: [id + '/movie.js'],
     bundle: true,
@@ -12,22 +18,26 @@ for (const [id, name] of Object.entries({ dna: 'DNA-to-protein', rbc: 'RBC-lifec
     target: 'es2021',
     loader: { '.txt': 'text' },
   })
-  let page = read('shared/page.html')
-  if (id === 'rbc') {
-    page = page
-      .replace(/<title>.*?<\/title>/, '<title>Life of a red blood cell</title>')
-      .replace(
-        /<div class=brand>.*?<\/div>/,
-        '<div class=brand><svg viewBox="0 0 36 36" style="color:#ff8177;transform:rotate(-30deg)"><ellipse cx="18" cy="18" rx="16" ry="12" stroke-width="3"/><ellipse cx="18" cy="18" rx="8" ry="4"/></svg>Red cell life<span>Human circulation</span></div>',
-      )
-      .replace(/<button id=map[\s\S]+?<\/button>/, read('rbc/map.html'))
-      .replace('<!--EXTRA-->', read('rbc/panels.html'))
+  const variant = (f) => (fs.existsSync(id + '/' + f) ? read(id + '/' + f) : '')
+  const css = await transform(read('shared/ui.css') + variant('style.css'), {
+    loader: 'css',
+    minify: true,
+  })
+  const parts = {
+    TITLE: title,
+    ID: id,
+    BRAND: read(id + '/brand.html'),
+    MAP: read(id + '/map.html'),
+    EXTRA: variant('panels.html'),
   }
-  fs.writeFileSync(
-    '../' + name + '.html',
-    page
-      .replace('/*UI*/', () => read('shared/ui.css') + (id === 'rbc' ? read('rbc/style.css') : ''))
-      .replace('/*LICENSE*/', () => read('node_modules/three/LICENSE'))
-      .replace('/*APP*/', () => outputFiles[0].text.replaceAll('</script', '<\\/script')),
+  const page = read('shared/page.html').replace(
+    /<!--(TITLE|ID|BRAND|MAP|EXTRA)-->/g,
+    (_, key) => parts[key],
   )
+  const output = page
+    .replace('/*UI*/', () => css.code)
+    .replace('/*LICENSE*/', () => read('node_modules/three/LICENSE'))
+    .replace('/*APP*/', () => outputFiles[0].text.replaceAll('</script', '<\\/script'))
+  fs.writeFileSync('../' + name + '.html', output)
+  console.log(name, Buffer.byteLength(output), 'bytes')
 }

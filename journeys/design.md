@@ -1,12 +1,32 @@
 # Biological journeys
 
-**Design draft · 17 December 2026**
+**Shared film standard · 17 December 2026**
 
 **How does a kidney signal reach a cell inside a bone?** Play the first 63 seconds of [Life of a red blood cell (RBC)](RBC-lifecycle.html). Watch gold signals enter a vein, spread across branches and reach the left thighbone. Look for the coral cell between the pale struts before the camera enters the gap.
 
 ![Four frames from the red cell opening. The circulation network leads to a cutaway, a cluster between struts and the same coral precursor.](source/rbc/opening.webp)
 
-The previous 50-second opening is the comparison baseline. Review the revised opening before extending its treatment to later chapters or the companion film.
+The 63-second opening is our visual benchmark. In [Deoxyribonucleic acid (DNA) to protein](DNA-to-protein.html), the first 20 seconds revisit the same left femur and marrow opening with a lighter body model. Jumping from the red cell film takes you straight into the cell or its assembled protein. Keep the two files together for the return trip.
+
+## Choose the next visible detail
+
+**Show one level more structure than the current question requires.** A viewer following blood through the heart should already be able to notice a valve move. On pause, **Layers → Look closer** names the structure and links to its demonstration. Use **Glossary** for the longer trail of definitions and sources.
+
+![An outlined red cell approaching the tricuspid valve in the moving heart section.](source/rbc/heart.webp)
+
+| Current question | Visible without opening a panel | A question the viewer can pursue |
+| --- | --- | --- |
+| Where does the cell develop? | Bone struts frame a pocket of marrow. | Which cell still has its nucleus? |
+| Which way does blood go? | The chamber contracts and leaflet positions change. | What prevents backward flow? |
+| What gets copied? | Paired plates separate between the two rails. | Which strand is the template? |
+| What reads the message? | The two ribosome subunits flank an amber strand. | How does transfer ribonucleic acid (RNA) match a triplet? |
+| Where does oxygen bind? | A folded chain encloses a heme pocket. | Where is the iron inside heme? |
+
+![A highlighted heme pocket seen through the folded beta chain.](source/dna/pocket.webp)
+
+Keep **meaning** and **mesh density** separate. A distant organ needs the right contour, orientation and attachments. A working section needs its moving boundaries. A molecular view can switch between a readable ribbon, an enclosing surface and a targeted cutaway. Preserve the same landmarks through each switch. Remove a detail if it obscures the action or shimmers at the intended viewing size. Add a dimension only where a source and projection support it.
+
+Use [shared assets](source/assets/) for stable shapes, [shared geography](source/shared/geography.js) for landmarks and [the playback timeline](source/shared/timeline.ts) for pacing. New films may reuse a place without following the same individual. Record the source frame, modifications, credit and review limits before promoting an asset to a shared library. The [authoring guide](source/README.md) describes what is reusable today.
 
 ## Choose a transition by the biological relationship
 
@@ -17,7 +37,7 @@ The previous 50-second opening is the comparison baseline. Review the revised op
 | **Magnification** · cell → hemoglobin | Keep the subject at the same position. When literal travel would suggest a false scale, make one matched change in representation. Preserve the shape or composition, label the schematic handoff and suspend the ruler. | The viewer can point to the region that became the close-up. The ruler resumes only when its subject has a supported size. |
 | **Transport** · circulation | Track one identifiable red cell through a connected route. Show branches and the selected exit. Establish the body again before a reversal. | The viewer can follow right heart → lungs → left heart → tissue → venous return. Upward travel follows a visible return route. Chapter changes preserve the current location. |
 
-The [kidney signal](https://pmc.ncbi.nlm.nih.gov/articles/PMC4497972/) is erythropoietin (EPO). It supports survival of responsive precursors. The gold dots represent different copies in [circulating blood](https://www.nhlbi.nih.gov/health/heart/blood-flow). The paths and transit times are schematic. The opening compresses the circuit to keep attention on the response. The detailed transport and molecular shots are separate review targets.
+The [kidney signal](https://pmc.ncbi.nlm.nih.gov/articles/PMC4497972/) is erythropoietin (EPO). It supports survival of responsive precursors. The gold dots represent different copies in [circulating blood](https://www.nhlbi.nih.gov/health/heart/blood-flow). The paths and transit times are schematic. The opening compresses the circuit to keep attention on the response. At 4:30 the red cell film widens to trace venous return. The moving heart section takes over, then the route leads to the lungs. The cell is enlarged on this schematic route.
 
 At every handoff, name what persists and what takes over. The cell carries hemoglobin. Oxygen can detach while iron stays in its heme. Later a macrophage can recover iron for use by another cell. A color match alone cannot establish identity.
 
@@ -26,7 +46,7 @@ At every handoff, name what persists and what takes over. The cell carries hemog
 - **Documentary.** Show a small monochrome body, bone or cell inset with an outlined pin, the current segment and a short location breadcrumb. Keep the destination visible in the main scene when framing allows.
 - **Interactive.** Expand the locator to see the whole body, the current site and nearby chapter choices. A local inset grows from the current site and contracts back onto it. Orbit changes the view while the biological location stays fixed.
 - **Clean recording.** Hide the locator, labels, captions and controls. The viewer should still be able to follow the featured object.
-- **Continuity check.** Drive camera cues, route progress and the locator from [one timeline](source/rbc/route.js). Seek across each chapter boundary in both directions and replay after an orbit. A new chapter by itself never moves the marker.
+- **Continuity check.** Drive camera cues, route progress and the locator from [one playback timeline](source/shared/timeline.ts). Seek across each chapter boundary in both directions and replay after an orbit. A new chapter by itself never moves the marker.
 
 ## Review stylized anatomical realism in motion
 
@@ -39,7 +59,7 @@ Use credited anatomy first. Preserve shared coordinates where available. Record 
 | Occlusion | Orbit the cutaway and follow its opening forward and backward. Foreground bone passes the viewer, the cluster stays fixed, and no shell slices through the focal cell. Reserve transparency for revealing anatomy. |
 | Readability | Check captioned, paused and clean views on a wide frame and at phone width. The locator remains secondary, the pin is easy to find and labels stay off the main action. |
 
-For the opening review, compare equivalent events at normal speed. In the revised film, inspect the network at 0:25, the cutaway at 0:43, the approach at 0:51 and the responding cell at 0:58. Judge whether a viewer can explain the route separately from whether rendering and controls pass their checks.
+For each review, compare equivalent events at normal speed. In the revised film, inspect the network at 0:25, the cutaway at 0:43, the approach at 0:51 and the responding cell at 0:58. Also inspect the right valve at 4:48, the left side at 7:14, the tight vessel at 8:02, the splenic opening at 10:11 and iron transport at 11:10. In the companion, watch the pore around 3:10 and the first heme cue at 6:08. Judge whether a viewer can explain the route separately from whether rendering and controls pass their checks.
 
 ## A second example at molecular scale
 
@@ -98,13 +118,13 @@ Use a verb for the headline. Pair it with one timed sentence. Move definitions, 
 
 | Viewer question | Representation | Boundary |
 | --- | --- | --- |
-| How large? | A named dimension in nanometers (nm) and a graphic ruler at the subject’s depth. | A change of framing alone cannot establish a physical length. |
+| How large? | Millimeters (mm) for body landmarks, nanometers (nm) for microscopic comparisons and a graphic ruler at the subject’s depth. | A change of framing alone cannot establish a physical length. |
 | How fast? | The measured event, unit, study system and condition. | Film seconds, playback speed and biological time are separate. |
 | How many? | Show one instance, widen to a group, then name what the count covers. | A drawn population, a measured occupancy and accumulated product answer different questions. |
 
 Use a calibrated ruler only where the subject has a supported conversion to nm. Recompute it when the lens or subject depth changes. During compression, folding or a handoff between scales, show a reference dimension or identify the schematic. Compare physical sizes independently of the camera’s magnification.
 
-The DNA film opens with a 15,000 nm example within a [published range for basophilic erythroblasts](https://pmc.ncbi.nlm.nih.gov/articles/PMC8864112/). The closing figure of [about 270 million hemoglobin molecules](https://pmc.ncbi.nlm.nih.gov/articles/PMC12617565/pdf/#page=4) refers to a mature red cell. It describes an accumulated total. The cell on screen still has a nucleus.
+At 0:20 the DNA film establishes a 15,000 nm cell example within a [published range for basophilic erythroblasts](https://pmc.ncbi.nlm.nih.gov/articles/PMC8864112/). The closing figure of [about 270 million hemoglobin molecules](https://pmc.ncbi.nlm.nih.gov/articles/PMC12617565/pdf/#page=4) refers to a mature red cell. It describes an accumulated total. The cell on screen still has a nucleus.
 
 ## Author and review
 

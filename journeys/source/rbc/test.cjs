@@ -1,3 +1,5 @@
+const layout = require('../shared/layout.cjs')
+const { gene, blood } = require('../shared/timeline.ts')
 const { buildSync } = require('esbuild')
 const { execFileSync } = require('node:child_process')
 const { chromium } = require('playwright')
@@ -39,7 +41,8 @@ async function test() {
       text = (s) => el(s).innerText()
     const afterFrame = () =>
       p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
-    async function seek(t) {
+    const seek = (t) => seekFilm(blood.at(t))
+    async function seekFilm(t) {
       await el('#scrub').evaluate((e, v) => {
         e.value = v
         e.dispatchEvent(new Event('input'))
@@ -142,6 +145,33 @@ async function test() {
     }
     await seek(50.25)
     assert.deepEqual(await pin(), beforeOrbit)
+    for (const clip of blood.clips.filter((s) => s.insert)) {
+      for (const t of [clip.start, clip.end]) {
+        await seekFilm(t - 0.01)
+        const [x, y] = await pin()
+        await seekFilm(t + 0.01)
+        const [xx, yy] = await pin()
+        assert(Math.hypot(xx - x, yy - y) < 0.3, 'Locator discontinuity at ' + t)
+      }
+      await seekFilm(clip.start + clip.seconds / 2)
+      await click('#glossary')
+      assert(await el('.def').count())
+      await click('#dismiss')
+    }
+    await seekFilm(290)
+    await click('#layers')
+    await click('.closeUp summary')
+    await click('.closeUp button')
+    await afterFrame()
+    assert.equal(await text('#heading'), 'Heart valves')
+    await click('#back')
+    await afterFrame()
+    assert.equal(await clock(), '290')
+    await seek(315)
+    await click('#glossary')
+    await el('#filter').fill('o2')
+    assert((await text('#panel')).includes('O₂'))
+    await click('#dismiss')
     await seek(168.31)
     await click('#glossary')
     await p.getByText('All terms', { exact: true }).click()
@@ -152,7 +182,7 @@ async function test() {
     assert((await text('#copy')).includes('β-globin'))
     await click('#back')
     await afterFrame()
-    assert.equal(await clock(), '168.31')
+    assert.equal(await clock(), String(+blood.at(168.31).toFixed(2)))
     await click('#map')
     await el('#drawer .row').nth(6).click()
     await afterFrame()
@@ -178,7 +208,7 @@ async function test() {
     assert((await text('#variantText')).includes('more oxygen'))
     await click('#leaveVariant')
     await afterFrame()
-    assert.equal(await clock(), '377.19')
+    assert.equal(await clock(), String(+blood.at(377.19).toFixed(2)))
     await seek(243)
     const width = () => el('#ticks').evaluate((e) => e.getBoundingClientRect().width)
     const before = await width()
@@ -199,7 +229,7 @@ async function test() {
         click('#companion'),
       ])
       await afterFrame()
-      assert.equal(await clock(), String(t))
+      assert.equal(await clock(), String(+(file.startsWith('DNA') ? gene : blood).at(t).toFixed(2)))
       assert(!(await el('.running').count()))
     }
     await cross('DNA-to-protein', 7)
@@ -207,12 +237,15 @@ async function test() {
     assert(!(await el('#map').isVisible()))
     assert.equal(await el('#labels').getAttribute('aria-pressed'), 'false')
     assert.equal(await el('#speed').inputValue(), '1.5×')
+    await seek(256)
+    await cross('DNA-to-protein', 7)
+    await cross('RBC-lifecycle', 256)
     await seek(332.76)
     await cross('DNA-to-protein', 280)
     await cross('RBC-lifecycle', 332.76)
     await p.goto(pathToFileURL(resolve(__dirname, '../../DNA-to-protein.html')).href)
-    await seek(255.34)
-    await cross('RBC-lifecycle', 315)
+    await seekFilm(gene.at(255.34))
+    await cross('RBC-lifecycle', 328)
     await cross('DNA-to-protein', 255.34)
     await p.goto(offlineFile)
     await seek(378)
@@ -238,8 +271,14 @@ async function test() {
       }
       if (i === 7) {
         await click('#compare')
+        await afterFrame()
+        await layout(p, 'sickle comparison')
         await click('#leaveVariant')
       }
+    }
+    for (const t of [1, 45, 85, 120, 137, 175, 242, 286, 315, 375, 420, 476, 529, 534]) {
+      await seek(t)
+      await layout(p, t)
     }
     await p.emulateMedia({ reducedMotion: 'reduce' })
     await p.reload()
@@ -249,7 +288,7 @@ async function test() {
     await seek(552.92)
     await click('#play')
     await p.waitForTimeout(650)
-    assert.equal(await clock(), '553')
+    assert.equal(await clock(), String(blood.length))
     await click('#play')
     await p.waitForTimeout(300)
     assert(+(await clock()) < 2)

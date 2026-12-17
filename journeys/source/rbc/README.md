@@ -10,12 +10,12 @@ Choose **Squeeze** to revisit the cell in circulation. The ruler spans 5,000 nan
 
 - **Globin** revisits the same developing cell as [the gene-to-protein film](../../DNA-to-protein.html). The companion control opens that film paused. **Return** restores the playhead, camera offset, speed and layers. Keep both files together for these jumps. Each film plays independently.
 - **Load** and **Deliver** use the same heme pockets. The dots count bound oxygen molecules on one illustrated protein. **Oxygen curve** describes average occupancy in a population under standard conditions. The slider changes the reference reading independently of the movie.
-- **Space** plays or pauses. **G** opens the glossary. **D** opens layers. **M** switches the camera motion setting. **C** cycles through a captioned recording view and a clean view. **Escape** exits. The silent film runs for 9 minutes 13 seconds.
+- **Space** plays or pauses. **G** opens the glossary. **D** opens layers. **M** switches the camera motion setting. **C** cycles through a captioned recording view and a clean view. **Escape** exits. The silent film runs for 11 minutes 46 seconds.
 - Select the small locator to see the current site on the whole body and jump to a chapter. The locator follows a representative route. The life stage, biological timing and playhead are separate. [Scene sources](story.js) are available in the player through **Sources**. The links to original publications need a connection.
 
 ## Build and verify
 
-Run these commands from [journeys/source](../) with Node.js, npm and Google Chrome installed.
+Run these commands from [journeys/source](../) with Node.js 22.18 or a newer long-term support release, npm and Google Chrome installed.
 
 ```sh
 npm ci
@@ -23,15 +23,17 @@ npm run build
 npm test
 ```
 
-[The build](../build.mjs) bundles Three.js, its license, the shared player, film code and prepared data into each HTML file. For the red cell film alone, use `node build.mjs rbc` and `node rbc/test.cjs`. The tests launch Chrome with an isolated offline context. [Motion checks](motion.test.js) sample the generated cell against the channel profile every tenth of a film second. [Player checks](test.cjs) exercise both films, return links, source and glossary controls, the pressure curve, comparison, reduced motion and phone layout.
+[The build](../build.mjs) bundles Three.js, its license, the shared player, film code and prepared data into each HTML file. For the red cell film alone, use `node build.mjs rbc` and `node rbc/test.cjs`. The [shared guide](../README.md) covers the TypeScript core and asset preparation. The tests launch Chrome with an isolated offline context. [Motion checks](motion.test.js) sample the generated cell against the channel profile every tenth of a film second. [Player checks](test.cjs) exercise both films, return links, source and glossary controls, the pressure curve, comparison, reduced motion and phone layout.
 
 | File | Responsibility |
 | --- | --- |
 | [story.js](story.js) | Timed captions, scene vocabulary, scope and evidence |
 | [stage.js](stage.js) | Camera, object routes, transitions and selectable landmarks |
-| [route.js](route.js) and [locator.js](locator.js) | Playback timing, signal branches, body and local inset coordinates, site labels and expanded map |
+| [route.js](route.js) and [locator.js](locator.js) | Signal progress, branches, body and local inset coordinates, site labels and expanded map |
 | [smooth.mjs](smooth.mjs) | Surface refinement at preparation time for the kidneys and spleen and at load time for the cutaway |
-| [torso.js](torso.js) | Torso, bone section, landmarks and transition into marrow |
+| [torso.js](torso.js) and [shared anatomy](../shared/anatomy.js) | Full body model, bone cutaway and fixed marrow sightline |
+| [circuit.js](circuit.js) | Projected cell path, chambers, valve motion and route cues |
+| [recycling.js](recycling.js) | Splenic slit and transferrin close-up |
 | [prepare-torso.mjs](prepare-torso.mjs) | Reduce the source surfaces, fit the organ group and pack [torso.json](torso.json) |
 | [geometry.js](geometry.js) | Membrane shapes, proteins, binding sites and vessels |
 | [movie.js](movie.js) | Playback, local ruler, clock and optional comparisons |
@@ -48,11 +50,13 @@ Run `python rbc/prepare.py` for the oxygen reference and binding sites. Regenera
 
 - [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html) © The Database Center for Life Science, version 4.0. The body envelope, skeleton and upper left femur use the med-assets teaching editions. The cutaway is based on the same FJ3259 femur that appears in the skeleton. Its cortical inset, bone struts and marrow are teaching illustrations. Blood-forming marrow can persist [near the upper end of the femur](https://pmc.ncbi.nlm.nih.gov/articles/PMC12501630/). Distribution varies with age.
 - [TotalSegmentator v2.0.1](https://zenodo.org/records/10047263), Jakob Wasserthal and the TotalSegmentator contributors, University Hospital Basel. The Anatomy Workshop surfaces for the lungs, trachea, heart, aorta, kidneys, liver and spleen come from case s1233. A common display transformation fits them to a separate skeleton, with small surface insets on the lung lobes, heart and liver. They illustrate relative positions. The body and organs represent different sources.
-- Both anatomy sources use [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Adaptations include cropping, mesh simplification, coordinate conversion, fitting, selective smoothing and subdivision, quantization, recomputed normals and new materials. Retain the credits and modification notes when sharing footage. The [original workshop notices](organ-notices.txt) are embedded under **Sources → Geometry & credits**.
+- Both anatomy sources use [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Adaptations include cropping, mesh simplification, coordinate conversion, fitting, selective smoothing and subdivision, quantization, recomputed normals and new materials. Retain the credits and modification notes when sharing footage. The [distribution credits and license](organ-notices.txt) are embedded under **Sources → Geometry & credits**.
 - The model ruler uses the depth of the femur landmark. At 0:46 it pauses for an illustrative enlargement. The cells share a fixed transform at the selected opening, with exaggerated dimensions for visibility. The gold path denotes a circulating signal. Its curve and speed are illustrative.
+
+**Heart.** Use the map to jump to **Right heart**, **Left heart** or **Return**. The local Cardiac Atlas cutaway preserves synchronized wall and valve animation. Its timing is stretched for teaching. The marked cell follows an authored projection over the cutaway. The coronary anatomy and fluid mechanics are outside the scope of this route.
 
 **Red cell.** The disc adapts the authored generating profile from `med-assets/models/blood_cell_study`. The [diameter reference](https://pmc.ncbi.nlm.nih.gov/articles/PMC5395917/) is independent. The 5 micrometer passage is an illustrative choice informed by [confined flow experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC9253111/). The visual deformations, including the sickle comparison, do not compute stress, flow or a patient-specific outcome. The cell division sequence compresses several generations. A retained cell in the spleen illustrates one route to clearance.
 
-**Protein.** The [Protein Data Bank](https://www.rcsb.org/pages/usage-policy) supplies [2HHB](https://www.rcsb.org/structure/2HHB) and [2DN1](https://www.rcsb.org/structure/2DN1). The latter uses the second symmetry operation in REMARK 350 to complete biological assembly 1. Its two deposited chains lack the first valine. Alignment uses 570 shared alpha-carbon positions, with root mean square displacement about 2.43 angstroms. The ribbon interpolates between endpoints. The cutaway, enlarged markers, occupancy sequence, oxygen paths and timing are authored. Transferrin is a schematic two-lobed carrier.
+**Protein.** The [Protein Data Bank](https://www.rcsb.org/pages/usage-policy) supplies [2HHB](https://www.rcsb.org/structure/2HHB) and [2DN1](https://www.rcsb.org/structure/2DN1). The latter uses the second symmetry operation in REMARK 350 to complete biological assembly 1. Its two deposited chains lack the first valine. Alignment uses 570 shared alpha-carbon positions, with root mean square displacement about 2.43 angstroms. The ribbon interpolates between endpoints. The cutaway, enlarged markers, occupancy sequence, oxygen paths and timing are authored. The transferrin envelope and both iron sites derive from the [3V83 variant](https://www.rcsb.org/structure/3V83). The motion of the recovered iron is illustrative.
 
 **Oxygen curve.** [Severinghaus, 1979, equation 1](https://pubmed.ncbi.nlm.nih.gov/35496/) supplies the standard adult reference for 37 degrees Celsius and pH 7.4. Python samples oxygen partial pressure from 0 through 120 millimeters of mercury at unit intervals. The browser reads the prepared percentages. The example omits shifts caused by changing acidity, temperature and blood chemistry. This is an educational visualization.

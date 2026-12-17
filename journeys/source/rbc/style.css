@@ -457,3 +457,66 @@
     font-size: 11px;
   }
 }
+#map #crumb,
+#map #place {
+  background: #051221cb;
+  padding: 1px 7px;
+}
+#map #crumb {
+  border-radius: 8px 8px 2px 2px;
+}
+#map #place {
+  border-radius: 5px;
+}
+#strip .pair span {
+  border: none;
+  padding: 0;
+}
+@media (max-width: 720px) {
+  #map,
+  .cinema #map {
+    top: 67.3%;
+    left: 2%;
+  }
+  #map svg,
+  .cinema #map svg {
+    width: 34px;
+  }
+  .compare #strip {
+    bottom: 30%;
+  }
+  #strip,
+  .cinema #strip {
+    bottom: 33%;
+    max-width: 96%;
+  }
+  .compare #scene {
+    bottom: 30%;
+  }
+  #chapters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px 0;
+  }
+  #chapters button {
+    flex: 0 0 16.66%;
+  }
+  #chapters button:nth-child(n + 7) {
+    flex-basis: 20%;
+  }
+}
+.inCircuit #actions {
+  display: none;
+}
+#heartJumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 10px 0;
+}
+#heartJumps button {
+  padding: 5px 8px;
+  border: 1px solid #996751;
+  color: #ffbd92;
+}

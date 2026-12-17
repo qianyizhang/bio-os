@@ -24,7 +24,7 @@ export function erythroblast(root, group, keep, rnd) {
     tor(p, ice, a - 0.013, 0.011, 0, 0, z + 0.046)
     tor(p, c, a - 0.083, 0.012, 0, 0, z + 0.032)
   }
-  cup(shell, 3.38, '#185378', cyan, 1.25)
+  cup(shell, 3.38, '#883443', '#ff9270', 1.25)
   cup(nuc, 2.08, '#383773', '#a6a1fe', 1.08)
   // Separate sinuous fibers in successive laminae. Limit their front extent
   // so that the inward camera path remains clear.

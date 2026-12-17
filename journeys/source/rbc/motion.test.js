@@ -24,7 +24,7 @@ assert(curve[40] > 74 && curve[40] < 76 && curve[100] > 97 && curve[100] < 99)
 assert(curve.every((v, i) => !i || v > curve[i - 1]))
 for (const [i, chapter] of chapters.entries()) {
   for (const key of chapter[7].split(' ')) assert(refs[key], key)
-  for (const term of beats[i][10].split(' ')) assert(refs[terms[term][4]], term)
+  for (const term of beats[i].vocab.split(' ')) assert(refs[terms[term][4]], term)
 }
 console.log('Verified channel clearance, site sequence, reference curve and evidence keys.')
 
@@ -64,17 +64,43 @@ assert(routeAt(39).cut > 0 && routeAt(39).approach === 0)
 assert(routeAt(56).approach > routeAt(48).approach)
 // Check the actual foreground opening along the guided sightline. The
 // geometry used here has the same smoothing as the WebGL version.
-const body = bodyMap(new T.Group()),
-  ray = new T.Raycaster()
-for (let sec = 46; sec <= 58; sec += 0.5) {
-  const pose = body.update(routeAt(sec), { anatomy: true, opacity: 20 }, false)
-  body.g.updateMatrixWorld(true)
-  const target = body.pin.getWorldPosition(V())
-  const camera = V(0, 0, pose.d).applyEuler(new T.Euler(pose.tilt, pose.pan, 0, 'YXZ'))
-  assert(target.distanceTo(pose.nestOrigin) < 1e-8)
-  assert(Math.abs(pose.nestSize - body.g.scale.x * nestUnit) < 1e-9)
-  ray.set(camera, target.clone().sub(camera).normalize())
-  ray.far = camera.distanceTo(target)
-  assert.equal(ray.intersectObject(body.struts).length, 0, 'Blocked gap at ' + sec)
+import overview from '../assets/overview.json'
+import { bodyMap as anatomy } from '../shared/anatomy.js'
+import { blood, gene } from '../shared/timeline.ts'
+import { journeyState } from './circuit.js'
+for (const film of [blood, gene]) {
+  let last = 0
+  for (let f = 0; f <= film.length * 24; f++) {
+    const s = film.sample(f / 24)
+    assert(s.track >= last)
+    if (!s.insert) assert(Math.abs(film.at(s.track) - s.elapsed) < 1e-6)
+    last = s.track
+  }
+}
+for (const c of blood.clips.filter((s) => s.insert)) {
+  let prev
+  for (let f = 0; f < c.seconds * 24; f++) {
+    const shot = journeyState(blood.sample(c.start + f / 24))
+    if (prev)
+      assert(
+        Math.hypot(...shot.map.map((v, k) => v - prev[k])) < 2.3,
+        'Locator jump inside ' + c.id,
+      )
+    prev = shot.map
+  }
+}
+for (const body of [bodyMap(new T.Group()), anatomy(new T.Group(), overview)]) {
+  const ray = new T.Raycaster()
+  for (let sec = 46; sec <= 58; sec += 0.5) {
+    const pose = body.update(routeAt(sec), { anatomy: true, opacity: 20 }, false)
+    body.g.updateMatrixWorld(true)
+    const target = body.pin.getWorldPosition(V())
+    const camera = V(0, 0, pose.d).applyEuler(new T.Euler(pose.tilt, pose.pan, 0, 'YXZ'))
+    assert(target.distanceTo(pose.nestOrigin) < 1e-8)
+    assert(Math.abs(pose.nestSize - body.g.scale.x * nestUnit) < 1e-9)
+    ray.set(camera, target.clone().sub(camera).normalize())
+    ray.far = camera.distanceTo(target)
+    assert.equal(ray.intersectObject(body.struts).length, 0, 'Blocked gap at ' + sec)
+  }
 }
 console.log('Verified continuous body route, circulation signal and scale handoffs.')

@@ -1,38 +1,29 @@
+import { globinSkin } from '../shared/density.js'
 import * as T from 'three'
 import { mesh, mat, tube, ball, tor, batch } from '../shared/shapes.js'
 import { lobe, chip, band, globinRibbon } from '../shared/forms.js'
 import atlas from './atlas.json'
-import models from '../dna/models.json'
-export const V = (...v) => new T.Vector3(...v),
-  { sin, cos, PI } = Math,
-  TAU = 2 * PI
-export const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n)),
-  mix = (x, y, u) => x + (y - x) * u
-export function ease(t, a, b) {
-  let u = clamp((t - a) / (b - a))
-  return u * u * (3 - 2 * u)
-}
-export const span = (t, a, b, c, d) => ease(t, a, b) * (1 - ease(t, c, d))
-export function group(parent, ...xyz) {
-  let g = new T.Group()
-  parent.add(g)
-  if (xyz.length) g.position.set(...xyz)
-  return g
-}
-export function seed(n) {
-  return () => (n = (n * 16807) % 2147483647) / 2147483647
-}
+import models from '../assets/2hhb.json'
+import {
+  V,
+  clamp,
+  mix,
+  ease,
+  span,
+  group,
+  seed,
+  part,
+  sin,
+  cos,
+  PI,
+  TAU,
+} from '../shared/geometry.js'
+export { V, clamp, mix, ease, span, group, seed, part, sin, cos, PI, TAU }
 export const red = '#ff775f',
   gold = '#ffca64',
   cyan = '#71e5eb',
   violet = '#bda7ff',
   mint = '#85ecc2'
-export function part(p, c, x, y, z, a, b, d, geo = lobe) {
-  const m = mesh(p, geo, c)
-  m.position.set(x, y, z)
-  m.scale.set(a, b, d)
-  return m
-}
 export function path(p, c, pts, width) {
   return tube(
     p,
@@ -101,8 +92,8 @@ export function disc(parent, tint = '#d12e39', res = 56) {
   let geo = surface(res, Math.floor(res * 1.5)),
     m = mesh(parent, geo, bloodMaterial(tint))
   let last = ''
-  m.deform = (round = 0, pinch = 0, sickle = 0) => {
-    let key = [round, pinch, sickle].join()
+  m.deform = (round = 0, pinch = 0, sickle = 0, retained = 0) => {
+    let key = [round, pinch, sickle, retained].join()
     if (key === last) return
     last = key
     geo.reshape((a, b, v) => {
@@ -111,6 +102,11 @@ export function disc(parent, tint = '#d12e39', res = 56) {
         x = r * cos(b),
         y = r * sin(b)
       const z = c * mix(0.15 + 0.62 * r * r - 0.28 * r ** 4, 0.96, round)
+      if (retained) {
+        const leading = ease(x, 0.46, 0.91) * retained
+        v.set(x + 0.42 * leading, y * (1 - 0.93 * leading), z * (1 + 0.38 * leading))
+        return
+      }
       const u = 1 - 0.47 * pinch
       v.set(
         x * (1 + 0.27 * pinch + 0.36 * sickle) + pinch * (0.27 * y * y + 0.8 * z * z - 0.19),
@@ -136,7 +132,7 @@ export function dividingPair(parent) {
         `
         float edge=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.1);
         outgoingLight+=vec3(.91,.28,.12)*edge;
-        diffuseColor.a=.34+.62*edge;
+        diffuseColor.a=opacity*(.68+1.24*edge);
         #include <opaque_fragment>`,
       )
     }
@@ -175,36 +171,47 @@ export function dividingPair(parent) {
       )
       speck.rotation.z = b + x
     }
-    sides.push({ sign, cap, core, partGroup, granules })
+    sides.push({
+      sign,
+      cap,
+      core,
+      partGroup,
+      granules,
+      tint: new T.Color(sign > 0 ? '#ff7454' : '#a85069'),
+    })
   }
+  let lastSplit = -1
   return {
     g,
     animate(t) {
       const split = ease(t, 63, 76),
         away = ease(t, 76, 91),
         copies = ease(t, 57, 65)
-      for (const { sign, cap, core, partGroup, granules } of sides) {
+      for (const { sign, cap, core, partGroup, granules, tint } of sides) {
         const radius = mix(2.32, 1.73, split)
         partGroup.position.x = sign * (radius * split + away * 0.84)
         granules.scale.setScalar(radius * 0.542)
-        cap.geometry.reshape((a, b, v) => {
-          const f = a / PI,
-            q = f * PI * (0.5 + 0.5 * split)
-          const depth = sin(q) * radius
-          const x = radius * (cos(q) + f * f * (split * -1 - cos(PI * (0.5 + 0.5 * split))))
-          v.set(x, depth * cos(b), depth * sin(b))
-        })
+        if (lastSplit !== split)
+          cap.geometry.reshape((a, b, v) => {
+            const f = a / PI,
+              q = f * PI * (0.5 + 0.5 * split)
+            const depth = sin(q) * radius
+            const x = radius * (cos(q) + f * f * (split * -1 - cos(PI * (0.5 + 0.5 * split))))
+            v.set(x, depth * cos(b), depth * sin(b))
+          })
         cap.rotation.y = sign === 1 ? 0 : PI
         core.position.x = sign * (1 - split) * copies * 1.01
-        core.visible = sign === 1 || copies > 0
+        const reveal = ease(t, 90, 98)
+        cap.material.opacity = 0.5 * (1 - reveal)
+        granules.visible = reveal < 0.67
+        core.visible = (sign === 1 || copies > 0) && reveal < 0.33
         core.scale.setScalar((sign === 1 ? 1.14 - 0.3 * copies : 0.84 * copies) + 0.13 * split)
-        cap.material.color
-          .set('#db534a')
-          .lerp(new T.Color(sign > 0 ? '#ff7454' : '#a85069'), ease(t, 70, 78))
+        cap.material.color.set('#db534a').lerp(tint, ease(t, 70, 78))
         cap.material.emissive.setHex(sign > 0 ? 0x5c2815 : 0).multiplyScalar(ease(t, 71, 78))
         partGroup.position.z = sign < 0 ? -4 * away : 0
         if (sign < 0) partGroup.position.x -= 4.8 * away
       }
+      lastSplit = split
     },
   }
 }
@@ -221,11 +228,11 @@ export function phagocyte(parent) {
         width = []
       for (let k = 0; k <= 28; k++) {
         const q = k / 28,
-          b = a + 0.22 * sin(PI * q + i * 0.8) * (1 - f)
-        const theta = mix(0.65, 1.55 + f * 1.44, q)
+          b = a + 0.23 * sin(PI * q + i * 0.8) * (1 - f)
+        const theta = mix(0.65, 1.55 + f * 1.44 + 0.19 * cos(3 * i) * (1 - f), q)
         const r = (1.65 + 0.12 * cos(5 * b)) * sin(theta) + 0.22 * (1 - f) * q
         pts.push(V(r * cos(b), r * sin(b), 0.63 - 1.56 * cos(theta) + q * f))
-        width.push(0.51 * sin(theta) + 0.055)
+        width.push((0.52 * sin(theta) + 0.055) * (1 - 0.92 * ease(q, 0.81, 1)))
       }
       arm.trace(
         pts,
@@ -240,6 +247,8 @@ export function phagocyte(parent) {
 }
 // One ribbon per chain. Only the common residues appear in both structures.
 export function hemoglobin(parent) {
+  const skins = [],
+    facing = new T.Quaternion()
   const g = group(parent),
     chains = [],
     markers = [],
@@ -255,6 +264,7 @@ export function hemoglobin(parent) {
       b = oxy.map(vec)
     const material = mat('AC'.includes(k) ? cyan : red).clone()
     ribbons.push(material)
+    skins.push(globinSkin(p, k, 'AC'.includes(k) ? cyan : red, scale))
     const draw = globinRibbon(p, material, k, a, scale, 1)
     const iron = atoms.findIndex((v) => v[3] === 'Fe')
     const h = atoms.map(vec),
@@ -306,7 +316,11 @@ export function hemoglobin(parent) {
     g,
     markers,
     guests,
-    update(value, lens, opening) {
+    update(value, lens, opening, surface = true) {
+      for (const m of skins) {
+        m.visible = surface && opening < 0.97
+        m.material.opacity = 0.32 * (1 - opening)
+      }
       for (const ribbon of ribbons) {
         ribbon.transparent = opening > 0.001
         ribbon.depthWrite = !ribbon.transparent
@@ -316,10 +330,9 @@ export function hemoglobin(parent) {
         chains.forEach((fn, i) => fn(value, i))
         last = value
       }
+      g.getWorldQuaternion(facing).invert()
       for (let ring of markers) {
-        ring.quaternion
-          .copy(g.getWorldQuaternion(new T.Quaternion()).invert())
-          .multiply(lens.quaternion)
+        ring.quaternion.copy(facing).multiply(lens.quaternion)
       }
     },
   }
@@ -417,9 +430,32 @@ export function airSac(parent) {
     rng = seed(608)
   for (let i = -4; i <= 4; i++) {
     const p = group(g, 2.94 * i, 4.68 + rng() * 0.37, -0.72 - rng() * 0.62)
-    const cup = mesh(p, new T.SphereGeometry(1.75, 36, 22, 0, TAU, 0.96, PI - 0.96), '#277e93')
+    const membrane = new T.SphereGeometry(1.75, 48, 36, 0, TAU, 0.96, PI - 0.96)
+    const v = membrane.attributes.position
+    for (let k = 0; k < v.count; k++) {
+      const x = v.getX(k),
+        y = v.getY(k),
+        z = v.getZ(k)
+      const a = 1 + 0.073 * sin(2.4 * x + 1.4 * z + i) * cos(y * 2)
+      v.setXYZ(k, x * a, y * a, z * a)
+    }
+    membrane.computeVertexNormals()
+    const cup = mesh(p, membrane, '#277e93')
     cup.rotation.x = PI / 2
-    tor(p, '#75dce2', 1.46, 0.084, 0, 0, 1.01)
+    const lip = Array.from({ length: 73 }, (_, k) => {
+      const a = (k * TAU) / 72,
+        r = 1.46 + 0.067 * sin(5 * a + i)
+      return V(r * cos(a), r * sin(a), 1 + 0.058 * sin(3 * a + i))
+    })
+    tube(p, '#75dce2', lip, 0.067, 90)
+    for (let j = 0; j < 4; j++) {
+      const v = Array.from({ length: 28 }, (_, k) => {
+        const a = (k * TAU) / 27,
+          r = 1.66 + 0.08 * sin(a * 3 + i)
+        return V(r * cos(a), r * sin(a), 0.35 + 0.14 * j + 0.12 * sin(a * 4 + j))
+      })
+      tube(p, j % 2 ? '#bf5d6a' : '#775b89', v, 0.033, 60)
+    }
     for (let j = 0; j < 9; j++) {
       const a = (j * TAU) / 9
       part(p, '#65bdbf', 1.48 * cos(a), 1.48 * sin(a), 0.94, 0.13, 0.245, 0.115, chip).rotation.z =

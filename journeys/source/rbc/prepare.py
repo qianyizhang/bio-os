@@ -19,7 +19,7 @@ def oxygenated():
     ):
         raise ValueError("Review 2DN1 assembly and atom correspondence")
     lines = deposit.decode("ascii").splitlines()
-    base = json.loads((HERE.parent / "dna/models.json").read_text())
+    base = json.loads((HERE.parent / "assets/2hhb.json").read_text())
     pairs = {}
     for name, src in zip("ABCD", "ABAB"):
 

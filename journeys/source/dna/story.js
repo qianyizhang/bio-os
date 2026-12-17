@@ -16,8 +16,8 @@ export const beats = [
     ],
     'Three places',
     'Nucleus → pore → cytoplasm',
-    'cell hbb names gene rna read heme',
-    'gene dna nucleus cytoplasm pore ribosome globin units',
+    'anatomy marrow chromatin cell hbb names gene rna read heme',
+    'marrow gene dna nucleus cytoplasm pore ribosome globin units',
   ],
   [
     23,
@@ -160,11 +160,11 @@ export const beats = [
     [
       [0, 'The last signal is <a>UAA</a>. This codon has no matching amino acid.'],
       [6, 'A <v>release factor</v> frees the chain from its last tRNA.'],
-      [12, 'The new <r>β-globin chain</r> contains 147 amino acids before processing.'],
+      [12, 'The gene encodes <r>147 amino acids</r>. The first methionine can already be gone.'],
     ],
     'UAA · stop',
-    '147 amino acids before processing',
-    'read gene beta 6QZP 1EHZ',
+    '147 amino acids encoded',
+    'methionine read gene beta 6QZP 1EHZ',
     'stop factor peptide globin letters trna mrna',
   ],
   [
@@ -177,15 +177,15 @@ export const beats = [
     [
       [
         0,
-        'The first methionine is removed. Follow the remaining <r>146 amino acids</r> as a ribbon.',
+        'The first methionine is usually removed as the chain grows. Follow the <r>146 amino acids</r> as a ribbon.',
       ],
       [7, 'Broad twists show <r>helices</r>. Folding can begin while the chain is still growing.'],
-      [14, 'A pocket forms in the chain. Watch for the iron-containing group called <r>heme</r>.'],
+      [14, 'A pocket forms in the chain. It holds an iron-containing group called <r>heme</r>.'],
       [21, 'The iron in heme can bind oxygen. The <r>β chain</r> is one part of a larger protein.'],
     ],
     '146 amino acids',
     'Mature chain · illustrative fold',
-    'beta read heme 2HHB',
+    'methionine beta read heme 2HHB',
     'globin heme helix amino peptide structure',
   ],
   [
@@ -224,6 +224,11 @@ export const beats = [
   ],
 ]
 export const extraRefs = {
+  marrow: [
+    'Red marrow in the femur',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC12501630/',
+    'Marrow distribution in the proximal femur varies with age. This scene shows a representative site.',
+  ],
   hbb: [
     'Hemoglobin subunit beta · gene 3043',
     'https://www.ncbi.nlm.nih.gov/gene/3043',
@@ -314,6 +319,13 @@ export const terms = {
     'HBB is the gene symbol. The gene encodes β-globin, the beta protein chain of adult hemoglobin.',
     'HBB gene',
     'hbb',
+  ],
+  marrow: [
+    'Red marrow',
+    'r',
+    'Blood-forming tissue fills spaces in the upper thighbone. The cell at the opening is enlarged so its nucleus can be seen.',
+    '',
+    'marrow',
   ],
   nucleus: ['Nucleus', 'c', 'The compartment that holds the cell’s chromosomes.', 'Nucleus', 'rna'],
   cytoplasm: [

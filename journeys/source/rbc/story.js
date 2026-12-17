@@ -1,6 +1,26 @@
 import { offset } from './route.js'
 import { terms as dna } from '../dna/story.js'
 export const refs = {
+  carrier: [
+    'Transferrin · two iron-binding lobes',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC4479283/',
+    'Transferrin-mediated cellular iron delivery. Exported ferrous iron is oxidized before ferric iron binds to one site in each lobe. The second occupied site is shown for context.',
+  ],
+  tf: [
+    'Human transferrin · 3V83',
+    'https://www.rcsb.org/structure/3V83',
+    'Protein Data Bank, chain A. The teaching surface is a smoothed density envelope of a crystallized human transferrin variant. The two iron coordinates come from the deposited structure. Loading and delivery are schematic.',
+  ],
+  gap: [
+    'Geometry of splenic slits',
+    'https://doi.org/10.1073/pnas.1606751113',
+    'Pivkin and colleagues, slit geometry and simulation conditions. The slit between endothelial cells can be much narrower than the red cell. The drawing shows retention in a section. It does not calculate a mechanical cutoff.',
+  ],
+  cardiac: [
+    'Cardiac Atlas · moving section',
+    'https://www.nhlbi.nih.gov/health/heart/blood-flow',
+    'med-assets, Cardiac Atlas Animated, anterior cutaway. Original authored 0.8-second loop with wall and leaflet morphs. Reduced meshes and retimed motion. The outlined red cell is an enlarged route marker projected over a cutaway. The vessels joining the organs are schematic. No continuous lumen, clinical flow or measured transit is inferred.',
+  ],
   turnover: [
     'Red Blood Cell Population Dynamics',
     'https://pmc.ncbi.nlm.nih.gov/articles/PMC4717490/',
@@ -74,7 +94,7 @@ export const refs = {
   heart: [
     'Pulmonary and systemic circuits',
     'https://www.nhlbi.nih.gov/health/heart/blood-flow',
-    'Blood passes from the right heart to the lungs and from the left heart to the rest of the body. The route omits individual vessels and valves.',
+    'Blood passes from the right heart to the lungs and from the left heart to the rest of the body. The section shows four valves. The connecting vessels show representative branches.',
   ],
   transit: [
     'Lung capillary transit',
@@ -317,7 +337,7 @@ const shots = [
       [
         32,
         'Red cell',
-        'Its shape settles into a flexible disc. We follow it toward the right side of the heart.',
+        'Its shape settles into a flexible disc. Follow this disc toward the heart.',
       ],
     ],
   ],
@@ -345,7 +365,7 @@ const shots = [
       [
         25,
         'Rim',
-        'The shape leaves extra membrane for bending. The right heart pumps this cell toward the lungs.',
+        'This shape leaves extra membrane for bending. Ahead is the lung’s network of tiny vessels.',
       ],
     ],
   ],
@@ -398,7 +418,7 @@ const shots = [
       [
         79,
         'Red cell',
-        'The cell returns to the left heart. From there it enters the arteries that supply the body.',
+        'Oxygen now rides in the cell. Pulmonary veins lead back to the left heart.',
       ],
     ],
   ],
@@ -472,14 +492,18 @@ const shots = [
     'About 120 days on average',
     '~120 days',
     'Average red cell lifespan',
-    'age spleen iron organs',
+    'age spleen gap iron organs',
     [
       [
         0,
         'Spleen',
         'Time passes. Our cell ages over many trips. There is no exact countdown to its removal.',
       ],
-      [10, 'Slit', 'In the spleen, cells must bend to cross narrow gaps between lining cells.'],
+      [
+        10,
+        'Slit',
+        'The spleen tests flexibility. The gaps between lining cells are much tighter than the capillary we crossed.',
+      ],
       [
         19,
         'Red cell',
@@ -505,14 +529,18 @@ const shots = [
     'Next generation',
     '20–25 milligrams a day',
     'Whole-body recycling in adults',
-    'iron flux organs lineage turnover',
+    'iron flux carrier tf organs lineage turnover',
     [
       [0, 'Iron', 'The red cell’s journey has ended. Its <a>iron</a> can travel again.'],
-      [9, 'Iron', 'Macrophages in the spleen and liver recover iron from heme. Some is stored.'],
+      [
+        9,
+        'Iron',
+        'Macrophages in the spleen and liver recover iron from heme. Some is stored, and some leaves through ferroportin.',
+      ],
       [
         17,
         'Transferrin',
-        'A transporter called ferroportin releases iron. A blood protein called <c>transferrin</c> carries it.',
+        'After oxidation, the iron binds to <c>transferrin</c>. Each of its two lobes can carry one iron ion.',
       ],
       [27, 'Marrow', 'The carrier delivers iron to developing cells in bone marrow.'],
       [
@@ -529,6 +557,48 @@ const shots = [
   ],
 ]
 export const terms = {
+  atrium: [
+    'Atrium',
+    'v',
+    'A receiving chamber. The right atrium receives venous blood from the body and the left atrium receives blood from the lungs.',
+    'Cardiac',
+    'heart',
+  ],
+  ventricle: [
+    'Ventricle',
+    'r',
+    'A pumping chamber. The right ventricle sends blood to the lungs and the left sends it to the body.',
+    'Cardiac',
+    'heart',
+  ],
+  valves: [
+    'Heart valves',
+    'a',
+    'Moving flaps guide flow. Tricuspid and pulmonary valves serve the right side. Mitral and aortic valves serve the left.',
+    'Cardiac',
+    'heart',
+  ],
+  vena: [
+    'Inferior vena cava',
+    'c',
+    'A large vein carrying blood from the lower body to the right atrium.',
+    'Cardiac',
+    'heart',
+  ],
+  pulmonary: [
+    'Pulmonary circulation',
+    'c',
+    'Blood travels from the right ventricle to the lungs through pulmonary arteries, then returns through pulmonary veins to the left atrium.',
+    'Cardiac',
+    'heart',
+  ],
+  aorta: [
+    'Aorta',
+    'r',
+    'The main artery leaving the left ventricle. Its branches supply the body.',
+    'Cardiac',
+    'heart',
+  ],
   vein: [
     'Vein',
     'c',
@@ -729,9 +799,9 @@ export const terms = {
   slit: [
     'Splenic slit',
     'c',
-    'A gap between cells lining a splenic sinus. Crossing requires deformation.',
+    'A narrow opening between cells lining a blood channel in the spleen. A red cell must bend sharply to pass.',
     'Slit',
-    'spleen',
+    'gap',
   ],
   iron: [
     'Iron',
@@ -750,9 +820,9 @@ export const terms = {
   transferrin: [
     'Transferrin',
     'c',
-    'A protein in blood plasma that carries iron to other cells.',
+    'A blood protein with two lobes. Each can hold one ferric iron ion in a cleft. Ferrous iron is oxidized before loading.',
     'Transferrin',
-    'flux',
+    'carrier',
   ],
   units: [
     'Length and pressure units',
@@ -768,10 +838,10 @@ const vocabulary = [
   'nucleus dna gene mrna ribosome hb heme units',
   'expel pyreno nucleus retic macro',
   'retic organelle red',
-  'disc membrane red units',
-  'alveolus capillary oxygen heme iron hb pressure coop saturation units',
+  'disc membrane red units vein vena atrium ventricle valves pulmonary',
+  'alveolus capillary oxygen heme iron hb pressure coop saturation units pulmonary atrium ventricle valves aorta',
   'capillary membrane red sickle',
-  'tissue oxygen pressure saturation heme hb',
+  'tissue oxygen pressure saturation heme hb vein vena pulmonary',
   'spleen slit macro red',
   'iron ferro transferrin marrow precursor',
 ]
@@ -793,18 +863,10 @@ export const mechanism = [
   ['Macrophage and transferrin', 'Recovered iron', 'Iron available to new cells'],
 ]
 export const chapters = shots.map(([start, ...rest], i) => [i ? start + offset : 0, ...rest])
-export const beats = chapters.map(
-  ([time, short, place, title, age, metric, scope, refs, cues], i) => [
-    time,
-    0,
-    i,
-    short,
-    place,
-    title,
-    cues.map(([a, , b]) => [a, b]),
-    metric,
-    scope,
-    refs,
-    vocabulary[i],
-  ],
-)
+export const beats = chapters.map(([start, short, place, title], i) => ({
+  start,
+  short,
+  place,
+  title,
+  vocab: vocabulary[i],
+}))

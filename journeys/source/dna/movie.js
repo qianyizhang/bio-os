@@ -1,3 +1,10 @@
+import { bodyMap, marrow, creditNotice } from '../shared/anatomy.js'
+import overview from '../assets/overview.json'
+import { approachToMarrow, site } from '../shared/geography.js'
+import { globinSkin } from '../shared/density.js'
+import { player, cinemaMode, factIcon } from '../shared/player.ts'
+import { gene as timeline } from '../shared/timeline.ts'
+let position = timeline.sample(0)
 import { connect } from '../shared/connect.js'
 import {
   sphere,
@@ -29,7 +36,9 @@ import { exploration } from '../shared/explore.js'
 import { surroundings } from './surroundings.js'
 import { measurements } from './scale.js'
 import * as T from 'three'
-import data from './models.json'
+import machines from './models.json'
+import globins from '../assets/2hhb.json'
+const data = { ...machines, ...globins }
 const $ = (id) => document.getElementById(id),
   film = $('film'),
   scene = $('scene'),
@@ -336,6 +345,7 @@ function helix(trans) {
       band(s, mat(i ? blue : cyan), 208),
       batch(s, 54, tile),
       band(s, mat(i ? '#a0c4ff' : '#b1faff'), 208),
+      batch(s, 54, residue),
     ]),
     machine = group(h),
     rna = group(h)
@@ -422,11 +432,11 @@ function helix(trans) {
       m.position.z = -7 * release - (m === machine ? 9 * (1 - engagement) : 0)
     }
     for (let j = 0; j < 2; j++) {
-      const [rail, plates, rim] = batches[j],
+      const [rail, plates, rim, joints] = batches[j],
         pts = [],
         guides = [],
         edge = []
-      plates.count = 0
+      joints.count = plates.count = 0
       for (let n = 0; n <= 208; n++) {
         let i = n / 4 - 26,
           xx = i * step,
@@ -451,6 +461,7 @@ function helix(trans) {
         guides.push(V(1, 0, 0))
         edge.push(p.clone().addScaledVector(radial, 0.086))
         if (n % 4) continue
+        joints.put(p, j ? '#96bcff' : '#89eadf', 0.124, 0.135, 0.135)
         const start = p.clone().addScaledVector(radial, -0.035)
         const end = center.clone().addScaledVector(radial, 0.012 + 0.68 * open)
         const base = [ice, '#9ae6cd', '#c3bbfd', '#8fbcf5'][
@@ -464,6 +475,7 @@ function helix(trans) {
       rail.trace(pts, 0.165, 0.089, guides)
       rim.trace(edge, 0.036, 0.016, guides)
       plates.update()
+      joints.update()
     }
     if (trans) {
       dots.count = 0
@@ -644,7 +656,7 @@ function splice() {
   }
 }
 function gateAngle(t) {
-  return -1.96 - (PI - 1.96) * smooth(t, 42, 49.5)
+  return -1.96 - (PI - 1.96) * smooth(t, 42, 48) + 1.95 * smooth(t, 48, 53.6)
 }
 function pore() {
   let gate = group(root),
@@ -753,7 +765,7 @@ function pore() {
       -23 +
       16 * smooth(cursor, 38, 43) +
       9.6 * smooth(cursor, 43, 49.8) +
-      23 * smooth(cursor, 48.9, 54.8)
+      13 * smooth(cursor, 50.1, 54.8)
     gate.position.copy(V(0, 0, -distance).applyEuler(gate.rotation))
     gate.scale.setScalar(0.002 + 0.998 * smooth(cursor, 38, 42))
     let coating = smooth(cursor, 42, 44) * (1 - smooth(cursor, 50, 52.3))
@@ -915,9 +927,9 @@ function translate(start) {
     upper.position.y = start ? mix(3, 0.53, smooth(u, 0.48, 0.92)) : 0.53
     lower.position.y = start ? mix(-1.7, -0.77, smooth(u, 0, 0.36)) : -0.77
     let scan = start ? 2.4 * (1 - smooth(u, 0, 0.42)) : 0
-    let dock = smooth(cursor, 49.5, 56)
-    rib.position.set(1.8 * (1 - dock), -2.3 * (1 - dock), -2.88 - 26 * (1 - dock))
-    rib.scale.setScalar(0.001 + 0.999 * smooth(cursor, 49.5, 52.7))
+    let dock = smooth(cursor, 49, 56)
+    rib.position.set(1.8 * (1 - dock), -2.3 * (1 - dock), -2.88 - 15 * (1 - dock))
+    rib.scale.setScalar(0.001 + 0.999 * smooth(cursor, 49.5, 52.4))
     cargo.position.y = 5 * (1 - dock)
     msg.visible = cursor >= 54.8
     msg.at = track(
@@ -975,6 +987,7 @@ function translate(start) {
     strip('read', start ? 0 : k + (v > 0.2 ? 1 : 0))
   }
 }
+let skinEnabled = true
 function globin(assemble) {
   let g = group(root),
     scale = 0.128,
@@ -995,10 +1008,12 @@ function globin(assemble) {
       .divideScalar(pts.length)
       .addScaledVector(cen, scale)
     let cofactor = heme(chain, data[name][1], scale, cen)
-    const draw = globinRibbon(chain, mat(color), name, pts, scale)
+    const skin = globinSkin(chain, name, color, scale, cen)
+    const ribbon = mat(color).clone()
+    const draw = globinRibbon(chain, ribbon, name, pts, scale)
     if (assemble) {
       draw()
-      units.push([chain, center])
+      units.push([chain, center, skin])
     } else {
       const loose = pts.map((_, i) => {
         let f = i / 145
@@ -1015,17 +1030,23 @@ function globin(assemble) {
         )
       })
       update = (u) => {
-        const fold = smooth(u, 0.21, 0.83)
+        const fold = smooth(u, 0.12, 0.49)
         const path = pts.map((v, i) => {
           let f = i / 145
-          let p = loose[i].clone().lerp(extended[i], smooth(cursor, 91, 93.7))
+          let p = loose[i].clone().lerp(extended[i], smooth(cursor, 91, 92.7))
           p.z += 0.32 * sin(f * PI * 6) * sin(PI * fold)
-          return p.lerp(v, smooth(u, 0.2 + 0.12 * f, 0.72 + 0.11 * f))
+          return p.lerp(v, smooth(u, 0.1 + 0.09 * f, 0.425 + 0.06 * f))
         })
         clearLoops(path, fold)
         draw(path, fold)
         // Reveal the cofactor seated in its own pocket instead of passing it through a helix.
-        const reveal = smooth(u, 0.79, 0.89)
+        const reveal = smooth(u, 0.415, 0.49)
+        const revealPocket = smooth(u, 0.46, 0.54) * (1 - smooth(u, 0.84, 0.99))
+        ribbon.transparent = revealPocket > 0.001
+        ribbon.opacity = 1 - 0.61 * revealPocket
+        ribbon.depthWrite = !ribbon.transparent
+        skin.visible = u > 0.49 && skinEnabled
+        skin.material.opacity = 0.21 * smooth(u, 0.49, 0.68)
         const fe = V(...data.B[1].find((a) => a[3] === 'Fe').slice(0, 3))
           .sub(cen)
           .multiplyScalar(scale)
@@ -1082,7 +1103,9 @@ function globin(assemble) {
     if (assemble) {
       let gather = smooth(u, 0.01, 0.74),
         wide = smooth(u, 0, 0.59)
-      for (let [m, c] of units) {
+      for (let [m, c, skin] of units) {
+        skin.visible = skinEnabled
+        skin.material.opacity = 0.21 + 0.23 * smooth(u, 0.66, 0.97)
         let other = m !== units[1][0]
         m.position.copy(c).multiplyScalar(other ? 3.9 * (1 - gather) : 0)
         m.scale.setScalar(other ? smooth(u, 0, 0.12) : 1)
@@ -1184,6 +1207,21 @@ function stop() {
 }
 const refs = {
   ...extraRefs,
+  chromatin: [
+    'Nucleosome core · 1AOI',
+    'https://www.rcsb.org/structure/1AOI',
+    'Structure summary. Neighboring ribbons winding around protein cores illustrate DNA packaging. The hand-drawn paths do not represent the measured position of this gene.',
+  ],
+  methionine: [
+    'Initiation of human globin synthesis',
+    'https://pubmed.ncbi.nlm.nih.gov/497224/',
+    'Abstract · human and rabbit adult globin chains. The initial methionine can be removed during elongation. Our ribbon follows the mature chain.',
+  ],
+  anatomy: [
+    'BodyParts3D and TotalSegmentator',
+    'https://zenodo.org/records/10047263',
+    'BodyParts3D skeleton with fitted organs from case s1233. The highlighted femur contains an illustrative enlarged marrow niche. The two source bodies are different.',
+  ],
   cell: [
     'Human erythroblasts',
     'https://pmc.ncbi.nlm.nih.gov/articles/PMC8864112/',
@@ -1306,8 +1344,8 @@ beats.forEach((b, i) => {
   el.onclick = () => jump(i)
   $('chapters').append(el)
 })
-scrub.max = filmLength
-$('duration').textContent = clock(filmLength)
+scrub.max = timeline.length
+$('duration').textContent = clock(timeline.length)
 function strip(type, i) {
   if (rendering !== step || index === 7 || index === 11) return
   let id = type + i
@@ -1404,7 +1442,7 @@ function isolate(t) {
   solo.visible = isolated
   sets.visible = !isolated
   $('tags').hidden = isolated
-  $('ruler').hidden = !isolated
+
   film.classList.toggle('isolated', isolated)
   film.classList.toggle('detail', !!t)
   $('tip').textContent = isolated
@@ -1472,7 +1510,7 @@ function inspect(t, concept = null) {
 }
 $('back').onclick = () => ui.back()
 // Camera coordinates are keyed to the original animation timeline.
-// Time in film seconds. Targets and lens distances are composition coordinates.
+// Time in authored movement coordinates. Targets and lens distances are composition coordinates.
 // Continuous monotone Hermite channels keep the camera moving through chapter cues.
 // t, focus x/y/z, distance, azimuth, elevation, roll
 const path = [
@@ -1491,8 +1529,8 @@ const path = [
   [43, 0.58, 0, 0, 16.4, 0.05, -0.08, 0.18],
   [46, 0.75, 0, 0, 14.5, -0.22, -0.04, 0.08],
   [48, 0, 0, 0, 11.8, -0.12, 0.02, 0],
-  [50, 0, 0, 0, 9, 0, 0, -0.07],
-  [52, 0, 0, 0, 9.8, 0, 0, -0.13],
+  [50, 0, 0, 0, 10.7, -0.12, 0, -0.07],
+  [52, 0, 0, 0, 12.1, 0, 0, -0.13],
   [55, 0, -0.3, 0.4, 14.7, 0.19, -0.1, -0.06],
   [59, 0.07, -0.54, 0.9, 16.4, 0.28, 0.13, 0.035],
   [63, -0.1, 0, 0, 18.6, 0.18, 0.1, 0.08],
@@ -1616,6 +1654,40 @@ function compose() {
   if (t >= 49.5 && t < 63) pose(5)
   if (step >= 6) pose(step)
 }
+const anatomy = bodyMap(stage, overview),
+  nest = marrow(stage)
+const inBody = () => position.insert && !selection
+function opening() {
+  const cell = bases[0].root
+  const intro = inBody()
+  anatomy.g.visible = !!intro
+  nest.visible =
+    !isolated &&
+    ui.settings.anatomy &&
+    ui.settings.opacity > 0 &&
+    (intro || (index === 0 && cursor < 6) || index === 11)
+  if (intro) {
+    const t = position.elapsed
+    const sec = 25 + 1.85 * t
+    const a = { sec, t: 0, point: site, focusKidney: 0, ...approachToMarrow(sec) }
+    const view = anatomy.update({ ...a, tour: true, network: 0 }, ui.settings, reduce)
+    cell.position.copy(view.nestOrigin)
+    cell.scale.setScalar(view.nestSize)
+    cell.visible = a.sec > 44
+    if (!reduce) {
+      const u = smooth(t, 16, 20)
+      lens.rotation.set(mix(view.tilt, 0.18, u), mix(view.pan, -0.25, u), -0.065 * u, 'YXZ')
+      const distance = mix(view.d, 20.5, u)
+      lens.position.set(0, 0, distance).applyQuaternion(lens.quaternion)
+      glass.uniforms.focus.value = distance
+    }
+  }
+  if (nest.visible) {
+    nest.scale.copy(cell.scale)
+    nest.position.copy(cell.position)
+    nest.position.z -= 16 * smooth(cursor, 2.8, 5.7) * (index === 0 ? 1 : 0)
+  }
+}
 function setCamera() {
   let ar = W / H,
     sz = Math.min(1, ar / (narrow ? 1.26 : 1.72))
@@ -1693,12 +1765,7 @@ function chapter(i) {
     b.setAttribute('aria-current', String(i === j)),
   )
   $('rate').innerHTML =
-    icon('M12 3a9 9 0 1 0 .01 0M12 7v5l4 2') +
-    '<div>' +
-    beat[7] +
-    '<span>' +
-    beat[8] +
-    '</span></div>'
+    icon(factIcon(beat[7])) + '<div>' + beat[7] + '<span>' + beat[8] + '</span></div>'
 }
 $('rate').onclick = showSources
 $('scale').onclick = () => {
@@ -1752,7 +1819,7 @@ function showSources() {
   $('notes').innerHTML =
     '<small>' +
     s[4] +
-    '</small><h2>Sources & limits</h2><p>Film seconds show teaching time. Study timings refer to the systems named below.</p><p><b>Scale.</b> The bar tracks the named subject at its center depth. The reference cell is 15,000 nm across. Insets, adjacent objects and shortened strands may use different scales. Travel, cutaways and background counts are illustrative.</p>' +
+    '</small><h2>Sources & limits</h2><p>Film seconds show teaching time. Study timings refer to the systems named below.</p><p><b>Scale.</b> In the body view a millimeter (mm) is one million nanometers (nm). The bar is at the depth of the left femur. It pauses for the enlarged marrow view and then tracks each named subject at its center depth. The reference cell is 15,000 nm across. Insets, adjacent objects and shortened strands may use different scales. Travel, cutaways and background counts are illustrative.</p>' +
     [...new Set([...s[9].split(' '), ...(term ? [term[4]] : [])])]
       .map((k) => {
         let [title, url, text] = refs[k]
@@ -1772,6 +1839,7 @@ function showSources() {
       .map((k) => '<a href="' + refs[k][1] + '" target="_blank" rel="noopener">' + k + '</a>')
       .join(' · ') +
     ' via the Protein Data Bank · <a href="https://www.rcsb.org/pages/usage-policy" target="_blank" rel="noopener">Worldwide Protein Data Bank public domain dedication</a>. Three.js release 180. License included in this file.</p></details><p>Space plays or pauses. M switches camera flight on or off. C cycles guided, captioned and clean views. G opens the glossary. D opens layers. L toggles labels. F toggles full screen. Home rewinds. Escape returns to the guided view.</p>'
+  $('notes').append(creditNotice())
   info.showModal()
   info.scrollTop = 0
 }
@@ -1787,6 +1855,11 @@ function jump(i) {
   seek(stops[i])
 }
 function seek(t) {
+  seekFilm(timeline.at(t))
+}
+function seekFilm(seconds) {
+  position = timeline.sample(seconds)
+  const t = position.track
   sec = clamp(t, 0, filmLength)
   let i = beats.findLastIndex((b) => b[0] <= sec),
     b = beats[i],
@@ -1804,7 +1877,7 @@ function play(on) {
   if (on) {
     ui.close(false)
     ui.resume()
-    if (sec >= filmLength) seek(0)
+    if (sec >= filmLength) seekFilm(0)
     inspect(null)
     settle = { yaw, pitch, zoom, at: performance.now() }
   }
@@ -1848,7 +1921,7 @@ const cueTargets = [
   ['Transfer RNA', 'Peptide', 'Transfer RNA', '40S subunit', 'Peptide'],
   ['Shared mRNA', 'Polysome', 'Polysome', 'Shared mRNA'],
   ['Stop codon', 'Release factor', 'β-globin chain'],
-  ['β-globin', 'β-globin', 'Heme', 'β-globin'],
+  ['β-globin', 'β-globin', 'Heme', 'Heme'],
   ['β chain', 'α chain', 'β chain'],
   ['Hemoglobin', 'Hemoglobin', 'Hemoglobin'],
 ]
@@ -1857,11 +1930,12 @@ function render() {
     elapsed = sec - b[0],
     left = (beats[index + 1]?.[0] || filmLength) - sec
   const cue = b[6].findLast((c) => c[0] <= elapsed) || b[6][0]
-  if (!selection && $('copy').dataset.cue !== index + '/' + cue[0]) {
+  if (!selection && !inBody() && $('copy').dataset.cue !== index + '/' + cue[0]) {
     $('copy').innerHTML = ui.marked(cue[1])
     $('copy').dataset.cue = index + '/' + cue[0]
   }
   setCamera()
+  skinEnabled = ui.settings.surface
   compose()
   const settings = ui.settings
   const output = surround({
@@ -1870,7 +1944,7 @@ function render() {
     wide,
     opacity: settings.opacity / 100,
     activity: settings.activity,
-    visible: !isolated,
+    visible: !isolated && !inBody(),
     anatomy: settings.anatomy,
     quiet: reduce,
     showCell: index === 11 || (index === 0 && cursor < 7),
@@ -1880,8 +1954,10 @@ function render() {
     output.position.copy(body.position)
     output.scale.copy(body.scale)
   }
+  opening()
   photograph()
   measure({
+    intro: inBody() ? { pin: anatomy.pin, scaled: position.elapsed < 11 } : null,
     index,
     t: cursor,
     sec,
@@ -1930,7 +2006,7 @@ function render() {
           '60S subunit': cursor < 55,
           'Transfer RNA': cursor < 55,
           'Start codon': cursor < 55,
-          Heme: cursor < 100.75,
+          Heme: cursor < 96.85,
           'α chain': cursor < 106,
           'Release factor': cursor < 84,
           Ribosomes: playing && sec < 10,
@@ -1973,9 +2049,39 @@ function render() {
       if (Number($('tags').style.opacity) < 0.05 || strength < 0.05) t.b.style.visibility = 'hidden'
       t.l.style.opacity = t.b.style.opacity = strength
     }
-  scrub.value = sec
-  $('time').textContent = clock(sec)
-  scrub.setAttribute('aria-valuetext', b[3] + ' ' + clock(sec))
+  if (inBody()) {
+    const t = position.elapsed
+    film.classList.add('approach')
+    $('eyebrow').textContent = 'Human body   /   Red marrow'
+    $('heading').textContent =
+      t < 6 ? 'Find the thighbone' : t < 13 ? 'Inside the bone' : 'A developing red cell'
+    const line =
+      t < 6
+        ? 'The highlighted <b>femur</b> is one place where blood cells develop.'
+        : t < 13
+          ? 'Look through the lattice of bone. <r>Red marrow</r> fills the spaces.'
+          : 'This young cell still has a <v>nucleus</v>. Its genes guide protein production.'
+    if ($('copy').dataset.line !== line) {
+      $('copy').innerHTML = ui.marked(line)
+      $('copy').dataset.line = line
+    }
+    delete $('copy').dataset.cue
+    $('place').textContent = t < 6 ? 'Thighbone' : t < 13 ? 'Red marrow' : 'Enlarged cell'
+    $('map').classList.remove('overview')
+    $('map').classList.toggle('bone', t >= 6 && t < 13)
+    $('map').classList.toggle('body', t < 6)
+  } else if (film.classList.contains('approach')) {
+    delete $('copy').dataset.line
+    film.classList.remove('approach')
+    $('map').classList.remove('body', 'bone')
+    if (!selection) {
+      $('eyebrow').textContent = b[4]
+      $('heading').textContent = b[5]
+    }
+  }
+  scrub.value = position.elapsed
+  $('time').textContent = clock(position.elapsed)
+  scrub.setAttribute('aria-valuetext', b[3] + ' ' + clock(position.elapsed))
   $('prev').disabled = index === 0
   $('next').disabled = index === beats.length - 1
   dirty = false
@@ -1989,156 +2095,27 @@ function tick(now) {
     zoom = mix(1, settle.zoom, rest)
     if (!rest) settle = null
   }
-  if (playing) seek(sec + Math.min(0.1, (now - last) / 1000) * parseFloat($('speed').value))
+  if (playing)
+    seekFilm(position.elapsed + Math.min(0.1, (now - last) / 1000) * parseFloat($('speed').value))
   last = now
   if (dirty) render()
   requestAnimationFrame(tick)
 }
-button('prev', 'Previous step', 'M6 5v14M18 5v14L8 12z', () => jump(index - 1))
-button('next', 'Next step', 'M18 5v14M6 5v14l10-7z', () => jump(index + 1))
-button('out', 'Zoom out', 'M5 12h14', () => changeZoom(0.8))
-button('increase', 'Zoom in', 'M5 12h14M12 5v14', () => changeZoom(1.25))
 function flightToggle() {
   ui.cancel()
   reduce = !reduce
   inspect(null)
   reset()
-  seek(sec)
+  seekFilm(position.elapsed)
   $('flight').setAttribute('aria-pressed', String(!reduce))
 }
-button(
-  'flight',
-  'Camera flight (M)',
-  'M3 6h12v12H3zM15 10l6-4v12l-6-4z',
-  flightToggle,
-  'Camera flight',
-)
-$('flight').setAttribute('aria-pressed', String(!reduce))
-button('reset', 'Reset view', 'M3 10a9 9 0 1 1 1 7M3 4v6h6', reset)
-button(
-  'sources',
-  'Sources and controls',
-  'M5 3h9l5 5v13H5zM14 3v5h5M9 12h6M9 16h5',
-  showSources,
-  'Sources',
-)
-function labels() {
-  film.classList.toggle('nolabel')
-  $('labels').setAttribute('aria-pressed', String(!film.classList.contains('nolabel')))
-  dirty = true
-}
-button(
-  'labels',
-  'Toggle labels (L)',
-  'M2 12Q12-4 22 12Q12 28 2 12M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
-  labels,
-  'Labels',
-)
-$('labels').setAttribute('aria-pressed', 'true')
 function cinema(n) {
   ui.close()
   ui.resume()
   mode = n
   inspect(null)
-  film.classList.toggle('cinema', !!n)
-  film.classList.toggle('clean', n === 2)
+  cinemaMode(n)
   resize()
-  if (n === 1) {
-    $('hint').textContent = 'Space to play · C for clean video · Esc or double-click to return'
-    $('hint').hidden = false
-    clearTimeout(window.hintTimer)
-    window.hintTimer = setTimeout(() => ($('hint').hidden = true), 2600)
-  } else $('hint').hidden = true
-}
-button(
-  'cinema',
-  'Cinema (C) · press C again for clean video, Esc to exit',
-  'M3 5h18v14H3zM4 9h16M4 15h16M8 5v4m8-4v4M8 15v4m8-4v4',
-  () => cinema(1),
-  'Cinema',
-)
-button('full', 'Full screen (F)', 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6', async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen()
-    else await document.documentElement.requestFullscreen()
-  } catch {
-    const note = $('hint')
-    note.hidden = false
-    note.textContent =
-      'Full screen unavailable here. Use the browser’s View menu or press C for Cinema.'
-    clearTimeout(window.hintTimer)
-    window.hintTimer = setTimeout(() => (note.hidden = true), 3700)
-  }
-})
-scrub.oninput = () => {
-  ui.close()
-  ui.cancel()
-  play(false)
-  inspect(null)
-  seek(+scrub.value)
-}
-let drag
-canvas.onpointerdown = (e) => {
-  if (!mode) play(false)
-  canvas.setPointerCapture(e.pointerId)
-  drag = [e.clientX, e.clientY, yaw, pitch]
-}
-canvas.onpointermove = (e) => {
-  if (!drag) return
-  yaw = drag[2] + (e.clientX - drag[0]) * 0.009
-  pitch = clamp(drag[3] + (e.clientY - drag[1]) * 0.009, -1.5, 1.5)
-  dirty = true
-}
-canvas.onlostpointercapture = () => (drag = null)
-canvas.ondblclick = () => (mode ? cinema(0) : reset())
-canvas.onwheel = (e) => {
-  e.preventDefault()
-  changeZoom(Math.exp(-0.001 * e.deltaY))
-}
-document.addEventListener('keydown', (e) => {
-  if (info.open || e.ctrlKey || e.metaKey || e.altKey) return
-  let k = e.key.toLowerCase()
-  if (k === 'escape') {
-    if (selection) ui.back()
-    else cinema(0)
-    return
-  }
-  if (k === 'm') {
-    flightToggle()
-    return
-  }
-  if (k === 'c') {
-    cinema((mode + 1) % 3)
-    return
-  }
-  if (k === 'l' || k === 'f') {
-    $(k === 'l' ? 'labels' : 'full').click()
-    return
-  }
-  if (e.target.matches('select,input') && !mode && k !== ' ') return
-  if (k === ' ' && (!e.target.matches('button') || mode || e.target.matches('#play'))) {
-    e.preventDefault()
-    play(!playing)
-  }
-  if (k === 'home') {
-    e.preventDefault()
-    ui.close()
-    ui.cancel()
-    inspect(null)
-    reset()
-    seek(0)
-  }
-  if (k === '+' || k === '-') changeZoom(k === '+' ? 1.2 : 1 / 1.2)
-  if (k.startsWith('arrow') && e.target === canvas) {
-    e.preventDefault()
-    yaw += k === 'arrowleft' ? -0.14 : k === 'arrowright' ? 0.14 : 0
-    pitch += k === 'arrowup' ? -0.14 : k === 'arrowdown' ? 0.14 : 0
-    dirty = true
-  }
-})
-window.onresize = resize
-document.onvisibilitychange = () => {
-  if (document.hidden) play(false)
 }
 const surround = surroundings({
   T,
@@ -2200,17 +2177,89 @@ const finalTags = [
 ]
 tags = [...manyTags, ...tags]
 const ui = exploration({
-  beats,
+  route: {
+    restart() {
+      inspect(null)
+      reset()
+      seekFilm(0)
+    },
+    get current() {
+      return position.insert
+        ? {
+            place: 'Upper femur',
+            short: 'Red marrow',
+            vocab: 'marrow nucleus gene',
+            mechanism: [
+              'Developing red cell',
+              'A blood-forming site in bone',
+              'A closer look inside the nucleus',
+            ],
+          }
+        : null
+    },
+    get closeUp() {
+      return position.insert
+        ? 'nucleus'
+        : [
+            'nucleus',
+            'template',
+            'polymerase',
+            'intron',
+            'pore',
+            'small',
+            'trna',
+            'polysome',
+            'factor',
+            'heme',
+            'alpha',
+            'hemoglobin',
+          ][index]
+    },
+    get surface() {
+      return [9, 10, 11].includes(index)
+    },
+    heading:
+      '<small>Developing red cell</small><h2>Follow the route</h2><p>Choose a compartment. The marker shows an example location.</p>',
+    places: [
+      'Whole cell',
+      'Nucleus',
+      'Nucleus',
+      'Nucleus',
+      'Pore',
+      'Cytoplasm',
+      'Cytoplasm',
+      'Cytoplasm',
+      'Cytoplasm',
+      'Cytoplasm',
+      'Cytoplasm',
+      'Whole cell',
+    ],
+    details(panel, i) {
+      const key = { 2: 'pol', 3: 'pol', 4: 'export', 6: 'humanSpeed', 7: 'poly' }[i]
+      if (!key) return
+      const d = document.createElement('details')
+      d.innerHTML = '<summary>What was measured?</summary><p>' + refs[key][2] + '</p>'
+      panel.append(d)
+    },
+  },
+  beats: beats.map(([start, , , short, place, title, , , , , vocab]) => ({
+    start,
+    short,
+    place,
+    title,
+    vocab,
+  })),
   terms,
   mechanism,
   $,
   film,
   icon,
   button,
-  get: () => ({ index, sec, actors, mode }),
+  get: () => ({ index, sec: position.elapsed, actors, mode }),
   openTerm: (dest, t, key) => {
     const proposed = actors(dest).find((a) => t[3].split('|').includes(a.name))
     const needFrame =
+      position.insert ||
       dest !== index ||
       !proposed ||
       proposed.b.style.visibility === 'hidden' ||
@@ -2230,7 +2279,7 @@ const ui = exploration({
       )
     inspect(proposed, t)
   },
-  restore: seek,
+  restore: seekFilm,
   inspect,
   pause: () => play(false),
   jump,
@@ -2251,14 +2300,43 @@ const measure = measurements({
   T,
   film,
 })
+player({
+  button,
+  resize,
+  reset,
+  play,
+  cinema,
+  flight: flightToggle,
+  sources: showSources,
+  zoom: changeZoom,
+  state: () => ({ yaw, pitch, playing, mode }),
+  step: (d) => jump(index + d),
+  exit: () => {
+    if (selection) ui.back()
+    else cinema(0)
+  },
+  scrub: (t) => {
+    ui.close()
+    ui.cancel()
+    play(false)
+    inspect(null)
+    seekFilm(t)
+  },
+  orbit: (y, p) => {
+    yaw = y
+    pitch = p
+    dirty = true
+  },
+})
+$('flight').setAttribute('aria-pressed', String(!reduce))
 resize()
 const linked = connect({
   id: 'dna',
-  duration: filmLength,
+  duration: timeline.length,
   ui,
-  seek,
+  seek: seekFilm,
   play,
-  state: () => ({ sec, zoom, yaw, pitch, reduce }),
+  state: () => ({ sec: position.elapsed, zoom, yaw, pitch, reduce }),
   restore: (s) => {
     zoom = s.zoom
     yaw = s.yaw

@@ -28,18 +28,29 @@ export function measurements({ $, camera, settings, cast, stage, V, T, film }) {
     [89, 65],
     [89, 65],
   ]
-  $('mapNodes').innerHTML = [
-    [44, 42],
-    [60, 52],
-    [74, 47],
-    [92, 41],
-    [89, 65],
-  ]
-    .map(([x, y]) => '<circle class="node" cx="' + x + '" cy="' + y + '" r="3.4"/>')
-    .join('')
   const fmt = (x) => x.toLocaleString('en-US', { maximumFractionDigits: 2 })
-  function update({ index, t, sec, W, H, mode, isolated, unitScale, selection, narrow, quiet }) {
+  function update({
+    intro,
+    index,
+    t,
+    sec,
+    W,
+    H,
+    mode,
+    isolated,
+    unitScale,
+    selection,
+    narrow,
+    quiet,
+  }) {
     let here = path[index].slice()
+    if (index > 0 && index !== 4) {
+      const f = Math.min(
+        1,
+        Math.max(0, (sec - [0, 23, 45, 76, 104, 130, 156, 195, 220, 238, 266, 286][index]) / 3),
+      )
+      here = here.map((x, k) => path[index - 1][k] + (x - path[index - 1][k]) * f)
+    }
     if (index === 4) {
       let u = Math.min(1, Math.max(0, (t - 44) / 7))
       here = [60 + 32 * u, 52 - 11 * u]
@@ -84,7 +95,14 @@ export function measurements({ $, camera, settings, cast, stage, V, T, film }) {
       mid = o.geometry.boundingBox.getCenter(V())
       span = o.geometry.boundingBox.getSize(V()).x
     }
-    if (isolated) {
+    if (intro) {
+      if (intro.scaled) {
+        ref = intro.pin
+        unit = 1
+        subject = 'Model ruler'
+        caption = 'Left femur'
+      }
+    } else if (isolated) {
       ref = stage
       unit = unitScale * 10
       subject = 'Scale bar'
@@ -148,7 +166,7 @@ export function measurements({ $, camera, settings, cast, stage, V, T, film }) {
         .pop()
       if (n && px > 0) {
         bar = n * px
-        calibration = fmt(n) + ' nm ruler'
+        calibration = fmt(n) + (intro ? ' mm ruler' : ' nm ruler')
         if (span && !narrow && settings.scale && !selection && index !== 6) {
           let a = point(ref, mid.clone().add(V(-span / 2, 0, 0))),
             b = point(ref, mid.clone().add(V(span / 2, 0, 0)))
@@ -167,7 +185,15 @@ export function measurements({ $, camera, settings, cast, stage, V, T, film }) {
         }
       }
     }
-    if (!bar) {
+    if (!bar && intro) {
+      subject = 'Marrow'
+      calibration = 'Enlargement'
+      caption = 'Scale changes'
+    } else if (!bar && index === 4 && t > 49.5) {
+      subject = 'Message'
+      calibration = 'Cytoplasm'
+      caption = 'Changing scale'
+    } else if (!bar) {
       subject = [
         'Cell diameter',
         'DNA · 10 steps',
@@ -197,7 +223,11 @@ export function measurements({ $, camera, settings, cast, stage, V, T, film }) {
         : 'Schematic'
     $('subject').textContent = subject
     $('scaleCaption').textContent =
-      bar && !size ? 'At the center of the model' : calibration + ' · ' + caption
+      bar && intro
+        ? 'Reference at femur depth'
+        : bar && !size
+          ? 'At the center of the model'
+          : calibration + ' · ' + caption
   }
   return update
 }

@@ -8,9 +8,14 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "node dna/test.cjs && node rbc/test.cjs"
+    "test": "npm run check && node dna/test.cjs && node rbc/test.cjs",
+    "check": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "meshoptimizer": "1.1.1"
+    "meshoptimizer": "1.1.1",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

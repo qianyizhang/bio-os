@@ -1,12 +1,12 @@
 # DNA to protein · editable source
 
-Open [the self-contained film](../../DNA-to-protein.html) in a current WebGL 2 browser. No server, installation or internet connection is needed for playback. Source links open external sites. See the [design draft](../../design.md) for the teaching approach.
+Open [the self-contained film](../../DNA-to-protein.html) in a current WebGL 2 browser. No server, installation or internet connection is needed for playback. Source links open external sites. See the [shared standard](../../design.md) for the teaching approach.
 
-Space toggles play. G opens the glossary. D opens layers. M toggles camera motion. C cycles captions and clean video. Escape returns to the player. The film is silent. It introduces the hemoglobin subunit beta (HBB) gene and follows its message through the cell. Reduced motion starts paused.
+Space toggles play. G opens the glossary. D opens layers. M toggles camera motion. C cycles captions and clean video. Escape returns to the player. The silent film lasts 7 minutes 21 seconds. The first 20 seconds lead from the body into marrow. **Home** rewinds to that approach. **Cell** enters the developing cell directly. It introduces the hemoglobin subunit beta (HBB) gene and follows its message through the cell. Reduced motion starts paused.
 
 ## Rebuild
 
-Run these commands from [journeys/source](../) using Node and npm. The lockfile pins the bundler, Three.js and Playwright. Both standalone movies are written to [journeys](../../). Keep the two HTML files together to use the companion and return controls.
+Run these commands from [journeys/source](../) using Node.js 22.18 or a newer long-term support release and npm. The lockfile pins the bundler, Three.js and Playwright. Both standalone movies are written to [journeys](../../). Keep the two HTML files together to use the companion and return controls.
 
 ```sh
 npm ci
@@ -28,13 +28,13 @@ The test suite launches installed Google Chrome headlessly with an isolated, off
 | [page.html](../shared/page.html) and [ui.css](../shared/ui.css) | Player markup, styles and reflow |
 | [build.mjs](../build.mjs) | Bundle code, local models, CSS and Three.js license into the offline HTML |
 
-The first two numbers in a chapter are the film time in seconds and the authored movement coordinate. The mapping lets a camera move span several short cues. Neither is an experimental clock.
+The first two numbers in a chapter are authored cue and movement coordinates. The [timeline](../shared/timeline.ts) maps them to playback time. The mapping lets a camera move span several short cues. Neither is an experimental clock.
 
 ## Molecular inputs
 
 The deoxyribonucleic acid (DNA) double helix and ribonucleic acid (RNA) messages use schematic strands and bases. Their sequence strips carry the code. The folded globins use the alpha-carbon traces and the helix ranges in Protein Data Bank (PDB) entry 2HHB. The two-residue annotation on the alpha chain is drawn as a turn. The ribbon widens over helical regions. Heme appears in its deposited pocket. The intervening motion illustrates folding and does not reconstruct kinetics.
 
-The ordinary build consumes [models.json](models.json). To regenerate it, verify [structures.sha256](structures.sha256), then run [models.py](models.py) from this directory. The verified extraction environment used Python 3.12, gemmi 0.7.5, NumPy 2.5.5, SciPy 1.18.1 and scikit-image 0.26.0.
+The ordinary build uses [machines](models.json), [shared globins](../assets/2hhb.json), their [surface envelopes](../assets/globin-shells.json) and the [reduced anatomy](../assets/overview.json). See the [shared build guide](../README.md) for preparation order. To regenerate the machine and globin coordinates, verify [structures.sha256](structures.sha256), then run [models.py](models.py) from this directory. The verified extraction environment used Python 3.12, gemmi 0.7.5, NumPy 2.5.5, SciPy 1.18.1 and scikit-image 0.26.0.
 
 | Local deposit | Derived asset |
 | --- | --- |

@@ -1,3 +1,5 @@
+const layout = require('../shared/layout.cjs')
+const { gene } = require('../shared/timeline.ts')
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { pathToFileURL } = require('node:url')
@@ -26,7 +28,8 @@ async function test() {
       text = (s) => el(s).innerText()
     const afterFrame = () =>
       p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
-    async function seek(t) {
+    const seek = (t) => seekFilm(gene.at(t))
+    async function seekFilm(t) {
       await el('#scrub').evaluate((e, v) => {
         e.value = v
         e.dispatchEvent(new Event('input'))
@@ -51,6 +54,28 @@ async function test() {
       await click('#close')
       assert.deepEqual(errors, [])
     }
+    for (const t of [252, 259, 260]) {
+      await seek(t)
+      assert(await el('.tag:visible').filter({ hasText: 'Heme' }).count())
+    }
+    await click('#layers')
+    await p.getByLabel('Globin surface').uncheck()
+    await click('.closeUp summary')
+    await click('.closeUp button')
+    await afterFrame()
+    assert.equal(await text('#heading'), 'Heme')
+    await click('#back')
+    await afterFrame()
+    assert.equal(await el('#scrub').inputValue(), String(+gene.at(260).toFixed(2)))
+    await seekFilm(4)
+    assert.equal(await text('#place'), 'Thighbone')
+    await seekFilm(4.1)
+    assert((await text('#copy')).includes('femur'))
+    assert(await el('#ticks').isVisible())
+    assert((await text('#dimension')).includes('mm'))
+    await seekFilm(15)
+    assert(!(await el('#ticks').isVisible()))
+    assert.equal(await text('#place'), 'Enlarged cell')
     // First introductions must be understandable with the glossary closed.
     for (const [time, expansion] of [
       [1, 'Deoxyribonucleic acid (DNA)'],
@@ -78,7 +103,7 @@ async function test() {
     assert((await text('#copy')).includes('β-globin'))
     await click('#back')
     await afterFrame()
-    assert.equal(await el('#scrub').inputValue(), '171.23')
+    assert.equal(await el('#scrub').inputValue(), String(+gene.at(171.23).toFixed(2)))
     await seek(171.23)
     const at = await el('#scrub').inputValue()
     await click('#glossary')
@@ -138,6 +163,10 @@ async function test() {
       await click('#glossary')
       await click('#dismiss')
     }
+    for (const t of [1, 37, 55, 98, 119, 155, 171, 209, 230, 256, 281]) {
+      await seek(t)
+      await layout(p, t)
+    }
     await p.emulateMedia({ reducedMotion: 'reduce' })
     await p.reload()
     await el('#flight').waitFor()
@@ -147,7 +176,7 @@ async function test() {
     await seek(299.85)
     await click('#play')
     await p.waitForTimeout(900)
-    assert.equal(await el('#scrub').inputValue(), '300')
+    assert.equal(await el('#scrub').inputValue(), String(gene.length))
     await click('#play')
     await p.waitForTimeout(300)
     assert(+(await el('#scrub').inputValue()) < 3)

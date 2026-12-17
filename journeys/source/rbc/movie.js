@@ -1,6 +1,10 @@
+import { player, cinemaMode, factIcon } from '../shared/player.ts'
+import { blood as timeline } from '../shared/timeline.ts'
+let position = timeline.sample(0)
 import { offset, routeAt } from './route.js'
 import { locate, overview } from './locator.js'
 import { creditNotice } from './torso.js'
+import { journeyState } from './circuit.js'
 import { stage } from './stage.js'
 import { chapters, terms, beats, duration, mechanism, refs } from './story.js'
 import { clamp, ease, occupancy, cyan, gold, mint, violet, red } from './geometry.js'
@@ -54,6 +58,8 @@ const access = [12, 68, 108, 155, 192, 236, 298, 366, 410, 463, 516].map((t, i) 
 const poses = {
   Kidneys: 12,
   Signal: 19,
+  Macrophage: 69,
+  'Red cell': 231,
   Femur: 36,
   Marrow: 44,
   Precursor: 57,
@@ -77,8 +83,8 @@ const poses = {
 }
 const stamps = chapters.map((x) => x[0])
 const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
-$('duration').textContent = fmt(duration)
-$('scrub').max = duration
+$('duration').textContent = fmt(timeline.length)
+$('scrub').max = timeline.length
 const colors = {
   Kidneys: red,
   Signal: gold,
@@ -123,6 +129,50 @@ for (let [i, items] of view.actors.entries())
     a.leader = g
   }
 const route = {
+  get current() {
+    if (!position.insert) return null
+    const { cue, id } = journeyState(position)
+    return {
+      place: cue[3],
+      short: cue[1],
+      vocab: {
+        right: 'vena atrium valves ventricle pulmonary',
+        left: 'pulmonary atrium valves ventricle aorta',
+        return: 'capillary vein vena pulmonary spleen',
+      }[id],
+      mechanism: [
+        id === 'return' ? 'Returning red cell' : 'Moving walls and valves',
+        id === 'left' ? 'Blood from the lungs' : 'Venous blood',
+        id === 'left'
+          ? 'Flow into the aorta'
+          : id === 'right'
+            ? 'Flow toward the lungs'
+            : 'Another circuit',
+      ],
+    }
+  },
+  get closeUp() {
+    return position.insert
+      ? position.id === 'return'
+        ? 'vena'
+        : 'valves'
+      : [
+          sec < 31 ? 'kidney' : 'struts',
+          'island',
+          'ribosome',
+          'pyreno',
+          'retic',
+          'disc',
+          'heme',
+          'capillary',
+          'tissue',
+          'slit',
+          'transferrin',
+        ][index]
+  },
+  get surface() {
+    return !position.insert && [2, 6, 8].includes(index)
+  },
   places: [
     'Kidneys',
     'Marrow',
@@ -137,7 +187,15 @@ const route = {
     'Marrow',
   ],
   get heading() {
-    return overview(routeAt(sec))
+    const frame = routeAt(sec, position)
+    if (position.insert) {
+      const trip = journeyState(position)
+      Object.assign(frame, { region: trip.cue[3], bodyPoint: trip.map, moving: false })
+    }
+    return (
+      overview(frame) +
+      '<div id=heartJumps><button data-leg=right>Right heart</button><button data-leg=left>Left heart</button><button data-leg=return>Return</button></div>'
+    )
   },
   overlay: 'Process captions',
   locator: 'Body locator',
@@ -156,6 +214,7 @@ function inScene(o) {
 }
 function actorsNow() {
   const at = index === 0 ? sec : sec - offset
+  if (position.insert) return []
   if (index === 6 || index === 8) {
     const detail = index === 6 ? at >= 284 && at < 333 : at >= 402 && at < 425
     return actors(index).filter((a, i) =>
@@ -193,10 +252,17 @@ function clear() {
   dirty = true
 }
 function seek(t) {
+  seekFilm(timeline.at(t))
+}
+function seekFilm(seconds) {
+  position = timeline.sample(seconds)
+  const t = position.track
   sec = clamp(t, 0, duration)
   const i = stamps.findLastIndex((start) => start <= sec)
   if (i !== index) {
     clear()
+    const old = $('chapters').children[index]
+    if (old?.dataset.original) old.innerHTML = old.dataset.original
     index = i
     $('leaders').replaceChildren()
     document.querySelectorAll('#tags .tag').forEach((el) => el.remove())
@@ -208,8 +274,7 @@ function seek(t) {
       b.setAttribute('aria-current', String(k === i)),
     )
     const c = chapters[i]
-    $('rate').innerHTML =
-      icon('M12 3a9 9 0 1 0 .01 0M12 7v5l4 2') + '<div>' + c[5] + '<span>' + c[6] + '</span></div>'
+    $('rate').innerHTML = icon(factIcon(c[5])) + '<div>' + c[5] + '<span>' + c[6] + '</span></div>'
     $('prev').disabled = i === 0
     $('next').disabled = i === 10
     $('compare').hidden = i !== 7
@@ -251,9 +316,9 @@ function play(on) {
   if (on) {
     ui.close(false)
     ui.resume()
-    if (returnTime !== null) seek(returnTime)
+    if (returnTime !== null) seekFilm(returnTime)
     clear()
-    if (sec >= duration) seek(0)
+    if (sec >= duration) seekFilm(0)
     settle = { yaw, pitch, zoom, at: performance.now() }
     resize()
   }
@@ -272,8 +337,7 @@ function cinema(n) {
   leave()
   clear()
   mode = n
-  film.classList.toggle('cinema', !!n)
-  film.classList.toggle('clean', n === 2)
+  cinemaMode(n)
   resize()
 }
 function back() {
@@ -289,6 +353,7 @@ function sources() {
   ui.close()
   const keys = chapters[index][7].split(' ')
   if (choice) keys.unshift(choice[4])
+  if (position.insert) keys.unshift('heart', 'cardiac')
   if (index === 7) keys.unshift('sickle')
   const link = (k) => {
     const [name, url, note] = refs[k]
@@ -308,7 +373,7 @@ function sources() {
     '</small><h2>Sources & limits</h2><p>Film seconds describe playback. The clock names a life stage or a measured example. Motion, cell counts and travel between scales are illustrative.</p>' +
     Array.from(new Set(keys)).map(link).join('') +
     '<details><summary>Geometry & credits</summary><p>The red cell profile adapts the med-assets blood-cell study. The opening uses a BodyParts3D body and skeleton with a separately fitted organ group. The gold trace follows a signal through circulation schematically. It does not trace an individual vessel. The cutaway, marrow cells, air sacs, vessels and splenic gaps are teaching illustrations.</p>' +
-    ['anatomy', 'organs'].map(link).join('') +
+    ['anatomy', 'organs', 'cardiac'].map(link).join('') +
     '<p>Both anatomy sources use <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>. Surfaces have been cropped, simplified, fitted and recolored. No endorsement implied.</p>' +
     link('oxy') +
     link('deoxy') +
@@ -317,6 +382,15 @@ function sources() {
   info.showModal()
   info.scrollTop = 0
 }
+$('panel').addEventListener('click', (e) => {
+  const leg = e.target.dataset.leg
+  if (!['left', 'right', 'return'].includes(leg)) return
+  ui.close()
+  ui.cancel()
+  clear()
+  reset()
+  seekFilm(timeline.start(leg) + (leg === 'return' ? 10 : 18))
+})
 const ui = exploration({
   $,
   film,
@@ -327,8 +401,24 @@ const ui = exploration({
   terms,
   refs,
   route,
-  get: () => ({ index, sec, actors, mode }),
+  get: () => ({
+    index,
+    sec: position.elapsed,
+    actors: (i) => ([5, 6, 8].includes(i) ? [...actors(i), { name: 'Cardiac' }] : actors(i)),
+    mode,
+  }),
   openTerm: (dest, term, key) => {
+    if (term[3] === 'Cardiac') {
+      clear()
+      const left = key === 'aorta' || (index === 6 && key !== 'vena')
+      seekFilm(
+        timeline.start(left ? 'left' : 'right') +
+          ({ vena: 8, atrium: 12, ventricle: 25, valves: 18, pulmonary: 41, aorta: 32 }[key] || 15),
+      )
+      choice = term
+      $('back').hidden = false
+      return
+    }
     leave()
     const match = (o) => term[3].split('|').includes(o.name)
     let a =
@@ -350,7 +440,7 @@ const ui = exploration({
     }
     inspect(a, term)
   },
-  restore: seek,
+  restore: seekFilm,
   inspect,
   pause: () => play(false),
   jump,
@@ -366,7 +456,7 @@ function leave() {
     const t = returnTime
     clear()
     reset()
-    seek(t)
+    seekFilm(t)
     resize()
   }
 }
@@ -375,7 +465,7 @@ $('compare').onclick = () => {
   ui.close()
   ui.cancel()
   clear()
-  returnTime = sec
+  returnTime = position.elapsed
   reset()
   film.classList.add('compare')
   $('variant').hidden = false
@@ -411,7 +501,7 @@ function plot() {
   for (let i = 0; i <= 120; i += 20)
     html += '<text text-anchor="middle" x="' + (42 + i * 3.25) + '" y="214">' + i + '</text>'
   html +=
-    '<text x="42" y="15">Occupied sites</text><text x="434" y="234" text-anchor="end">Oxygen pressure (mmHg)</text>'
+    '<text x="42" y="5">Occupied sites</text><text x="434" y="234" text-anchor="end">Oxygen pressure (mmHg)</text>'
   html +=
     '<polyline fill="none" stroke="#82ebce" stroke-width="3" points="' +
     curve.map((v, i) => 42 + i * 3.25 + ',' + (194 - v * 1.69)).join(' ') +
@@ -542,9 +632,26 @@ function dimensions(model, frame) {
   $('ticks').style.width = (bar ? bar * measure : 0) + 'px'
   $('scaleCaption').textContent = bar
     ? index === 0
-      ? bar.toLocaleString('en-US') + ' nm · femur depth'
+      ? 'Reference at femur depth'
       : bar.toLocaleString('en-US') + ' nm ruler · ' + caption
     : caption
+  // A projected bracket is useful only in the stable face-on disc view.
+  const drawDisc =
+    index === 5 && !frame.trip && !selected && frame.t < 227 && measure && ui.settings.scale
+  const bracket = $('bracket')
+  bracket.setAttribute('d', '')
+  $('spanLabel').textContent = ''
+  if (drawDisc) {
+    const [cx, cy] = model.at(model.born, new model.born.position.constructor())
+    const radius = measure * 4000
+    const y = cy + radius + 15
+    if (y < h * 0.76 && cx - radius > w * 0.31 && cx + radius < w * 0.95) {
+      bracket.setAttribute('d', 'M' + (cx - radius) + ' ' + (y - 7) + 'v7h' + 2 * radius + 'v-7')
+      $('spanLabel').setAttribute('x', cx)
+      $('spanLabel').setAttribute('y', y + 17)
+      $('spanLabel').textContent = '≈ 8 µm'
+    }
+  }
   locate(frame)
   if (index === 0 && !selected) $('eyebrow').textContent = frame.region
   $('life').querySelector('b').textContent = chapters[index][4]
@@ -606,7 +713,21 @@ function render() {
   const c = chapters[index],
     time = sec - c[0],
     cue = c[8].findLast((m) => m[0] <= time)
-  const frame = routeAt(sec)
+  const frame = routeAt(sec, position)
+  frame.arriving = position.id === 'age' || (!position.insert && frame.t >= 442 && frame.t < 447)
+  if (position.insert) {
+    const trip = journeyState(position)
+    Object.assign(frame, {
+      trip,
+      region: trip.cue[3],
+      crumb: 'Circulation',
+      bodyPoint: trip.map,
+      localPoint: trip.map,
+      local: 'body',
+      zoom: 0,
+      moving: false,
+    })
+  }
   const model = view.render(frame, {
     reduce,
     mode,
@@ -625,7 +746,72 @@ function render() {
   }
   dimensions(model, frame)
   overlay(model, frame)
-  const active = actorsNow()
+  const active = frame.trip || frame.arriving ? [] : actorsNow()
+  $('film').classList.toggle('inCircuit', !!frame.trip)
+  if (frame.trip) {
+    const { cue, id, heart } = frame.trip
+    $('heading').textContent = choice?.[0] || cue[1]
+    $('copy').textContent = choice?.[2] || cue[2]
+    $('eyebrow').textContent = cue[3]
+    $('strip').hidden = false
+    $('strip').dataset.last = 'circuit'
+    $('strip').textContent =
+      id === 'right'
+        ? 'Veins → right heart → lungs'
+        : id === 'left'
+          ? 'Lungs → left heart → body'
+          : 'Tissue → veins → right heart'
+    $('life').querySelector('b').textContent = 'One cell · enlarged for visibility'
+    $('dimension').textContent = heart > 0.5 ? 'Heart' : 'Body'
+    $('subject').textContent = heart > 0.5 ? 'Animated section' : 'Circulation'
+    $('ticks').hidden = true
+    $('scaleCaption').textContent = 'Schematic route · scale changes'
+  }
+  if (!frame.trip && !selected && !frame.arriving) {
+    const key = {
+      0: 'Erythropoietin (EPO)',
+      2: 'Hemoglobin subunit beta (HBB)',
+      6: 'Molecular oxygen (O₂)',
+      8: 'Molecular oxygen (O₂)',
+    }[index]
+    $('termKey').textContent = key || ''
+  } else $('termKey').textContent = ''
+  const after = position.id === 'approach' || position.id === 'branch' || position.id === 'age'
+  if (after && !selected) {
+    $('heading').textContent = {
+      approach: 'Approach an air sac',
+      branch: 'Into a smaller branch',
+      age: 'Many trips later',
+    }[position.id]
+    $('copy').textContent = {
+      approach: 'The vessel wall lies beside the air you breathed in.',
+      branch: 'The cell enters a branch narrower than its resting diameter.',
+      age: 'Follow the same cell into the spleen after many rounds of circulation.',
+    }[position.id]
+    $('strip').hidden = true
+    if (frame.arriving) {
+      $('dimension').textContent = 'Spleen'
+      $('subject').textContent = 'Organ view'
+      $('ticks').hidden = true
+      $('scaleCaption').textContent = 'Schematic transition'
+    }
+  }
+  const activeChapter = $('chapters').children[index]
+  if (activeChapter) {
+    if (!activeChapter.dataset.original) activeChapter.dataset.original = activeChapter.innerHTML
+    const text = frame.trip
+      ? { right: 'Right heart', left: 'Left heart', return: 'Veins' }[frame.trip.id]
+      : null
+    if (text && activeChapter.textContent !== text) activeChapter.textContent = text
+    if (!text && activeChapter.innerHTML !== activeChapter.dataset.original)
+      activeChapter.innerHTML = activeChapter.dataset.original
+  }
+  const rate = frame.trip ? ['Slow motion', 'Illustrative transit'] : c.slice(5, 7)
+  if ($('rate').dataset.value !== rate[0]) {
+    $('rate').dataset.value = rate[0]
+    $('rate').innerHTML =
+      icon(factIcon(rate[0])) + '<div>' + rate[0] + '<span>' + rate[1] + '</span></div>'
+  }
   let placed = []
   for (let a of actors(index)) {
     const b = a.button,
@@ -644,7 +830,7 @@ function render() {
       l.style.display = 'none'
       continue
     }
-    if (!inScene(a.o)) {
+    if (!inScene(a.o) || (a.name === 'Oxygen' && a.o.scale.x < 0.45)) {
       b.hidden = true
       l.style.display = 'none'
       continue
@@ -675,9 +861,9 @@ function render() {
       : 1
   for (let id of ['tags', 'story', 'facts', 'strip', 'life']) $(id).style.opacity = opacity
   $('copy').style.opacity = playing && !reduce && cue[0] ? ease(time - cue[0], 0, 0.42) : 1
-  $('time').textContent = fmt(sec)
-  $('scrub').value = sec
-  $('scrub').setAttribute('aria-valuetext', c[1] + ' ' + fmt(sec))
+  $('time').textContent = fmt(position.elapsed)
+  $('scrub').value = position.elapsed
+  $('scrub').setAttribute('aria-valuetext', c[1] + ' ' + fmt(position.elapsed))
   dirty = false
 }
 function tick(now) {
@@ -689,155 +875,68 @@ function tick(now) {
       zoom = 1 + (settle.zoom - 1) * left
       if (!left) settle = null
     }
-    seek(sec + Math.min(0.1, (now - last) / 1000) * parseFloat($('speed').value))
+    seekFilm(position.elapsed + Math.min(0.1, (now - last) / 1000) * parseFloat($('speed').value))
   }
   last = now
   if (dirty) render()
   requestAnimationFrame(tick)
 }
-button('prev', 'Previous step', 'M6 5v14M18 5v14L8 12z', () => jump(index - 1))
-button('next', 'Next step', 'M18 5v14M6 5v14l10-7z', () => jump(index + 1))
-button('out', 'Zoom out', 'M5 12h14', () => changeZoom(0.8))
-button('increase', 'Zoom in', 'M5 12h14M12 5v14', () => changeZoom(1.25))
 function flightToggle() {
   ui.cancel()
   reduce = !reduce
   clear()
   resize()
   reset()
-  seek(sec)
+  seekFilm(position.elapsed)
   $('flight').setAttribute('aria-pressed', String(!reduce))
 }
-button(
-  'flight',
-  'Camera flight (M)',
-  'M3 6h12v12H3zM15 10l6-4v12l-6-4z',
-  flightToggle,
-  'Camera flight',
-)
-$('flight').setAttribute('aria-pressed', String(!reduce))
-button('reset', 'Reset view', 'M3 10a9 9 0 1 1 1 7M3 4v6h6', reset)
-button(
-  'sources',
-  'Sources and controls',
-  'M5 3h9l5 5v13H5zM14 3v5h5M9 12h6M9 16h5',
-  sources,
-  'Sources',
-)
-function labels() {
-  film.classList.toggle('nolabel')
-  $('labels').setAttribute('aria-pressed', String(!film.classList.contains('nolabel')))
-  dirty = true
-}
-button(
-  'labels',
-  'Toggle labels (L)',
-  'M2 12Q12-4 22 12Q12 28 2 12M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
-  labels,
-  'Labels',
-)
-$('labels').setAttribute('aria-pressed', 'true')
-button(
-  'cinema',
-  'Cinema (C) · press C again for clean video, Esc to exit',
-  'M3 5h18v14H3zM4 9h16M4 15h16M8 5v4m8-4v4M8 15v4m8-4v4',
-  () => cinema(1),
-  'Cinema',
-)
-button('full', 'Full screen (F)', 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6', async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen()
-    else await document.documentElement.requestFullscreen()
-  } catch {
-    const note = $('hint')
-    note.hidden = false
-    note.textContent =
-      'Full screen unavailable here. Use the browser’s View menu or press C for Cinema.'
-    clearTimeout(window.hintTimer)
-    window.hintTimer = setTimeout(() => (note.hidden = true), 3700)
-  }
-})
-$('scrub').oninput = () => {
-  ui.close()
-  ui.cancel()
-  play(false)
-  clear()
-  resize()
-  seek(+$('scrub').value)
-}
-let drag
-canvas.onpointerdown = (e) => {
-  if (!mode) play(false)
-  canvas.setPointerCapture(e.pointerId)
-  drag = [e.clientX, e.clientY, yaw, pitch]
-}
-canvas.onpointermove = (e) => {
-  if (!drag) return
-  yaw = drag[2] + (e.clientX - drag[0]) * 0.009
-  pitch = clamp(drag[3] + (e.clientY - drag[1]) * 0.009, -1.5, 1.5)
-  dirty = true
-}
-canvas.onlostpointercapture = () => (drag = null)
-canvas.ondblclick = () => (mode ? cinema(0) : reset())
-canvas.onwheel = (e) => {
-  e.preventDefault()
-  changeZoom(Math.exp(-0.001 * e.deltaY))
-}
-document.addEventListener('keydown', (e) => {
-  if (info.open || lab.open || e.ctrlKey || e.metaKey || e.altKey) return
-  let k = e.key.toLowerCase()
-  if (k === 'escape') {
-    if (selected || sickle !== null) back()
+player({
+  button,
+  resize,
+  reset,
+  play,
+  cinema,
+  flight: flightToggle,
+  sources: sources,
+  zoom: changeZoom,
+  state: () => ({ yaw, pitch, playing, mode }),
+  step: (d) => {
+    const leg = { 5: 'right', 6: 'left', 8: 'return' }[d > 0 ? index : index - 1]
+    if (!position.insert && leg) {
+      play(false)
+      clear()
+      reset()
+      seekFilm(timeline.start(leg) + 4)
+    } else if (position.insert && d < 0) jump(index)
+    else jump(index + d)
+  },
+  exit: () => {
+    if (selected || choice || sickle !== null) back()
     else cinema(0)
-    return
-  }
-  if (k === 'm') {
-    flightToggle()
-    return
-  }
-  if (k === 'c') {
-    cinema((mode + 1) % 3)
-    return
-  }
-  if (k === 'l' || k === 'f') {
-    $(k === 'l' ? 'labels' : 'full').click()
-    return
-  }
-  if (e.target.matches('select,input') && !mode && k !== ' ') return
-  if (k === ' ' && (!e.target.matches('button') || mode || e.target.matches('#play'))) {
-    e.preventDefault()
-    play(!playing)
-  }
-  if (k === 'home') {
-    e.preventDefault()
+  },
+  scrub: (t) => {
     ui.close()
     ui.cancel()
+    play(false)
     clear()
     resize()
-    reset()
-    seek(0)
-  }
-  if (k === '+' || k === '-') changeZoom(k === '+' ? 1.2 : 1 / 1.2)
-  if (k.startsWith('arrow') && e.target === canvas) {
-    e.preventDefault()
-    yaw += k === 'arrowleft' ? -0.14 : k === 'arrowright' ? 0.14 : 0
-    pitch += k === 'arrowup' ? -0.14 : k === 'arrowdown' ? 0.14 : 0
+    seekFilm(t)
+  },
+  orbit: (y, p) => {
+    yaw = y
+    pitch = p
     dirty = true
-  }
+  },
 })
-window.onresize = resize
-document.onvisibilitychange = () => {
-  if (document.hidden) play(false)
-}
-
+$('flight').setAttribute('aria-pressed', String(!reduce))
 resize()
 const linked = connect({
   id: 'rbc',
-  duration,
+  duration: timeline.length,
   ui,
   play,
-  seek,
-  state: () => ({ sec, zoom, yaw, pitch, reduce }),
+  seek: seekFilm,
+  state: () => ({ sec: position.elapsed, zoom, yaw, pitch, reduce }),
   restore: (s) => {
     zoom = s.zoom
     pitch = s.pitch

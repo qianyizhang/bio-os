@@ -194,7 +194,13 @@ if (process.argv.includes('--record-inputs'))
 if (JSON.stringify(JSON.parse(fs.readFileSync(file))) !== JSON.stringify(inputs))
   throw Error('Review input hashes and frame assumptions.')
 fs.writeFileSync(new URL('torso.json', import.meta.url), JSON.stringify(parts))
-const notices = ['NOTICE.md', 'CC-BY-4.0.txt', 'TotalSegmentator-v2.0.1-LICENSE.txt'].map((name) =>
+const notices = ['CC-BY-4.0.txt', 'TotalSegmentator-v2.0.1-LICENSE.txt'].map((name) =>
   fs.readFileSync(new URL(workshop + 'docs/licenses/' + name, root), 'utf8'),
 )
-fs.writeFileSync(new URL('organ-notices.txt', import.meta.url), notices.join('\n\n'))
+fs.writeFileSync(
+  new URL('organ-notices.txt', import.meta.url),
+  [
+    'Anatomy Workshop · TotalSegmentator v2.0.1, case s1233. Jakob Wasserthal and the TotalSegmentator contributors, University Hospital Basel. https://zenodo.org/records/10047263 · Creative Commons Attribution 4.0. Segmented surfaces were smoothed, simplified, fitted as a group and tinted for teaching. BodyParts3D © The Database Center for Life Science, version 4.0. Teaching editions cropped, quantized and recolored. No endorsement implied.',
+    ...notices,
+  ].join('\n\n'),
+)

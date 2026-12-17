@@ -2,6 +2,7 @@
 
 import base64
 import json
+
 import gemmi as g
 import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates
@@ -111,6 +112,8 @@ def main():
         data[c.name] = [rounded(ca), heme]
         print(c.name, ca.shape, ca.mean(0), len(heme), np.ptp(ca, 0))
     print(np.ptp(np.concatenate([atoms(c) for c in hb]), 0))
+    with open("../assets/2hhb.json", "w") as output:
+        json.dump({key: data.pop(key) for key in "ABCD"}, output, separators=(",", ":"))
     with open("models.json", "w") as output:
         json.dump(data, output, separators=(",", ":"))
 

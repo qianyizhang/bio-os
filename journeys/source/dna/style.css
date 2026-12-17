@@ -1,0 +1,16 @@
+.approach :is(#tags, #termKey, #focusLine, #rate),
+#overviewMaps,
+#map:is(.body, .bone) #cellMap,
+#map.body :is(#boneContext, #bonePin),
+#map.bone :is(#bodyContext, #bodyPin) {
+  display: none;
+}
+#map:is(.body, .bone) #overviewMaps {
+  display: block;
+}
+#map svg :is(#pin, #bodyPin, #bonePin) {
+  fill: #ffd17e;
+  stroke: #071621;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 2px #ffe2b3);
+}

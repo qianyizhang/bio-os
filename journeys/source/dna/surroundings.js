@@ -60,6 +60,23 @@ export function surroundings({
     }
     staticBand(nucleus, mat(j % 2 ? '#736ac3' : '#6b91be'), pts, 0.153, 0.063, 164, 0.066)
   }
+  // The same ribbon wraps neighboring cores. Keep the open gene unobstructed.
+  const cores = batch(nucleus, 28, chip)
+  for (let side of [-1, 1]) {
+    const path = []
+    for (let k = 0; k < 6; k++) {
+      const x = (k - 2.5) * 4.35,
+        y = side * (4.8 + 0.78 * cos(k * 1.72)),
+        z = -6 + sin(k * 2.8)
+      for (let i = 0; i < 2; i++) cores.put(V(x, y, z + 0.42 * i), '#8874b2', 0.89, 0.89, 0.48)
+      for (let j = 0; j <= 48; j++) {
+        const f = j / 48,
+          a = 3 * PI * f + PI
+        path.push(V(x + 1.1 * cos(a), y + 1.1 * sin(a), z - 0.41 + 1.21 * f))
+      }
+    }
+    staticBand(nucleus, mat('#64b2e0'), path, 0.104, 0.064, 420, 0.06)
+  }
   const otherPol = []
   for (let i = 0; i < 3; i++) {
     let m = group(nucleus)
@@ -205,12 +222,12 @@ export function surroundings({
     for (let { m, opacity: base } of envMats.values()) m.opacity = base * opacity * fade
     haze.visible = showCell
     nucleus.visible = !showCell && t < 45
-    cyto.visible = !showCell && t > 51 && activity
+    cyto.visible = !showCell && t > 48 && activity
     ring.visible = t > 43 && t < 49
     const drift = quiet ? 0 : sec
     environment.rotation.z = 0.06 * sin(drift * 0.12)
     nucleus.position.z = -20 * smooth(t, 39, 45)
-    cyto.position.z = -22 * (1 - smooth(t, 51, 58))
+    cyto.position.z = -17 * (1 - smooth(t, 48, 54))
     ring.position.z = -26 * (1 - smooth(t, 43, 45) * (1 - smooth(t, 46, 49)))
     otherPol.forEach((m, i) => {
       m.visible = activity

@@ -189,7 +189,7 @@ export function clearLoops(pts, progress) {
 
 // Organic lobed surfaces for schematic proteins, distinct from the deposited meshes.
 export function envelope(seed = 0, detail = 2) {
-  const geo = new T.IcosahedronGeometry(1, detail)
+  const geo = new T.SphereGeometry(1, detail === 1 ? 10 : 28, detail === 1 ? 7 : 18)
   const pos = geo.attributes.position
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i),

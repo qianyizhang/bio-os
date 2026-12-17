@@ -1,3 +1,11 @@
+import { nameOfLevel } from './detail.ts'
+const normalize = (s) =>
+  s
+    .normalize('NFKC')
+    .toLowerCase()
+    .replaceAll('β', 'beta')
+    .replaceAll('α', 'alpha')
+    .replaceAll('μ', 'u')
 export function exploration({
   beats,
   terms,
@@ -20,6 +28,7 @@ export function exploration({
 }) {
   const settings = {
     anatomy: true,
+    surface: true,
     activity: true,
     opacity: 20,
     code: true,
@@ -88,22 +97,23 @@ export function exploration({
     return beats.findIndex((b, i) => inChapter(i))
   }
   function glossary(index) {
+    const scene = route.current ?? beats[index]
     panel.innerHTML =
       '<small>' +
-      beats[index][3] +
+      scene.short +
       '</small><h2>Glossary</h2><nav></nav><input id=filter type=search autocomplete=off aria-label="Search terms" placeholder="Find a term"><section></section>'
     const nav = panel.querySelector('nav'),
       list = panel.querySelector('section')
     let all = false
     function results() {
-      const search = $('filter').value.trim().toLowerCase()
+      const search = normalize($('filter').value.trim())
       const matches = (k) => {
-        const text = (terms[k].slice(0, 3).join(' ') + ' ' + k).toLowerCase()
+        const text = normalize(terms[k].slice(0, 3).join(' ') + ' ' + k)
         return text.includes(search) || text.replaceAll('ribonucleic acid', 'rna').includes(search)
       }
       let names = Object.keys(terms)
-      const thisScene = beats[index][10].split(' ')
-      const known = new Set(beats.slice(0, index).flatMap((x) => x[10].split(' ')))
+      const thisScene = scene.vocab.split(' ')
+      const known = new Set(beats.slice(0, index).flatMap((x) => x.vocab.split(' ')))
       let groups = all
         ? [['All terms', names.sort((a, b) => terms[a][0].localeCompare(terms[b][0]))]]
         : [
@@ -132,8 +142,9 @@ export function exploration({
           let dest = find(k, index)
           if (dest >= 0)
             d.append(
-              goButton(dest === index ? 'Inspect model →' : 'See in ' + beats[dest][3] + ' →', () =>
-                follow(k),
+              goButton(
+                dest === index ? 'Inspect model →' : 'See in ' + beats[dest].short + ' →',
+                () => follow(k),
               ),
             )
           let link = document.createElement('a')
@@ -187,28 +198,19 @@ export function exploration({
     results()
   }
   function map(index) {
-    panel.innerHTML =
-      route?.heading ||
-      '<small>Developing red cell</small><h2>Follow the route</h2><p>Choose a site to visit it. The marker shows a compartment, not a tracked position.</p>'
+    panel.innerHTML = route.heading
+    if (route.restart)
+      panel.append(
+        goButton('From the body →', () => {
+          close()
+          origin = null
+          route.restart()
+        }),
+      )
     for (let [i, b] of beats.entries()) {
-      let loc =
-        route?.places[i] ||
-        [
-          'Whole cell',
-          'Nucleus',
-          'Nucleus',
-          'Nucleus',
-          'Pore',
-          'Cytoplasm',
-          'Cytoplasm',
-          'Cytoplasm',
-          'Cytoplasm',
-          'Cytoplasm',
-          'Cytoplasm',
-          'Whole cell',
-        ][i]
+      const loc = route.places[i]
       const row = goButton(
-        '<span class=loc>' + loc + '</span>' + b[5] + '<em>→</em>',
+        '<span class=loc>' + loc + '</span>' + b.title + '<em>→</em>',
         () => {
           close()
           origin = null
@@ -221,16 +223,51 @@ export function exploration({
     }
   }
   function layers(index) {
-    let b = beats[index]
+    let b = route.current ?? beats[index]
     panel.innerHTML =
       '<small>' +
-      b[4] +
+      b.place +
       '</small><h2>Layers</h2><div class=readout>' +
       ['Who', 'Input', 'Output']
-        .map((k, i) => '<span>' + k + '</span><p>' + mechanism[index][i] + '</p>')
+        .map((k, i) => '<span>' + k + '</span><p>' + (b.mechanism ?? mechanism[index])[i] + '</p>')
         .join('') +
       '</div>'
+    const key = route.closeUp
+    if (key && terms[key]) {
+      const [name, color, description] = terms[key]
+      const info = document.createElement('details')
+      info.className = 'closeUp'
+      info.innerHTML =
+        '<summary>Look closer · <strong class="' +
+        color +
+        '">' +
+        name +
+        '</strong></summary><p>' +
+        description +
+        '</p>'
+      const subject = {
+        valves: 'body',
+        struts: 'marrow',
+        nucleus: 'cell',
+        template: 'helix',
+        trna: 'reader',
+        heme: 'protein',
+      }[key]
+      if (subject) {
+        const levels = document.createElement('p')
+        levels.className = 'depth'
+        levels.textContent = ['context', 'teaching', 'close']
+          .map((level) => nameOfLevel(subject, level))
+          .join(' → ')
+        info.prepend(levels)
+        info.prepend(info.querySelector('summary'))
+      }
+      if (find(key, index) >= 0)
+        info.append(goButton('Inspect in the film →', () => follow(key), 'row'))
+      panel.append(info)
+    }
     for (let [key, name] of [
+      ...(route.surface ? [['surface', 'Globin surface']] : []),
       ['anatomy', 'Surrounding anatomy'],
       ['opacity', 'Environment'],
       ['activity', 'Background activity'],
@@ -263,14 +300,6 @@ export function exploration({
       }
       l.append(input)
       panel.append(l)
-    }
-    if (!route && [2, 3, 4, 6, 7].includes(index)) {
-      const study = document.createElement('details')
-      study.innerHTML =
-        '<summary>What was measured?</summary><p>' +
-        refs[{ 2: 'pol', 3: 'pol', 4: 'export', 6: 'humanSpeed', 7: 'poly' }[index]][2] +
-        '</p>'
-      panel.append(study)
     }
     route?.details(panel, index)
     panel.append(

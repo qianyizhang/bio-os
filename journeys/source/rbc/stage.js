@@ -1,3 +1,4 @@
+import { sinus, transferrin } from './recycling.js'
 import {
   T,
   V,
@@ -26,6 +27,7 @@ import {
 } from './geometry.js'
 import { mesh, mat, ball, tor, tube, batch } from '../shared/shapes.js'
 import { bodyMap, marrow } from './torso.js'
+import { circuit } from './circuit.js'
 import { openingEnd } from './route.js'
 import { chip } from '../shared/forms.js'
 import { erythroblast } from '../shared/erythroblast.js'
@@ -68,9 +70,11 @@ export function stage(canvas) {
   const packet = ball(cell.nuc, '#b692e1', 2.16, V(), 0.27)
   const collar = tor(early, '#ffa08c', 1, 0.071, 0, 0, 0)
   const highlight = tor(pair.g, '#ffb16f', 1.74, 0.031, 0, 0, 0)
+  highlight.material = mat('#ffc375', 0.8).clone()
   const hb = hemoglobin(root)
   const born = disc(root),
     throat = channel(root)
+  const heartScene = circuit(root, body, born)
   const lung = airSac(root),
     tissue = muscle(root)
   const remains = group(root)
@@ -89,31 +93,11 @@ export function stage(canvas) {
     )
     m.rotation.z = a
   }
-  const recycle = group(root)
-  for (let s of [-1, 1]) {
-    const half = part(recycle, '#46bac4', s * 0.4, 0.05, 0, 0.61, 0.96, 0.72)
-    half.rotation.z = s * 0.4
-  }
+  const tf = transferrin(root),
+    recycle = tf.g
   const iron = ball(root, gold, 0.17)
-  const slit = group(root)
-  for (let s of [-1, 1])
-    for (let j = -5; j <= 2; j++) {
-      const a = j * 0.16
-      const m = mesh(slit, new T.CapsuleGeometry(0.52, 6.8, 12, 20), j % 2 ? '#8c78b0' : '#776498')
-      m.position.set(2.05 + 2 * (1 - cos(a)), s * (4.32 + 0.17 * sin(j)), j * 0.97)
-      m.rotation.z = s * 0.09
-      const nucleus = part(
-        slit,
-        '#ac90d5',
-        m.position.x - 0.48,
-        s * 2.3,
-        j * 0.97,
-        0.21,
-        0.66,
-        0.37,
-      )
-      nucleus.rotation.z = s * 0.08
-    }
+  const slit = sinus(root)
+  const oxygenated = new T.Color('#f44736')
   const background = group(root)
   const blood = Array.from({ length: 8 }, (_, i) =>
     disc(background, i % 2 ? '#98283a' : '#b13345', 22),
@@ -129,13 +113,12 @@ export function stage(canvas) {
     variant = disc(compare),
     fibers = group(compare)
 
+  const fiberMeshes = []
   for (let j = -3; j <= 3; j++) {
-    let pts = Array.from({ length: 30 }, (_, i) => {
-      let x = (i / 29 - 0.5) * 3.75
-      return V(x, -0.23 + 0.27 * x * x + j * 0.095, 0.58 + 0.022 * sin(i * 1.5 + j))
-    })
-    tube(fibers, j % 2 ? '#ffb383' : '#fce4ab', pts, 0.033, 60)
+    const pts = Array.from({ length: 36 }, (_, i) => V((i / 35 - 0.5) * 1.62, j * 0.052, 0))
+    fiberMeshes.push([j, tube(fibers, j % 2 ? '#ffb383' : '#fce4ab', pts, 0.014, 36)])
   }
+  let lastFiber = -1
   const dust = batch(world, 730, chip),
     rng = seed(262)
   for (let i = 0; i < 730; i++) {
@@ -216,7 +199,7 @@ export function stage(canvas) {
       site === 'Air sac' ? 0.22 : 0.66,
       2.4,
     ),
-    anchor('Oxygen', gases, V(0, site === 'Air sac' ? 2.1 : -2.1, 0.9), 0.41, 0.38, 3),
+    anchor('Oxygen', oxygen[0], V(), 0.41, 0.38, 3),
     anchor('Oxygen', hb.guests[3], V(), 0.43, 0.6, 1.4),
     anchor('Red cell', born, V(), 0.81, 0.57, 2.3),
     anchor('Heme', hb.markers[3], V(), 0.41, 0.28, 1.3),
@@ -252,7 +235,7 @@ export function stage(canvas) {
     passage('Tissue'),
     [
       anchor('Spleen', body.g, body.spleen, 0.78, 0.33, 1.7, (t) => t < 453),
-      anchor('Slit', slit, V(2.4, 0, 0), 0.78, 0.44, 3.6, (t) => t >= 451 && t < 476),
+      anchor('Slit', slit, V(1.76, 0, 0), 0.78, 0.44, 3.6, (t) => t >= 451 && t < 476),
       anchor('Red cell', born, V(), 0.4, 0.26, 2, (t) => t >= 451 && t < 479),
       anchor('Macrophage', helper.g, V(), 0.82, 0.59, 2.4, (t) => t > 467),
     ],
@@ -285,7 +268,7 @@ export function stage(canvas) {
       gasOut = span(t, 395, 406, 418, 429),
       inside = Math.max(gasIn, gasOut)
     const protein = span(t, 115, 124, 130, 136),
-      micro = Math.max(inside, protein)
+      micro = reduce ? Number(Math.max(inside, protein) > 0.52) : Math.max(inside, protein)
     const entry = ease(sec, 36, 40),
       leaveBody = span(t, 436, 447, 450, 457)
     const exit = ease(t, 153, 166),
@@ -304,18 +287,23 @@ export function stage(canvas) {
     const macro = helper.g
     let nestSize = 1,
       origin = V()
-    if (sec < openingEnd || leaveBody > 0 || (t > 496 && t < 521)) {
-      const framing = body.update(frame, settings, reduce)
+    if (sec < openingEnd || leaveBody > 0 || frame.arriving) {
+      const framing = body.update(
+        frame.arriving ? { ...frame, t: 447 } : frame,
+        settings,
+        reduce || frame.arriving,
+      )
       if (sec < openingEnd) {
         nestSize = framing.nestSize
         origin = framing.nestOrigin
       }
       d = framing.d
       const weight =
-        sec < openingEnd ? 1 - frame.match : Math.max(leaveBody, span(t, 496, 502, 509, 521))
+        sec < openingEnd ? 1 - frame.match : Math.max(leaveBody, span(t, 496, 499, 500, 502))
       pan = mix(pan, framing.pan, weight)
       tilt = mix(tilt, framing.tilt, weight)
       roll *= 1 - weight
+      if (frame.arriving) pan = tilt = roll = 0
     }
     if ((sec >= 36 && t < 187) || t >= 516) {
       const open = t > 516 ? ease(t, 516, 528) : entry * (1 - ease(t, 173, 187))
@@ -333,21 +321,15 @@ export function stage(canvas) {
             Math.min(0.94, (settings.opacity * open) / 34) * (o.userData.context ?? 1)
       })
       if (t < 99 || t >= 516) {
-        let birth = t > 516 ? ease(t, 524, 535) : nestSize * (1 - ease(t, 92, 99))
+        let birth = t > 516 ? ease(t, 524, 535) : nestSize * (1 + 0.45 * ease(t, 89, 99))
         let target = t > 516 ? 0 : ease(t, 75, 93)
-        show(
-          pair.g,
-          birth,
-          origin.x - 2.57 * target,
-          origin.y,
-          origin.z - (t > 90 ? 5 * (1 - birth) : 0),
-        )
+        show(pair.g, birth, origin.x - 2.57 * target, origin.y, origin.z)
         pair.animate(t > 516 ? 51 : t)
         const glow = span(t, 71, 77, 89, 97)
         highlight.visible = t < 100 && glow > 0.001
         highlight.position.x = 1.73 * ease(t, 63, 76) + 0.84 * ease(t, 76, 91)
         highlight.scale.setScalar(0.98 + 0.025 * glow)
-        highlight.material = mat('#ffc375', Math.round(28 * glow) / 32)
+        highlight.material.opacity = 0.86 * glow
         if (t >= 47 && t < 90) d += 2.8 * span(t, 62, 73, 79, 90)
         if (t > 49 && t < 90) {
           show(macro, 0.82, -4.0, -0.42, -2.6 - 20 * (1 - span(t, 49, 55, 71, 90)))
@@ -356,8 +338,8 @@ export function stage(canvas) {
         }
       }
       if (t >= 90 && t < 187) {
-        const cellSize = 0.81 * span(t, 90, 98, 174, 187)
-        show(early, cellSize, 1.24 * exit, 0, -5 * (1 - cellSize / 0.81) - 21 * protein)
+        const cellSize = (0.51 + 0.3 * ease(t, 90, 99)) * (1 - ease(t, 174, 187))
+        show(early, cellSize, 1.24 * exit, 0, -8 * (1 - ease(t, 90, 94)) - 21 * protein)
         cell.body.rotation.y = -0.17 + 0.14 * sin(still * 0.13)
         cell.nuc.scale.setScalar(1 - 0.57 * ease(t, 132, 151))
         cell.nuc.position.set(
@@ -368,10 +350,10 @@ export function stage(canvas) {
         cell.spot.visible = t < 140
         cell.portal.visible = t < 138
         packet.visible = t > 146
-        collar.visible = t > 148 && t < 165
-        collar.position.set(-2.57, -0.02, 1.23)
+        collar.visible = t > 151 && t < 160
+        collar.position.set(-2.88 - 0.28 * exit, -0.02, 1.67)
         collar.rotation.y = 1.1
-        collar.scale.setScalar(0.93 * (1 - ease(t, 155, 164)))
+        collar.scale.setScalar(0.93 * (1 - ease(t, 155, 160)))
         if (t > 147) cell.body.rotation.y = 0.05
         if (t >= 138 && t < 181) d += span(t, 145, 154, 169, 181) * 3.4
         if (t >= 153) {
@@ -390,7 +372,7 @@ export function stage(canvas) {
         } else cell.nuc.visible = true
       }
     }
-    if (t >= 174 && t < 445) {
+    if (t >= 174 && t < 445 && !frame.arriving) {
       const passage = passageAt(t),
         { rx, pinch } = passage
       const main = span(t, 174, 187, 435, 445)
@@ -407,7 +389,7 @@ export function stage(canvas) {
       )
       born.material.transparent = mature < 0.95
       born.material.opacity = 0.52 + 0.48 * mature
-      born.material.color.set('#ab273b').lerp(new T.Color('#f44736'), span(t, 292, 312, 402, 426))
+      born.material.color.set('#ab273b').lerp(oxygenated, span(t, 292, 312, 402, 426))
       if (t < 210) {
         let k = span(t, 177, 188, 194, 210)
         show(remains, k, x, born.position.y, 0)
@@ -473,6 +455,10 @@ export function stage(canvas) {
           m.rotation.z = t * 0.6 + i
           m.scale.setScalar(amt * 1.46 * sin(PI * f))
         })
+        const label = actors[uptake ? 6 : 8][1]
+        label.o = oxygen.reduce((x, y) => (x.scale.x >= y.scale.x ? x : y))
+        label.o.visible = label.o.scale.x > 0.16
+        oxygen.forEach((m) => (m.visible = m.scale.x > 0.03))
       }
     }
     if (micro > 0) {
@@ -482,10 +468,19 @@ export function stage(canvas) {
         selected && ['Heme', 'Oxygen'].includes(selected.name)
           ? 1
           : span(t, 288, 295, 318, 327) + span(t, 399, 405, 417, 424)
-      const pocket = selected ? 0 : span(t, 303, 310, 313, 320) + span(t, 401, 406, 412, 421)
-      hb.update(occupancy(t), camera, opening)
-      const which = t < 350 ? clamp(Math.ceil(4 * occupancy(t)) - 1, 0, 3) : 3
-      actors[t < 350 ? 6 : 8][2].o = hb.guests[which]
+      const pocket =
+        selected || reduce ? 0 : span(t, 303, 310, 313, 320) + span(t, 401, 406, 412, 421)
+      hb.update(occupancy(t), camera, opening, settings.surface)
+      const which = clamp(Math.floor(4 * occupancy(t) - 0.21), 0, 3)
+      const pocketLabels = actors[t < 350 ? 6 : 8]
+      pocketLabels[2].o = hb.guests[which]
+      const leftmost = hb.markers.reduce((a, b) =>
+        a.position.clone().applyQuaternion(hb.g.quaternion).x <
+        b.position.clone().applyQuaternion(hb.g.quaternion).x
+          ? a
+          : b,
+      )
+      pocketLabels[4].o = pocket > 0.5 ? hb.markers[3] : leftmost
       focus.lerp(hb.markers[3].position.clone().applyQuaternion(hb.g.quaternion), 0.95 * pocket)
       d = mix(d, 14.8 - 7.35 * pocket, micro)
     }
@@ -497,13 +492,13 @@ export function stage(canvas) {
       slit.visible = enter > 0.01 && t < 484 && settings.anatomy
       slit.traverse((o) => dissolve(o, enter * (1 - eat)))
       slit.position.x = 6 * (1 - enter + eat)
-      const x = mix(-3.1, -0.46, near) - eat * 0.4
+      const x = mix(-3.1, -0.32, near) - 0.52 * span(t, 465, 470, 496, 497) - eat * 0.55
       show(born, 1.52 * enter * (1 - ease(t, 477, 486)), x, 0, 0.22)
-      born.deform(0, 0.21 * near, 0)
+      born.deform(0, 0, 0, near * (1 - ease(t, 466, 471)))
       born.material.transparent = false
       born.material.opacity = 1
       born.material.color.set('#ab3246')
-      born.rotation.set(0.57, 0.13, 0.2)
+      born.rotation.set(0.52 * (1 - near), 0.13 * (1 - near), 0)
       show(
         macro,
         1.36 * span(t, 461, 471, 491, 502),
@@ -515,15 +510,11 @@ export function stage(canvas) {
       helper.hand(eat)
     }
     if (t >= 480) {
-      const carry = span(t, 506, 515, 520, 532)
-      const route = span(t, 495, 504, 509, 516)
-      let x = 1.78 * sin((t - 491) * 0.16) * carry + 1.21 * route,
-        y = 0.66 * cos((t - 491) * 0.19) * carry + 1.12 * route
-      const k = span(t, 480, 490, 528, 535)
-      show(iron, 0.17 * k, x, y, 2.51)
-      show(recycle, carry, x, y, 1.84)
-      recycle.rotation.z = 0.5 * sin(still * 0.2)
-      d = mix(d, 10.5, carry)
+      const carry = span(t, 499, 511, 519, 526)
+      const k = span(t, 480, 490, 529, 535)
+      show(iron, 0.156 * k, 0, 0, 2.51)
+      if (t >= 499) tf.update(iron, t, carry, reduce)
+      d = mix(d, 13.5, carry)
     }
     if (t >= 532) {
       const wide = ease(t, 532, 540)
@@ -539,6 +530,18 @@ export function stage(canvas) {
         })
       }
     }
+    if (frame.trip) {
+      const shot = heartScene(frame.trip, settings, reduce, height)
+      for (const o of [lung, tissue, background, gases, throat.g]) {
+        if (shot.entry > 0.99) o.visible = false
+        else o.position.z -= shot.entry * 62
+      }
+      focus.lerp(shot.focus, shot.entry)
+      d = mix(d, shot.d, shot.entry)
+      pan *= 1 - shot.entry
+      tilt *= 1 - shot.entry
+      roll *= 1 - shot.entry
+    }
     if (sickle !== null) {
       for (const item of root.children) item.visible = false
       show(compare)
@@ -550,15 +553,46 @@ export function stage(canvas) {
       variant.scale.setScalar(1.62)
       variant.rotation.x = 0.55
       variant.position.x = 2.08
-      fibers.scale.setScalar(sickle)
-      fibers.position.set(2.08, 0, 0.37)
-      fibers.rotation.x = 0.55
+      variant.material.transparent = true
+      variant.material.depthWrite = false
+      variant.material.opacity = 0.58 - 0.32 * sickle
+      variant.material.side = T.FrontSide
+      fibers.visible = sickle > 0.05
+      if (lastFiber !== sickle) {
+        for (const [j, m] of fiberMeshes) {
+          const pts = Array.from({ length: 37 }, (_, i) => {
+            const x = (i / 36 - 0.5) * 1.68 * ease(sickle, 0.05, 0.69),
+              y = j * 0.066
+            return V(
+              x * (1 + 0.36 * sickle),
+              y * (1 - 0.53 * sickle) + sickle * (0.83 * x * x - 0.37),
+              0.018 * cos(x * 15 + j),
+            )
+          })
+          m.geometry.dispose()
+          m.geometry = new T.TubeGeometry(
+            new T.CatmullRomCurve3(pts),
+            42,
+            0.012 * ease(sickle, 0.04, 0.42),
+            9,
+          )
+        }
+        lastFiber = sickle
+      }
+      fibers.scale.copy(variant.scale)
+      fibers.position.copy(variant.position)
+      fibers.rotation.copy(variant.rotation)
       focus.set(0, 0, 0)
       pan = tilt = roll = 0
       d = 18.4
     }
     const shift = mode === 2 || narrow ? 0 : 0.22
     let factor = Math.min(1, width / height / (narrow ? 1.25 : 1.71))
+    if (reduce && !frame.trip && t >= 50 && sickle === null) {
+      d = micro ? 15 : t >= 440 ? 22 : 21
+      focus.set(0, 0, 0)
+      pan = tilt = roll = 0
+    }
     if (selected) {
       const q = selected.o
       let visible = true
