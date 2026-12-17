@@ -2,7 +2,7 @@
 
 Open [the self-contained film](../../DNA-to-protein.html) in a current WebGL 2 browser. No server, installation or internet connection is needed for playback. Source links open external sites. See the [shared standard](../../design.md) for the teaching approach.
 
-Space toggles play. G opens the glossary. D opens layers. M toggles camera motion. C cycles captions and clean video. Escape returns to the player. The silent film lasts 7 minutes 21 seconds. The first 20 seconds lead from the body into marrow. **Home** rewinds to that approach. **Cell** enters the developing cell directly. It introduces the hemoglobin subunit beta (HBB) gene and follows its message through the cell. Reduced motion starts paused.
+Space toggles play. G opens the glossary. D opens layers. M toggles camera motion. C cycles captions and clean video. Escape returns to the player. The silent film lasts 7 minutes 21 seconds. The first 20 seconds lead from the body into marrow. **Home** rewinds to that approach. **Cell** enters the developing cell directly. It introduces the hemoglobin subunit beta (HBB) gene and follows its message through the cell. Reduced motion starts paused. At the nuclear pore or heme pocket, **Layers → Reveal the path** makes intervening structures locally transparent. Switch it off and orbit to see what lies in front.
 
 ## Rebuild
 

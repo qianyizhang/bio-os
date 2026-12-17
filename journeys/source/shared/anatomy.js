@@ -1,3 +1,4 @@
+import { revealPath } from './reveal.js'
 import * as T from 'three'
 import { group, V, mix, span, ease, seed, clamp, part } from './geometry.js'
 import { kidney, spleen, site, vessels, branches, nestUnit } from './geography.js'
@@ -85,7 +86,9 @@ void main(){
    color=mix(color,vec3(.014,.008,.024),behind);
    alpha*=1.-smoothstep(23.,28.,D.z);
  }
- if(alpha<.002)discard;
+ float opening=foreground(-D);
+ alpha*=1.-.973*opening;
+ if(alpha<.002||opening>.91)discard;
  gl_FragColor=vec4(color,alpha);
  #include <colorspace_fragment>
 }`
@@ -111,6 +114,7 @@ function lamp(parent, color, size) {
   return o
 }
 export function bodyMap(parent, pieces) {
+  const reveal = revealPath(2)
   // Anatomical positions in mm relative to a common origin. The camera scales the
   // complete assembly around a target. Never fit an organ to its own bounding box.
   const stored = new Map()
@@ -130,6 +134,7 @@ export function bodyMap(parent, pieces) {
   }
   function surface(parent, key, color, mode, order) {
     const uniforms = {
+      passage: reveal.slot,
       mode: { value: mode },
       tint: { value: new T.Color(color) },
       opacity: { value: 1 },
@@ -139,7 +144,7 @@ export function bodyMap(parent, pieces) {
     const material = new T.ShaderMaterial({
       uniforms,
       vertexShader: vertex,
-      fragmentShader: fragment,
+      fragmentShader: reveal.glsl + fragment,
       transparent: true,
       depthWrite: mode >= 3 || key === 'femur' || key.startsWith('kidney'),
       side: T.FrontSide,
@@ -209,6 +214,7 @@ export function bodyMap(parent, pieces) {
       shininess: 26,
       specular: 0x415675,
     })
+    reveal.soften(material)
     const tube = new T.Mesh(
       new T.TubeGeometry(curve, 64, primary ? (i === 0 ? 5 : 4.4) : 2.3, 14, false),
       material,
@@ -222,6 +228,7 @@ export function bodyMap(parent, pieces) {
   const destination = lamp(g, '#ffbe59', 66)
   destination.position.copy(site)
   const trail = lamp(circuit, '#ffe2a0', 32)
+  trail.material.depthTest = true
   function update(frame, settings, steady) {
     const { sec, t, leg, u, network, cut, descend, focusKidney, approach } = frame
     const recycle = t > 400
@@ -334,7 +341,7 @@ export function bodyMap(parent, pieces) {
       nestSize: scale * nestUnit,
     }
   }
-  return { g, kidney, spleen, pin, tracer, cue, struts: lattice, update }
+  return { reveal, g, kidney, spleen, pin, tracer, cue, struts: lattice, update }
 }
 
 // The enlarged nest and main precursor inherit one fixed local transform

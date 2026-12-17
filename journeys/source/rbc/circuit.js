@@ -3,7 +3,7 @@ import { heart } from './heart.js'
 import { V, group, ease, span, mix } from './geometry.js'
 import { routeAt } from './route.js'
 
-// The marker follows a projected teaching path on the anterior section.
+// The cell follows an authored three-dimensional route through the section.
 // No dimensions or physiological transit times are inferred from this path.
 const scenes = {
   right: [
@@ -143,56 +143,60 @@ const routes = {
 }
 const line = (pts) => new T.CatmullRomCurve3(pts.map((p) => V(...p)))
 const tracks = Object.fromEntries(Object.entries(routes).map(([key, v]) => [key, line(v)]))
-const heartPaths = {
+// Match the major bends of the section, including the posterior return
+// veins, the forward bend of the pulmonary trunk and the descending aorta.
+export const heartPaths = {
   right: line([
-    [-1.48, -0.48, 0.8],
-    [-1.415, 0.54, 0.77],
-    [-1.16, 1.326, 0.68],
-    [-0.912, 1.02, 0.66],
-    [-0.844, 0.65, 0.618],
-    [-0.744, 0.03, 0.55],
-    [-0.391, -0.805, 0.49],
-    [-0.326, 0.07, 0.628],
-    [-0.358, 1.175, 0.74],
-    [-0.357, 1.789, 1.092],
-    [-0.694, 2.18, 0.986],
-    [-1.89, 2.354, 0.63],
+    [-1.48, -0.48, -0.67],
+    [-1.44, 0.54, -0.57],
+    [-1.16, 1.326, -0.38],
+    [-0.912, 1.02, -0.19],
+    [-0.844, 0.65, -0.075],
+    [-0.744, 0.03, -0.169],
+    [-0.391, -0.805, -0.19],
+    [-0.326, 0.07, -0.058],
+    [-0.358, 1.175, 0.308],
+    [-0.357, 1.789, 0.455],
+    [-0.694, 2.18, 0.079],
+    [-0.963, 2.246, -0.87],
+    [-1.89, 2.354, -0.87],
   ]),
   left: line([
-    [-1.99, 1.75, 0.58],
-    [-0.24, 1.6, 0.655],
-    [0.765, 1.4, 0.665],
-    [0.835, 0.95, 0.66],
-    [0.79, 0.574, 0.653],
-    [0.714, -0.09, 0.568],
-    [0.876, -1.225, 0.517],
-    [0.49, -0.07, 0.649],
-    [0.317, 1.045, 0.675],
-    [0.254, 2.19, 1.106],
-    [0.624, 2.929, 0.635],
-    [1.162, 2.764, 0.54],
-    [1.439, 1.79, 0.538],
-    [1.525, 0.339, 0.567],
+    [-1.99, 1.8, -0.8],
+    [-1.31, 1.62, -1.23],
+    [-0.29, 1.64, -1.21],
+    [0.765, 1.4, -0.5],
+    [0.835, 0.95, -0.217],
+    [0.79, 0.574, -0.07],
+    [0.714, -0.09, -0.16],
+    [0.876, -1.225, -0.22],
+    [0.49, -0.07, -0.107],
+    [0.317, 1.045, 0.214],
+    [0.254, 2.19, 0.129],
+    [0.624, 2.929, -0.23],
+    [1.162, 2.88, -0.76],
+    [1.439, 1.79, -1.31],
+    [1.525, 0.339, -1.274],
   ]),
 }
 const points = {
   right: [
     [0, 0],
-    [0.243, 2 / 11],
-    [0.374, 4 / 11],
-    [0.494, 6 / 11],
-    [0.637, 8 / 11],
-    [0.763, 10 / 11],
+    [0.243, 2 / 12],
+    [0.374, 4 / 12],
+    [0.494, 6 / 12],
+    [0.637, 8 / 12],
+    [0.763, 10 / 12],
     [0.872, 1],
     [1, 1],
   ],
   left: [
     [0, 0],
-    [0.208, 2 / 13],
-    [0.37, 4 / 13],
-    [0.49, 6 / 13],
-    [0.632, 8 / 13],
-    [0.764, 10 / 13],
+    [0.208, 3 / 14],
+    [0.37, 5 / 14],
+    [0.49, 7 / 14],
+    [0.632, 9 / 14],
+    [0.764, 11 / 14],
     [0.89, 1],
     [1, 1],
   ],
@@ -282,19 +286,24 @@ export function journeyState(p) {
     heart: id === 'return' ? 0 : span(u, 0.085, lead + 0.06, end - 0.055, 0.94),
   }
 }
-export function circuit(parent, body, cell) {
+export function circuit(parent, body, cell, reveal) {
   const g = group(parent),
-    rig = heart(g),
-    ring = new T.Mesh(
-      new T.TorusGeometry(1, 0.048, 8, 52),
-      new T.MeshBasicMaterial({ color: '#ffde8c', depthTest: false, transparent: true }),
-    )
+    rig = heart(g, reveal)
+  const behindCell = V(),
+    aheadCell = V()
+  function along(curve, t, out) {
+    return curve
+      .getPoint(Math.min(1, Math.max(0, t)), out)
+      .multiply(rig.heart.scale)
+      .applyQuaternion(rig.heart.quaternion)
+      .add(rig.heart.position)
+  }
   const trail = Array.from({ length: 34 }, (_, i) => {
     const m = new T.Mesh(
       new T.SphereGeometry(1, 8, 6),
-      new T.MeshBasicMaterial({ color: '#ffd283', depthTest: false, transparent: true }),
+      new T.MeshBasicMaterial({ color: '#ffd283', depthWrite: false, transparent: true }),
     )
-    m.renderOrder = 43
+    m.renderOrder = -1
     g.add(m)
     return m
   })
@@ -302,8 +311,6 @@ export function circuit(parent, body, cell) {
     depleted = new T.Color('#be3043')
   const at = V(),
     local = V()
-  ring.renderOrder = 46
-  g.add(ring)
   return function show(p, settings, steady, viewHeight) {
     const { u, id, heart: h, point } = p
     g.visible = true
@@ -335,7 +342,7 @@ export function circuit(parent, body, cell) {
     )
     body.g.scale.setScalar(0.013 + 0.019 * hView)
     at.copy(point).multiplyScalar(body.g.scale.x).add(body.g.position)
-    at.z = 2.14
+    // Keep the actual depth of the selected vessel in the torso view.
     let r = 0.165
     rig.heart.visible = hView > 0.001
     const active = id !== 'return'
@@ -366,15 +373,15 @@ export function circuit(parent, body, cell) {
     const zoom = steady ? 0 : hView * span(u, 0.23, 0.33, 0.69, 0.78)
     if (active) {
       rig.set(phase, id, zoom, viewHeight * hView)
-      local
-        .copy(heartPaths[id].getPoint(travel))
-        .multiply(rig.heart.scale)
-        .applyQuaternion(rig.heart.quaternion)
-        .add(rig.heart.position)
-      // Keep the highlighted cell on the local path while the surrounding
-      // anatomy resolves. Join the body route at the actual selected branch.
-      at.lerp(local, ease(hView, 0.08, 0.68))
-      r -= 0.006 * hView
+      const blend = ease(hView, 0.08, 0.68)
+      at.lerp(along(heartPaths[id], travel, local), blend)
+      behindCell.copy(at).lerp(along(heartPaths[id], travel - 0.052, local), blend)
+      aheadCell.copy(at).lerp(along(heartPaths[id], travel + 0.042, local), blend)
+      // Narrow the enlarged example briefly at the valve and branch.
+      r = mix(0.199, 0.161 - 0.045 * ease(travel, 0.604, 0.725), blend)
+    } else {
+      behindCell.copy(at)
+      aheadCell.copy(at)
     }
     const focus = V().lerp(at, zoom * 0.236)
     focus.z = 0
@@ -394,30 +401,21 @@ export function circuit(parent, body, cell) {
       mix(pose.y, 0.13, entry),
       mix(pose.z, 0.12, entry),
     )
-    ring.quaternion.copy(parent.quaternion).invert()
-    ring.position.copy(cell.position)
-    ring.scale.setScalar(r * 1.33)
-    ring.material.opacity = entry * (1 - landing)
-    const front = local
-      .set(0, 0, 1)
-      .applyQuaternion(rig.heart.quaternion)
-      .applyQuaternion(parent.quaternion)
-    const unobstructed = ease(front.z, -0.05, 0.6)
-    if (hView > 0.01) ring.material.opacity *= unobstructed
+    cell.material.userData.light.value = entry * (1 - landing)
+    show.before = behindCell
+    show.after = aheadCell
+    show.reveal = entry * (1 - landing)
+    show.radius = r * 2.03
     for (const [i, m] of trail.entries()) {
       const behind = travel - (i + 4) * 0.007
       m.visible = hView > 0.1 && behind >= 0
       if (!m.visible) continue
-      m.position
-        .copy(heartPaths[id].getPoint(behind))
-        .multiply(rig.heart.scale)
-        .applyQuaternion(rig.heart.quaternion)
-        .add(rig.heart.position)
-      m.scale.setScalar(0.035 * (1 - i / 44))
-      m.material.opacity = hView * unobstructed * (1 - i / 34)
+      along(heartPaths[id], behind, m.position)
+      m.scale.setScalar(0.025 * (1 - i / 42))
+      m.material.opacity = ease(hView, 0.6, 0.94) * 0.77 * (1 - i / 34)
     }
     if (landing > 0) {
-      // Leave the projected route over the spleen before the next local cutaway.
+      // Leave the body route at the spleen before the next local cutaway.
       const endFrame = body.update({ ...routeAt(460), tour: true }, settings, true)
       body.g.position.lerp(V(0, 0, -3), 1 - landing)
       body.g.scale.setScalar(mix(0.013, 16.7 / (12 / 0.016), landing))

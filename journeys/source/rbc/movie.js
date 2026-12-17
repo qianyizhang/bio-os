@@ -170,6 +170,9 @@ const route = {
           'transferrin',
         ][index]
   },
+  get canReveal() {
+    return position.insert || [0, 3, 6, 8].includes(index)
+  },
   get surface() {
     return !position.insert && [2, 6, 8].includes(index)
   },
@@ -744,7 +747,17 @@ function render() {
   }
   dimensions(model, frame)
   overlay(model, frame)
-  const active = frame.trip || frame.arriving ? [] : actorsNow()
+  const active =
+    frame.trip || frame.arriving
+      ? []
+      : actorsNow().filter(
+          (a) =>
+            selected ||
+            ((model.inside < 0.24 || !['Air sac', 'Tissue', 'Red cell'].includes(a.name)) &&
+              (model.inside === 0 ||
+                model.inside > 0.74 ||
+                !['Heme', 'Hemoglobin'].includes(a.name))),
+        )
   $('film').classList.toggle('inCircuit', !!frame.trip)
   if (frame.trip) {
     const { cue, id, heart } = frame.trip

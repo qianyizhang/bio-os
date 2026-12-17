@@ -1,3 +1,4 @@
+const checkReveal = require('../shared/reveal.test.cjs')
 const layout = require('../shared/layout.cjs')
 const { gene } = require('../shared/timeline.ts')
 const { chromium } = require('playwright')
@@ -54,6 +55,7 @@ async function test() {
       await click('#close')
       assert.deepEqual(errors, [])
     }
+    for (const t of [188, 374]) await checkReveal(p, seekFilm, t)
     for (const t of [252, 259, 260]) {
       await seek(t)
       assert(await el('.tag:visible').filter({ hasText: 'Heme' }).count())

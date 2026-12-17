@@ -1,3 +1,4 @@
+const checkReveal = require('../shared/reveal.test.cjs')
 const layout = require('../shared/layout.cjs')
 const { gene, blood } = require('../shared/timeline.ts')
 const { buildSync } = require('esbuild')
@@ -158,6 +159,7 @@ async function test() {
       assert(await el('.def').count())
       await click('#dismiss')
     }
+    for (const t of [445, 346, 382, 445, 354]) await checkReveal(p, seekFilm, t)
     // Both passes through the heart share a fact even when their parent chapters differ.
     for (const t of [290, 434, 290]) {
       await seekFilm(t)

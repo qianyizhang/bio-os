@@ -16,6 +16,7 @@ Use `node build.mjs dna` or `node build.mjs rbc` for just one export. Each file 
 
 - [Player](shared/player.ts), [timeline](shared/timeline.ts) and [detail choices](shared/detail.ts) use strict TypeScript. The scene renderers and older cue and term tables remain JavaScript. The red cell stage still uses its original motion coordinates, including the historical opening offset. Change pacing in the timeline. Update local cue keys if changing the internal action.
 - The [template](shared/page.html) has named slots for brand, map and film controls. [Explore](shared/explore.js) receives named chapter information and local inspection targets. [Connect](shared/connect.js) accepts only registered sibling files and restores the prior view on return.
+- [Foreground reveals](shared/reveal.js) use short camera-space segments of the moving path. Only participating materials receive the shader. After moving the camera, refresh these segments in the local coordinates of the subject before rendering.
 - [Geography](shared/geography.js), [body cutaway](shared/anatomy.js), [erythroblast](shared/erythroblast.js), [ribbons](shared/forms.js) and [density surfaces](shared/density.js) are shared. The same landmark can survive different camera paths and triangle counts.
 - [Red cell](rbc/README.md) and [gene expression](dna/README.md) retain their own direction, evidence and glossary associations. Each export contains only its required mesh sets.
 

@@ -35,6 +35,7 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
         }
         if ((flags[6] === '1') !== (labels.getAttribute('aria-pressed') === 'true')) labels.click()
       }
+      settings.reveal = params.get('reveal') !== '0'
       settings.surface = params.get('surface') !== '0'
       settings.opacity = read('opacity', 75, settings.opacity)
       speed.selectedIndex = Math.floor(read('speed', speed.options.length - 1, 2))
@@ -72,6 +73,7 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
           'opacity',
           'layers',
           'surface',
+          'reveal',
         ])
           if (params.has('r' + k)) next.set(k, params.get('r' + k).slice(0, 24))
       } else {
@@ -89,6 +91,7 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
           opacity: settings.opacity,
           layers,
           surface: +settings.surface,
+          reveal: +settings.reveal,
         }
         next.set('from', id)
         next.set('at', route.at(s.sec))

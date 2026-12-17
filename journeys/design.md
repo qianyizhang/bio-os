@@ -12,7 +12,7 @@ The 63-second opening is our visual benchmark. In [Deoxyribonucleic acid (DNA) t
 
 **Show one level more structure than the current question requires.** A viewer following blood through the heart should already be able to notice a valve move. On pause, **Layers → Look closer** names the structure and links to its demonstration. Use **Glossary** for the longer trail of definitions and sources.
 
-![An outlined red cell approaching the tricuspid valve in the moving heart section.](source/rbc/heart.webp)
+![A highlighted red cell approaching the tricuspid valve in the moving heart section.](source/rbc/heart.webp)
 
 | Current question | Visible without opening a panel | A question the viewer can pursue |
 | --- | --- | --- |
@@ -40,6 +40,15 @@ Use [shared assets](source/assets/) for stable shapes, [shared geography](source
 The [kidney signal](https://pmc.ncbi.nlm.nih.gov/articles/PMC4497972/) is erythropoietin (EPO). It supports survival of responsive precursors. The gold dots represent different copies in [circulating blood](https://www.nhlbi.nih.gov/health/heart/blood-flow). The paths and transit times are schematic. The opening compresses the circuit to keep attention on the response. At 4:30 the red cell film widens to trace venous return. The moving heart section takes over, then the route leads to the lungs. The cell is enlarged on this schematic route.
 
 At every handoff, name what persists and what takes over. The cell carries hemoglobin. Oxygen can detach while iron stays in its heme. Later a macrophage can recover iron for use by another cell. A color match alone cannot establish identity.
+
+## Reveal the route at its real depth
+
+At **7:25** in the red cell film, watch the cell pass behind the blue vessel. Turn off **Layers → Reveal the path** at the same instant. The crossing should hide it. Orbit the model and the obscuring wall changes. The route stays fixed in the anatomy.
+
+- **Keep depth.** Place the subject and its trail in the same space as the surrounding tissue. Let the trail disappear behind structures. Use light on the moving surface to distinguish it.
+- **Choose a local reveal.** Open a short section of a thick wall along the direction of travel. Retain a faint contour where two vessels cross. Soften a thin membrane or protein only where it sits between the lens and the subject. Keep the far wall intact.
+- **Restore the view.** Let the near surface close behind the subject. Derive the window from the current camera and pose so orbit, steady mode and a backward seek agree. The window is an illustration, never a physical puncture.
+- **Review both ways.** At 3:08 in the gene film, follow the amber message through the pore. In the blood film, follow oxygen into the disc at 5:46 and inspect a heme site at 6:22. Toggle the reveal, scrub across the crossing and look for a stationary hole, detached marker, disappearing backdrop or label on empty space.
 
 ## Keep orientation quiet
 

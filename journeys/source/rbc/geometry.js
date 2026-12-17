@@ -1,3 +1,4 @@
+import { revealPath } from '../shared/reveal.js'
 import { globinSkin } from '../shared/density.js'
 import * as T from 'three'
 import { mesh, mat, tube, ball, tor, batch } from '../shared/shapes.js'
@@ -68,7 +69,9 @@ function bloodMaterial(tint) {
     shininess: 31,
     side: T.DoubleSide,
   })
+  m.userData.light = { value: 0 }
   m.onBeforeCompile = (s) => {
+    s.uniforms.traveler = m.userData.light
     s.vertexShader =
       'varying float centerGlow;\n' +
       s.vertexShader.replace(
@@ -76,12 +79,14 @@ function bloodMaterial(tint) {
         '#include <begin_vertex>\n centerGlow=1.-smoothstep(.10,.61,length(position.xy));',
       )
     s.fragmentShader =
-      'varying float centerGlow;\n' +
+      'uniform float traveler; varying float centerGlow;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
    float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2);
    outgoingLight+=vec3(.53,.11,.056)*rim;
+   float band=smoothstep(.28,.74,1.-abs(dot(normal,normalize(vViewPosition))));
+   outgoingLight+=traveler*(vec3(.38,.05,.008)+vec3(2.7,2.12,.71)*band);
    outgoingLight+=.045*diffuseColor.rgb+vec3(.21,.058,.037)*centerGlow*(1.-rim);
    #include <opaque_fragment>`,
       )
@@ -247,6 +252,7 @@ export function phagocyte(parent) {
 }
 // One ribbon per chain. Only the common residues appear in both structures.
 export function hemoglobin(parent) {
+  const reveal = revealPath(4)
   const skins = [],
     facing = new T.Quaternion()
   const g = group(parent),
@@ -264,7 +270,10 @@ export function hemoglobin(parent) {
       b = oxy.map(vec)
     const material = mat('AC'.includes(k) ? cyan : red).clone()
     ribbons.push(material)
-    skins.push(globinSkin(p, k, 'AC'.includes(k) ? cyan : red, scale))
+    const skin = globinSkin(p, k, 'AC'.includes(k) ? cyan : red, scale)
+    reveal.soften(skin.material)
+    reveal.soften(material, 0.945)
+    skins.push(skin)
     const draw = globinRibbon(p, material, k, a, scale, 1)
     const iron = atoms.findIndex((v) => v[3] === 'Fe')
     const h = atoms.map(vec),
@@ -316,15 +325,24 @@ export function hemoglobin(parent) {
     g,
     markers,
     guests,
+    revealPockets(camera, amount) {
+      reveal.clear()
+      if (amount <= 0) return
+      for (const [i, marker] of markers.entries()) {
+        const guest = guests[i]
+        // Only follow the gas once it is visible. Otherwise hold the window
+        // at the binding site, without revealing an empty approach path.
+        const end = guest.visible ? guest.position : marker.position
+        reveal.follow(camera, g, marker.position, end, 1.08, amount, i)
+      }
+    },
     update(value, lens, opening, surface = true) {
       for (const m of skins) {
-        m.visible = surface && opening < 0.97
-        m.material.opacity = 0.32 * (1 - opening)
+        m.visible = surface
+        m.material.opacity = 0.32 * (1 - 0.47 * opening)
       }
       for (const ribbon of ribbons) {
-        ribbon.transparent = opening > 0.001
-        ribbon.depthWrite = !ribbon.transparent
-        ribbon.opacity = 1 - 0.87 * opening
+        ribbon.opacity = 1 - 0.25 * opening
       }
       if (last !== value) {
         chains.forEach((fn, i) => fn(value, i))

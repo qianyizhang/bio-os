@@ -1,5 +1,6 @@
 import { bodyMap, marrow, creditNotice } from '../shared/anatomy.js'
 import overview from '../assets/overview.json'
+import { revealPath } from '../shared/reveal.js'
 import { approachToMarrow, site } from '../shared/geography.js'
 import { globinSkin } from '../shared/density.js'
 import { player, cinemaMode, factIcon } from '../shared/player.ts'
@@ -658,6 +659,27 @@ function splice() {
 function gateAngle(t) {
   return -1.96 - (PI - 1.96) * smooth(t, 42, 48) + 1.95 * smooth(t, 48, 53.6)
 }
+const poreOpening = revealPath()
+const hemeOpening = revealPath()
+function showPassages() {
+  poreOpening.clear()
+  hemeOpening.clear()
+  if (isolated || !ui.settings.reveal) return
+  if (index === 4 && cast.gate.visible) {
+    const amount = smooth(cursor, 43, 44.7) * (1 - smooth(cursor, 52, 53))
+    poreOpening.follow(
+      activeCamera,
+      cast.message,
+      V(-3.35, 0.05, 0),
+      V(3.35, 0.05, 0),
+      1.31,
+      amount,
+    )
+  }
+  if (index === 9 && cast.iron && cast.exposure > 0) {
+    hemeOpening.follow(activeCamera, cast.fold, cast.iron, cast.iron, 1.35, cast.exposure)
+  }
+}
 function pore() {
   let gate = group(root),
     wall = group(gate),
@@ -728,6 +750,7 @@ function pore() {
   }
   tor(unit, lilac, 1.19, 0.072, 0, 0, -2.35)
   const cargo = batch(rna, 12, lobe)
+  poreOpening.softenGroup(gate, 0.97)
   keep('gate', gate)
   keep('coating', rna)
   label(
@@ -1015,6 +1038,8 @@ function globin(assemble) {
       draw()
       units.push([chain, center, skin])
     } else {
+      hemeOpening.soften(ribbon, 0.98)
+      hemeOpening.soften(skin.material, 0.95)
       const loose = pts.map((_, i) => {
         let f = i / 145
         return V(0.22 * sin(f * 8), 1.45 - 2.9 * f, 0.19 * sin(f * 13))
@@ -1042,14 +1067,13 @@ function globin(assemble) {
         // Reveal the cofactor seated in its own pocket instead of passing it through a helix.
         const reveal = smooth(u, 0.415, 0.49)
         const revealPocket = smooth(u, 0.46, 0.54) * (1 - smooth(u, 0.84, 0.99))
-        ribbon.transparent = revealPocket > 0.001
-        ribbon.opacity = 1 - 0.61 * revealPocket
-        ribbon.depthWrite = !ribbon.transparent
+        cast.exposure = revealPocket
         skin.visible = u > 0.49 && skinEnabled
         skin.material.opacity = 0.21 * smooth(u, 0.49, 0.68)
         const fe = V(...data.B[1].find((a) => a[3] === 'Fe').slice(0, 3))
           .sub(cen)
           .multiplyScalar(scale)
+        cast.iron = fe
         cofactor.position.copy(fe).multiplyScalar(1 - reveal)
         cofactor.scale.setScalar(reveal)
         cofactor.visible = reveal > 0
@@ -1955,6 +1979,7 @@ function render() {
     output.scale.copy(body.scale)
   }
   opening()
+  showPassages()
   photograph()
   measure({
     intro: inBody() ? { pin: anatomy.pin, scaled: position.elapsed < 11 } : null,
@@ -2214,6 +2239,9 @@ const ui = exploration({
             'alpha',
             'hemoglobin',
           ][index]
+    },
+    get canReveal() {
+      return index === 4 || index === 9
     },
     get surface() {
       return [9, 10, 11].includes(index)

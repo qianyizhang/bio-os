@@ -29,6 +29,7 @@ export function exploration({
   const settings = {
     anatomy: true,
     surface: true,
+    reveal: true,
     activity: true,
     opacity: 20,
     code: true,
@@ -268,6 +269,7 @@ export function exploration({
     }
     for (let [key, name] of [
       ...(route.surface ? [['surface', 'Globin surface']] : []),
+      ...(route.canReveal ? [['reveal', 'Reveal the path']] : []),
       ['anatomy', 'Surrounding anatomy'],
       ['opacity', 'Environment'],
       ['activity', 'Background activity'],

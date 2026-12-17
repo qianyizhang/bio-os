@@ -1,5 +1,6 @@
 // The section and the leaflet anchors are authored in one local coordinate frame.
 import * as T from 'three'
+import { revealPath } from '../shared/reveal.js'
 import atlas from '../assets/heart.json'
 import { V, group, mix, ease } from '../shared/geometry.js'
 import { detailLevel } from '../shared/detail.ts'
@@ -37,7 +38,7 @@ function contract(p, amount) {
   p.y += q * (0.58 - p.y) * 0.116
   return p
 }
-function wall() {
+function wall(reveal) {
   const geo = geometry(atlas.section)
   geo.setAttribute(
     'layers',
@@ -62,7 +63,9 @@ function wall() {
    D=-view.xyz;P=position;L=layers;
    gl_Position=projectionMatrix*view;
  }`
-  const fragmentShader = `
+  const fragmentShader =
+    reveal.glsl +
+    `
  varying vec4 L; varying vec3 P,N,D;
  uniform float side,focus;
  float hash(vec3 p){
@@ -103,10 +106,22 @@ function wall() {
    // Tinted bounce near the section edges and deeper shadow in the chambers.
    col*=1.-.24*lumen*smoothstep(.09,.73,-P.z);
    col+=cut*vec3(.052,.02,.008)*smoothstep(.68,.98,spot);
-   gl_FragColor=vec4(col,1.);
+   // Cut a rolling window into the near wall. Retain the original
+   // lumen behind the cell and light the exposed section edge.
+   float windowAmount=foreground(-D);
+   #ifdef REMNANT
+   if(windowAmount<=.48)discard;
+   float opacity=(.11+.18*rim+.072*venous)*smoothstep(.48,.7,windowAmount);
+   #else
+   if(windowAmount>.48)discard;
+   float opacity=1.;
+   #endif
+   col=mix(col,col*1.38+vec3(.115,.048,.023),smoothstep(.045,.46,windowAmount));
+   gl_FragColor=vec4(col,opacity);
    #include <colorspace_fragment>
  }`
   const uniforms = {
+    passage: reveal.slot,
     pump: { value: 0 },
     fill: { value: 0 },
     side: { value: 1 },
@@ -165,10 +180,25 @@ function tethers(parent, m, mitral) {
     }
   }
 }
-export function heart(parent) {
+export function heart(parent, reveal = revealPath(2)) {
   const heart = group(parent),
-    muscle = wall()
+    muscle = wall(reveal)
   heart.add(muscle)
+  // Retain a faint view of the near wall over the opening so a crossing
+  // vessel still reads as continuous. Share the exact contraction and depth.
+  const shell = new T.Mesh(
+    muscle.geometry,
+    new T.ShaderMaterial({
+      vertexShader: muscle.material.vertexShader,
+      fragmentShader: muscle.material.fragmentShader,
+      uniforms: muscle.material.uniforms,
+      defines: { REMNANT: 1 },
+      transparent: true,
+      depthWrite: false,
+    }),
+  )
+  shell.renderOrder = 2
+  heart.add(shell)
   const valves = atlas.parts.map((part) => {
     const key = part.name.split(' ')[0],
       ring = part.name.includes('annulus')
@@ -190,6 +220,9 @@ export function heart(parent) {
       cords:
         !ring && ['Mitral', 'Tricuspid'].includes(key) ? tethers(heart, m, key === 'Mitral') : null,
     }
+  })
+  heart.traverse((o) => {
+    if (o.material?.isMeshPhongMaterial) reveal.soften(o.material, 0.85)
   })
   return {
     heart,

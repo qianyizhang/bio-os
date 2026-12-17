@@ -1,3 +1,4 @@
+import { revealPath } from '../shared/reveal.js'
 import { sinus, transferrin } from './recycling.js'
 import {
   T,
@@ -74,7 +75,30 @@ export function stage(canvas) {
   const hb = hemoglobin(root)
   const born = disc(root),
     throat = channel(root)
-  const heartScene = circuit(root, body, born)
+  // Keep the far, concave half behind the gas, even when its near side
+  // becomes translucent. The channel must not show through the disc.
+  const farWall = new T.Mesh(
+    born.geometry,
+    new T.MeshPhongMaterial({
+      side: T.BackSide,
+      color: '#88303c',
+      transparent: true,
+      depthWrite: false,
+      shininess: 8,
+    }),
+  )
+  root.add(farWall)
+  farWall.renderOrder = -3
+  const membrane = revealPath(2)
+  membrane.soften(born.material, 0.89)
+  const exitWindow = revealPath()
+  // Limit the reveal to the outer membrane and its rim.
+  const boundary = cell.shell.children.filter((m) => m.isMesh && !m.isInstancedMesh)
+  for (const m of boundary) {
+    m.material = m.material.clone()
+    exitWindow.soften(m.material, 0.93)
+  }
+  const heartScene = circuit(root, body, born, body.reveal)
   const lung = airSac(root),
     tissue = muscle(root)
   const remains = group(root)
@@ -263,6 +287,19 @@ export function stage(canvas) {
   function render(frame, state) {
     const { t, sec } = frame
     const { mode, reduce, yaw, pitch, zoom, settings, selected, sickle } = state
+    born.material.userData.light.value = 0
+    born.material.depthWrite = true
+    born.renderOrder = 0
+    born.material.side = T.DoubleSide
+    const extrusion = settings.reveal ? span(t, 143, 151, 168, 176) : 0
+    for (const m of boundary) {
+      if (m.material.transparent !== extrusion > 0) m.material.needsUpdate = true
+      m.material.transparent = extrusion > 0
+      m.material.depthWrite = extrusion <= 0
+    }
+    const oxygenSpan = span(t, 264, 268, 278, 282) + span(t, 423, 428, 434, 439)
+    const exchange = Boolean(settings.reveal && oxygenSpan > 0 && !frame.trip)
+
     const still = reduce ? 0 : t
     const gasIn = span(t, 275, 289, 327, 338),
       gasOut = span(t, 395, 406, 418, 429),
@@ -380,15 +417,33 @@ export function stage(canvas) {
       const edge = span(t, 226, 235, 240, 249)
       const turn = span(t, 217, 228, 247, 258)
       const r = mix(2.48, 1.98, mature) + turn * 0.88
-      show(born, r * main, x, -0.38 * exit * (1 - mature), -19 * inside)
+      // Push into the membrane with the selected oxygen. A widening opening
+      // hands off to the protein at the same depth instead of retreating
+      // the cell while a giant molecule flies toward it.
+      const entry = reduce ? Math.round(inside) : inside
+      const approach = ease(entry, 0, 0.87)
+      show(born, r * main * (1 + 3.4 * approach), x, -0.38 * exit * (1 - mature), 0)
+      if (entry >= 0.9) born.visible = false
       born.deform(1 - mature, pinch, 0)
       born.rotation.set(
         mix(0.41 + 0.26 * sin(still * 0.122), 1.22, edge) * (1 - rx),
         0.29 * sin(still * 0.083) * (1 - rx),
         0.15 * sin(still * 0.093) * (1 - rx),
       )
-      born.material.transparent = mature < 0.95
-      born.material.opacity = 0.52 + 0.48 * mature
+      born.material.transparent = mature < 0.95 || exchange || entry > 0
+      if (exchange || entry > 0) {
+        born.material.side = T.FrontSide
+        born.material.depthWrite = false
+        born.renderOrder = 9
+      } else born.renderOrder = 0
+      born.material.opacity = (0.52 + 0.48 * mature) * (1 - ease(entry, 0.23, 0.9))
+      if (born.visible && (exchange || entry > 0)) {
+        farWall.visible = true
+        farWall.position.copy(born.position)
+        farWall.rotation.copy(born.rotation)
+        farWall.scale.copy(born.scale)
+        farWall.material.opacity = 0.98 * (1 - ease(entry, 0.34, 0.87))
+      }
       born.material.color.set('#ab273b').lerp(oxygenated, span(t, 292, 312, 402, 426))
       if (t < 210) {
         let k = span(t, 177, 188, 194, 210)
@@ -443,15 +498,18 @@ export function stage(canvas) {
       }
       if (inLung || inTissue) {
         const uptake = t < 350
-        let amt = uptake ? span(t, 264, 268, 280, 285) : span(t, 422, 427, 434, 440)
+        const amt = oxygenSpan * (reduce ? 1 - micro : 1)
         show(gases, amt > 0.01 ? 1 : 0, 0, 0, 0)
         oxygen.forEach((m, i) => {
           const f = reduce ? 0.5 : (t * 0.19 + i * 0.197) % 1
-          m.position.set(
-            ((i % 5) - 2) * 0.55 + 0.14 * sin(11 * f + i),
-            uptake ? 4.5 - 4.2 * f : -0.4 - 4.3 * f,
-            1.12 + 0.28 * cos(i),
-          )
+          // Enter and leave in cell-local coordinates. The carrier side
+          // rotates with the disc, while the tissue end stays at the wall.
+          const x = ((i % 5) - 2) * 0.44 + 0.1 * sin(11 * f + i)
+          const way = uptake ? f : 1 - f
+          m.position
+            .set(x * 0.69, uptake ? 0.22 : -0.22, 0.05 * cos(i))
+            .applyEuler(born.rotation)
+            .lerp(V(x, uptake ? 4.5 : -4.55, -0.32 + 0.27 * cos(i)), 1 - way)
           m.rotation.z = t * 0.6 + i
           m.scale.setScalar(amt * 1.46 * sin(PI * f))
         })
@@ -461,8 +519,9 @@ export function stage(canvas) {
         oxygen.forEach((m) => (m.visible = m.scale.x > 0.03))
       }
     }
+    let pocketExposure = 0
     if (micro > 0) {
-      show(hb.g, micro, 0, 0, 1.3 * (1 - micro))
+      show(hb.g, micro, 0, 0, protein > 0 ? 1.3 * (1 - micro) : 0)
       hb.g.rotation.set(0.23 * sin(still * 0.09), 0.095 * still, 0.12 * sin(still * 0.085))
       const opening =
         selected && ['Heme', 'Oxygen'].includes(selected.name)
@@ -470,7 +529,8 @@ export function stage(canvas) {
           : span(t, 288, 295, 318, 327) + span(t, 399, 405, 417, 424)
       const pocket =
         selected || reduce ? 0 : span(t, 303, 310, 313, 320) + span(t, 401, 406, 412, 421)
-      hb.update(occupancy(t), camera, opening, settings.surface)
+      pocketExposure = settings.reveal ? opening : 0
+      hb.update(occupancy(t), camera, pocketExposure, settings.surface)
       const which = clamp(Math.floor(4 * occupancy(t) - 0.21), 0, 3)
       const pocketLabels = actors[t < 350 ? 6 : 8]
       pocketLabels[2].o = hb.guests[which]
@@ -531,6 +591,7 @@ export function stage(canvas) {
       }
     }
     if (frame.trip) {
+      farWall.visible = false
       const shot = heartScene(frame.trip, settings, reduce, height)
       for (const o of [lung, tissue, background, gases, throat.g]) {
         if (shot.entry > 0.99) o.visible = false
@@ -621,6 +682,58 @@ export function stage(canvas) {
       .set(0, 0, -d - 5.4)
       .applyQuaternion(camera.quaternion)
       .add(camera.position)
+    membrane.clear()
+    exitWindow.clear()
+    if (extrusion > 0) {
+      const center = cell.nuc.position
+      exitWindow.follow(camera, cell.body, center, center, 1.37, extrusion)
+    }
+    if (exchange) {
+      const sign = t < 350 ? 1 : -1
+      membrane.follow(
+        camera,
+        root,
+        V(0, sign * 0.22, 0),
+        V(0, sign * 2.15, 0),
+        1.35,
+        oxygenSpan * 0.89,
+      )
+    }
+    if (settings.reveal && inside > 0 && !reduce) {
+      membrane.follow(camera, root, V(), V(), 0.85 + inside * 6.2, ease(inside, 0, 0.21), 1)
+    }
+    hb.revealPockets(camera, pocketExposure)
+    const guide = body.reveal
+    guide.clear()
+    if (settings.reveal && frame.trip) {
+      guide.follow(
+        camera,
+        root,
+        heartScene.before,
+        born.position,
+        heartScene.radius,
+        heartScene.reveal,
+        0,
+      )
+      guide.follow(
+        camera,
+        root,
+        born.position,
+        heartScene.after,
+        heartScene.radius,
+        heartScene.reveal,
+        1,
+      )
+    } else if (settings.reveal && sec > 15 && sec < 35) {
+      guide.follow(camera, body.g, frame.point, frame.point, 22, span(sec, 15, 17, 33, 35))
+    }
+    // OPAQUE is a compiled shader define. Re-select the correct program
+    // on a jump from a solid heart pass to a translucent membrane.
+    const program = born.material.side + ':' + born.material.transparent
+    if (program !== born.userData.program) {
+      born.material.needsUpdate = true
+      born.userData.program = program
+    }
     renderer.render(world, camera)
     return {
       at: (o, v) => {
