@@ -1,5 +1,6 @@
 // Offline reduction only. Maintain the two source frames until the single display fit.
 import { BufferGeometry, BufferAttribute } from 'three'
+import { refine } from './smooth.mjs'
 import fs from 'node:fs'
 import { createHash } from 'node:crypto'
 import { MeshoptSimplifier as opt } from 'meshoptimizer'
@@ -14,7 +15,7 @@ const read = (path) => {
 }
 const parts = {}
 function save(key, vertices, indices, budget) {
-  const v = new Float32Array(vertices),
+  let v = new Float32Array(vertices),
     f = new Uint32Array(indices)
   // Display clearance for separately simplified surfaces. Keep the shared
   // transform and inset just the lung lobes, liver and heart along mesh normals.
@@ -41,6 +42,26 @@ function save(key, vertices, indices, budget) {
       n = next
     }
     for (let i = 0; i < v.length; i++) v[i] -= 1.8 * n[i]
+  }
+  if (key.startsWith('kidney') || key === 'spleen') {
+    // Dampen stair steps inherited from the voxel grid before subdividing.
+    // Alternate relaxation and inflation to retain the broad silhouette.
+    for (const amount of [0.48, -0.45, 0.48, -0.45, 0.48, -0.45, 0.48, -0.45]) {
+      const delta = new Float32Array(v.length),
+        n = new Uint16Array(v.length / 3)
+      for (let i = 0; i < f.length; i += 3)
+        for (let j = 0; j < 3; j++) {
+          const a = f[i + j],
+            b = f[i + ((j + 1) % 3)]
+          n[a]++
+          for (let c = 0; c < 3; c++) delta[a * 3 + c] += v[b * 3 + c] - v[a * 3 + c]
+        }
+      for (let i = 0; i < v.length; i++) v[i] += (amount * delta[i]) / (n[Math.floor(i / 3)] || 1)
+    }
+    const [smooth, faces] = refine(v, f)
+    v = smooth
+    f = new Uint32Array(faces)
+    budget = faces.length / 3
   }
   const remap = opt.generatePositionRemap(v, 3)
   for (let i = 0; i < f.length; i++) f[i] = remap[f[i]]

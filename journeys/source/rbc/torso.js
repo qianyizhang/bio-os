@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { group, V, mix, span, ease, seed, clamp, part } from './geometry.js'
+import { kidney, spleen, site, vessels, branches, nestUnit } from './route.js'
+import { refine } from './smooth.mjs'
 import pieces from './torso.json'
 import notices from './organ-notices.txt'
 
@@ -10,14 +12,12 @@ function geometry(key) {
   if (stored.has(key)) return stored.get(key)
   const [v, f] = pieces[key].map((s) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0)))
   const geo = new T.BufferGeometry()
-  geo.setAttribute(
-    'position',
-    new T.Float32BufferAttribute(
-      Float32Array.from(new Int16Array(v.buffer), (n) => n / 32),
-      3,
-    ),
-  )
-  geo.setIndex(new T.BufferAttribute(new Uint16Array(f.buffer), 1))
+  let positions = Float32Array.from(new Int16Array(v.buffer), (n) => n / 32),
+    indices = Array.from(new Uint16Array(f.buffer))
+  if (key === 'struts' || key === 'cortex' || key === 'femur')
+    [positions, indices] = refine(positions, indices, key === 'struts' ? 0.72 : 0.6)
+  geo.setAttribute('position', new T.BufferAttribute(positions, 3))
+  geo.setIndex(indices)
   geo.computeVertexNormals()
   stored.set(key, geo)
   return geo
@@ -45,7 +45,7 @@ void main(){
 const fragment = `
 varying vec3 P,N,D;
 uniform vec3 tint;
-uniform float opacity,mode,lightUp,peel;
+uniform float opacity,mode,lightUp,section;
 float hash(vec3 p){
  p=fract(p*.1031);
  p+=dot(p,p.yzx+33.33);
@@ -60,14 +60,17 @@ float noise(vec3 p){
 }
 void main(){
  vec3 n=normalize(N),view=normalize(D);
- float rim=pow(1.-abs(dot(n,view)),2.35);
+ float rim=pow(max(0.,1.-abs(dot(n,view))),2.35);
  vec3 key=normalize(vec3(-.46,.78,.65));
  float lit=max(.0,dot(n,key)*.68+.45);
  float edge=max(0.,dot(n,normalize(vec3(.8,.4,-.48))));
  float glint=pow(max(0.,dot(n,normalize(key+view))),26.);
  float alpha=opacity*smoothstep(-422.,-327.,P.y)*(1.-smoothstep(335.,407.,P.y));
- float textureScale=mode>2.5?1.32:.18;
- float fleck=noise(P*textureScale)*.7+noise(P*textureScale*4.)*.3;
+ // Filter both octaves as each becomes subpixel. Keep grain in material space.
+ vec3 uv=P*(mode>2.5?.66:.115);
+ float footprint=max(length(dFdx(uv)),length(dFdy(uv)));
+ float fleck=.5+.74*(noise(uv)-.5)*(1.-smoothstep(.17,.66,footprint))
+       +.26*(noise(uv*3.)-.5)*(1.-smoothstep(.06,.22,footprint));
  vec3 color=tint*(.15+.86*lit+.21*(fleck-.5)) + vec3(.18,.28,.36)*edge*edge + vec3(.14,.13,.12)*glint;
  color+=rim*(tint*.34+vec3(.041,.063,.099));
  if(mode==0.){
@@ -81,16 +84,24 @@ void main(){
   color+=tint*(.12+.42*lightUp)+vec3(.44,.15,.045)*lightUp*rim;
   color+=vec3(.15,.054,.023)*smoothstep(.67,.94,fleck);
  }else if(mode==3.){
-  color*=.21+.77*smoothstep(-39.,-16.,P.z);
+  color*=.18+.66*smoothstep(-39.,-16.,P.z);
   color+=vec3(.09,.039,.008)*fleck;
+ }else if(mode==5.){
+  color*=.82+.23*fleck;
+  float lip=mix(-212.,-366.,section);
+  color+=vec3(.5,.21,.047)*(1.-smoothstep(0.,2.,abs(P.y-lip)));
  }else{
-  color*=.65+.78*fleck;
+  color=tint*(.53+.81*fleck)+vec3(.018,.005,.008);
  }
- if(peel>0.){
-   // Project the opening around the camera axis so that the near and far
-   // surfaces clear the same sightlines throughout the handoff.
-   float r=length(D.xy)/max(.01,D.z);
-   alpha*=smoothstep(peel*.30,peel*1.65+.018,r);
+ if(mode==5. && section>0.){
+   // Sweep the cut plane from the head down the shaft. The cutaway is in
+   // the same model coordinates as the exterior.
+   if(P.y>mix(-212.,-366.,section))discard;
+ }
+ if(mode==4. || mode==3.){
+   float behind=smoothstep(17.,26.,D.z);
+   color=mix(color,vec3(.014,.008,.024),behind);
+   alpha*=1.-smoothstep(23.,28.,D.z);
  }
  if(alpha<.002)discard;
  gl_FragColor=vec4(color,alpha);
@@ -102,25 +113,23 @@ function surface(parent, key, color, mode, order) {
     tint: { value: new T.Color(color) },
     opacity: { value: 1 },
     lightUp: { value: 0 },
-    peel: { value: 0 },
+    section: { value: 0 },
   }
   const material = new T.ShaderMaterial({
     uniforms,
     vertexShader: vertex,
     fragmentShader: fragment,
     transparent: true,
-    depthWrite: mode !== 0,
+    depthWrite: mode >= 3 || key === 'femur' || key.startsWith('kidney'),
     side: T.FrontSide,
   })
   const m = new T.Mesh(geometry(key), material)
   parent.add(m)
-  m.renderOrder = order
-  m.fade = (opacity, light = 0, peel = 0) => {
+  m.renderOrder = order + Object.keys(pieces).indexOf(key) / 100
+  m.fade = (opacity, light = 0) => {
     m.visible = opacity > 0.001
     uniforms.opacity.value = opacity
     uniforms.lightUp.value = light
-    uniforms.peel.value = peel
-    material.depthWrite = mode !== 0 && (opacity > 0.66 || mode > 2.5)
   }
   return m
 }
@@ -145,9 +154,6 @@ function lamp(parent, color, size) {
   }
   return o
 }
-const site = V(118.6, -265.1, -26)
-const kidney = V(67, -9, 46),
-  spleen = V(80, 72, -12)
 export function bodyMap(parent) {
   const g = group(parent)
   const skin = surface(g, 'skin', '#6ca8cb', 0, 30)
@@ -155,9 +161,9 @@ export function bodyMap(parent) {
   const spine = surface(g, 'spine', '#e4cdb3', 1, 1)
   const shoulder = surface(g, 'shoulders', '#e7d4bb', 1, 2)
   const pelvis = surface(g, 'pelvis', '#ffe2bd', 1, 6)
-  const femur = surface(g, 'femur', '#ffdda4', 1, 8)
+  const femur = surface(g, 'femur', '#ffdda4', 5, 8)
   const cortex = surface(g, 'cortex', '#ffe3b9', 3, 9)
-  const filling = surface(g, 'marrow', '#992238', 4, 10)
+  const filling = surface(g, 'marrow', '#621c37', 4, -18)
   const lattice = surface(g, 'struts', '#f3bc82', 3, 11)
   const organs = {}
   for (const k of Object.keys(pieces)) {
@@ -181,129 +187,166 @@ export function bodyMap(parent) {
         k === 'spleen' || k.startsWith('kidney') ? 4 : k === 'heart' ? 7 : 5,
       )
   }
-  const signal = new T.CatmullRomCurve3([
-    kidney,
-    V(50, -24, 47),
-    V(19, -54, 61),
-    V(28, -137, 83),
-    V(94, -201, 68),
-    V(119, -247, 33),
-    site,
-  ])
-  const pulses = Array.from({ length: 17 }, () => lamp(g, '#ffcb61', 26))
-  const beacon = lamp(g, '#ffac4a', 66)
-  beacon.position.copy(site)
+  const pin = group(g, ...site.toArray())
+  // The signal is an indicator, separate from the pre-existing precursor.
+  // Its end position is just outside the 2.32-unit membrane.
+  const cue = group(pin)
+  const glow = lamp(cue, '#ffba44', nestUnit * 1.7)
+  const hormone = new T.Mesh(
+    new T.IcosahedronGeometry(0.078 * nestUnit, 2),
+    new T.MeshBasicMaterial({ color: 0xffce65, transparent: true }),
+  )
+  cue.add(hormone)
+  hormone.renderOrder = 35
   const tracer = group(g)
-  const path = new T.Mesh(
-    new T.TubeGeometry(signal, 128, 0.78, 8),
-    new T.MeshBasicMaterial({
-      color: '#ffc973',
+  const circuit = group(g)
+  const channels = [...vessels, ...branches].map((curve, i) => {
+    const primary = i < vessels.length
+    const material = new T.MeshPhongMaterial({
+      color: [0, 1, 2, 6, 7, 8, 9, 11, 12].includes(i) ? 0x498fa9 : 0xe7574e,
       transparent: true,
       depthWrite: false,
-      depthTest: false,
-    }),
-  )
-  g.add(path)
-  path.renderOrder = 34
-  const pin = group(g, ...site.toArray())
-  function update(t, settings, steady) {
+      shininess: 26,
+      specular: 0x415675,
+    })
+    const tube = new T.Mesh(
+      new T.TubeGeometry(curve, 64, primary ? (i === 0 ? 5 : 4.4) : 2.3, 14, false),
+      material,
+    )
+    circuit.add(tube)
+    tube.renderOrder = 20 + i * 0.01
+    return tube
+  })
+  const pulses = Array.from({ length: 24 }, () => lamp(circuit, '#ffd077', 24))
+  const outlets = branches.map(() => lamp(circuit, '#ffc061', 16))
+  const destination = lamp(g, '#ffbe59', 66)
+  destination.position.copy(site)
+  const trail = lamp(circuit, '#ffe2a0', 32)
+  function update(frame, settings, steady) {
+    const { sec, t, leg, u, network, cut, descend, focusKidney, approach } = frame
     const recycle = t > 400
     const passage = span(t, 436, 447, 450, 457),
       home = span(t, 496, 502, 509, 521)
-    const kidneyShot = span(t, 3, 13, 19, 28),
-      down = ease(t, 17, 30)
-    const cut = ease(t, 26, 30),
-      reveal = ease(t, 39, 45)
-    const strength = recycle ? Math.max(passage, home) : 1 - reveal
-    const env = settings.anatomy ? clamp(0.4 + settings.opacity * 0.03, 0, 1.6) : 0
-    const wide = 1 - ease(t, 26, 35)
-    const skeleton = strength * (recycle ? 0.72 : wide) * env
-    const organAlpha = strength * (recycle ? 1 : 1 - ease(t, 22, 30))
-    skin.fade(0.81 * skeleton * (1 - 0.66 * kidneyShot))
-    ribs.fade(skeleton * (0.39 - 0.27 * kidneyShot))
-    shoulder.fade(0.69 * skeleton)
-    spine.fade(0.49 * skeleton)
-    pelvis.fade((recycle ? 0.55 : 0.77) * skeleton)
-    femur.fade(strength * (recycle ? 0.6 : 1 - cut))
+    const strength = recycle ? Math.max(passage, home) : 1
+    const env = settings.anatomy ? clamp(0.4 + settings.opacity * 0.03, 0, 1.45) : 0
+    const skeleton = strength * (recycle ? 0.72 : 1 - ease(sec, 35, 45)) * env
+    const organAlpha = strength * (recycle ? 1 : 1 - ease(sec, 32, 40))
+    skin.fade(0.76 * skeleton * (1 - 0.62 * focusKidney))
+    ribs.fade(skeleton * (0.37 - 0.25 * focusKidney - 0.14 * network * (1 - focusKidney)))
+    shoulder.fade(0.6 * skeleton)
+    spine.fade(0.45 * skeleton)
+    pelvis.fade((recycle ? 0.55 : 0.74) * skeleton)
+    femur.fade(strength * (recycle ? 0.6 : 1 - ease(sec, 41, 45)))
+    femur.material.uniforms.section.value = recycle ? 0 : cut
     for (const [k, o] of Object.entries(organs)) {
       const active = recycle ? k === 'spleen' || (home && k === 'liver') : k.startsWith('kidney')
+      const base = k === 'heart' ? 0.9 : k === 'liver' ? 0.7 : 0.65
       o.fade(
-        organAlpha *
-          (active
-            ? 1
-            : env *
-              (recycle
-                ? 0.28
-                : (k === 'heart' ? 0.86 : k === 'liver' ? 0.76 : 0.65) * (1 - 0.82 * kidneyShot))),
-        active ? (recycle ? 0.65 : 0.15 + 0.7 * kidneyShot) : 0,
+        organAlpha * (active ? 1 : env * (recycle ? 0.28 : base * (1 - 0.77 * focusKidney))),
+        active ? (recycle ? 0.65 : 0.17 + 0.54 * focusKidney) : 0,
       )
     }
-    const cavity = recycle ? 0 : strength * cut
-    cortex.fade(cavity * (1 - ease(t, 36, 39)), 0, 0)
-    filling.fade(cavity, 0, reveal * 1.12)
-    lattice.fade(cavity * (1 - ease(t, 38.4, 42)), 0, reveal * 1.35)
-    const flow = span(t, 16, 19, 27, 30)
-    path.visible = flow > 0
-    path.material.opacity = flow * 0.65
-    const front = ease(t, 17, 27)
-    path.geometry.setDrawRange(0, Math.floor(front * 128) * 48)
-    tracer.position.copy(signal.getPointAt(front))
-    pulses.forEach((o, i) => {
-      const u = front - i * 0.042
-      o.position.copy(signal.getPointAt(clamp(u)))
-      o.brightness(flow * (u >= 0 ? 1 - i / 18 : 0))
-    })
-    beacon.brightness(span(t, 23, 27, 30, 35) * 0.92 + span(t, 35, 38, 40, 42) * 0.32)
-    beacon.scale.setScalar(1 - 0.85 * cut)
+    // Open the exterior while the viewer still sees the hip socket.
+    // All three surfaces stay in the original femur frame throughout entry.
+    const cavity = recycle ? 0 : ease(sec, 35, 37)
+    cortex.fade(cavity)
+    filling.fade(cavity)
+    lattice.fade(cavity)
+    circuit.visible = network > 0
+    tracer.position.copy(frame.point)
+    if (circuit.visible) {
+      channels.forEach((channel, i) => {
+        channel.material.opacity =
+          network *
+          ((i < 6 ? 0.69 : 0.52) +
+            (i < 6 ? 0.17 * ease(1 - Math.abs(i - leg - u + 0.5), 0, 0.5) : 0))
+      })
+      // Many circulating copies. The kidney releases a pulse, the network
+      // distributes it, and attention transfers to one responding niche.
+      trail.position.copy(frame.point)
+      trail.brightness(span(sec, 15.5, 16.5, 33, 34.6) * 0.83)
+      pulses.forEach((o, i) => {
+        const progress = leg + u - i * 0.069
+        const link = Math.floor(progress)
+        if (link < 0 || link >= vessels.length) {
+          o.visible = false
+          return
+        }
+        o.position.copy(vessels[link].getPointAt(progress - link))
+        o.brightness(network * (1 - i / 28) * 0.52)
+      })
+      outlets.forEach((o, i) => {
+        const progress = (sec - (i < 3 ? 21.5 : i < 8 ? 25.2 : 28.5) - 0.37 * (i % 3)) / 4
+        o.position.copy(branches[i].getPointAt(clamp(progress)))
+        o.brightness(network * 0.58 * span(progress, 0, 0.12, 0.88, 1))
+      })
+    }
+    destination.brightness(0.52 * span(sec, 2, 5, 8, 11) + 0.76 * span(sec, 26, 30, 36, 40))
+    const dock = ease(sec, 53, 58)
+    const response = span(sec, 52, 54, 60.5, 62)
+    cue.visible = response > 0.001
+    cue.position
+      .set(-6 + 4.06 * dock, 2.63 - 1.46 * dock, 1.17 - 0.32 * dock)
+      .multiplyScalar(nestUnit)
+    glow.brightness(response * (0.82 + 0.34 * span(sec, 57, 58.5, 59, 60.5)))
+    hormone.material.opacity = response
     const center = V(0, 2, 0)
-    let size = 26,
-      pan = 0,
-      tilt = 0
+    let pan = 0,
+      tilt = 0,
+      d = 16.7,
+      distance
     if (!recycle) {
-      center.lerp(V(10, -30, 18), ease(t, 1, 14)).lerp(site, down)
-      center.lerp(V(106, -265, -26), span(t, 25, 31, 33, 39))
-      size = 26 - 12 * ease(t, 2, 14) + 1.2 * span(t, 14, 18, 19, 24)
-      size = mix(size, 4.05, ease(t, 20, 32))
-      size *= Math.exp(-2.52 * ease(t, 32, 43))
-      pan = steady
-        ? 0
-        : -0.49 + 0.93 * ease(t, 0, 16) - 0.61 * ease(t, 16, 29) + 0.17 * ease(t, 29, 37)
-      tilt = steady ? 0 : 0.12 - 0.16 * ease(t, 0, 17) + 0.04 * ease(t, 24, 33)
+      // One arc towards the near kidney. Pull back to show the circuit before
+      // following its descending arterial leg. The last move is a true dolly.
+      center.lerp(V(50, -10, 40), focusKidney)
+      center.lerp(V(0, -27, 10), ease(sec, 21, 26))
+      center.lerp(V(103, -260, -22), descend).lerp(site, ease(sec, 39, 46))
+      distance = 1560 - 1060 * focusKidney
+      distance = mix(distance, 1320, ease(sec, 21, 26))
+      distance = mix(distance, 274, descend)
+      distance *= Math.exp(-Math.log(274 / (d * nestUnit)) * approach)
+      pan = steady ? 0 : -0.42 * (1 - ease(sec, 0, 38)) - 0.056 * span(sec, 38, 44, 47, 53)
+      tilt = steady ? 0 : 0.085 * (1 - ease(sec, 1, 38))
     } else {
       const z = span(t, 445, 451, 452, 457)
       center.lerp(spleen, z)
-      size = 26 - 14 * z
+      d = 16.7 + 9.3 * strength
+      distance = (26 - 14 * z) / 0.016
       pan = steady ? 0 : 0.33 * strength
     }
-    // Keep the focal plane at a stable camera depth even at marrow magnification.
-    const d = recycle ? 16.7 + 9.3 * strength : 16.7
-    const scale = (0.016 * d) / size
+    const scale = d / distance
     g.visible = strength > 0.001
     g.scale.setScalar(scale)
     g.position.copy(center).multiplyScalar(-scale)
     if (recycle) g.position.z -= 12 * (1 - strength)
-    return { d, pan, tilt }
+    return {
+      d,
+      pan,
+      tilt,
+      nestOrigin: site.clone().sub(center).multiplyScalar(scale),
+      nestSize: scale * nestUnit,
+    }
   }
-  return { g, kidney, spleen, pin, tracer, update }
+  return { g, kidney, spleen, pin, tracer, cue, struts: lattice, update }
 }
 
-// Magnified teaching view. Use a deeper patch of the same strut mesh as
-// environmental context. Its spacing and the number of cells are illustrative.
+// The enlarged nest and main precursor inherit one fixed local transform
+// from the selected gap. Red and violet neighbors stay behind the near struts.
 export function marrow(parent) {
   const g = group(parent),
     rng = seed(704)
-  const struts = new T.Mesh(
-    geometry('struts'),
-    new T.MeshPhongMaterial({ color: 0xc37e58, shininess: 18 }),
-  )
-  struts.scale.setScalar(0.67)
-  struts.position.set(-77, 178, 5.4)
-  struts.userData.context = 0.32
-  g.add(struts)
-  const s = new T.SphereGeometry(1, 16, 12)
+  const s = new T.SphereGeometry(1, 24, 18)
+  const v = V(),
+    p = s.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i)
+    v.multiplyScalar(1 + 0.055 * Math.sin(4 * v.x + 2 * v.y) * Math.cos(5 * v.z))
+    p.setXYZ(i, v.x, v.y, v.z)
+  }
+  s.computeVertexNormals()
   for (let j = 0; j < 130; j++) {
     const a = rng() * 6.283,
-      r = 3.7 + rng() * 9
+      r = 3.6 + rng() * 10
     const x = 1.26 * r * Math.cos(a),
       y = r * Math.sin(a),
       z = -0.9 - rng() * 4.9

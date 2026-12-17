@@ -2,6 +2,47 @@
 
 **Design draft · 17 December 2026**
 
+**How does a kidney signal reach a cell inside a bone?** Play the first 63 seconds of [Life of a red blood cell (RBC)](RBC-lifecycle.html). Watch gold signals enter a vein, spread across branches and reach the left thighbone. Look for the coral cell between the pale struts before the camera enters the gap.
+
+![Four frames from the red cell opening. The circulation network leads to a cutaway, a cluster between struts and the same coral precursor.](source/rbc/opening.webp)
+
+The previous 50-second opening is the comparison baseline. Review the revised opening before extending its treatment to later chapters or the companion film.
+
+## Choose a transition by the biological relationship
+
+| Relationship | Camera and representation | What a viewer should see |
+| --- | --- | --- |
+| **Causation** · kidney → marrow | Establish the target, show the hormone entering blood, widen to the network and pick one branch. Shift attention from the traveling signal to an existing cell. | The trace branches. A gold marker reaches the edge of a coral cell that was already visible. The two remain distinguishable. |
+| **Containment** · body → bone → marrow | Use a local cutaway to open the outer shell. Approach a particular gap. Keep the nest fixed to it. Let the nearer struts move past the lens faster than the deeper cells. | Scrub both ways. A recognizable fork frames the same cell cluster before it slips past the frame. Near structures occlude what is behind them. |
+| **Magnification** · cell → hemoglobin | Keep the subject at the same position. When literal travel would suggest a false scale, make one matched change in representation. Preserve the shape or composition, label the schematic handoff and suspend the ruler. | The viewer can point to the region that became the close-up. The ruler resumes only when its subject has a supported size. |
+| **Transport** · circulation | Track one identifiable red cell through a connected route. Show branches and the selected exit. Establish the body again before a reversal. | The viewer can follow right heart → lungs → left heart → tissue → venous return. Upward travel follows a visible return route. Chapter changes preserve the current location. |
+
+The [kidney signal](https://pmc.ncbi.nlm.nih.gov/articles/PMC4497972/) is erythropoietin (EPO). It supports survival of responsive precursors. The gold dots represent different copies in [circulating blood](https://www.nhlbi.nih.gov/health/heart/blood-flow). The paths and transit times are schematic. The opening compresses the circuit to keep attention on the response. The detailed transport and molecular shots are separate review targets.
+
+At every handoff, name what persists and what takes over. The cell carries hemoglobin. Oxygen can detach while iron stays in its heme. Later a macrophage can recover iron for use by another cell. A color match alone cannot establish identity.
+
+## Keep orientation quiet
+
+- **Documentary.** Show a small monochrome body, bone or cell inset with an outlined pin, the current segment and a short location breadcrumb. Keep the destination visible in the main scene when framing allows.
+- **Interactive.** Expand the locator to see the whole body, the current site and nearby chapter choices. A local inset grows from the current site and contracts back onto it. Orbit changes the view while the biological location stays fixed.
+- **Clean recording.** Hide the locator, labels, captions and controls. The viewer should still be able to follow the featured object.
+- **Continuity check.** Drive camera cues, route progress and the locator from [one timeline](source/rbc/route.js). Seek across each chapter boundary in both directions and replay after an orbit. A new chapter by itself never moves the marker.
+
+## Review stylized anatomical realism in motion
+
+Use credited anatomy first. Preserve shared coordinates where available. Record fits between different sources, authored structures and display simplification. Keep an organ recognizable in silhouette from the guided camera and the sides. Highlight the active object without losing the material cues that distinguish it from its surroundings.
+
+| Check | Acceptance criterion |
+| --- | --- |
+| Material and detail | Bone reads as porous ivory, vessels as flexible walls and cells as soft membranes. Imported and procedural surfaces share a consistent light direction and edge quality. |
+| Motion | Compare a frozen browser frame, neighboring moving frames and the encoded clip at native size. Reject crawling texture, flashing contours, stepped highlights or a trailing copy after motion. Filter texture frequencies below a pixel. Keep depth writes and layer order stable. |
+| Occlusion | Orbit the cutaway and follow its opening forward and backward. Foreground bone passes the viewer, the cluster stays fixed, and no shell slices through the focal cell. Reserve transparency for revealing anatomy. |
+| Readability | Check captioned, paused and clean views on a wide frame and at phone width. The locator remains secondary, the pin is easy to find and labels stay off the main action. |
+
+For the opening review, compare equivalent events at normal speed. In the revised film, inspect the network at 0:25, the cutaway at 0:43, the approach at 0:51 and the responding cell at 0:58. Judge whether a viewer can explain the route separately from whether rendering and controls pass their checks.
+
+## A second example at molecular scale
+
 How can one message make several proteins? Open [Deoxyribonucleic acid (DNA) to protein](DNA-to-protein.html), choose **Many**, and follow the amber strand. Each purple ribosome carries its own growing coral chain. Pause on one reader, inspect its parts, then return to the whole cell.
 
 ![Four ribosomes reading a shared message in the cytoplasm. The cell locator, scale and scope stay visible.](source/dna/polysome.webp)
@@ -30,7 +71,7 @@ For recording, keep a captioned pass and a clean pass on the same timeline. Both
 
 Use cutaways to reveal relationships. Keep the surroundings translucent enough to see through and detailed enough to explain location. In the nucleus, show neighboring fibers. At export, keep the two membranes and the opening visible. In the cytoplasm, let other readers work in the background.
 
-The small cell locator answers “where am I?” It shows a compartment and a route. It makes no claim about the precise position of an individual gene.
+In the gene-to-protein film, the small cell locator answers “where am I?” It shows a compartment and a route. It makes no claim about the precise position of an individual gene.
 
 ## Use a short visual grammar
 
@@ -47,7 +88,7 @@ For example, show the coding triplet **ATG** (adenine, thymine, guanine), reveal
 | Coral | Amino acids and the growing β chain |
 | Cyan | Anatomy and reference structures |
 
-Use position, labels, geometry and motion alongside color. Local contrasts earn a label. In this film, purple loops distinguish excised introns and cyan distinguishes the partner α chains. Brightness and focus direct attention. A dim object can still be present and active.
+Use position, labels, geometry and motion alongside color. Local contrasts earn a label. In the gene-to-protein film, purple loops distinguish excised introns and cyan distinguishes the partner α chains. Brightness and focus direct attention. A dim object can still be present and active.
 
 Spell out each abbreviation on its first appearance and in its glossary entry. Keep names accessible after a chapter jump. A gene symbol identifies a gene, a triplet spells a sequence of bases, and an amino acid code names one building block. Show these differences in context.
 
@@ -85,7 +126,7 @@ Open [Life of a red blood cell (RBC)](RBC-lifecycle.html) and select **Globin**.
 ![A red cell squeezing through a capillary. The ruler measures the passage and the locator shows an example site.](source/rbc/passage.webp)
 
 - **Preserve identity.** Carry the camera across a boundary with one identifiable object. After division, follow one daughter. After clearance, follow a recovered iron atom. A new cell is a new individual.
-- **Explain color locally.** The featured cell is coral. Amber marks the iron site, mint marks oxygen and violet marks the macrophage. Use names and shapes alongside color. The protein retains the same chain colors in both films.
+- **Explain color locally.** The featured cell is coral. Gold marks the circulating signal in the opening. In the molecular close-up, amber marks the iron site, mint marks oxygen and violet marks the macrophage. Use names and shapes alongside color. The protein retains the same chain colors in both films.
 - **Separate example and population.** One hemoglobin molecule has four sites. The [reference curve](https://pubmed.ncbi.nlm.nih.gov/35496/) represents many molecules. A group of background cells conveys concurrent work. A [whole-body rate](https://pmc.ncbi.nlm.nih.gov/articles/PMC4717490/) needs its own denominator.
 - **Keep optional comparisons reversible.** The normal route plays through. A comparison or glossary visit pauses the film. The other movie opens at a related moment and returns to the original playhead, camera offset and layers.
 - **Share proven parts.** Both films use the [same cell, ribbons, controls and navigation](source/shared/). Each remains a single offline file. See the [red cell source guide](source/rbc/README.md) for credits, measurement limits and build instructions.

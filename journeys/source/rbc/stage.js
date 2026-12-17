@@ -26,6 +26,7 @@ import {
 } from './geometry.js'
 import { mesh, mat, ball, tor, tube, batch } from '../shared/shapes.js'
 import { bodyMap, marrow } from './torso.js'
+import { openingEnd } from './route.js'
 import { chip } from '../shared/forms.js'
 import { erythroblast } from '../shared/erythroblast.js'
 
@@ -177,6 +178,10 @@ export function stage(canvas) {
       copy.depthWrite = false
       m.material = copy
       m.renderOrder = -10
+      if (item === niche) {
+        m.material.side = T.FrontSide
+        m.renderOrder = -12
+      }
     })
   const a = (name, o, pos, x, y, focus = V(), radius = 2, when = () => true) => ({
     name,
@@ -190,11 +195,12 @@ export function stage(canvas) {
   })
   const anchor = (name, target, p, x, y, r, when) => a(name, target, p, x, y, p, r, when)
   const mapActors = [
-    anchor('Kidneys', body.g, body.kidney, 0.82, 0.36, 2.2, (t) => t < 23),
-    anchor('Signal', body.tracer, V(), 0.42, 0.5, 2.1, (t) => t >= 17 && t < 25),
-    anchor('Femur', body.pin, V(), 0.81, 0.65, 2.7, (t) => t < 9 || (t >= 22 && t < 30)),
-    anchor('Marrow', body.pin, V(), 0.81, 0.48, 2.4, (t) => t >= 30 && t < 42),
-    anchor('Precursor', pair.g, V(), 0.42, 0.28, 3, (t) => t >= 42),
+    anchor('Kidneys', body.g, body.kidney, 0.82, 0.36, 2.2, (s) => s < 17),
+    anchor('Signal', body.tracer, V(), 0.42, 0.46, 2.1, (s) => s >= 16 && s < 34),
+    anchor('Femur', body.pin, V(), 0.81, 0.65, 2.7, (s) => s < 9 || (s >= 25 && s < 41)),
+    anchor('Marrow', body.pin, V(), 0.81, 0.48, 2.4, (s) => s >= 41 && s < 51),
+    anchor('Precursor', pair.g, V(), 0.8, 0.31, 3, (s) => s >= 51),
+    anchor('Signal', body.cue, V(), 0.42, 0.37, 3, (s) => s >= 53 && s < 61),
   ]
   const cellActors = [
     anchor('Nucleus', cell.nuc, V(), 0.42, 0.22, 2.1, (t) => t < 121),
@@ -263,7 +269,7 @@ export function stage(canvas) {
     height = h
     narrow = innerWidth <= 720
     camera.aspect = w / h
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio))
+    renderer.setPixelRatio(Math.min(2, Math.max(devicePixelRatio, Math.min(1.5, 1920 / w))))
     renderer.setSize(w, h, false)
   }
   function show(m, s = 1, x = 0, y = 0, z = 0) {
@@ -271,7 +277,8 @@ export function stage(canvas) {
     m.scale.setScalar(Math.max(0.00001, s))
     m.position.set(x, y, z)
   }
-  function render(t, state) {
+  function render(frame, state) {
+    const { t, sec } = frame
     const { mode, reduce, yaw, pitch, zoom, settings, selected, sickle } = state
     const still = reduce ? 0 : t
     const gasIn = span(t, 275, 289, 327, 338),
@@ -279,7 +286,7 @@ export function stage(canvas) {
       inside = Math.max(gasIn, gasOut)
     const protein = span(t, 115, 124, 130, 136),
       micro = Math.max(inside, protein)
-    const entry = ease(t, 36, 46),
+    const entry = ease(sec, 36, 40),
       leaveBody = span(t, 436, 447, 450, 457)
     const exit = ease(t, 153, 166),
       mature = ease(t, 187, 217)
@@ -295,27 +302,46 @@ export function stage(canvas) {
     root.rotation.set(pitch, yaw, 0, 'YXZ')
 
     const macro = helper.g
-    if (t < 47 || leaveBody > 0 || (t > 496 && t < 521)) {
-      const framing = body.update(t, settings, reduce)
+    let nestSize = 1,
+      origin = V()
+    if (sec < openingEnd || leaveBody > 0 || (t > 496 && t < 521)) {
+      const framing = body.update(frame, settings, reduce)
+      if (sec < openingEnd) {
+        nestSize = framing.nestSize
+        origin = framing.nestOrigin
+      }
       d = framing.d
-      const weight = t < 47 ? 1 - ease(t, 42, 47) : Math.max(leaveBody, span(t, 496, 502, 509, 521))
+      const weight =
+        sec < openingEnd ? 1 - frame.match : Math.max(leaveBody, span(t, 496, 502, 509, 521))
       pan = mix(pan, framing.pan, weight)
       tilt = mix(tilt, framing.tilt, weight)
       roll *= 1 - weight
     }
-    if ((t >= 31 && t < 187) || t >= 516) {
+    if ((sec >= 36 && t < 187) || t >= 516) {
       const open = t > 516 ? ease(t, 516, 528) : entry * (1 - ease(t, 173, 187))
-      show(niche, t < 47 ? 0.48 + 0.52 * open : 1, 0, 0, -10 * (1 - open) - 10 * protein)
+      show(
+        niche,
+        nestSize,
+        origin.x,
+        origin.y,
+        origin.z - 10 * protein - (t > 516 ? 10 * (1 - open) : 0),
+      )
       niche.visible = settings.anatomy && open > 0.001
       niche.traverse((o) => {
         if (o.material)
           o.material.opacity =
-            Math.min(0.92, (settings.opacity * open) / 47) * (o.userData.context ?? 1)
+            Math.min(0.94, (settings.opacity * open) / 34) * (o.userData.context ?? 1)
       })
       if (t < 99 || t >= 516) {
-        let birth = t > 516 ? ease(t, 524, 535) : ease(t, 38, 49) * (1 - ease(t, 92, 99))
+        let birth = t > 516 ? ease(t, 524, 535) : nestSize * (1 - ease(t, 92, 99))
         let target = t > 516 ? 0 : ease(t, 75, 93)
-        show(pair.g, birth, -2.57 * target, 0, -5 * (1 - birth))
+        show(
+          pair.g,
+          birth,
+          origin.x - 2.57 * target,
+          origin.y,
+          origin.z - (t > 90 ? 5 * (1 - birth) : 0),
+        )
         pair.animate(t > 516 ? 51 : t)
         const glow = span(t, 71, 77, 89, 97)
         highlight.visible = t < 100 && glow > 0.001

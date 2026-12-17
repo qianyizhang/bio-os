@@ -1,3 +1,4 @@
+import { offset } from './route.js'
 import { terms as dna } from '../dna/story.js'
 export const refs = {
   turnover: [
@@ -8,7 +9,7 @@ export const refs = {
   epo: [
     'How the kidney senses oxygen',
     'https://pmc.ncbi.nlm.nih.gov/articles/PMC4497972/',
-    'Renal oxygen sensing and erythropoietin production. The hormone supports survival of responsive erythroid precursors. The moving pulses represent a signal carried in blood.',
+    'Renal oxygen sensing and erythropoietin production. The hormone supports survival of responsive erythroid precursors. The section on erythropoietin-dependent survival includes proerythroblasts. The gold dots are illustrative copies of the circulating signal. They do not track an individual molecule or show binding kinetics.',
   ],
   lineage: [
     'Human red cell development',
@@ -136,9 +137,9 @@ export const refs = {
     'Jakob Wasserthal and the TotalSegmentator contributors, University Hospital Basel, v2.0.1, case s1233. Five lung lobes, heart, trachea, aorta, liver, kidneys and spleen retain their shared frame. A shared display fit places the group inside a separate skeleton. Lung lobes, heart and liver have a small surface inset for visual separation. The aorta meets the heart shell.',
   ],
 }
-export const duration = 540
+export const duration = 540 + offset
 // Each caption has an onset, a focus label and a single thought. Times are film seconds.
-export const chapters = [
+const shots = [
   [
     0,
     'Signal',
@@ -147,7 +148,7 @@ export const chapters = [
     'Before the cell forms',
     'Oxygen sensing',
     'Kidney → marrow',
-    'epo lineage marrow anatomy organs',
+    'epo lineage marrow anatomy organs heart',
     [
       [
         0,
@@ -155,30 +156,41 @@ export const chapters = [
         'Follow one human <r>red blood cell (RBC)</r> from its beginnings in bone marrow to its last journey.',
       ],
       [
-        9,
+        10,
         'Kidneys',
-        'When kidney tissue gets less oxygen, specialized cells increase production of a hormone.',
+        'When kidney tissue gets less oxygen, specialized cells release more of a hormone, <a>erythropoietin (EPO)</a>.',
       ],
       [
-        17,
+        16,
         'Signal',
-        '<a>Erythropoietin (EPO)</a> travels in blood. Follow the signal to one site where red cells form.',
+        'The gold dots represent hormone molecules entering the blood. Blood leaves the kidney through a renal vein.',
       ],
       [
-        25,
+        22,
+        'Signal',
+        'The blood carries the signal through the heart and lungs, then out to many tissues.',
+      ],
+      [
+        29,
         'Femur',
-        'Just below the hip, the <a>femur</a> (thighbone) can still contain blood-forming marrow in adults.',
+        'One branch supplies the upper <a>femur</a>, the thighbone just below the hip.',
       ],
       [
-        31,
+        35,
+        'Femur',
+        'Here the outer bone opens to reveal one place where red cells can form in adults.',
+      ],
+      [
+        41,
         'Marrow',
-        'The pale struts are called <a>trabeculae</a>. Red marrow fills spaces between them.',
+        'The pale supports are <a>trabeculae</a>. Look between them for a cluster of cells in the red marrow.',
       ],
-      [39, 'Marrow', 'Inside the marrow, erythropoietin helps red cell precursors survive.'],
+      [49, 'Marrow', 'The cells are enlarged here. Follow the coral cell already inside the gap.'],
+      [53, 'Signal', 'The gold dot marks erythropoietin reaching the <r>red cell precursor</r>.'],
       [
-        44,
+        58,
         'Precursor',
-        'Blood-forming stem cells give rise to many kinds of cells. Follow one red cell precursor.',
+        'The signal helps this precursor survive. Now follow the cell as it develops.',
       ],
     ],
   ],
@@ -195,7 +207,7 @@ export const chapters = [
       [
         0,
         'Precursor',
-        'We skip several generations to a <r>proerythroblast</r>, an early cell committed to making red cells.',
+        'This <r>proerythroblast</r> is an early red cell precursor. Several generations separate it from a blood-forming stem cell.',
       ],
       [
         9,
@@ -517,6 +529,13 @@ export const chapters = [
   ],
 ]
 export const terms = {
+  vein: [
+    'Vein',
+    'c',
+    'A vessel that returns blood toward the heart. Blood from the kidney drains into a renal vein.',
+    'Signal',
+    'heart',
+  ],
   femur: [
     'Femur',
     'a',
@@ -744,7 +763,7 @@ export const terms = {
   ],
 }
 const vocabulary = [
-  'red kidney epo femur struts marrow stem units',
+  'red kidney epo vein femur struts marrow stem precursor units',
   'precursor island macro daughter marrow',
   'nucleus dna gene mrna ribosome hb heme units',
   'expel pyreno nucleus retic macro',
@@ -773,6 +792,7 @@ export const mechanism = [
   ['Splenic macrophage', 'Retained older red cell', 'Engulfment and breakdown'],
   ['Macrophage and transferrin', 'Recovered iron', 'Iron available to new cells'],
 ]
+export const chapters = shots.map(([start, ...rest], i) => [i ? start + offset : 0, ...rest])
 export const beats = chapters.map(
   ([time, short, place, title, age, metric, scope, refs, cues], i) => [
     time,

@@ -10,6 +10,7 @@ async function test() {
     entryPoints: [resolve(__dirname, 'motion.test.js')],
     bundle: true,
     platform: 'node',
+    loader: { '.txt': 'text' },
     write: false,
   })
   execFileSync(process.execPath, [], {
@@ -65,10 +66,10 @@ async function test() {
     }
     for (const [t, word] of [
       [1, 'red blood cell (RBC)'],
-      [21, 'Erythropoietin (EPO)'],
-      [98, 'deoxyribonucleic acid (DNA)'],
-      [106, 'hemoglobin subunit beta (HBB)'],
-      [113, 'messenger ribonucleic acid (mRNA)'],
+      [13, 'erythropoietin (EPO)'],
+      [111, 'deoxyribonucleic acid (DNA)'],
+      [119, 'hemoglobin subunit beta (HBB)'],
+      [126, 'messenger ribonucleic acid (mRNA)'],
     ]) {
       await seek(t)
       assert((await text('#copy')).includes(word), word)
@@ -81,14 +82,14 @@ async function test() {
     // the return path to an intermediate frame, including a second seek.
     for (const [t, where, term] of [
       [1, 'Kidneys', 'Kidneys'],
-      [21, 'Blood', 'Signal'],
-      [26, 'Upper femur', 'Femur'],
-      [34, 'Marrow', 'Marrow'],
-      [45, 'Marrow', 'Precursor'],
+      [20, 'Renal vein', 'Signal'],
+      [36, 'Upper femur', 'Femur'],
+      [44, 'Marrow', 'Marrow'],
+      [57, 'Precursor', 'Precursor'],
     ]) {
       await seek(t)
       assert.equal(await text('#place'), where)
-      assert.equal(await el('#ticks').isVisible(), t < 39)
+      assert.equal(await el('#ticks').isVisible(), t < 46)
       const marker = el('.tag:visible').filter({ hasText: term }).first()
       await marker.click()
       await afterFrame()
@@ -103,7 +104,7 @@ async function test() {
     await el('.def button').first().click()
     await afterFrame()
     assert.equal(await text('#heading'), 'Trabeculae')
-    assert.equal(await clock(), '34')
+    assert.equal(await clock(), '44')
     await click('#back')
     await afterFrame()
     assert.equal(await clock(), '12.34')
@@ -119,6 +120,28 @@ async function test() {
     await afterFrame()
     assert.equal(await clock(), '33')
     await click('#reset')
+    // Replay the same view after a scale change, expanded locator and orbit.
+    await seek(50.25)
+    const pin = () => el('#pin').evaluate((e) => [+e.getAttribute('cx'), +e.getAttribute('cy')])
+    const beforeOrbit = await pin()
+    await click('#map')
+    assert.equal(await el('.routeOverview svg').count(), 1)
+    assert((await text('.routeOverview')).includes('Marrow'))
+    await click('#dismiss')
+    await el('#world').focus()
+    await p.keyboard.press('ArrowLeft')
+    await afterFrame()
+    assert.deepEqual(await pin(), beforeOrbit)
+    await click('#reset')
+    for (const edge of [63, 109, 149, 194, 237, 271, 359, 402, 455, 505]) {
+      await seek(edge - 0.01)
+      const [x, y] = await pin()
+      await seek(edge + 0.01)
+      const [xx, yy] = await pin()
+      assert(Math.hypot(xx - x, yy - y) < 0.25, 'Locator jumped at ' + edge)
+    }
+    await seek(50.25)
+    assert.deepEqual(await pin(), beforeOrbit)
     await seek(168.31)
     await click('#glossary')
     await p.getByText('All terms', { exact: true }).click()
@@ -134,7 +157,7 @@ async function test() {
     await el('#drawer .row').nth(6).click()
     await afterFrame()
     assert.equal(await text('#heading'), 'Pick up oxygen')
-    await seek(315)
+    await seek(328)
     assert.equal(await el('.sites .filled').count(), 4)
     await click('#oxygen')
     assert.equal(await text('#sat'), '97.8%')
@@ -143,20 +166,20 @@ async function test() {
     await click('[data-p="27"]')
     assert(Math.abs(parseFloat(await text('#sat')) - 50) < 2)
     await click('#endLab')
-    await seek(417)
+    await seek(430)
     assert.equal(await el('.sites .filled').count(), 3)
     await click('#oxygen')
     assert.equal(await el('#pressure').inputValue(), '40')
     await p.keyboard.press('Escape')
-    await seek(364.19)
+    await seek(377.19)
     await click('#compare')
     assert((await text('#variant')).includes('sickle hemoglobin (HbS)'))
     await el('#lowOxygen').press('Home')
     assert((await text('#variantText')).includes('more oxygen'))
     await click('#leaveVariant')
     await afterFrame()
-    assert.equal(await clock(), '364.19')
-    await seek(230)
+    assert.equal(await clock(), '377.19')
+    await seek(243)
     const width = () => el('#ticks').evaluate((e) => e.getBoundingClientRect().width)
     const before = await width()
     await click('#increase')
@@ -180,19 +203,19 @@ async function test() {
       assert(!(await el('.running').count()))
     }
     await cross('DNA-to-protein', 7)
-    await cross('RBC-lifecycle', 230)
+    await cross('RBC-lifecycle', 243)
     assert(!(await el('#map').isVisible()))
     assert.equal(await el('#labels').getAttribute('aria-pressed'), 'false')
     assert.equal(await el('#speed').inputValue(), '1.5×')
-    await seek(319.76)
+    await seek(332.76)
     await cross('DNA-to-protein', 280)
-    await cross('RBC-lifecycle', 319.76)
+    await cross('RBC-lifecycle', 332.76)
     await p.goto(pathToFileURL(resolve(__dirname, '../../DNA-to-protein.html')).href)
     await seek(255.34)
     await cross('RBC-lifecycle', 315)
     await cross('DNA-to-protein', 255.34)
     await p.goto(offlineFile)
-    await seek(365)
+    await seek(378)
     await p.keyboard.press('c')
     await p.keyboard.press('c')
     for (let selector of ['header', '#life', '#map', '#actions', '#strip', '#story'])
@@ -200,7 +223,7 @@ async function test() {
     await p.keyboard.press('Space')
     await p.waitForTimeout(400)
     await p.keyboard.press('Space')
-    assert(+(await clock()) > 365)
+    assert(+(await clock()) > 378)
     await p.keyboard.press('Escape')
     await p.setViewportSize({ width: 390, height: 844 })
     for (let i of [0, 2, 6, 7, 9, 10]) {
@@ -223,10 +246,10 @@ async function test() {
     await afterFrame()
     assert.equal(await el('#flight').getAttribute('aria-pressed'), 'false')
     assert.equal(await clock(), '0')
-    await seek(539.92)
+    await seek(552.92)
     await click('#play')
     await p.waitForTimeout(650)
-    assert.equal(await clock(), '540')
+    assert.equal(await clock(), '553')
     await click('#play')
     await p.waitForTimeout(300)
     assert(+(await clock()) < 2)

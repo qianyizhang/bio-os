@@ -1,3 +1,5 @@
+import { offset, routeAt } from './route.js'
+import { locate, overview } from './locator.js'
 import { creditNotice } from './torso.js'
 import { stage } from './stage.js'
 import { chapters, terms, beats, duration, mechanism, refs } from './story.js'
@@ -46,12 +48,14 @@ let sickle = null,
   h,
   narrow
 const actors = (i) => view.actors[i]
-const access = [12, 68, 108, 155, 192, 236, 298, 366, 410, 463, 516]
+const access = [12, 68, 108, 155, 192, 236, 298, 366, 410, 463, 516].map((t, i) =>
+  i ? t + offset : t,
+)
 const poses = {
   Kidneys: 12,
-  Signal: 23,
-  Femur: 26,
-  Marrow: 34,
+  Signal: 19,
+  Femur: 36,
+  Marrow: 44,
   Precursor: 57,
   Daughter: 81,
   Ribosomes: 112,
@@ -132,8 +136,9 @@ const route = {
     'Spleen',
     'Marrow',
   ],
-  heading:
-    '<small>One human lineage</small><h2>Follow the route</h2><p>Choose a site. The body map shows example locations. The cell repeats the lung and tissue circuit many times.</p>',
+  get heading() {
+    return overview(routeAt(sec))
+  },
   overlay: 'Process captions',
   locator: 'Body locator',
   details(panel, i) {
@@ -150,15 +155,16 @@ function inScene(o) {
   return true
 }
 function actorsNow() {
+  const at = index === 0 ? sec : sec - offset
   if (index === 6 || index === 8) {
-    const detail = index === 6 ? sec >= 284 && sec < 333 : sec >= 402 && sec < 425
+    const detail = index === 6 ? at >= 284 && at < 333 : at >= 402 && at < 425
     return actors(index).filter((a, i) =>
       a.name === 'Oxygen'
         ? (i === 2) === detail
         : ['Heme', 'Hemoglobin'].includes(a.name) === detail,
     )
   }
-  return actors(index).filter((a) => a.when(sec))
+  return actors(index).filter((a) => a.when(at))
 }
 function inspect(actor, term) {
   play(false)
@@ -331,7 +337,7 @@ const ui = exploration({
     if (!a) return
     if (index !== dest || !actorsNow().includes(a) || !inScene(a.o)) {
       const gas = dest === 8 ? 428 : 274
-      const t = a.name === 'Oxygen' ? gas : poses[a.name]
+      const t = (a.name === 'Oxygen' ? gas : poses[a.name]) + (dest ? offset : 0)
       seek(t >= stamps[dest] && t < (stamps[dest + 1] || duration) ? t : access[dest])
       if (!actorsNow().includes(a)) {
         const start = stamps[dest],
@@ -471,21 +477,22 @@ $('scale').onclick = () => {
   info.showModal()
   info.scrollTop = 0
 }
-function dimensions(model) {
+function dimensions(model, frame) {
+  const sec = index === 0 ? frame.sec : frame.t
   let measure = null,
     value = 'Schematic',
     title = 'Anatomical view',
     caption = 'Independent scales'
   if (index === 0) {
-    value = sec < 27 ? 'Torso' : sec < 38 ? 'Femur' : 'Marrow'
-    title = sec < 27 ? 'Anatomical overview' : sec < 38 ? 'Illustrative section' : 'Magnified view'
+    value = sec < 34 ? 'Torso' : sec < 46 ? 'Femur' : 'Marrow'
+    title = sec < 34 ? 'Anatomical overview' : sec < 46 ? 'Illustrative section' : 'Magnified view'
     caption =
-      sec < 27
+      sec < 34
         ? 'Fitted organ group'
-        : sec < 38
+        : sec < 46
           ? 'Upper thighbone'
           : 'Scale transition · schematic'
-    if (sec < 39 && !selected) {
+    if (sec < 46 && !selected) {
       const { g, pin } = model.body
       const mm = model.pixels(pin, g.scale.x)
       if (mm > 0) measure = mm / 1e6
@@ -527,7 +534,7 @@ function dimensions(model) {
       .pop()
   if (index === 0 && bar) {
     value = bar / 1e6 + ' mm'
-    title = sec < 25 ? 'Model ruler' : 'At the left femur'
+    title = sec < 34 ? 'Model ruler' : 'At the left femur'
   }
   $('dimension').textContent = value
   $('subject').textContent = title
@@ -538,50 +545,32 @@ function dimensions(model) {
       ? bar.toLocaleString('en-US') + ' nm · femur depth'
       : bar.toLocaleString('en-US') + ' nm ruler · ' + caption
     : caption
-  const p = [
-    [64, 68],
-    [62, 100],
-    [62, 100],
-    [62, 100],
-    [62, 100],
-    [55, 44],
-    [36, 38],
-    [62, 109],
-    [62, 109],
-    [65, 59],
-    [62, 100],
-  ][index]
-  let [x, y] = p
-  if (index === 0 && sec > 15) {
-    const u = ease(sec, 17, 28)
-    x -= 2 * u
-    y += 32 * u
-  }
-  if (index === 4) {
-    const u = ease(sec, 197, 224)
-    x += 16 * u
-    y -= 47 * u
-  }
-  if (index === 6 && sec > 333) {
-    const u = ease(sec, 333, 346)
-    x += 19 * u
-    y += 6 * u
-  }
-  if (index === 10) {
-    const u = ease(sec, 504, 527)
-    x = 65 - 3 * u
-    y = 59 + 41 * u
-  }
-  for (let id of ['pin', 'dot']) {
-    $(id).setAttribute('cx', x)
-    $(id).setAttribute('cy', y)
-  }
-  const loc = sec < 17 ? 'Kidneys' : sec < 25 ? 'Blood' : sec < 31 ? 'Upper femur' : 'Marrow'
-  $('place').textContent = index === 0 ? loc : route.places[index]
-  if (index === 0 && !selected) $('eyebrow').textContent = loc
+  locate(frame)
+  if (index === 0 && !selected) $('eyebrow').textContent = frame.region
   $('life').querySelector('b').textContent = chapters[index][4]
 }
-function overlay(model) {
+const openingStrip = [
+  [0, 'Kidney → blood → marrow'],
+  [10, 'Kidney · hormone release'],
+  [16, 'Circulation · schematic'],
+  [29, 'Left femur'],
+  [38, 'Bone · cutaway'],
+  [46, 'Magnified marrow · schematic'],
+  [53, 'Hormone signal → cell survival'],
+]
+const openingHeadings = [
+  [0, chapters[0][3]],
+  [10, 'A signal from the kidney'],
+  [16, 'Into the blood'],
+  [22, 'One signal, many destinations'],
+  [29, 'Follow one branch'],
+  [35, 'Inside the thighbone'],
+  [41, 'Between the struts'],
+  [49, 'Closer to the cells'],
+  [53, 'Meet the responder'],
+]
+function overlay(model, frame) {
+  const sec = index === 0 ? frame.sec : frame.t
   let content = ''
   if (sickle !== null)
     content = '<div class=pair><span>Typical disc</span><span>Sickle cell example</span></div>'
@@ -603,15 +592,7 @@ function overlay(model) {
   else if (index === 7) content = '8 µm cell → 5 µm channel'
   else if (index === 10 && sec >= 534) content = 'Whole body · entry ≈ clearance'
   else if (index === 10 && sec > 509 && sec < 531) content = 'Macrophage → transferrin → marrow'
-  else if (index === 0)
-    content =
-      sec < 17
-        ? 'Kidney → hormone → marrow'
-        : sec < 27
-          ? 'Signal route · schematic'
-          : sec < 39
-            ? 'Left femur · cutaway'
-            : 'Red marrow → precursor'
+  else if (index === 0) content = openingStrip.findLast(([start]) => sec >= start)[1]
   else if (index === 5 && sec > 247) content = 'Right heart → lungs'
   else if (index === 6 && sec > 336) content = 'Lungs → left heart → body'
   else if (index === 8 && sec > 430) content = 'Tissues → right heart → lungs'
@@ -625,7 +606,8 @@ function render() {
   const c = chapters[index],
     time = sec - c[0],
     cue = c[8].findLast((m) => m[0] <= time)
-  const model = view.render(sec, {
+  const frame = routeAt(sec)
+  const model = view.render(frame, {
     reduce,
     mode,
     yaw,
@@ -637,22 +619,12 @@ function render() {
   })
   if (!selected) {
     $('heading').textContent =
-      index !== 0
-        ? c[3]
-        : sec < 17
-          ? c[3]
-          : sec < 25
-            ? 'Follow the signal'
-            : sec < 31
-              ? 'Find the thighbone'
-              : sec < 39
-                ? 'Look inside the bone'
-                : 'Meet a precursor'
+      index === 0 ? openingHeadings.findLast(([start]) => start <= sec)[1] : c[3]
     $('eyebrow').textContent = c[2]
     if ($('copy').innerHTML !== ui.marked(cue[2])) $('copy').innerHTML = ui.marked(cue[2])
   }
-  dimensions(model)
-  overlay(model)
+  dimensions(model, frame)
+  overlay(model, frame)
   const active = actorsNow()
   let placed = []
   for (let a of actors(index)) {

@@ -388,3 +388,72 @@
     font-size: 10px;
   }
 }
+#map {
+  gap: 1px;
+  min-width: 88px;
+  right: 3%;
+  color: #f7f5f1;
+}
+#map svg {
+  width: clamp(59px, 5.2vw, 86px);
+  filter: drop-shadow(0 1px 6px #020b18);
+}
+#map #pin,
+.routeOverview #pin {
+  stroke: #fff5db;
+  fill: #051521;
+}
+#map #dot {
+  stroke: #071220;
+  stroke-width: 3px;
+}
+#map span {
+  background: none;
+  padding: 0;
+  text-shadow: 0 1px 5px #051221;
+}
+#map #crumb {
+  color: #a2b4c8;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+#map #place {
+  font-size: 13px;
+  font-weight: 600;
+}
+.cinema #map svg {
+  width: clamp(48px, 4.1vw, 72px);
+}
+#panel .routeOverview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0 20px;
+}
+#panel .routeOverview svg {
+  flex: none;
+  width: 117px;
+  height: auto;
+}
+#panel .routeOverview p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+@media (max-width: 720px) {
+  #map,
+  .cinema #map {
+    left: 2%;
+    min-width: 78px;
+  }
+  #map svg,
+  .cinema #map svg {
+    width: 41px;
+  }
+  #map #crumb {
+    display: none;
+  }
+  #map #place {
+    font-size: 11px;
+  }
+}

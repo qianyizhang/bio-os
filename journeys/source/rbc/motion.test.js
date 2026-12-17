@@ -27,3 +27,54 @@ for (const [i, chapter] of chapters.entries()) {
   for (const term of beats[i][10].split(' ')) assert(refs[terms[term][4]], term)
 }
 console.log('Verified channel clearance, site sequence, reference curve and evidence keys.')
+
+// Follow both the point on the vessel and its projected itinerary at every
+// film frame. Frame changes are allowed for the local inset only.
+import { routeAt, offset, openingEnd, site, nestUnit, vessels } from './route.js'
+import { bodyMap } from './torso.js'
+import { duration } from './story.js'
+let prev = routeAt(0)
+for (let f = 1; f <= duration * 24; f++) {
+  const now = routeAt(f / 24)
+  assert(
+    Math.hypot(...now.bodyPoint.map((x, k) => x - prev.bodyPoint[k])) < 1.25,
+    'Body pin continuity at ' + now.sec,
+  )
+  assert(
+    Math.hypot(...now.localPoint.map((x, k) => x - prev.localPoint[k])) < 2,
+    'Inset pin jump at ' + now.sec,
+  )
+  if (now.sec <= 34) {
+    const traveled = now.point.distanceTo(prev.point)
+    const lastLeg = vessels[prev.leg],
+      leg = vessels[now.leg]
+    const length =
+      now.leg === prev.leg
+        ? (leg?.getLength() || 0) * (now.u - prev.u)
+        : (lastLeg?.getLength() || 0) * (1 - prev.u) + (leg?.getLength() || 0) * now.u
+    assert(traveled <= length + 0.06, 'Signal left the path at ' + now.sec)
+  }
+  prev = now
+}
+assert.equal(routeAt(openingEnd).t, chapters[1][0] - offset)
+assert(vessels.at(-1).getPointAt(1).distanceTo(site) < 1e-6)
+assert.equal(routeAt(43).local, 'bone')
+assert.equal(routeAt(58).local, 'cell')
+assert(routeAt(39).cut > 0 && routeAt(39).approach === 0)
+assert(routeAt(56).approach > routeAt(48).approach)
+// Check the actual foreground opening along the guided sightline. The
+// geometry used here has the same smoothing as the WebGL version.
+const body = bodyMap(new T.Group()),
+  ray = new T.Raycaster()
+for (let sec = 46; sec <= 58; sec += 0.5) {
+  const pose = body.update(routeAt(sec), { anatomy: true, opacity: 20 }, false)
+  body.g.updateMatrixWorld(true)
+  const target = body.pin.getWorldPosition(V())
+  const camera = V(0, 0, pose.d).applyEuler(new T.Euler(pose.tilt, pose.pan, 0, 'YXZ'))
+  assert(target.distanceTo(pose.nestOrigin) < 1e-8)
+  assert(Math.abs(pose.nestSize - body.g.scale.x * nestUnit) < 1e-9)
+  ray.set(camera, target.clone().sub(camera).normalize())
+  ray.far = camera.distanceTo(target)
+  assert.equal(ray.intersectObject(body.struts).length, 0, 'Blocked gap at ' + sec)
+}
+console.log('Verified continuous body route, circulation signal and scale handoffs.')
