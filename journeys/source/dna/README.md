@@ -6,7 +6,7 @@ Space toggles play. G opens the glossary. D opens layers. M toggles camera motio
 
 ## Rebuild
 
-Run these commands from [journeys/source](../) using Node.js 22.18 or a newer long-term support release and npm. The lockfile pins the bundler, Three.js and Playwright. Both standalone movies are written to [journeys](../../). Keep the two HTML files together to use the companion and return controls.
+Run these commands from [journeys/source](../) using Node.js 22.18 or a newer long-term support release and npm. The lockfile pins the bundler, Three.js and Playwright. All three standalone movies are written to [journeys](../../). Keep the three HTML files together. Choose **Journeys** to visit [Cell division](../../Cell-division.html) or [Red cell life](../../RBC-lifecycle.html) and return to the same frame.
 
 ```sh
 npm ci

@@ -8,7 +8,7 @@ Choose **Squeeze** to revisit the cell in circulation. The ruler spans 5,000 nan
 
 ## Watch and explore
 
-- **Globin** revisits the same developing cell as [the gene-to-protein film](../../DNA-to-protein.html). The companion control opens that film paused. **Return** restores the playhead, camera offset, speed and layers. Keep both files together for these jumps. Each film plays independently.
+- **Globin** revisits the same developing cell as [the gene-to-protein film](../../DNA-to-protein.html). Choose **Journeys** to open that film paused. During **Divide**, select [Cell division](../../Cell-division.html) for the longer view of the same precursor. **Journeys → Return** restores the playhead, camera offset, speed and layers. Keep all three files together for these jumps. Each film plays independently.
 - **Load** and **Deliver** use the same heme pockets. The dots count bound oxygen molecules on one illustrated protein. **Oxygen curve** describes average occupancy in a population under standard conditions. The slider changes the reference reading independently of the movie.
 - **Space** plays or pauses. **G** opens the glossary. **D** opens layers. **M** switches the camera motion setting. **C** cycles through a captioned recording view and a clean view. **Escape** exits. The silent film runs for 11 minutes 46 seconds.
 - Select the small locator to see the current site on the whole body and jump to a chapter. The locator follows a representative route. The life stage, biological timing and playhead are separate. [Scene sources](story.ts) are available in the player through **Sources**. The links to original publications need a connection.
@@ -23,7 +23,7 @@ npm run build
 npm test
 ```
 
-[The build](../build.mjs) bundles Three.js, its license, the shared player, film code and prepared data into each HTML file. For the red cell film alone, use `node build.mjs rbc` and `node rbc/test.cjs`. The [shared guide](../README.md) covers the TypeScript core and asset preparation. The tests launch Chrome with an isolated offline context. [Motion checks](motion.test.js) sample the generated cell against the channel profile every tenth of a film second. [Player checks](test.cjs) exercise both films, return links, source and glossary controls, the pressure curve, comparison, reduced motion and phone layout.
+[The build](../build.mjs) bundles Three.js, its license, the shared player, film code and prepared data into each HTML file. For the red cell film alone, use `node build.mjs rbc` and `node rbc/test.cjs`. The [shared guide](../README.md) covers the TypeScript core and asset preparation. The tests launch Chrome with an isolated offline context. [Motion checks](motion.test.js) sample the generated cell against the channel profile every tenth of a film second. [Player checks](test.cjs) exercise the companion films, return links, source and glossary controls, the pressure curve, comparison, reduced motion and phone layout.
 
 | File | Responsibility |
 | --- | --- |
@@ -37,6 +37,7 @@ npm test
 | [boot.js](boot.js), [section.js](section.js) and [section.glsl](section.glsl) | Decode the embedded volume, schedule chamber openings and render tissue at the cut face |
 | [recycling.js](recycling.js) | Splenic slit and transferrin close-up |
 | [prepare-torso.mjs](prepare-torso.mjs) | Reduce the source surfaces, fit the organ group and pack [torso.json](torso.json) |
+| [Shared division model](../shared/division.js) | Reduced detail for the chromosome, spindle, membrane and right daughter shared with the cell cycle film |
 | [geometry.js](geometry.js) | Membrane shapes, proteins, binding sites and vessels |
 | [movie.js](movie.js) | Playback, local ruler, clock and optional comparisons |
 | [prepare.py](prepare.py) | Build [atlas.json](atlas.json) from source coordinates and tabulate the oxygen curve |

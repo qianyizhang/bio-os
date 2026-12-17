@@ -1,0 +1,345 @@
+#overviewMaps,
+#map:is(.body, .bone) #cellMap,
+#map.body :is(#boneContext, #bonePin),
+#map.bone :is(#bodyContext, #bodyPin) {
+  display: none;
+}
+#map:is(.body, .bone) #overviewMaps {
+  display: block;
+}
+#map svg :is(#pin, #bodyPin, #bonePin) {
+  fill: #ffd17e;
+  stroke: #071621;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 2px #ffe2b3);
+}
+#film {
+  background: radial-gradient(
+    ellipse at 62% 42%,
+    #15354d 0%,
+    #102138 33%,
+    #080f20 64%,
+    #040a14 100%
+  );
+}
+#film[data-view='cell'] {
+  background: radial-gradient(ellipse at 63% 42%, #3c223a, #17192d 47%, #060d1a 79%);
+}
+#film[data-view='copy'] {
+  background: radial-gradient(ellipse at 63% 42%, #132b48, #11182f 47%, #050d1a 82%);
+}
+#heading {
+  font-size: clamp(29px, 3vw, 56px);
+  line-height: 1.07;
+}
+#termKey {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 0;
+  color: #ffcf92;
+  font-weight: 500;
+  font-size: 13px;
+}
+#experiments {
+  position: absolute;
+  left: 4.25%;
+  top: 54%;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#experiments button {
+  border: 1px solid #899cab75;
+  font-size: 13px;
+  padding: 7px 12px;
+  border-radius: 24px;
+  background: #0b1a2dd9;
+}
+#experiments span {
+  color: var(--a);
+  margin-left: 8px;
+}
+#strip {
+  font:
+    500 13px/1.2 -apple-system,
+    BlinkMacSystemFont,
+    Arial,
+    sans-serif;
+  padding: 7px 12px;
+  border-color: #57667e80;
+  gap: 11px;
+  bottom: 17.7%;
+  left: 54%;
+  pointer-events: auto;
+}
+#strip strong {
+  font-weight: 700;
+  color: #ffcb85;
+  font-size: 16px;
+}
+#strip i {
+  height: 16px;
+  width: 1px;
+  background: #ffffff45;
+}
+#strip small {
+  font-size: 10px;
+  letter-spacing: 0.8px;
+}
+#strip svg {
+  width: 16px;
+  height: 16px;
+  color: #8ddac8;
+}
+#strip:hover {
+  border-color: #7abfbf;
+}
+.cinema :is(#experiments, #back),
+.panel #experiments {
+  display: none;
+}
+#map {
+  right: 2.8%;
+}
+#map svg {
+  width: clamp(72px, 6.7vw, 110px);
+}
+#map span {
+  font-size: 11px;
+  max-width: 145px;
+  white-space: normal;
+}
+#film .tag {
+  max-width: 180px;
+  font-size: clamp(12px, 0.96vw, 17px);
+}
+#leaders path {
+  stroke-width: 1.1;
+}
+#notes p {
+  color: #bdd1dd;
+}
+#notes strong,
+#notes b {
+  color: #fff;
+}
+#notes h3 {
+  margin: 20px 0 5px;
+}
+#notes button {
+  float: none;
+}
+.experiment {
+  width: 100%;
+  padding: 12px 8px;
+  border-top: 1px solid #ffffff26;
+  border-radius: 0;
+  justify-content: space-between;
+  text-align: left;
+}
+.experiment span,
+.fate i {
+  color: var(--a);
+  margin-right: 10px;
+  font-style: normal;
+}
+.fate button {
+  color: var(--a);
+  padding: 0;
+}
+.inventory {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  margin: 18px 0;
+}
+.inventory button {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  border-radius: 6px;
+  background: #25354b;
+  color: #b4b3ff;
+  font-size: 17px;
+  padding: 4px 0;
+}
+.inventory button.marked {
+  background: #764520;
+  color: #ffe595;
+}
+.inventory small {
+  font-size: 10px;
+  color: #e9f4ff;
+}
+.samples {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.samples button,
+.fate {
+  border: 1px solid #ffffff35;
+  border-radius: 12px;
+  padding: 9px 12px;
+}
+#strip[hidden],
+.clean #strip,
+.noCode #strip {
+  display: none !important;
+}
+.cinema #strip {
+  bottom: 7%;
+}
+@media (max-width: 1100px), (max-height: 750px) {
+  #heading {
+    font-size: clamp(24px, 2.9vw, 35px);
+  }
+  #copy {
+    font-size: 15px;
+  }
+  #experiments {
+    top: 52%;
+  }
+  #experiments button {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  #strip {
+    font-size: 12px;
+    left: 56%;
+  }
+  #strip small {
+    display: none;
+  }
+}
+@media (min-width: 721px) and (max-width: 970px) {
+  #strip {
+    left: 54%;
+    gap: 6px;
+    padding: 6px;
+  }
+  #strip svg {
+    display: none;
+  }
+  #film .tag {
+    font-size: 11px;
+    padding: 5px;
+  }
+  #story {
+    top: 13%;
+    width: 29%;
+  }
+  #copy {
+    font-size: 14px;
+  }
+  #experiments {
+    top: 51%;
+  }
+}
+@media (max-width: 720px) {
+  #film #heading {
+    display: block;
+    font-size: 22px;
+    margin: 3px 0;
+  }
+  #story {
+    top: 7%;
+    max-width: 96%;
+    width: 91%;
+  }
+  #copy,
+  .detail #copy {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  #eyebrow {
+    font-size: 10px;
+  }
+  #termKey {
+    display: none;
+  }
+  #film #story #back {
+    font-size: 11px;
+    margin: 2px 0;
+  }
+  #experiments {
+    top: 22.5%;
+    left: 4.5%;
+  }
+  #experiments button {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  #film .tag {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+  #map {
+    right: auto;
+    width: 21%;
+  }
+  #map svg {
+    width: 48px;
+  }
+  #map span {
+    font-size: 10px;
+  }
+  #strip {
+    font-size: 11px;
+    left: 62%;
+    padding: 5px;
+    bottom: 32%;
+    gap: 5px;
+  }
+  #strip strong {
+    font-size: 12px;
+  }
+  #strip svg {
+    display: none;
+  }
+  #facts #rate,
+  #facts #scaleCaption {
+    font-size: 10px;
+  }
+  #facts .measure b {
+    font-size: 13px;
+  }
+  #facts .measure {
+    font-size: 10px;
+  }
+  #facts {
+    height: 8.5%;
+    bottom: 16.2%;
+  }
+  .inventory {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .inventory button {
+    font-size: 14px;
+  }
+}
+@media (min-width: 721px) {
+  #scene:after {
+    background:
+      linear-gradient(90deg, #050e19 0%, #050e19fa 18%, #050e19da 30%, transparent 41%),
+      linear-gradient(#050e19a8, transparent 14%, transparent 74%, #040c14ed 86%, #040c14);
+  }
+  .clean #scene:after {
+    display: none;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1439px) {
+  #strip small {
+    display: none;
+  }
+}
+.phaseClock div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding-bottom: 9px;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg, var(--a) calc(var(--hours) * 100% / 24), #28394c 0) left
+    bottom/100% 5px no-repeat;
+}

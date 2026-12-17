@@ -261,9 +261,10 @@ async function test() {
     await click('#labels')
     await el('#speed').selectOption({ index: 3 })
     async function cross(file, t) {
+      await click('#companion')
       await Promise.all([
         p.waitForURL((url) => url.pathname.endsWith(file + '.html')),
-        click('#companion'),
+        click('[data-to="' + (file.startsWith('DNA') ? 'dna' : 'rbc') + '"]'),
       ])
       await afterFrame()
       assert.equal(await clock(), String(+(file.startsWith('DNA') ? gene : blood).at(t).toFixed(2)))

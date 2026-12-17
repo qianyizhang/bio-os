@@ -43,7 +43,7 @@ module.exports = async function checkCompanions(browser) {
           calls,
           interior: settings.interior,
           buttons: Array.from(
-            document.querySelectorAll('button[aria-label]'),
+            document.querySelectorAll('#journeys button[data-to]'),
             (el) => el.ariaLabel,
           ),
         }

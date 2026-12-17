@@ -70,8 +70,6 @@ export function stage(canvas, earlierWall) {
   cell.spot.scale.setScalar(0.13)
   const packet = ball(cell.nuc, '#b692e1', 2.16, V(), 0.27)
   const collar = tor(early, '#ffa08c', 1, 0.071, 0, 0, 0)
-  const highlight = tor(pair.g, '#ffb16f', 1.74, 0.031, 0, 0, 0)
-  highlight.material = mat('#ffc375', 0.8).clone()
   const hb = hemoglobin(root)
   const born = disc(root),
     throat = channel(root)
@@ -360,13 +358,8 @@ export function stage(canvas, earlierWall) {
       if (t < 99 || t >= 516) {
         let birth = t > 516 ? ease(t, 524, 535) : nestSize * (1 + 0.45 * ease(t, 89, 99))
         let target = t > 516 ? 0 : ease(t, 75, 93)
-        show(pair.g, birth, origin.x - 2.57 * target, origin.y, origin.z)
+        show(pair.g, birth, origin.x - 2.57 * birth * target, origin.y, origin.z)
         pair.animate(t > 516 ? 51 : t)
-        const glow = span(t, 71, 77, 89, 97)
-        highlight.visible = t < 100 && glow > 0.001
-        highlight.position.x = 1.73 * ease(t, 63, 76) + 0.84 * ease(t, 76, 91)
-        highlight.scale.setScalar(0.98 + 0.025 * glow)
-        highlight.material.opacity = 0.86 * glow
         if (t >= 47 && t < 90) d += 2.8 * span(t, 62, 73, 79, 90)
         if (t > 49 && t < 90) {
           show(macro, 0.82, -4.0, -0.42, -2.6 - 20 * (1 - span(t, 49, 55, 71, 90)))
@@ -374,9 +367,9 @@ export function stage(canvas, earlierWall) {
           helper.hand(0)
         }
       }
-      if (t >= 90 && t < 187) {
+      if (t >= 94 && t < 187) {
         const cellSize = (0.51 + 0.3 * ease(t, 90, 99)) * (1 - ease(t, 174, 187))
-        show(early, cellSize, 1.24 * exit, 0, -8 * (1 - ease(t, 90, 94)) - 21 * protein)
+        show(early, cellSize, 1.24 * exit, 0, -21 * protein)
         cell.body.rotation.y = -0.17 + 0.14 * sin(still * 0.13)
         cell.nuc.scale.setScalar(1 - 0.57 * ease(t, 132, 151))
         cell.nuc.position.set(

@@ -280,6 +280,7 @@ export function exploration({
             ['timing', 'Open ahead'],
           ]
         : []),
+      ...(route.extraLayers ?? []),
       ['anatomy', 'Surrounding anatomy'],
       ['opacity', 'Environment'],
       ['activity', 'Background activity'],

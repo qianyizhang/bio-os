@@ -6,9 +6,10 @@
   },
   "name": "bio-os-journeys",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run check && node dna/test.cjs && node rbc/test.cjs",
+    "test": "npm run check && node dna/test.cjs && node rbc/test.cjs && node cycle/test.cjs",
     "check": "tsc -p tsconfig.json"
   },
   "devDependencies": {

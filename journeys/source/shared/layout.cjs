@@ -2,7 +2,17 @@ const assert = require('node:assert/strict')
 // scrollWidth alone misses two perfectly in-bounds controls that cover one another.
 module.exports = async function layout(p, at) {
   const collisions = await p.evaluate(() => {
-    const visible = ['tools', 'map', 'strip', 'facts', 'story', 'variant', 'actions', 'chapters']
+    const visible = [
+      'tools',
+      'map',
+      'strip',
+      'facts',
+      'story',
+      'variant',
+      'actions',
+      'experiments',
+      'chapters',
+    ]
       .map((id) => [id, document.getElementById(id)?.getBoundingClientRect()])
       .filter(([, r]) => r?.width && r.height)
     const errors = []

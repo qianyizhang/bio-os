@@ -25,6 +25,8 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
     }
     for (const key of ['reveal', 'interior', 'timing']) settings[key] = params.get(key) !== '0'
     settings.surface = params.get('surface') !== '0'
+    if ('isolate' in settings) settings.isolate = params.get('isolate') === '1'
+    if ('detail' in settings) settings.detail = params.get('detail') !== '0'
     settings.opacity = read('opacity', 75, settings.opacity)
     speed.selectedIndex = Math.floor(read('speed', speed.options.length - 1, 2))
   }
@@ -38,28 +40,68 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
     })
   const control = document.getElementById('companion')
   control.hidden = !routes.length
-  let previous = control
-  for (const [i, route] of routes.entries()) {
-    const link = i ? control.cloneNode(false) : control
-    if (i) {
-      link.removeAttribute('id')
-      previous.after(link)
-      previous = link
+  const directory = document.createElement('dialog')
+  directory.id = 'journeys'
+  directory.setAttribute('aria-labelledby', 'journeyHeading')
+  directory.innerHTML =
+    '<button class="closeJourney" aria-label="Close journeys">Close</button><small>Human biology · Shared world</small><h2 id="journeyHeading">Follow the same lineage</h2><p>Three views of a developing red cell in the marrow. Choose a related moment or start a film from the beginning.</p>'
+  document.body.append(directory)
+  directory.querySelector('button').onclick = () => directory.close()
+  control.innerHTML =
+    '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 11L15 6M8 13l7 5"/></svg><span>Journeys</span>'
+  control.setAttribute('aria-label', 'Journeys')
+  control.setAttribute('aria-haspopup', 'dialog')
+  const paths = {
+    dna: ['01', 'DNA to protein', 'Read the gene on chromosome 11'],
+    rbc: ['02', 'Red cell life', 'Follow a daughter into circulation'],
+    cycle: ['03', 'Cell division', 'See how two daughters inherit the gene'],
+  }
+  const rows = []
+  for (const key of Object.keys(paths)) {
+    const [number, title, info] = paths[key]
+    const row = document.createElement('div')
+    row.className = 'journeyRow'
+    row.innerHTML =
+      '<b>' + number + '</b><div><strong>' + title + '</strong><small>' + info + '</small></div>'
+    if (key === id) {
+      row.classList.add('here')
+      row.innerHTML += '<span>Here</span>'
+    } else {
+      const route = routes.find((item) => item.id === key)
+      if (!route) continue
+      const link = document.createElement('button')
+      link.dataset.to = key
+      row.append(link)
+      setup(link, route, key)
+      const start = document.createElement('a')
+      start.href = './' + route.file
+      start.textContent = 'From start'
+      start.setAttribute('aria-label', 'Play ' + title + ' from the start')
+      row.append(start)
+      rows.push({ link, route })
     }
-    const other = route.id
-    setup(link, route, other)
+    directory.append(row)
+  }
+  control.onclick = () => {
+    play(false)
+    ui.close(false)
+    for (const { link, route } of rows) {
+      const back = linked && params.get('from') === route.id
+      const at = back ? read('rat', 86400, 0) : route.at(state().sec)
+      link.textContent =
+        (back ? 'Return ' : 'Go to ') +
+        Math.floor(at / 60) +
+        ':' +
+        String(Math.floor(at) % 60).padStart(2, '0') +
+        ' →'
+    }
+    directory.showModal()
   }
   function setup(link, route, other) {
     const back = linked && params.get('from') === other
     const label = (back ? 'Return to ' : '') + route.title
     link.title = label + ' · opens the companion HTML file in this folder'
     link.setAttribute('aria-label', label)
-    link.innerHTML =
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
-      (back ? 'M9 5l-6 6 6 6M3 11h12q6 0 6 7' : 'M4 12h15m-6-6 6 6-6 6M4 6v12') +
-      '"/></svg><span>' +
-      label +
-      '</span>'
     link.onclick = () => {
       play(false)
       ui.close(false)
@@ -79,6 +121,8 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
           'reveal',
           'interior',
           'timing',
+          'isolate',
+          'detail',
         ])
           if (params.has('r' + k)) next.set(k, params.get('r' + k).slice(0, 24))
       } else {
@@ -100,6 +144,8 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
           interior: +settings.interior,
           timing: +settings.timing,
         }
+        if ('isolate' in settings) snapshot.isolate = +settings.isolate
+        if ('detail' in settings) snapshot.detail = +settings.detail
         next.set('from', id)
         next.set('at', route.at(s.sec))
         for (const [k, v] of Object.entries(snapshot)) next.set('r' + k, v)

@@ -6,7 +6,7 @@
 
 ![Four frames from the red cell opening. The circulation network leads to a cutaway, a cluster between struts and the same coral precursor.](source/rbc/opening.webp)
 
-The 63-second opening is our visual benchmark. In [Deoxyribonucleic acid (DNA) to protein](DNA-to-protein.html), the first 20 seconds revisit the same left femur and marrow opening with a lighter body model. Jumping from the red cell film takes you straight into the cell or its assembled protein. Keep the two files together for the return trip.
+The 63-second opening is our visual benchmark. In [Deoxyribonucleic acid (DNA) to protein](DNA-to-protein.html), the first 20 seconds revisit the same left femur and marrow opening with a lighter body model. Jumping from the red cell film takes you straight into the cell or its assembled protein. Keep all three files together. **Journeys** connects the red cell precursor to [One cell becomes two](Cell-division.html) and the gene it copies.
 
 ## Choose the next visible detail
 
@@ -159,7 +159,7 @@ Treat a journey as a path through a world. A future world could own shared place
 
 ## Connect journeys through a shared object
 
-Open [Life of a red blood cell (RBC)](RBC-lifecycle.html) and select **Globin**. **Gene to protein** takes the viewer into the developing cell. Return to see the same cell lose its nucleus. The gene stays behind. Hemoglobin travels on.
+Open [Life of a red blood cell (RBC)](RBC-lifecycle.html) and select **Globin**. **Journeys → DNA to protein** takes the viewer into the developing cell. Return to see the same cell lose its nucleus. The gene stays behind. Hemoglobin travels on.
 
 ![A red cell squeezing through a capillary. The ruler measures the passage and the locator shows an example site.](source/rbc/passage.webp)
 
@@ -167,6 +167,22 @@ Open [Life of a red blood cell (RBC)](RBC-lifecycle.html) and select **Globin**.
 - **Explain color locally.** The featured cell is coral. Gold marks the circulating signal in the opening. In the molecular close-up, amber marks the iron site, mint marks oxygen and violet marks the macrophage. Use names and shapes alongside color. The protein retains the same chain colors in both films.
 - **Separate example and population.** One hemoglobin molecule has four sites. The [reference curve](https://pubmed.ncbi.nlm.nih.gov/35496/) represents many molecules. A group of background cells conveys concurrent work. A [whole-body rate](https://pmc.ncbi.nlm.nih.gov/articles/PMC4717490/) needs its own denominator.
 - **Keep optional comparisons reversible.** The normal route plays through. A comparison or glossary visit pauses the film. The other movie opens at a related moment and returns to the original playhead, camera offset and layers.
-- **Share proven parts.** Both films use the [same cell, ribbons, controls and navigation](source/shared/). Each remains a single offline file. See the [red cell source guide](source/rbc/README.md) for credits, measurement limits and build instructions.
+- **Share proven parts.** All three films draw from [shared anatomy, ribbons, controls and navigation](source/shared/). Each remains a single offline file. See the [red cell source guide](source/rbc/README.md) for credits, measurement limits and build instructions.
 
-A separate division journey could branch from a nucleated precursor before maturation. The two films remain independent of the Bio OS world model.
+The division journey branches from an early nucleated precursor. These offline films remain independent of the Bio OS world model.
+
+## Benchmark for intracellular machinery
+
+**Cover the labels and remove the identifying color. Can the viewer still tell what each structure is doing?** Give each important component a recognizable geometry, material and behavior. Use [One cell becomes two](Cell-division.html) to review the following checks.
+
+![The highlighted thread, nucleosome, spindle and daughter pair at different scales.](source/cycle/sequence.webp)
+
+| Structure | Motion and visible check |
+| --- | --- |
+| Chromatin and nucleus | Before division, show folded threads inside an envelope. Track the pale bands on the same short arm as the chromosome compacts. The nuclear boundary disappears before fibers reach the attachment. |
+| Organelles and fibers | Give mitochondria inner folds and centrioles a cylindrical wall. Follow a spindle bundle from layered attachment to organizing center. A fiber has two intelligible ends. |
+| Molecular mechanism | Show what moves relative to what. The polymerase extends a strand. The bipolar motor links neighboring tracks. Label the change of scale and avoid assigning the sliding motor to a chromosome end. |
+| Membrane | Tightening filaments and the shrinking waist share one radius. Keep the bridge until the final separation. Two new cells emerge and the right daughter retains the warm rim. |
+| Surroundings | Show many chromosomes and multiple copying regions without losing the selected landmark. In Layers, isolate that chromosome and verify that the remaining attachments belong to it. |
+
+Use **Explore outcomes** to compare a delay with a completed division. Read the counter before copying, after copying, after sister separation and per daughter. The clock, visible copies and inventory must agree. General cell fates belong in optional exploration. The main route follows a successful division.

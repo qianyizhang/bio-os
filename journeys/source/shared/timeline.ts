@@ -82,7 +82,27 @@ export const gene = timeline([
   shot('output', 286, 300, 21),
 ])
 export const links = {
+  cycle: [
+    {
+      id: 'rbc',
+      file: 'RBC-lifecycle.html',
+      title: 'Red cell life',
+      at: (t: number) => blood.at(t >= 733 ? 94 : t >= 605 ? 81 : 69),
+    },
+    {
+      id: 'dna',
+      file: 'DNA-to-protein.html',
+      title: 'DNA to protein',
+      at: (t: number) => gene.at(t < 178 ? 29 : 7),
+    },
+  ],
   dna: [
+    {
+      id: 'cycle',
+      file: 'Cell-division.html',
+      title: 'Cell division',
+      at: (t: number) => (t < 20 ? 26 : 101),
+    },
     {
       id: 'rbc',
       file: 'RBC-lifecycle.html',
@@ -92,9 +112,15 @@ export const links = {
   ],
   rbc: [
     {
+      id: 'cycle',
+      file: 'Cell-division.html',
+      title: 'Cell division',
+      at: (t: number) => (t < 63 ? 0 : t < 76 ? 94 : t < 84 ? 631 : t < 109 ? 762 : 54),
+    },
+    {
       id: 'dna',
       file: 'DNA-to-protein.html',
-      title: 'Gene to protein',
+      title: 'DNA to protein',
       at: (time: number) => (time >= blood.start('load') ? gene.at(280) : gene.at(7)),
     },
   ],
