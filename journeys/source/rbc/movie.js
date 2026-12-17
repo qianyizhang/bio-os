@@ -170,6 +170,9 @@ const route = {
           'transferrin',
         ][index]
   },
+  get heartSection() {
+    return ['right', 'left'].includes(position.id)
+  },
   get canReveal() {
     return position.insert || [0, 3, 6, 8].includes(index)
   },

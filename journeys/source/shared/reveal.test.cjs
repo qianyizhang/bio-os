@@ -2,11 +2,11 @@ const assert = require('node:assert/strict')
 
 // Compare the world at a fixed playhead, away from the control panel. A
 // disabled window should expose normal occlusion. Re-enabling must restore it.
-module.exports = async function checkReveal(p, seekFilm, time) {
+module.exports = async function checkReveal(p, seekFilm, time, label = 'See through obstructions') {
   await seekFilm(time)
   const toggle = async (value) => {
     await p.click('#layers')
-    await p.getByLabel('Reveal the path').setChecked(value)
+    await p.getByLabel(label).setChecked(value)
     await p.click('#dismiss')
     await p.mouse.move(2, 2)
     await p.evaluate(

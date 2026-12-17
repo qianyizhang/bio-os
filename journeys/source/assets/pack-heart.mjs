@@ -1,3 +1,4 @@
+import { simplifyWall } from './simplify-wall.mjs'
 // Retain atlas valve morphs and timing. Build a single teaching section around them.
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -80,44 +81,7 @@ function section() {
     count = raw.readUInt32LE(4)
   const vertices = new Float32Array(raw.buffer, raw.byteOffset + 8, n * 7)
   const faces = new Uint32Array(raw.buffer, raw.byteOffset + 8 + 28 * n, count)
-  // A thin lip can collapse across itself during reduction. Keep the original
-  // neighborhood at any edge that loses a face or gains a third face.
-  const lock = new Uint8Array(n)
-  const attrs = vertices.filter((_, i) => i % 7 >= 3)
-  let out
-  for (let pass = 0; pass < 6; pass++) {
-    ;[out] = opt.simplifyWithAttributes(
-      faces,
-      vertices,
-      7,
-      attrs,
-      4,
-      [0.023, 0.024, 0.019, 0.012],
-      lock,
-      3 * 42500,
-      0.009,
-      ['Regularize'],
-    )
-    const edges = new Map()
-    for (let i = 0; i < out.length; i++) {
-      const a = out[i],
-        b = out[i % 3 === 2 ? i - 2 : i + 1]
-      const edge = Math.min(a, b) * n + Math.max(a, b)
-      edges.set(edge, (edges.get(edge) ?? 0) + 1)
-    }
-    const bad = new Set()
-    for (const [key, hits] of edges)
-      if (hits !== 2) {
-        bad.add(Math.floor(key / n))
-        bad.add(key % n)
-      }
-    if (!bad.size) break
-    if (pass === 5) throw Error('Open or pinched heart edges after simplification')
-    for (let i = 0; i < faces.length; i += 3) {
-      if (bad.has(faces[i]) || bad.has(faces[i + 1]) || bad.has(faces[i + 2]))
-        lock[faces[i]] = lock[faces[i + 1]] = lock[faces[i + 2]] = 1
-    }
-  }
+  const out = simplifyWall(faces, vertices, [0.023, 0.024, 0.019, 0.012], 42500, 0.009)
   const [map, size] = opt.compactMesh(out)
   if (!size || size > 65535) throw Error('Unexpected heart size ' + size)
   const xyz = new Int16Array(size * 3),

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { heart } from './heart.js'
+import { heart } from './section.js'
 import { V, group, ease, span, mix } from './geometry.js'
 import { routeAt } from './route.js'
 
@@ -286,9 +286,9 @@ export function journeyState(p) {
     heart: id === 'return' ? 0 : span(u, 0.085, lead + 0.06, end - 0.055, 0.94),
   }
 }
-export function circuit(parent, body, cell, reveal) {
+export function circuit(parent, body, cell, reveal, earlierWall) {
   const g = group(parent),
-    rig = heart(g, reveal)
+    rig = heart(g, reveal, earlierWall)
   const behindCell = V(),
     aheadCell = V()
   function along(curve, t, out) {
@@ -372,7 +372,7 @@ export function circuit(parent, body, cell, reveal) {
     const travel = active ? curve(points[id], u) : 0
     const zoom = steady ? 0 : hView * span(u, 0.23, 0.33, 0.69, 0.78)
     if (active) {
-      rig.set(phase, id, zoom, viewHeight * hView)
+      rig.set(phase, id, zoom, viewHeight * hView, heartPaths[id].getPoint(travel), settings, u)
       const blend = ease(hView, 0.08, 0.68)
       at.lerp(along(heartPaths[id], travel, local), blend)
       behindCell.copy(at).lerp(along(heartPaths[id], travel - 0.052, local), blend)
@@ -401,7 +401,8 @@ export function circuit(parent, body, cell, reveal) {
       mix(pose.y, 0.13, entry),
       mix(pose.z, 0.12, entry),
     )
-    cell.material.userData.light.value = entry * (1 - landing)
+    cell.material.userData.light.value =
+      entry * (1 - landing) * (settings.previous ? 1 : 1 - 0.86 * hView)
     show.before = behindCell
     show.after = aheadCell
     show.reveal = entry * (1 - landing)
@@ -412,7 +413,7 @@ export function circuit(parent, body, cell, reveal) {
       if (!m.visible) continue
       along(heartPaths[id], behind, m.position)
       m.scale.setScalar(0.025 * (1 - i / 42))
-      m.material.opacity = ease(hView, 0.6, 0.94) * 0.77 * (1 - i / 34)
+      m.material.opacity = ease(hView, 0.6, 0.94) * (settings.previous ? 0.77 : 0.15) * (1 - i / 34)
     }
     if (landing > 0) {
       // Leave the body route at the spleen before the next local cutaway.

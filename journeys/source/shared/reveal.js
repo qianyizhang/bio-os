@@ -1,6 +1,8 @@
 import * as T from 'three'
 
-// A short segment of the actual journey, in camera space. Test each surface
+export const cutawayDefaults = Object.freeze({ reveal: true, interior: true, timing: true })
+
+// Project a local passage into camera space. Test each participating surface
 // fragment against the viewing ray to the subject. Geometry behind it stays
 // intact, even if the camera is on the opposite side of the model.
 export function revealPath(count = 1) {

@@ -1,7 +1,7 @@
-"""Author an anterior teaching section in the local frame of the Cardiac Atlas.
+"""Author the intact heart and the earlier anterior section in the same atlas frame.
 
 The sign field is negative inside tissue. Carve both sides separately, then
-open the front. No radius or distance is a clinical measurement.
+optionally cut the front for comparison. No radius or distance is a clinical measurement.
 """
 
 import sys
@@ -74,7 +74,7 @@ def vessels(lines, wall):
     return outer, inner
 
 
-def tissue():
+def tissue(*, full=False):
     # Curving ventricular mass, a single apex and the atrial shoulders.
     lv = oval(0.69, -0.58, -0.16, 0.973, 1.77, 1.01, 0.213)
     rv = oval(-0.43, -0.34, -0.08, 0.973, 1.48, 0.94, 0.373)
@@ -179,13 +179,6 @@ def tissue():
     )
     outer = merge(merge(muscle, caval, 0.153), returns, 0.125)
     lumen = merge(merge(cavities, cava, 0.125), veins, 0.095)
-    # Curved section, with a rolled edge rather than a zero-thickness sheet.
-    cut = Z - (
-        0.113 + 0.085 * np.cos(2.6 * X + Y) - 0.195 * np.clip(Y - 0.52, 0, 1) - 0.04 * Y
-    )
-    body = trim(trim(outer, -lumen, 0.03), cut, 0.062)
-    # The outlets travel anterior to the atria. Separate curved windows
-    # reveal the roots. The projected route can be read from the front.
     arch, aorta = vessels(
         [
             [
@@ -241,6 +234,30 @@ def tissue():
         ],
         0.068,
     )
+    if full:
+        outside = merge(merge(outer, arch, 0.081), trunk, 0.085)
+        # The earlier cutaway omitted the narrow anterior cuff at the base.
+        cuff = merge(
+            oval(-0.853, 0.728, -0.083, 0.71, 0.51, 0.681, 0.145),
+            oval(0.812, 0.663, -0.102, 0.675, 0.526, 0.684, -0.09),
+            0.09,
+        )
+        outside = merge(outside, cuff, 0.122)
+        drain = np.maximum(0.145 - Y, np.minimum(aorta, pulm))
+        inside = merge(lumen, drain, 0.043)
+        whole = trim(outside, -inside, 0.016)
+        # Distinguish the anterior pulmonary fork from the arch underneath.
+        blue = np.clip(0.45 + (np.minimum(outer, arch) - trunk) * 6, 0, 1)
+        blue = np.maximum(blue, np.clip((muscle - caval + 0.018) * 4.0, 0, 1))
+        return whole, blue, inside
+
+    # Curved section, with a rolled edge rather than a zero-thickness sheet.
+    cut = Z - (
+        0.113 + 0.085 * np.cos(2.6 * X + Y) - 0.195 * np.clip(Y - 0.52, 0, 1) - 0.04 * Y
+    )
+    body = trim(trim(outer, -lumen, 0.03), cut, 0.062)
+    # The outlets travel anterior to the atria. Separate curved windows
+    # reveal the roots. The projected route can be read from the front.
     # Blend a short muscular collar into each outlet and carve back the
     # leading lip to expose each valve at its own depth.
     a_cut = (

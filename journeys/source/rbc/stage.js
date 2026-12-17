@@ -33,7 +33,7 @@ import { openingEnd } from './route.js'
 import { chip } from '../shared/forms.js'
 import { erythroblast } from '../shared/erythroblast.js'
 
-export function stage(canvas) {
+export function stage(canvas, earlierWall) {
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,
@@ -98,7 +98,7 @@ export function stage(canvas) {
     m.material = m.material.clone()
     exitWindow.soften(m.material, 0.93)
   }
-  const heartScene = circuit(root, body, born, body.reveal)
+  const heartScene = circuit(root, body, born, body.reveal, earlierWall)
   const lung = airSac(root),
     tissue = muscle(root)
   const remains = group(root)
@@ -685,8 +685,8 @@ export function stage(canvas) {
     membrane.clear()
     exitWindow.clear()
     if (extrusion > 0) {
-      const center = cell.nuc.position
-      exitWindow.follow(camera, cell.body, center, center, 1.37, extrusion)
+      // Open along the neck of the precursor, then let the packet leave it.
+      exitWindow.follow(camera, cell.body, V(-1.51, 0.18, 0.32), V(-3.18, 0, 1.64), 1.45, extrusion)
     }
     if (exchange) {
       const sign = t < 350 ? 1 : -1
@@ -705,7 +705,7 @@ export function stage(canvas) {
     hb.revealPockets(camera, pocketExposure)
     const guide = body.reveal
     guide.clear()
-    if (settings.reveal && frame.trip) {
+    if (settings.reveal && frame.trip && (settings.previous || body.g.visible)) {
       guide.follow(
         camera,
         root,

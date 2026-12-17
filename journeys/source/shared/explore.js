@@ -1,3 +1,4 @@
+import { cutawayDefaults } from './reveal.js'
 import { nameOfLevel } from './detail.ts'
 const normalize = (s) =>
   s
@@ -29,7 +30,7 @@ export function exploration({
   const settings = {
     anatomy: true,
     surface: true,
-    reveal: true,
+    ...cutawayDefaults,
     activity: true,
     opacity: 20,
     code: true,
@@ -269,7 +270,13 @@ export function exploration({
     }
     for (let [key, name] of [
       ...(route.surface ? [['surface', 'Globin surface']] : []),
-      ...(route.canReveal ? [['reveal', 'Reveal the path']] : []),
+      ...(route.canReveal ? [['reveal', 'See through obstructions']] : []),
+      ...(route.heartSection
+        ? [
+            ['interior', 'Interior detail'],
+            ['timing', 'Open ahead'],
+          ]
+        : []),
       ['anatomy', 'Surrounding anatomy'],
       ['opacity', 'Environment'],
       ['activity', 'Background activity'],

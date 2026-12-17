@@ -41,14 +41,22 @@ The [kidney signal](https://pmc.ncbi.nlm.nih.gov/articles/PMC4497972/) is erythr
 
 At every handoff, name what persists and what takes over. The cell carries hemoglobin. Oxygen can detach while iron stays in its heme. Later a macrophage can recover iron for use by another cell. A color match alone cannot establish identity.
 
-## Reveal the route at its real depth
+## Open the anatomy and keep the subject visible
 
-At **7:25** in the red cell film, watch the cell pass behind the blue vessel. Turn off **Layers → Reveal the path** at the same instant. The crossing should hide it. Orbit the model and the obscuring wall changes. The route stays fixed in the anatomy.
+At **4:50** in the [red cell film](RBC-lifecycle.html), the cell passes behind a moving valve. Its red outline stays visible through the leaflet. Watch the chamber edge while the cell moves away. The edge beats with the heart and stays attached to the same tissue.
 
-- **Keep depth.** Place the subject and its trail in the same space as the surrounding tissue. Let the trail disappear behind structures. Use light on the moving surface to distinguish it.
-- **Choose a local reveal.** Open a short section of a thick wall along the direction of travel. Retain a faint contour where two vessels cross. Soften a thin membrane or protein only where it sits between the lens and the subject. Keep the far wall intact.
-- **Restore the view.** Let the near surface close behind the subject. Derive the window from the current camera and pose so orbit, steady mode and a backward seek agree. The window is an illustration, never a physical puncture.
-- **Review both ways.** At 3:08 in the gene film, follow the amber message through the pore. In the blood film, follow oxygen into the disc at 5:46 and inspect a heme site at 6:22. Toggle the reveal, scrub across the crossing and look for a stationary hole, detached marker, disappearing backdrop or label on empty space.
+[Compare the earlier and updated views](prototypes/heart/motion/main.mp4) or [pause and orbit the heart](prototypes/heart/Heart-review.html). The updated view starts with all three controls on. In the effect clips, **Off is left** and **On is right**.
+
+| Default | Direction | Visible check |
+| --- | --- | --- |
+| Anchor the opening to anatomy | Start with the intact exterior. Define the section in the coordinates of the chamber, pore or binding site. Move and deform it with that structure. | A landmark stays on the same edge as the subject moves independently. No bright halo or hole travels with the subject. |
+| [See through obstructions](prototypes/heart/motion/occlusion.mp4) | Keep real depth, shared light and a subdued trail. Let a foreground leaflet, membrane or vessel become translucent where necessary. Preserve its contour and the wall behind the action. | At 4:50 the valve still moves. At 7:25 the blue vessel remains connected across the aorta. Turn this layer off to inspect what blocks the view. |
+| [Interior detail](prototypes/heart/motion/interior.mp4) | For solid tissue, show thickness, a lit cut face, cavity shading and one useful internal landmark. Use local transparency for thin structures. | Cords connect the moving valve to the cavity. The far wall stays visible through the opening. |
+| [Open ahead](prototypes/heart/motion/timing.mp4) | Expose the next space before arrival, hold it through the crossing, then close behind. Derive the state from the current shot and pose. | Pause, seek backward, then return. The same areas should be open, even in steady mode. |
+
+**Apply the principle at the right scale.** At 3:08 in the gene film, the amber message passes through a channel anchored to the pore. At 6:14 the view opens onto iron in the folded protein. In the blood film, inspect the narrowing neck of the precursor at 2:52, oxygen entering the disc at 5:46 and the binding pockets at 6:22. A molecule can leave while its pocket stays in place.
+
+**Check the camera separately.** The guided view must keep the subject legible. Orbiting behind a one-sided section can reveal intact tissue that hides the subject. Preserve that depth cue. The cutaway is a viewing aid. It does not depict a physical incision or a measured flow path.
 
 ## Keep orientation quiet
 

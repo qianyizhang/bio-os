@@ -1,4 +1,6 @@
-import { review, loadSection } from './section.js'
+import { earlierWall } from './earlier.js'
+import { loadSection } from '../../source/rbc/section.js'
+import { cutawayDefaults } from '../../source/shared/reveal.js'
 import { stage } from '../../source/rbc/stage.js'
 import { journeyState } from '../../source/rbc/circuit.js'
 import { blood } from '../../source/shared/timeline.ts'
@@ -17,7 +19,7 @@ const state = {
   yaw: 0,
   pitch: 0,
   reduce: matchMedia('(prefers-reduced-motion: reduce)').matches,
-  settings: { opacity: 20, activity: true, anatomy: true, reveal: true, surface: true },
+  settings: { opacity: 20, activity: true, anatomy: true, ...cutawayDefaults, surface: true },
   sickle: null,
   selected: null,
 }
@@ -32,7 +34,6 @@ function draw() {
   const p = blood.sample(t),
     frame = routeAt(p.track, p)
   frame.trip = journeyState(p)
-  review.time = t
   view.render(frame, state)
   $('heading').textContent = frame.trip.cue[1]
   $('stamp').textContent = clock(t)
@@ -62,7 +63,8 @@ function select(i, sec = clips[i][0]) {
   seek(sec)
 }
 function mode(old) {
-  review.baseline = old
+  state.settings.previous = old
+  state.settings.reveal = old || $('reveal').checked
   $('old').setAttribute('aria-pressed', String(old))
   $('new').setAttribute('aria-pressed', String(!old))
   $('switches').disabled = old
@@ -88,7 +90,7 @@ function tick(now) {
 }
 async function start() {
   await loadSection()
-  view = stage(canvas)
+  view = stage(canvas, earlierWall)
   size()
   $('about').onclick = () => {
     run(false)
@@ -98,9 +100,9 @@ async function start() {
   $('play').onclick = () => run(!play)
   $('old').onclick = () => mode(true)
   $('new').onclick = () => mode(false)
-  for (const key of ['occlusion', 'interior', 'timing']) {
+  for (const key of Object.keys(cutawayDefaults)) {
     $(key).onchange = () => {
-      review[key] = $(key).checked
+      state.settings[key] = $(key).checked
       dirty = true
     }
   }

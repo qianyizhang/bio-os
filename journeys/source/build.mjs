@@ -10,13 +10,13 @@ if (only && !films[only]) throw Error('Choose dna or rbc')
 for (const [id, { name, title }] of Object.entries(films)) {
   if (only && only !== id) continue
   const { outputFiles } = await build({
-    entryPoints: [id + '/movie.js'],
+    entryPoints: [id === 'rbc' ? 'rbc/boot.js' : 'dna/movie.js'],
     bundle: true,
     write: false,
     minify: true,
     legalComments: 'none',
     target: 'es2021',
-    loader: { '.txt': 'text' },
+    loader: { '.txt': 'text', '.glsl': 'text' },
   })
   const variant = (f) => (fs.existsSync(id + '/' + f) ? read(id + '/' + f) : '')
   const css = await transform(read('shared/ui.css') + variant('style.css'), {

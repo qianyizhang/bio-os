@@ -1,10 +1,9 @@
 import * as T from 'three'
-import { heart as productionHeart } from '../../source/rbc/heart.js'
-import { revealPath } from '../../source/shared/reveal.js'
-import { ease } from '../../source/shared/geometry.js'
-import raw from 'prototype:volume'
+import { valveRig, deformation, tissueLight } from './heart.js'
+import { revealPath } from '../shared/reveal.js'
+import { ease } from '../shared/geometry.js'
+import raw from '../assets/heart-volume.json'
 import sectionField from './section.glsl'
-export const review = { baseline: false, occlusion: true, interior: true, timing: true, time: 0 }
 const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 const model = new T.BufferGeometry()
 model.setAttribute(
@@ -21,6 +20,7 @@ let volume
 export async function loadSection() {
   const stream = new Blob([bytes(raw.field)]).stream().pipeThrough(new DecompressionStream('gzip'))
   const data = new Uint8Array(await new Response(stream).arrayBuffer())
+  if (data.length !== raw.dimensions.reduce((a, b) => a * b)) throw Error('Incomplete heart volume')
   volume = new T.Data3DTexture(data, ...raw.dimensions)
   volume.format = T.RedFormat
   volume.type = T.UnsignedByteType
@@ -31,17 +31,18 @@ export async function loadSection() {
 // The three phases are scheduled against each passage, independent of
 // the red cell's actual coordinates and the direction of the camera.
 export function openings(time, side, anticipate) {
+  // Opening start, full exposure, release, closed, entry and exit.
   const windows =
     side === 'right'
       ? [
-          [278, 281.6, 292, 296, 281.6, 289.4],
-          [282, 286.6, 303.2, 307.4, 289.4, 303.1],
-          [295.2, 300.1, 311.4, 315.8, 303.1, 313.4],
+          [8, 11.6, 22, 26, 11.6, 19.4],
+          [12, 16.6, 33.2, 37.4, 19.4, 33.1],
+          [25.2, 30.1, 41.4, 45.8, 33.1, 43.4],
         ]
       : [
-          [418, 421.8, 431, 435, 421.6, 429.1],
-          [422, 426.8, 441.8, 446.8, 429.1, 441.1],
-          [433.7, 438.8, 449.6, 452.8, 441.1, 451.6],
+          [6, 9.8, 19, 23, 9.6, 17.1],
+          [10, 14.8, 29.8, 34.8, 17.1, 29.1],
+          [21.7, 26.8, 37.6, 40.8, 29.1, 39.6],
         ]
   return windows.map(([open, hold, leave, closed, begin, end]) =>
     anticipate
@@ -49,50 +50,16 @@ export function openings(time, side, anticipate) {
       : Number(time >= begin && time < end),
   )
 }
-function surface(source, uniforms, cap) {
-  const vertexShader =
-    sectionField +
-    source.vertexShader
-      .replace('attribute vec4 layers;', cap ? '' : 'attribute vec3 layers;')
-      .replace(
-        'vec3 v=position;',
-        cap
-          ? 'vec3 v=vec3(position.xy,roof(position.xy));vec4 layerData=vec4(1.,0.,0.,0.);'
-          : 'vec3 v=position;vec4 layerData=vec4(0.,layers);',
-      )
-      .replace('(1.-layers.g)', '(1.-layerData.g)')
-      .replace('P=position;L=layers', 'P=rest;L=layerData')
-      .replace('float q=pump', 'vec3 rest=v;float q=pump')
-  const material = source.fragmentShader
-  const shading = material.slice(
-    material.indexOf(' varying vec4 L;'),
-    material.indexOf('   // Cut a rolling window'),
-  )
+function surface(uniforms, cap) {
+  const vertexShader = sectionField + deformation
   const fragmentShader =
     sectionField +
     `
- uniform highp sampler3D tissue;
+ uniform highp sampler3D wallField;
  uniform vec3 cellCenter;
- uniform float fidelity;
+ uniform float fidelity,transparentCrossing;
  ` +
-    shading.replace('uniform float side,focus;', 'uniform float focus;').replace(
-      'vec3 n=normalize(N),v=normalize(D);',
-      `
-   #ifdef CAP
-    vec3 tex=((P-vec3(-2.64,-2.64,-2.04))/.03+.5)/vec3(textureSize(tissue,0));
-    float solid=texture(tissue,tex).r;
-    if(solid>.549)discard;
-    vec3 n=normalize(cross(dFdx(D),dFdy(D)));
-   #else
-    #ifdef BRIDGE
-     if(P.z<=roof(P.xy)-.001)discard;
-    #else
-     if(P.z>roof(P.xy)-.001)discard;
-    #endif
-    vec3 n=normalize(N);
-   #endif
-   vec3 v=normalize(D);`,
-    ) +
+    tissueLight +
     `
    #ifdef CAP
     float edge=smoothstep(.22,.56,solid);
@@ -142,7 +109,7 @@ function surface(source, uniforms, cap) {
     float keep=side<0.?smoothstep(.73,1.03,-P.x)*(1.-smoothstep(1.49,1.7,-P.x))*smoothstep(-.83,-.64,P.z):smoothstep(.14,.37,P.z);
     float coverage=keep*smoothstep(1.84,2.09,P.y)*(1.-smoothstep(2.58,2.96,P.y))*smoothstep(.18,.9,windows.z);
     if(coverage<.01)discard;
-    gl_FragColor=vec4(mix(col,vec3(.067,.234,.32),.72),coverage*(.27+.49*rim));
+    gl_FragColor=vec4(mix(col,vec3(.067,.234,.32),.72),coverage*mix(1.,.27+.49*rim,transparentCrossing));
    #else
     gl_FragColor=vec4(col,1.);
    #endif
@@ -152,71 +119,71 @@ function surface(source, uniforms, cap) {
     uniforms,
     vertexShader,
     fragmentShader,
-    defines: cap ? { CAP: 1 } : {},
+    defines: cap ? { SECTION: 1, CAP: 1 } : { SECTION: 1 },
     side: cap ? T.DoubleSide : T.FrontSide,
   })
 }
-export function heart(parent, guide) {
+export function heart(parent, guide, earlierWall) {
   const valveReveal = revealPath(2)
-  const rig = productionHeart(parent, valveReveal)
-  const [anterior, ghost, ...fittings] = rig.heart.children
-  const source = anterior.material
+  const rig = valveRig(parent, valveReveal, earlierWall)
+  const { fittings, earlier } = rig
   const uniforms = {
-    ...source.uniforms,
-    tissue: { value: volume },
+    ...rig.uniforms,
+    transparentCrossing: { value: 1 },
+    wallField: { value: volume },
     windows: { value: new T.Vector3() },
     fidelity: { value: 1 },
     cellCenter: { value: new T.Vector3() },
   }
-  const exterior = new T.Mesh(model, surface(source, uniforms, false))
+  const exterior = new T.Mesh(model, surface(uniforms, false))
   const grid = new T.PlaneGeometry(5.22, 6.66, 218, 274)
   grid.translate(0, 0.706, 0)
-  const cut = new T.Mesh(grid, surface(source, uniforms, true))
+  const cut = new T.Mesh(grid, surface(uniforms, true))
   cut.frustumCulled = false
-  const bridgeMaterial = surface(source, uniforms, false)
-  bridgeMaterial.defines = { BRIDGE: 1 }
+  const bridgeMaterial = surface(uniforms, false)
+  bridgeMaterial.defines = { SECTION: 1, BRIDGE: 1 }
   bridgeMaterial.transparent = true
   bridgeMaterial.depthWrite = false
   const bridge = new T.Mesh(model, bridgeMaterial)
   bridge.renderOrder = 3
   rig.heart.add(exterior, cut, bridge)
+  rig.exterior = exterior
   const update = rig.set
-  rig.set = (phase, side, focus, pixels, center) => {
+  rig.set = (phase, side, focus, pixels, center, settings, progress) => {
+    // Map normalized travel to authored local seconds. Earlier shots can be retimed.
+    const time = progress * (side === 'right' ? 52 : 46)
     for (const part of fittings) {
       part.visible = true
       part.material.opacity = 1
     }
     update(phase, side, focus, pixels)
-    const base = review.baseline
-    anterior.visible = ghost.visible = base
+    const base = Boolean(settings.previous)
+    for (const mesh of earlier) mesh.visible = base
     exterior.visible = cut.visible = bridge.visible = !base
-    // The release passes one shared camera-space reveal to body and valves.
-    // The prototype never sends it to the heart tissue.
+    // Only the earlier comparison used the camera-following window inside the heart.
     valveReveal.slot.value = base ? guide.slot.value : empty
     if (base) return
-    const values = openings(review.time, side, review.timing)
+    const values = openings(time, side, settings.timing)
     uniforms.windows.value.set(...values)
-    uniforms.fidelity.value = +review.interior
+    uniforms.transparentCrossing.value = +settings.reveal
+    uniforms.fidelity.value = +settings.interior
     uniforms.cellCenter.value.copy(center)
     bridge.visible = values[2] > 0.17
     cut.visible = values.some((x) => x > 0)
     const right = side === 'right'
-    const filling = right ? 289.45 : 429.02
-    const ejection = right ? 303.12 : 441.07
+    const filling = right ? 19.45 : 17.02
+    const ejection = right ? 33.12 : 29.07
     for (const part of fittings) {
-      if (!part.morphTargetInfluences && part.geometry.type === 'CylinderGeometry')
-        part.visible &&= review.interior
-      const cord = part.geometry.type === 'CylinderGeometry'
-      const outlet = !cord && Math.abs(part.position.x) < 0.1
-      const pulmonary = part.position.z < 0
-      const selectedSide = pulmonary === right
-      if (outlet) {
-        part.visible = selectedSide && values[2] > 0.48
+      const { valve, leaflet } = part.userData
+      if (!valve) {
+        part.visible &&= settings.interior
+        continue
       }
+      const outlet = valve === 'Pulmonary' || valve === 'Aortic'
+      if (outlet) part.visible = valve === (right ? 'Pulmonary' : 'Aortic') && values[2] > 0.48
       const crossing = outlet ? ejection : filling
-      const near = Math.abs(review.time - crossing - (outlet ? 0.12 : 0.64))
-      const attenuate =
-        review.occlusion || !part.morphTargetInfluences ? 0 : 1 - ease(near, 1.64, 2.52)
+      const near = Math.abs(time - crossing - (outlet ? 0.12 : 0.64))
+      const attenuate = !settings.reveal || !leaflet ? 0 : 1 - ease(near, 1.64, 2.52)
       part.material.opacity = (1 - 0.94 * attenuate) * (outlet ? ease(values[2], 0.48, 0.85) : 1)
     }
   }

@@ -19,7 +19,7 @@ export const refs = {
   cardiac: [
     'Cardiac Atlas · moving section',
     'https://www.nhlbi.nih.gov/health/heart/blood-flow',
-    'The Cardiac Atlas Animated model from med-assets supplies the valve leaflets and the timing of its 0.8-second cycle. Chamber walls, vessel junctions and supporting cords are newly drawn in 3D. Contraction and timing are adapted for this lesson. The enlarged cell follows an illustrative three-dimensional path. A moving cutaway reveals it through the near wall. This opening is a viewing aid. The vessels joining the organs are schematic. No continuous lumen, clinical flow or measured transit is inferred.',
+    'The Cardiac Atlas Animated model from med-assets supplies the valve leaflets and the timing of its 0.8-second cycle. Chamber walls, vessel junctions and supporting cords are newly drawn in 3D. Contraction and timing are adapted for this lesson. The enlarged cell follows an illustrative three-dimensional path. The near wall opens before the cell arrives. Valve leaflets become translucent as it passes. These are viewing aids. The vessels joining the organs are schematic. No continuous lumen, clinical flow or measured transit is inferred.',
   ],
   turnover: [
     'Red Blood Cell Population Dynamics',

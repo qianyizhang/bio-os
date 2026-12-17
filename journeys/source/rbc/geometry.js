@@ -258,6 +258,7 @@ export function hemoglobin(parent) {
   const g = group(parent),
     chains = [],
     markers = [],
+    entrances = [],
     guests = [],
     ribbons = []
   const scale = 0.098
@@ -293,6 +294,7 @@ export function hemoglobin(parent) {
     const gas = group(p),
       axis = vec(pair[0]).sub(h2[iron]).normalize()
     const center = vec(pair[0]).lerp(vec(pair[1]), 0.5)
+    entrances.push(axis.clone().multiplyScalar(1.6))
     guests.push(gas)
     for (let pos of pair) {
       let atom = ball(gas, '#a9ffed', 0.086, vec(pos).sub(center))
@@ -329,10 +331,9 @@ export function hemoglobin(parent) {
       reveal.clear()
       if (amount <= 0) return
       for (const [i, marker] of markers.entries()) {
-        const guest = guests[i]
-        // Only follow the gas once it is visible. Otherwise hold the window
-        // at the binding site, without revealing an empty approach path.
-        const end = guest.visible ? guest.position : marker.position
+        // Keep the mouth aligned with the pocket as the chains move.
+        // Oxygen can enter or depart without moving the edge of the opening.
+        const end = marker.position.clone().add(entrances[i])
         reveal.follow(camera, g, marker.position, end, 1.08, amount, i)
       }
     },

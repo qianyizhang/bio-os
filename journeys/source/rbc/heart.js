@@ -1,7 +1,6 @@
 // The section and the leaflet anchors are authored in one local coordinate frame.
 import * as T from 'three'
-import { revealPath } from '../shared/reveal.js'
-import atlas from '../assets/heart.json'
+import { parts, tracks } from '../assets/heart.json'
 import { V, group, mix, ease } from '../shared/geometry.js'
 import { detailLevel } from '../shared/detail.ts'
 const decode = (s, Type) => new Type(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer)
@@ -10,7 +9,7 @@ const coordinates = (s) =>
     Float32Array.from(decode(s, Int16Array), (x) => x / 4000),
     3,
   )
-function geometry({ xyz, faces, delta }) {
+export function geometry({ xyz, faces, delta }) {
   const g = new T.BufferGeometry()
   g.setAttribute('position', coordinates(xyz))
   g.setIndex(new T.BufferAttribute(decode(faces, Uint16Array), 1))
@@ -38,36 +37,44 @@ function contract(p, amount) {
   p.y += q * (0.58 - p.y) * 0.116
   return p
 }
-function wall(reveal) {
-  const geo = geometry(atlas.section)
-  geo.setAttribute(
-    'layers',
-    new T.BufferAttribute(decode(atlas.section.shading, Uint8Array), 4, true),
-  )
-  const vertexShader = `
- attribute vec4 layers;
+export const deformation = `
+ #ifdef SECTION
+   #ifndef CAP
+    attribute vec3 layers;
+   #endif
+ #else
+   attribute vec4 layers;
+ #endif
  varying vec4 L; varying vec3 P,N,D;
  uniform float pump,fill;
  void main(){
-   vec3 v=position;
+   #ifdef CAP
+    vec3 v=vec3(position.xy,roof(position.xy)); L=vec4(1.,0.,0.,0.);
+   #else
+    vec3 v=position;
+    #ifdef SECTION
+     L=vec4(0.,layers);
+    #else
+     L=layers;
+    #endif
+   #endif
+   P=v;
    float q=pump*smoothstep(0.,1.95,.57-v.y);
    v.x+=q*(.11*(.24-v.x)-.093*v.z);
    v.z+=q*(.075*v.x-.125*v.z);
    v.y+=q*(.58-v.y)*.116;
-   float a=fill*smoothstep(.73,1.34,v.y)*(1.-smoothstep(1.48,2.23,v.y))*(1.-layers.g);
+   float a=fill*smoothstep(.73,1.34,v.y)*(1.-smoothstep(1.48,2.23,v.y))*(1.-L.g);
    v.x-=a*.071*v.x;
    v.y-=a*.048;
    v.z-=a*.073*v.z;
    vec4 view=modelViewMatrix*vec4(v,1.);
    N=normalMatrix*normal;
-   D=-view.xyz;P=position;L=layers;
+   D=-view.xyz;
    gl_Position=projectionMatrix*view;
  }`
-  const fragmentShader =
-    reveal.glsl +
-    `
+export const tissueLight = `
  varying vec4 L; varying vec3 P,N,D;
- uniform float side,focus;
+ uniform float focus;
  float hash(vec3 p){
    p=fract(p*vec3(.1031,.103,.0973));p+=dot(p,p.yxz+33.33);
    return fract((p.x+p.y)*p.z);
@@ -79,7 +86,20 @@ function wall(reveal) {
      mix(mix(hash(i+k.xxy),hash(i+k.yxy),f.x),mix(hash(i+k.xyy),hash(i+1.),f.x),f.y),f.z);
  }
  void main(){
-   vec3 n=normalize(N),v=normalize(D);
+   #ifdef CAP
+    vec3 tex=((P-vec3(-2.64,-2.64,-2.04))/.03+.5)/vec3(textureSize(wallField,0));
+    float solid=texture(wallField,tex).r;
+    if(solid>.549)discard;
+    vec3 n=normalize(cross(dFdx(D),dFdy(D)));
+   #else
+    #ifdef BRIDGE
+     if(P.z<=roof(P.xy)-.001)discard;
+    #elif defined(SECTION)
+     if(P.z>roof(P.xy)-.001)discard;
+    #endif
+    vec3 n=normalize(N);
+   #endif
+   vec3 v=normalize(D);
    vec3 key=normalize(vec3(-.51,.75,.52));
    float rim=pow(1.-clamp(dot(n,v),0.,1.),2.35);
    float diffuse=.25+.89*smoothstep(-.64,.92,dot(n,key));
@@ -106,29 +126,7 @@ function wall(reveal) {
    // Tinted bounce near the section edges and deeper shadow in the chambers.
    col*=1.-.24*lumen*smoothstep(.09,.73,-P.z);
    col+=cut*vec3(.052,.02,.008)*smoothstep(.68,.98,spot);
-   // Cut a rolling window into the near wall. Retain the original
-   // lumen behind the cell and light the exposed section edge.
-   float windowAmount=foreground(-D);
-   #ifdef REMNANT
-   if(windowAmount<=.48)discard;
-   float opacity=(.11+.18*rim+.072*venous)*smoothstep(.48,.7,windowAmount);
-   #else
-   if(windowAmount>.48)discard;
-   float opacity=1.;
-   #endif
-   col=mix(col,col*1.38+vec3(.115,.048,.023),smoothstep(.045,.46,windowAmount));
-   gl_FragColor=vec4(col,opacity);
-   #include <colorspace_fragment>
- }`
-  const uniforms = {
-    passage: reveal.slot,
-    pump: { value: 0 },
-    fill: { value: 0 },
-    side: { value: 1 },
-    focus: { value: 0 },
-  }
-  return new T.Mesh(geo, new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader }))
-}
+`
 const fits = {
   Mitral: [0.24, -0.1, 0.063],
   Tricuspid: [-0.216, -0.117, -0.02],
@@ -180,26 +178,17 @@ function tethers(parent, m, mitral) {
     }
   }
 }
-export function heart(parent, reveal = revealPath(2)) {
-  const heart = group(parent),
-    muscle = wall(reveal)
-  heart.add(muscle)
-  // Retain a faint view of the near wall over the opening so a crossing
-  // vessel still reads as continuous. Share the exact contraction and depth.
-  const shell = new T.Mesh(
-    muscle.geometry,
-    new T.ShaderMaterial({
-      vertexShader: muscle.material.vertexShader,
-      fragmentShader: muscle.material.fragmentShader,
-      uniforms: muscle.material.uniforms,
-      defines: { REMNANT: 1 },
-      transparent: true,
-      depthWrite: false,
-    }),
-  )
-  shell.renderOrder = 2
-  heart.add(shell)
-  const valves = atlas.parts.map((part) => {
+export function valveRig(parent, reveal, earlierWall) {
+  const heart = group(parent)
+  const uniforms = {
+    passage: reveal.slot,
+    pump: { value: 0 },
+    fill: { value: 0 },
+    side: { value: 1 },
+    focus: { value: 0 },
+  }
+  const earlier = earlierWall?.(heart, reveal, uniforms) ?? []
+  const valves = parts.map((part) => {
     const key = part.name.split(' ')[0],
       ring = part.name.includes('annulus')
     const m = new T.Mesh(
@@ -212,6 +201,8 @@ export function heart(parent, reveal = revealPath(2)) {
       }),
     )
     m.position.set(...fits[key])
+    m.userData.valve = key
+    m.userData.leaflet = Boolean(part.weights)
     heart.add(m)
     return {
       m,
@@ -226,13 +217,15 @@ export function heart(parent, reveal = revealPath(2)) {
   })
   return {
     heart,
+    uniforms,
+    earlier,
+    fittings: heart.children.filter((o) => o.material.isMeshPhongMaterial),
     set(phase, side, focus, pixels) {
       const u = phase * 24,
         k = Math.floor(u)
       const sample = (w) => mix(w[k], w[Math.min(24, k + 1)], u - k)
-      const uniforms = muscle.material.uniforms
-      uniforms.pump.value = sample(atlas.tracks.pump)
-      uniforms.fill.value = sample(atlas.tracks.fill)
+      uniforms.pump.value = sample(tracks.pump)
+      uniforms.fill.value = sample(tracks.fill)
       uniforms.side.value = side === 'right' ? -1 : 1
       uniforms.focus.value = focus
       const close = detailLevel(pixels, false) === 'close'

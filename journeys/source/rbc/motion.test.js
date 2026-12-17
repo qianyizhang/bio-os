@@ -107,9 +107,24 @@ console.log('Verified continuous body route, circulation signal and scale handof
 
 // The packed section must be one continuous, outward-facing shell after
 // quantization. A detached vessel or an inverted front changes the cutaway.
-import { heart } from './heart.js'
-const rig = heart(new T.Group())
-const wall = rig.heart.children[0]
+import { heart, openings } from './section.js'
+import { cutawayDefaults, revealPath } from '../shared/reveal.js'
+const rig = heart(new T.Group(), revealPath(2))
+const wall = rig.exterior
+for (const [side, fill, eject, duration] of [
+  ['right', 19.45, 33.12, 52],
+  ['left', 17.02, 29.07, 46],
+]) {
+  assert.deepEqual(openings(0, side, true), [0, 0, 0])
+  assert.deepEqual(openings(duration, side, true), [0, 0, 0])
+  for (const [i, event] of [fill, eject].entries()) {
+    for (const delta of [-1, 0, 1]) {
+      const regions = openings(event + delta, side, true)
+      assert(regions[i] >= (delta > 0 ? 0.85 : 1))
+      assert.equal(regions[i + 1], 1)
+    }
+  }
+}
 const geo = wall.geometry,
   coords = geo.attributes.position
 const links = new Int32Array(coords.count).map((_, i) => i)
@@ -144,7 +159,7 @@ assert(
 )
 const leaflets = rig.heart.children.filter((m) => m.morphTargetInfluences)
 const pose = (phase) => {
-  rig.set(phase, 'right', 1, 650)
+  rig.set(phase, 'right', 1, 650, V(), cutawayDefaults, 20 / 52)
   return [
     wall.material.uniforms.pump.value,
     wall.material.uniforms.fill.value,

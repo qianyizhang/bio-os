@@ -666,15 +666,10 @@ function showPassages() {
   hemeOpening.clear()
   if (isolated || !ui.settings.reveal) return
   if (index === 4 && cast.gate.visible) {
-    const amount = smooth(cursor, 43, 44.7) * (1 - smooth(cursor, 52, 53))
-    poreOpening.follow(
-      activeCamera,
-      cast.message,
-      V(-3.35, 0.05, 0),
-      V(3.35, 0.05, 0),
-      1.31,
-      amount,
-    )
+    // Hold one sightline along the basket and the channel. The message
+    // travels independently through it, including in the steady view.
+    const amount = smooth(cursor, 42.5, 44.3) * (1 - smooth(cursor, 52, 53.6))
+    poreOpening.follow(activeCamera, cast.gate, V(0, 0, -3.35), V(0, 0, 2.65), 1.42, amount)
   }
   if (index === 9 && cast.iron && cast.exposure > 0) {
     hemeOpening.follow(activeCamera, cast.fold, cast.iron, cast.iron, 1.35, cast.exposure)
@@ -1066,7 +1061,7 @@ function globin(assemble) {
         draw(path, fold)
         // Reveal the cofactor seated in its own pocket instead of passing it through a helix.
         const reveal = smooth(u, 0.415, 0.49)
-        const revealPocket = smooth(u, 0.46, 0.54) * (1 - smooth(u, 0.84, 0.99))
+        const revealPocket = smooth(u, 0.37, 0.43) * (1 - smooth(u, 0.84, 0.99))
         cast.exposure = revealPocket
         skin.visible = u > 0.49 && skinEnabled
         skin.material.opacity = 0.21 * smooth(u, 0.49, 0.68)

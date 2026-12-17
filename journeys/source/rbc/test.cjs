@@ -13,7 +13,7 @@ async function test() {
     entryPoints: [resolve(__dirname, 'motion.test.js')],
     bundle: true,
     platform: 'node',
-    loader: { '.txt': 'text' },
+    loader: { '.txt': 'text', '.glsl': 'text' },
     write: false,
   })
   execFileSync(process.execPath, [], {
@@ -51,7 +51,7 @@ async function test() {
       await afterFrame()
     }
     await p.goto(offlineFile)
-    await el('#heading').waitFor()
+    await el('#heading:not(:empty)').waitFor()
     const chapters = el('#chapters button')
     assert.equal(await chapters.count(), 11)
     for (let i = 0; i < 11; i++) {
@@ -159,7 +159,9 @@ async function test() {
       assert(await el('.def').count())
       await click('#dismiss')
     }
-    for (const t of [445, 346, 382, 445, 354]) await checkReveal(p, seekFilm, t)
+    for (const t of [290, 346, 382, 441, 445, 354]) await checkReveal(p, seekFilm, t)
+    await checkReveal(p, seekFilm, 290, 'Interior detail')
+    await checkReveal(p, seekFilm, 285, 'Open ahead')
     // Both passes through the heart share a fact even when their parent chapters differ.
     for (const t of [290, 434, 290]) {
       await seekFilm(t)
