@@ -1,0 +1,203 @@
+const { buildSync } = require('esbuild')
+const { execFileSync } = require('node:child_process')
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+const { pathToFileURL } = require('node:url')
+const { resolve } = require('node:path')
+const offlineFile = pathToFileURL(resolve(__dirname, '../../RBC-lifecycle.html')).href
+async function test() {
+  const motion = buildSync({
+    entryPoints: [resolve(__dirname, 'motion.test.js')],
+    bundle: true,
+    platform: 'node',
+    write: false,
+  })
+  execFileSync(process.execPath, [], {
+    input: motion.outputFiles[0].contents,
+    stdio: ['pipe', 'inherit', 'inherit'],
+  })
+  const browser = await chromium.launch({ channel: 'chrome', headless: true })
+  const errors = [],
+    requests = []
+  try {
+    const p = await browser.newPage({
+      viewport: { width: 1440, height: 900 },
+      offline: true,
+      reducedMotion: 'no-preference',
+    })
+    p.setDefaultTimeout(4000)
+    p.on('pageerror', (e) => errors.push(e.message))
+    p.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text().slice(0, 220))
+    })
+    p.on('request', (r) => {
+      if (!r.url().startsWith('file:')) requests.push(r.url())
+    })
+    const el = (s) => p.locator(s),
+      click = (s) => el(s).click(),
+      text = (s) => el(s).innerText()
+    const afterFrame = () =>
+      p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+    async function seek(t) {
+      await el('#scrub').evaluate((e, v) => {
+        e.value = v
+        e.dispatchEvent(new Event('input'))
+      }, t)
+      await afterFrame()
+    }
+    await p.goto(offlineFile)
+    await el('#heading').waitFor()
+    const chapters = el('#chapters button')
+    assert.equal(await chapters.count(), 11)
+    for (let i = 0; i < 11; i++) {
+      await chapters.nth(i).click()
+      await afterFrame()
+      assert.equal(await chapters.nth(i).getAttribute('aria-current'), 'true')
+      assert((await text('#copy')).length > 8)
+      await click('#glossary')
+      assert((await el('.def').count()) > 0)
+      assert.equal(await el('.def a:not([href^="https://"])').count(), 0)
+      await click('#dismiss')
+      await click('#rate')
+      assert((await el('#notes p a').count()) > 1)
+      await click('#close')
+      assert.deepEqual(errors, [])
+    }
+    for (const [t, word] of [
+      [1, 'red blood cell (RBC)'],
+      [21, 'Erythropoietin (EPO)'],
+      [98, 'deoxyribonucleic acid (DNA)'],
+      [106, 'hemoglobin subunit beta (HBB)'],
+      [113, 'messenger ribonucleic acid (mRNA)'],
+    ]) {
+      await seek(t)
+      assert((await text('#copy')).includes(word), word)
+      await click('#glossary')
+      assert((await text('#panel')).toLowerCase().includes(word.toLowerCase()), word)
+      await click('#dismiss')
+    }
+    const clock = () => el('#scrub').inputValue()
+    await seek(168.31)
+    await click('#glossary')
+    await p.getByText('All terms', { exact: true }).click()
+    assert.equal(await el('.def').count(), await el('.def button').count())
+    await el('#filter').fill('HBB')
+    await el('.def button').first().click()
+    await afterFrame()
+    assert((await text('#copy')).includes('β-globin'))
+    await click('#back')
+    await afterFrame()
+    assert.equal(await clock(), '168.31')
+    await click('#map')
+    await el('#drawer .row').nth(6).click()
+    await afterFrame()
+    assert.equal(await text('#heading'), 'Pick up oxygen')
+    await seek(315)
+    assert.equal(await el('.sites .filled').count(), 4)
+    await click('#oxygen')
+    assert.equal(await text('#sat'), '97.8%')
+    await click('[data-p="40"]')
+    assert(Math.abs(parseFloat(await text('#sat')) - 75) < 1)
+    await click('[data-p="27"]')
+    assert(Math.abs(parseFloat(await text('#sat')) - 50) < 2)
+    await click('#endLab')
+    await seek(417)
+    assert.equal(await el('.sites .filled').count(), 3)
+    await click('#oxygen')
+    assert.equal(await el('#pressure').inputValue(), '40')
+    await p.keyboard.press('Escape')
+    await seek(364.19)
+    await click('#compare')
+    assert((await text('#variant')).includes('sickle hemoglobin (HbS)'))
+    await el('#lowOxygen').press('Home')
+    assert((await text('#variantText')).includes('more oxygen'))
+    await click('#leaveVariant')
+    await afterFrame()
+    assert.equal(await clock(), '364.19')
+    await seek(230)
+    const width = () => el('#ticks').evaluate((e) => e.getBoundingClientRect().width)
+    const before = await width()
+    await click('#increase')
+    await afterFrame()
+    assert(before > 0 && before !== (await width()))
+    await click('#scale')
+    assert.equal(await el('#sizes a').count(), 4)
+    await click('#close')
+    await click('#layers')
+    await p.getByLabel('Body locator').uncheck()
+    await click('#dismiss')
+    await click('#labels')
+    await el('#speed').selectOption({ index: 3 })
+    async function cross(file, t) {
+      await Promise.all([
+        p.waitForURL((url) => url.pathname.endsWith(file + '.html')),
+        click('#companion'),
+      ])
+      await afterFrame()
+      assert.equal(await clock(), String(t))
+      assert(!(await el('.running').count()))
+    }
+    await cross('DNA-to-protein', 7)
+    await cross('RBC-lifecycle', 230)
+    assert(!(await el('#map').isVisible()))
+    assert.equal(await el('#labels').getAttribute('aria-pressed'), 'false')
+    assert.equal(await el('#speed').inputValue(), '1.5×')
+    await seek(319.76)
+    await cross('DNA-to-protein', 280)
+    await cross('RBC-lifecycle', 319.76)
+    await p.goto(pathToFileURL(resolve(__dirname, '../../DNA-to-protein.html')).href)
+    await seek(255.34)
+    await cross('RBC-lifecycle', 315)
+    await cross('DNA-to-protein', 255.34)
+    await p.goto(offlineFile)
+    await seek(365)
+    await p.keyboard.press('c')
+    await p.keyboard.press('c')
+    for (let selector of ['header', '#life', '#map', '#actions', '#strip', '#story'])
+      assert(!(await el(selector).isVisible()), selector)
+    await p.keyboard.press('Space')
+    await p.waitForTimeout(400)
+    await p.keyboard.press('Space')
+    assert(+(await clock()) > 365)
+    await p.keyboard.press('Escape')
+    await p.setViewportSize({ width: 390, height: 844 })
+    for (let i of [0, 2, 6, 7, 9, 10]) {
+      await chapters.nth(i).click()
+      await afterFrame()
+      assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await click('#glossary')
+      await click('#dismiss')
+      if (i === 6) {
+        await click('#oxygen')
+        await click('#endLab')
+      }
+      if (i === 7) {
+        await click('#compare')
+        await click('#leaveVariant')
+      }
+    }
+    await p.emulateMedia({ reducedMotion: 'reduce' })
+    await p.reload()
+    await afterFrame()
+    assert.equal(await el('#flight').getAttribute('aria-pressed'), 'false')
+    assert.equal(await clock(), '0')
+    await seek(539.92)
+    await click('#play')
+    await p.waitForTimeout(650)
+    assert.equal(await clock(), '540')
+    await click('#play')
+    await p.waitForTimeout(300)
+    assert(+(await clock()) < 2)
+    assert.deepEqual(errors, [])
+    assert.deepEqual(requests, [])
+    console.log(
+      'Passed red cell chapters, glossary, curve, comparison, scale, two-way file links, mobile layout and playback offline.',
+    )
+  } finally {
+    await browser.close()
+  }
+}
+test().catch((e) => {
+  console.error(e)
+  process.exitCode = 1
+})

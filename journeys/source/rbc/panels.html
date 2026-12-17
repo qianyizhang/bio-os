@@ -1,0 +1,11 @@
+<div id=life><span></span><b></b></div>
+<div id=actions><button id=oxygen>Oxygen curve ↗</button><button id=compare>Compare sickling ↗</button></div>
+<dialog id=experiment><button id=endLab aria-label="Close comparison">✕</button><small>Interactive reference</small>
+<h2>How full are the sites?</h2><p>Pressure is in millimeters of mercury (mmHg). Move the slider to see the percentage of occupied heme sites across many molecules.</p>
+<svg id=chart viewBox="0 0 460 238" role=img aria-label="Oxygen saturation increases along a sigmoid curve as pressure rises"></svg>
+<div class=labline><label for=pressure>Oxygen pressure</label><output id=pressureText></output><output id=sat></output></div>
+<input type=range id=pressure min=0 max=120 step=1 value=100>
+<nav><button data-p=27>Near half full</button><button data-p=40>Venous example</button><button data-p=100>Arterial example</button></nav>
+<p id=interpret></p><p>Standard adult blood at 37 degrees Celsius and an acidity of pH 7.4. Acidity, temperature and other factors can shift it.</p>
+<a href="https://pubmed.ncbi.nlm.nih.gov/35496/" target="_blank" rel="noopener">Severinghaus · equation 1 ↗</a></dialog>
+<section id=variant hidden><small>Optional comparison</small><h2>When hemoglobin forms fibers</h2><p>At position six of the mature beta chain, valine replaces glutamate. This produces sickle hemoglobin (HbS).</p><label for=lowOxygen>Extent of deoxygenation</label><input id=lowOxygen type=range min=0 max=100 value=85><p id=variantText></p><button id=leaveVariant>← Back to film</button></section>

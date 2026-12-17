@@ -66,11 +66,11 @@ export function band(parent, material, segments, facets = 12) {
       if (axis.lengthSq() < 0.01) axis.copy(previous)
       if (!i) side.set(0, 1, 0)
       else side.applyQuaternion(rot.setFromUnitVectors(previous, axis))
-      if (guide && alignment>0) {
+      if (guide && alignment > 0) {
         last.copy(guide[k]).addScaledVector(axis, -guide[k].dot(axis))
         if (last.lengthSq() > 0.00001) {
           if (i && last.dot(side) < 0) last.negate()
-          side.lerp(last.normalize(),alignment)
+          side.lerp(last.normalize(), alignment)
         }
       }
       side.addScaledVector(axis, -side.dot(axis))
@@ -124,7 +124,7 @@ const beta = [
   [99, 117],
   [123, 143],
 ]
-export function globinRibbon(p, m, name, points, scale) {
+export function globinRibbon(p, m, name, points, scale, offset = 0) {
   const regions = 'AC'.includes(name) ? alpha : beta
   const n = points.length - 1
   const ribbon = band(p, m, n * 4)
@@ -138,7 +138,7 @@ export function globinRibbon(p, m, name, points, scale) {
     return axis.normalize()
   })
   for (let j = 0; j <= n * 4; j++) {
-    const at = 1 + j / 4
+    const at = 1 + offset + j / 4
     const w = Math.max(0, ...regions.map(([a, b]) => Math.min(at - a + 0.3, b - at + 0.3)))
     widths.push(ease(w / 1.6))
     guide.push(
@@ -149,11 +149,18 @@ export function globinRibbon(p, m, name, points, scale) {
     )
   }
   let complete = false
-  return (pts = points, fold = 1) => {
-    if (complete && fold === 1) return
+  return (pts = points, fold = 1, transitioning = false) => {
+    if (complete && fold === 1 && !transitioning) return
     const path = new T.CatmullRomCurve3(pts).getPoints(n * 4)
     const width = widths.map((w) => scale * ((1 - fold) * 0.96 + fold * (0.55 + w * 1.08)))
-    ribbon.trace(path, width, scale * (0.4 + 0.17 * (1 - fold)), guide, 0, ease((fold-.28)/.71))
+    ribbon.trace(
+      path,
+      width,
+      scale * (0.4 + 0.17 * (1 - fold)),
+      guide,
+      0,
+      ease((fold - 0.28) / 0.71),
+    )
     complete = fold === 1
   }
 }
@@ -174,8 +181,9 @@ export function clearLoops(pts, progress) {
         pts[j].sub(delta)
       }
     // Smooth the correction along the backbone so nearby samples move together.
-    const fair=.24*(1-ease((progress-.26)/.52))
-    for(let i=1;i<pts.length-1;i++)pts[i].lerp(delta.copy(pts[i-1]).lerp(pts[i+1],.5),fair)
+    const fair = 0.24 * (1 - ease((progress - 0.26) / 0.52))
+    for (let i = 1; i < pts.length - 1; i++)
+      pts[i].lerp(delta.copy(pts[i - 1]).lerp(pts[i + 1], 0.5), fair)
   }
 }
 

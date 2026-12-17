@@ -6,7 +6,7 @@ Space toggles play. G opens the glossary. D opens layers. M toggles camera motio
 
 ## Rebuild
 
-From this folder, use Node and npm. The lockfile pins the bundler, Three.js and Playwright. The output lives two directories up.
+Run these commands from [journeys/source](../) using Node and npm. The lockfile pins the bundler, Three.js and Playwright. Both standalone movies are written to [journeys](../../). Keep the two HTML files together to use the companion and return controls.
 
 ```sh
 npm ci
@@ -14,18 +14,19 @@ npm run build
 npm test
 ```
 
-The test launches installed Google Chrome headlessly with an isolated, offline browser context. It exercises the chapters, first-use expansions and matching glossary definitions, a glossary detour and return, the ruler, layers, evidence access, playback, narrow layout and reduced motion.
+The test suite launches installed Google Chrome headlessly with an isolated, offline browser context. It exercises the chapters, first-use expansions and matching glossary definitions, a glossary detour and return, the ruler, layers, evidence access, playback, narrow layout and reduced motion. The [red cell checks](../rbc/test.cjs) cover jumps between the files.
 
 | Owner | Responsibility |
 | --- | --- |
 | [story.js](story.js) | Chapter timing, short cues, term associations, subject and outcome summaries |
 | [movie.js](movie.js) | Three.js actors, authored movement, evidence, directed camera and controls |
-| [forms.js](forms.js) | Continuous strands, beveled base plates, folded ribbons, local separation and reduced background surfaces |
+| [forms.js](../shared/forms.js) | Continuous strands, beveled base plates, folded ribbons, local separation and reduced background surfaces |
+| [erythroblast.js](../shared/erythroblast.js) and [shapes.js](../shared/shapes.js) | Shared cutaway cell, chromatin, organelles, geometry and materials |
 | [surroundings.js](surroundings.js) | Context geometry, neighboring activity, shared-message readers |
 | [scale.js](scale.js) | Compartment map, reference dimensions, projection of local rulers |
-| [explore.js](explore.js) | Glossary, location navigation and layer state |
-| [page.html](page.html) and [ui.css](ui.css) | Player markup, styles and reflow |
-| [build.mjs](build.mjs) | Bundle code, local models, CSS and Three.js license into the offline HTML |
+| [explore.js](../shared/explore.js) | Glossary, location navigation and layer state |
+| [page.html](../shared/page.html) and [ui.css](../shared/ui.css) | Player markup, styles and reflow |
+| [build.mjs](../build.mjs) | Bundle code, local models, CSS and Three.js license into the offline HTML |
 
 The first two numbers in a chapter are the film time in seconds and the authored movement coordinate. The mapping lets a camera move span several short cues. Neither is an experimental clock.
 

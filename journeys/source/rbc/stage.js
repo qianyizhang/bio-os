@@ -1,0 +1,588 @@
+import {
+  T,
+  V,
+  PI,
+  TAU,
+  sin,
+  cos,
+  clamp,
+  mix,
+  ease,
+  span,
+  occupancy,
+  passageAt,
+  group,
+  part,
+  seed,
+  disc,
+  dividingPair,
+  bodyMap,
+  marrow,
+  phagocyte,
+  hemoglobin,
+  channel,
+  airSac,
+  muscle,
+  gold,
+  mint,
+} from './geometry.js'
+import { mesh, mat, ball, tor, tube, batch } from '../shared/shapes.js'
+import { chip } from '../shared/forms.js'
+import { erythroblast } from '../shared/erythroblast.js'
+
+export function stage(canvas) {
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: true,
+    powerPreference: 'high-performance',
+  })
+  const world = new T.Scene(),
+    camera = new T.PerspectiveCamera(31, 1, 0.1, 130)
+  world.fog = new T.FogExp2(0x0a1726, 0.018)
+  world.add(new T.HemisphereLight(0xffeff1, 0x9e8cb5, 1.05))
+  for (let [c, i, x, y, z] of [
+    [0xffe7d7, 2.07, -5, 6, 4],
+    [0x8ce0ff, 3.15, 1, 4, -6],
+    [0xff816b, 1.45, 4, -2, 2],
+  ]) {
+    const lamp = new T.DirectionalLight(c, i)
+    lamp.position.set(x, y, z)
+    world.add(lamp)
+  }
+  // A depth-separated veil dims the wider shot when the camera enters a heme pocket.
+  const veil = mesh(
+    world,
+    new T.PlaneGeometry(220, 220),
+    new T.MeshBasicMaterial({ color: 0x0c1020, transparent: true, depthWrite: false }),
+  )
+  veil.renderOrder = -5
+  const root = group(world),
+    body = bodyMap(root),
+    niche = marrow(root),
+    pair = dividingPair(root),
+    helper = phagocyte(root)
+  const early = group(root),
+    cell = erythroblast(early, group, (_, m) => m, seed(1832))
+  cell.spot.scale.setScalar(0.13)
+  const packet = ball(cell.nuc, '#b692e1', 2.16, V(), 0.27)
+  const collar = tor(early, '#ffa08c', 1, 0.071, 0, 0, 0)
+  const highlight = tor(pair.g, '#ffb16f', 1.74, 0.031, 0, 0, 0)
+  const hb = hemoglobin(root)
+  const born = disc(root),
+    throat = channel(root)
+  const lung = airSac(root),
+    tissue = muscle(root)
+  const remains = group(root)
+  for (let i = 0; i < 14; i++) {
+    let a = (i * TAU) / 14
+    const r = 1.06 + 0.64 * sin(7.9 * i + 1)
+    const m = part(
+      remains,
+      i % 3 ? '#947bd8' : '#ffb378',
+      cos(a) * r,
+      sin(a) * r,
+      1.02 + 0.29 * cos(i),
+      0.095,
+      i % 3 ? 0.14 : 0.275,
+      0.11,
+    )
+    m.rotation.z = a
+  }
+  const recycle = group(root)
+  for (let s of [-1, 1]) {
+    const half = part(recycle, '#46bac4', s * 0.4, 0.05, 0, 0.61, 0.96, 0.72)
+    half.rotation.z = s * 0.4
+  }
+  const iron = ball(root, gold, 0.17)
+  const slit = group(root)
+  for (let s of [-1, 1])
+    for (let j = -5; j <= 2; j++) {
+      const a = j * 0.16
+      const m = mesh(slit, new T.CapsuleGeometry(0.52, 6.8, 12, 20), j % 2 ? '#8c78b0' : '#776498')
+      m.position.set(2.05 + 2 * (1 - cos(a)), s * (4.32 + 0.17 * sin(j)), j * 0.97)
+      m.rotation.z = s * 0.09
+      const nucleus = part(
+        slit,
+        '#ac90d5',
+        m.position.x - 0.48,
+        s * 2.3,
+        j * 0.97,
+        0.21,
+        0.66,
+        0.37,
+      )
+      nucleus.rotation.z = s * 0.08
+    }
+  const background = group(root)
+  const blood = Array.from({ length: 8 }, (_, i) =>
+    disc(background, i % 2 ? '#98283a' : '#b13345', 22),
+  )
+  const gases = group(root)
+  const oxygen = Array.from({ length: 9 }, () => {
+    const gas = group(gases)
+    for (let sign of [-1, 1]) ball(gas, mint, 0.082, V(sign * 0.065, 0, 0))
+    return gas
+  })
+  const compare = group(root),
+    normal = disc(compare),
+    variant = disc(compare),
+    fibers = group(compare)
+
+  for (let j = -3; j <= 3; j++) {
+    let pts = Array.from({ length: 30 }, (_, i) => {
+      let x = (i / 29 - 0.5) * 3.75
+      return V(x, -0.23 + 0.27 * x * x + j * 0.095, 0.58 + 0.022 * sin(i * 1.5 + j))
+    })
+    tube(fibers, j % 2 ? '#ffb383' : '#fce4ab', pts, 0.033, 60)
+  }
+  const dust = batch(world, 730, chip),
+    rng = seed(262)
+  for (let i = 0; i < 730; i++) {
+    let size = 0.007 + 0.022 * rng()
+    dust.put(
+      V((rng() - 0.5) * 32, (rng() - 0.5) * 18, -6 - rng() * 15),
+      '#627492',
+      size,
+      size,
+      size,
+    )
+  }
+  // Isolate each shot's opacity from the shared material cache.
+  const faded = new WeakMap()
+  function dissolve(node, alpha) {
+    if (!node.material) return
+    let src = node.material
+    let record = faded.get(src)
+    if (!record) {
+      const copy = src.clone()
+      copy.onBeforeCompile = src.onBeforeCompile
+      record = { src, copy }
+      faded.set(src, record)
+      faded.set(copy, record)
+    }
+    let { copy, src: base } = record
+    copy.opacity = base.opacity * alpha
+    copy.transparent = base.transparent || alpha < 0.999
+    copy.depthWrite = base.depthWrite && alpha >= 0.999
+    node.material = copy
+  }
+  const environment = [niche, lung, tissue, background]
+
+  for (const item of environment)
+    item.traverse((m) => {
+      if (!m.material) return
+      const k = m.material
+      const copy = k.clone()
+      copy.transparent = true
+      copy.depthWrite = false
+      m.material = copy
+      m.renderOrder = -10
+    })
+  const a = (name, o, pos, x, y, focus = V(), radius = 2, when = () => true) => ({
+    name,
+    o,
+    pos,
+    x,
+    y,
+    focus,
+    radius,
+    when,
+  })
+  const anchor = (name, target, p, x, y, r, when) => a(name, target, p, x, y, p, r, when)
+  const mapActors = [
+    anchor('Kidneys', body.g, V(0.96, -0.56, 0.74), 0.82, 0.41, 1.6, (t) => t < 33),
+    anchor('Signal', body.g, V(0.45, -1.98, 0.62), 0.41, 0.64, 1.9, (t) => t > 14 && t < 37),
+    anchor('Marrow', body.g, V(1.36, -2.55, 0.33), 0.82, 0.69, 2, (t) => t < 38),
+    anchor('Precursor', pair.g, V(0, 0, 0), 0.42, 0.26, 3, (t) => t >= 38),
+  ]
+  const cellActors = [
+    anchor('Nucleus', cell.nuc, V(), 0.42, 0.22, 2.1, (t) => t < 121),
+    anchor('Ribosomes', cell.cluster, V(), 0.82, 0.57, 1.2, (t) => t < 121),
+    anchor('Hemoglobin', hb.g, V(), 0.82, 0.33, 3.7, (t) => t >= 119),
+  ]
+  const passage = (site) => [
+    anchor(
+      site,
+      site === 'Air sac' ? lung : tissue,
+      site === 'Air sac' ? V(0, 4.33, 0.33) : V(0, -4.1, 0.2),
+      0.79,
+      site === 'Air sac' ? 0.22 : 0.66,
+      2.4,
+    ),
+    anchor('Oxygen', gases, V(0, site === 'Air sac' ? 2.1 : -2.1, 0.9), 0.41, 0.38, 3),
+    anchor('Oxygen', hb.guests[3], V(), 0.43, 0.6, 1.4),
+    anchor('Red cell', born, V(), 0.81, 0.57, 2.3),
+    anchor('Heme', hb.markers[3], V(), 0.41, 0.28, 1.3),
+    anchor('Hemoglobin', hb.g, V(), 0.82, 0.55, 3.65),
+  ]
+  const actors = [
+    mapActors,
+    [
+      anchor('Precursor', pair.g, V(), 0.74, 0.22, 3, (t) => t < 75),
+      anchor('Macrophage', helper.g, V(), 0.405, 0.31, 2.35),
+      anchor('Daughter', pair.g, V(2.55, 0, 0), 0.81, 0.62, 2.2, (t) => t >= 74),
+    ],
+    cellActors,
+    [
+      anchor('Nucleus', cell.nuc, V(), 0.41, 0.21, 1.8, (t) => t < 172),
+      anchor('Reticulocyte', early, V(1.3, -0.8, 0.4), 0.82, 0.6, 3, (t) => t > 152),
+      anchor('Macrophage', helper.g, V(), 0.412, 0.64, 2.6, (t) => t > 155),
+    ],
+    [
+      anchor('Reticulocyte', born, V(), 0.8, 0.23, 2.2, (t) => t < 200),
+      anchor('Remnants', remains, V(-1, 0.45, 1), 0.41, 0.36, 1.9, (t) => t < 206),
+      anchor('Red cell', born, V(), 0.8, 0.55, 2.2, (t) => t >= 199),
+    ],
+    [
+      anchor('Rim', born, V(0.88, 0.45, 0), 0.79, 0.26, 1.6),
+      anchor('Center', born, V(0, 0, 0.15), 0.41, 0.56, 1.9),
+    ],
+    passage('Air sac'),
+    [
+      anchor('Red cell', born, V(), 0.42, 0.28, 2.3),
+      anchor('Throat', throat.g, V(0, 1.25, 0.02), 0.8, 0.27, 3.3),
+    ],
+    passage('Tissue'),
+    [
+      anchor('Spleen', body.g, V(1.56, 0.37, 0), 0.78, 0.33, 1.7, (t) => t < 453),
+      anchor('Slit', slit, V(2.4, 0, 0), 0.78, 0.44, 3.6, (t) => t >= 451 && t < 476),
+      anchor('Red cell', born, V(), 0.4, 0.26, 2, (t) => t >= 451 && t < 479),
+      anchor('Macrophage', helper.g, V(), 0.82, 0.59, 2.4, (t) => t > 467),
+    ],
+    [
+      anchor('Iron', iron, V(), 0.42, 0.25, 1.9, (t) => t < 526),
+      anchor('Transferrin', recycle, V(), 0.81, 0.59, 1.55, (t) => t >= 507 && t < 526),
+      anchor('Marrow', niche, V(2.5, 1, -4), 0.8, 0.25, 4, (t) => t >= 517),
+      anchor('Precursor', pair.g, V(), 0.795, 0.58, 2.7, (t) => t >= 525),
+    ],
+  ]
+  let width, height, narrow
+  function resize(w, h) {
+    width = w
+    height = h
+    narrow = innerWidth <= 720
+    camera.aspect = w / h
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio))
+    renderer.setSize(w, h, false)
+  }
+  function show(m, s = 1, x = 0, y = 0, z = 0) {
+    m.visible = s > 0.0001
+    m.scale.setScalar(Math.max(0.00001, s))
+    m.position.set(x, y, z)
+  }
+  function render(t, state) {
+    const { mode, reduce, yaw, pitch, zoom, settings, selected, sickle } = state
+    const still = reduce ? 0 : t
+    const gasIn = span(t, 275, 289, 327, 338),
+      gasOut = span(t, 395, 406, 418, 429),
+      inside = Math.max(gasIn, gasOut)
+    const protein = span(t, 115, 124, 130, 136),
+      micro = Math.max(inside, protein)
+    const entry = ease(t, 33, 47),
+      leaveBody = span(t, 436, 447, 450, 457)
+    const exit = ease(t, 153, 166),
+      mature = ease(t, 187, 217)
+    const focus = V(0, 0, 0)
+    let d = 16.7,
+      pan = 0.18 * sin(still * 0.059),
+      tilt = 0.12 * cos(still * 0.071),
+      roll = 0.043 * sin(still * 0.05)
+    for (let o of root.children) o.visible = false
+    dust.visible = settings.activity
+    dust.rotation.z = still * 0.004
+
+    root.rotation.set(pitch, yaw, 0, 'YXZ')
+
+    const macro = helper.g
+    if (t < 47 || leaveBody > 0 || (t > 496 && t < 521)) {
+      let journey = t > 496 ? span(t, 496, 502, 509, 521) : leaveBody || 1 - ease(t, 31, 38)
+      show(body.g, 1, 0, 0, t < 47 ? 0 : -12 * (1 - journey))
+      body.g.visible = journey > 0.001
+      body.update(t)
+      body.g.traverse((o) => dissolve(o, journey))
+      const look = span(t, 4, 15, 36, 43)
+      const loc = ease(t, 17, 31)
+      focus.set(look * mix(0.4, 1.16, loc), look * mix(-0.48, -2.45, loc), 0)
+      if (t < 47) d = mix(26 - 14 * look - 6 * ease(t, 27, 37), 16.7, ease(t, 36, 46))
+      else {
+        const splenic = span(t, 446, 451, 452, 457)
+        focus.set(splenic * 1.56, splenic * 0.37, 0)
+        d = 16.7 + journey * 9 - 12 * splenic
+      }
+    }
+    if ((t >= 31 && t < 187) || t >= 516) {
+      const open = t > 516 ? ease(t, 516, 528) : entry * (1 - ease(t, 173, 187))
+      show(niche, 1, 0, 0, -28 * (1 - open) - 10 * protein)
+      niche.visible = settings.anatomy && open > 0.001
+      niche.traverse((o) => {
+        if (o.material) o.material.opacity = Math.min(0.92, (settings.opacity * open) / 47)
+      })
+      if (t < 99 || t >= 516) {
+        let birth = t > 516 ? ease(t, 524, 535) : ease(t, 33, 43) * (1 - ease(t, 92, 99))
+        let target = t > 516 ? 0 : ease(t, 75, 93)
+        show(pair.g, birth, -2.57 * target, 0, -13 * (1 - birth))
+        pair.animate(t > 516 ? 51 : t)
+        const glow = span(t, 71, 77, 89, 97)
+        highlight.visible = t < 100 && glow > 0.001
+        highlight.position.x = 1.73 * ease(t, 63, 76) + 0.84 * ease(t, 76, 91)
+        highlight.scale.setScalar(0.98 + 0.025 * glow)
+        highlight.material = mat('#ffc375', Math.round(28 * glow) / 32)
+        if (t >= 47 && t < 90) d += 2.8 * span(t, 62, 73, 79, 90)
+        if (t > 49 && t < 90) {
+          show(macro, 0.82, -4.0, -0.42, -2.6 - 20 * (1 - span(t, 49, 55, 71, 90)))
+          macro.rotation.set(0.15, 1.09, 0.12)
+          helper.hand(0)
+        }
+      }
+      if (t >= 90 && t < 187) {
+        const cellSize = 0.81 * span(t, 90, 98, 174, 187)
+        show(early, cellSize, 1.24 * exit, 0, -5 * (1 - cellSize / 0.81) - 21 * protein)
+        cell.body.rotation.y = -0.17 + 0.14 * sin(still * 0.13)
+        cell.nuc.scale.setScalar(1 - 0.57 * ease(t, 132, 151))
+        cell.nuc.position.set(
+          -0.64 - 1.07 * ease(t, 141, 152) - 4.55 * exit,
+          0.18 - 0.31 * exit,
+          0.32 + 2.17 * span(t, 147, 156, 160, 169),
+        )
+        cell.spot.visible = t < 140
+        cell.portal.visible = t < 138
+        packet.visible = t > 146
+        collar.visible = t > 148 && t < 165
+        collar.position.set(-2.57, -0.02, 1.23)
+        collar.rotation.y = 1.1
+        collar.scale.setScalar(0.93 * (1 - ease(t, 155, 164)))
+        if (t > 147) cell.body.rotation.y = 0.05
+        if (t >= 138 && t < 181) d += span(t, 145, 154, 169, 181) * 3.4
+        if (t >= 153) {
+          const grab = ease(t, 166, 178)
+          show(
+            macro,
+            1.07 * span(t, 153, 162, 175, 184),
+            -4.16,
+            -0.26,
+            -4.4 + 3.15 * grab - 18 * (1 - span(t, 153, 163, 175, 186)),
+          )
+          macro.rotation.set(0, 0.27, 0)
+          helper.hand(grab)
+          cell.nuc.visible = t < 176
+          if (grab > 0.6) cell.nuc.scale.multiplyScalar(1 - ease(grab, 0.6, 0.99))
+        } else cell.nuc.visible = true
+      }
+    }
+    if (t >= 174 && t < 445) {
+      const passage = passageAt(t),
+        { rx, pinch } = passage
+      const main = span(t, 174, 187, 435, 445)
+      let x = 1.24 * (1 - ease(t, 174, 187)) + passage.x
+      const edge = span(t, 226, 235, 240, 249)
+      const turn = span(t, 217, 228, 247, 258)
+      const r = mix(2.48, 1.98, mature) + turn * 0.88
+      show(born, r * main, x, -0.38 * exit * (1 - mature), -19 * inside)
+      born.deform(1 - mature, pinch, 0)
+      born.rotation.set(
+        mix(0.41 + 0.26 * sin(still * 0.122), 1.22, edge) * (1 - rx),
+        0.29 * sin(still * 0.083) * (1 - rx),
+        0.15 * sin(still * 0.093) * (1 - rx),
+      )
+      born.material.transparent = mature < 0.95
+      born.material.opacity = 0.52 + 0.48 * mature
+      born.material.color.set('#ab273b').lerp(new T.Color('#f44736'), span(t, 292, 312, 402, 426))
+      if (t < 210) {
+        let k = span(t, 177, 188, 194, 210)
+        show(remains, k, x, born.position.y, 0)
+        remains.rotation.z = still * 0.03
+      }
+      focus.x = x * 0.68
+      const inLung = span(t, 249, 261, 335, 350),
+        inTissue = span(t, 381, 396, 431, 444)
+      if (t < 228 || t >= 246) {
+        let v = span(t, 179, 194, 217, 228) + span(t, 246, 263, 435, 445)
+        let pipePos = -20 * (1 - v) - 18 * inside
+        const pinchView = span(t, 332, 338, 395, 403)
+        show(throat.g, 1, passage.center, 0, pipePos)
+        throat.g.visible = settings.anatomy && v > 0
+        throat.g.traverse((o) => dissolve(o, v))
+        throat.run(still)
+        if (inLung > 0) {
+          show(lung, 1, 0, 6 * (1 - inLung), pipePos - 26 * (1 - inLung))
+          focus.y = 1.35 * inLung * (1 - inside)
+        }
+        if (inTissue > 0) {
+          show(tissue, 1, 0, -6 * (1 - inTissue), pipePos - 26 * (1 - inTissue))
+          focus.y = -1.24 * inTissue * (1 - inside)
+        }
+        d = mix(d, 17.3 - 3.7 * pinch, rx) + 3.85 * Math.max(inLung, inTissue)
+        lung.visible = lung.visible && settings.anatomy
+        tissue.visible = tissue.visible && settings.anatomy
+        for (const [layer, amount] of [
+          [lung, inLung],
+          [tissue, inTissue],
+        ])
+          if (layer.visible)
+            layer.traverse((o) => {
+              if (o.material) o.material.opacity = Math.min(0.92, (settings.opacity * amount) / 47)
+            })
+        if (settings.activity && v > 0.1) {
+          show(background, 1, 0, 0, pipePos - 1.62 - 22 * pinchView)
+          background.visible = pinchView < 0.97
+          background.traverse((o) => {
+            if (o.material)
+              o.material.opacity = Math.min(0.92, (settings.opacity * v * (1 - pinchView)) / 47)
+          })
+          blood.forEach((cell, i) => {
+            let sign = i % 2 ? 1 : -1,
+              dist = 5 + Math.floor(i / 2) * 3.83 + 0.43 * sin(still * 0.4 + i)
+            cell.position.set(sign * dist, 0.55 * sin(still * 0.24 + i), -0.17 * cos(i))
+            cell.scale.setScalar(1.44)
+            cell.rotation.set(0.22 + 0.28 * sin(still * 0.4 + i), 0.38 * cos(i), 0.33 * i)
+          })
+        }
+      }
+      if (inLung || inTissue) {
+        const uptake = t < 350
+        let amt = uptake ? span(t, 264, 268, 280, 285) : span(t, 422, 427, 434, 440)
+        show(gases, amt > 0.01 ? 1 : 0, 0, 0, 0)
+        oxygen.forEach((m, i) => {
+          const f = reduce ? 0.5 : (t * 0.19 + i * 0.197) % 1
+          m.position.set(
+            ((i % 5) - 2) * 0.55 + 0.14 * sin(11 * f + i),
+            uptake ? 4.5 - 4.2 * f : -0.4 - 4.3 * f,
+            1.12 + 0.28 * cos(i),
+          )
+          m.rotation.z = t * 0.6 + i
+          m.scale.setScalar(amt * 1.46 * sin(PI * f))
+        })
+      }
+    }
+    if (micro > 0) {
+      show(hb.g, micro, 0, 0, 1.3 * (1 - micro))
+      hb.g.rotation.set(0.23 * sin(still * 0.09), 0.095 * still, 0.12 * sin(still * 0.085))
+      const opening =
+        selected && ['Heme', 'Oxygen'].includes(selected.name)
+          ? 1
+          : span(t, 288, 295, 318, 327) + span(t, 399, 405, 417, 424)
+      const pocket = selected ? 0 : span(t, 303, 310, 313, 320) + span(t, 401, 406, 412, 421)
+      hb.update(occupancy(t), camera, opening)
+      const which = t < 350 ? clamp(Math.ceil(4 * occupancy(t)) - 1, 0, 3) : 3
+      actors[t < 350 ? 6 : 8][2].o = hb.guests[which]
+      focus.lerp(hb.markers[3].position.clone().applyQuaternion(hb.g.quaternion), 0.95 * pocket)
+      d = mix(d, 14.8 - 7.35 * pocket, micro)
+    }
+    if (t >= 449 && t < 502) {
+      const enter = ease(t, 451, 458),
+        eat = ease(t, 469, 484)
+      const near = ease(t, 453, 466)
+      show(slit, 1, 0, 0, -28 * (1 - enter) - 20 * eat)
+      slit.visible = enter > 0.01 && t < 484 && settings.anatomy
+      slit.traverse((o) => dissolve(o, enter * (1 - eat)))
+      slit.position.x = 6 * (1 - enter + eat)
+      const x = mix(-3.1, -0.46, near) - eat * 0.4
+      show(born, 1.52 * enter * (1 - ease(t, 477, 486)), x, 0, 0.22)
+      born.deform(0, 0.21 * near, 0)
+      born.material.transparent = false
+      born.material.opacity = 1
+      born.material.color.set('#ab3246')
+      born.rotation.set(0.57, 0.13, 0.2)
+      show(
+        macro,
+        1.36 * span(t, 461, 471, 491, 502),
+        -2.17 * (1 - eat),
+        0,
+        -2.26 - 16 * (1 - ease(t, 463, 475)) - 18 * ease(t, 491, 502),
+      )
+      macro.rotation.set(0, 0.13, 0)
+      helper.hand(eat)
+    }
+    if (t >= 480) {
+      const carry = span(t, 506, 515, 520, 532)
+      const route = span(t, 495, 504, 509, 516)
+      let x = 1.78 * sin((t - 491) * 0.16) * carry + 1.56 * route,
+        y = 0.66 * cos((t - 491) * 0.19) * carry + 0.37 * route
+      const k = span(t, 480, 490, 528, 535)
+      show(iron, 0.17 * k, x, y, 2.51)
+      show(recycle, carry, x, y, 1.84)
+      recycle.rotation.z = 0.5 * sin(still * 0.2)
+      d = mix(d, 10.5, carry)
+    }
+    if (t >= 532) {
+      const wide = ease(t, 532, 540)
+      d += wide * 12
+      if (settings.activity) {
+        show(background, 1, 0, 0, -15 * (1 - wide))
+        blood.forEach((other, i) => {
+          const a = (TAU * i) / 8 + 0.055 * still
+          other.scale.setScalar(wide * 1.38)
+          other.position.set(7.7 * cos(a), 5.35 * sin(a), 1.5 * sin(i * 2.3))
+          other.rotation.set(0.55 + 0.5 * sin(i), 0.62 * cos(i), a)
+          other.material.opacity = 0.65 * wide
+        })
+      }
+    }
+    if (sickle !== null) {
+      for (const item of root.children) item.visible = false
+      show(compare)
+      normal.deform()
+      normal.scale.setScalar(1.7)
+      normal.rotation.x = 0.55
+      normal.position.x = -2.32
+      variant.deform(0, 0, sickle)
+      variant.scale.setScalar(1.62)
+      variant.rotation.x = 0.55
+      variant.position.x = 2.08
+      fibers.scale.setScalar(sickle)
+      fibers.position.set(2.08, 0, 0.37)
+      fibers.rotation.x = 0.55
+      focus.set(0, 0, 0)
+      pan = tilt = roll = 0
+      d = 18.4
+    }
+    const shift = mode === 2 || narrow ? 0 : 0.22
+    let factor = Math.min(1, width / height / (narrow ? 1.25 : 1.71))
+    if (selected) {
+      const q = selected.o
+      let visible = true
+      for (let m = q; m && m !== world; m = m.parent) visible = visible && m.visible
+      if (visible) {
+        root.updateMatrixWorld(true)
+        focus.copy(q.localToWorld(selected.focus.clone()))
+        d = Math.max(5.9, selected.radius * 4.9)
+        pan = tilt = roll = 0
+      }
+    } else focus.applyQuaternion(root.quaternion)
+    camera.rotation.set(tilt, pan, roll, 'YXZ')
+    camera.position.set(0, 0, d).applyQuaternion(camera.quaternion).add(focus)
+    camera.zoom = zoom * factor * (mode ? 1 : 0.91)
+    camera.updateProjectionMatrix()
+    camera.projectionMatrix.elements[8] = -shift
+    camera.projectionMatrix.elements[9] = mode || narrow ? 0 : -0.095
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+    veil.visible = micro > 0.001
+    veil.material.opacity = 0.98 * ease(micro, 0.17, 0.98)
+    veil.quaternion.copy(camera.quaternion)
+    veil.position
+      .set(0, 0, -d - 5.4)
+      .applyQuaternion(camera.quaternion)
+      .add(camera.position)
+    renderer.render(world, camera)
+    return {
+      at: (o, v) => {
+        const p = o.localToWorld(v.clone()).project(camera)
+        return [((p.x + 1) * width) / 2, ((1 - p.y) * height) / 2, p.z]
+      },
+      pixels: (o, unit) => {
+        let center = o.getWorldPosition(V()).applyMatrix4(camera.matrixWorldInverse)
+        return (unit * height * camera.zoom) / (-2 * center.z * Math.tan((camera.fov * PI) / 360))
+      },
+      born,
+      hb,
+      cell,
+      early,
+      inside,
+      protein,
+      micro,
+      throat,
+    }
+  }
+  return { resize, render, actors }
+}

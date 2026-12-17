@@ -1,6 +1,8 @@
-import { beats, terms, mechanism } from './story.js'
-
 export function exploration({
+  beats,
+  terms,
+  mechanism,
+  route,
   $,
   film,
   icon,
@@ -186,22 +188,25 @@ export function exploration({
   }
   function map(index) {
     panel.innerHTML =
+      route?.heading ||
       '<small>Developing red cell</small><h2>Follow the route</h2><p>Choose a site to visit it. The marker shows a compartment, not a tracked position.</p>'
     for (let [i, b] of beats.entries()) {
-      let loc = [
-        'Whole cell',
-        'Nucleus',
-        'Nucleus',
-        'Nucleus',
-        'Pore',
-        'Cytoplasm',
-        'Cytoplasm',
-        'Cytoplasm',
-        'Cytoplasm',
-        'Cytoplasm',
-        'Cytoplasm',
-        'Whole cell',
-      ][i]
+      let loc =
+        route?.places[i] ||
+        [
+          'Whole cell',
+          'Nucleus',
+          'Nucleus',
+          'Nucleus',
+          'Pore',
+          'Cytoplasm',
+          'Cytoplasm',
+          'Cytoplasm',
+          'Cytoplasm',
+          'Cytoplasm',
+          'Cytoplasm',
+          'Whole cell',
+        ][i]
       const row = goButton(
         '<span class=loc>' + loc + '</span>' + b[5] + '<em>→</em>',
         () => {
@@ -229,10 +234,10 @@ export function exploration({
       ['anatomy', 'Surrounding anatomy'],
       ['opacity', 'Environment'],
       ['activity', 'Background activity'],
-      ['map', 'Cell locator'],
+      ['map', route?.locator || 'Cell locator'],
       ['scale', 'Scale and dimensions'],
       ['rate', 'Study and timing'],
-      ['code', 'Sequence strip'],
+      ['code', route?.overlay || 'Sequence strip'],
     ]) {
       let l = document.createElement('label')
       l.textContent = name
@@ -259,7 +264,7 @@ export function exploration({
       l.append(input)
       panel.append(l)
     }
-    if ([2, 3, 4, 6, 7].includes(index)) {
+    if (!route && [2, 3, 4, 6, 7].includes(index)) {
       const study = document.createElement('details')
       study.innerHTML =
         '<summary>What was measured?</summary><p>' +
@@ -267,6 +272,7 @@ export function exploration({
         '</p>'
       panel.append(study)
     }
+    route?.details(panel, index)
     panel.append(
       goButton('Sources & model limits ↗', () => {
         close()
@@ -297,7 +303,7 @@ export function exploration({
   document.addEventListener(
     'keydown',
     (e) => {
-      if ($('info').open || e.metaKey || e.ctrlKey || e.altKey) return
+      if (document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return
       if (owner && e.key === 'Escape') {
         e.preventDefault()
         e.stopImmediatePropagation()

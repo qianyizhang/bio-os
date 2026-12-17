@@ -63,7 +63,7 @@ Use a verb for the headline. Pair it with one timed sentence. Move definitions, 
 
 Use a calibrated ruler only where the subject has a supported conversion to nm. Recompute it when the lens or subject depth changes. During compression, folding or a handoff between scales, show a reference dimension or identify the schematic. Compare physical sizes independently of the camera’s magnification.
 
-The opening uses a 15,000 nm example within a [published range for basophilic erythroblasts](https://pmc.ncbi.nlm.nih.gov/articles/PMC8864112/). The closing figure of [about 270 million hemoglobin molecules](https://pmc.ncbi.nlm.nih.gov/articles/PMC12617565/pdf/#page=4) refers to a mature red cell. It describes an accumulated total. The cell on screen still has a nucleus.
+The DNA film opens with a 15,000 nm example within a [published range for basophilic erythroblasts](https://pmc.ncbi.nlm.nih.gov/articles/PMC8864112/). The closing figure of [about 270 million hemoglobin molecules](https://pmc.ncbi.nlm.nih.gov/articles/PMC12617565/pdf/#page=4) refers to a mature red cell. It describes an accumulated total. The cell on screen still has a nucleus.
 
 ## Author and review
 
@@ -78,4 +78,16 @@ The opening uses a 15,000 nm example within a [published range for basophilic er
 
 Treat a journey as a path through a world. A future world could own shared places, entities, observations, claims and variants. A film would choose a path, camera and cues. An explorer would use the same identities to offer nearby questions. Preserve the separation between world revision, model output, session position and personal learning history.
 
-The current delivery is a standalone example. A red-cell lifecycle journey could revisit this erythroblast later in development. A separate division journey could branch earlier to show DNA replication and mitosis. Revisit shared software once a second journey demonstrates which concepts and assets it actually reuses.
+## Connect journeys through a shared object
+
+Open [Life of a red blood cell (RBC)](RBC-lifecycle.html) and select **Globin**. **Gene to protein** takes the viewer into the developing cell. Return to see the same cell lose its nucleus. The gene stays behind. Hemoglobin travels on.
+
+![A red cell squeezing through a capillary. The ruler measures the passage and the locator shows an example site.](source/rbc/passage.webp)
+
+- **Preserve identity.** Carry the camera across a boundary with one identifiable object. After division, follow one daughter. After clearance, follow a recovered iron atom. A new cell is a new individual.
+- **Explain color locally.** The featured cell is coral. Amber marks the iron site, mint marks oxygen and violet marks the macrophage. Use names and shapes alongside color. The protein retains the same chain colors in both films.
+- **Separate example and population.** One hemoglobin molecule has four sites. The [reference curve](https://pubmed.ncbi.nlm.nih.gov/35496/) represents many molecules. A group of background cells conveys concurrent work. A [whole-body rate](https://pmc.ncbi.nlm.nih.gov/articles/PMC4717490/) needs its own denominator.
+- **Keep optional comparisons reversible.** The normal route plays through. A comparison or glossary visit pauses the film. The other movie opens at a related moment and returns to the original playhead, camera offset and layers.
+- **Share proven parts.** Both films use the [same cell, ribbons, controls and navigation](source/shared/). Each remains a single offline file. See the [red cell source guide](source/rbc/README.md) for credits, measurement limits and build instructions.
+
+A separate division journey could branch from a nucleated precursor before maturation. The two films remain independent of the Bio OS world model.

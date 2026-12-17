@@ -1,0 +1,830 @@
+import { stage } from './stage.js'
+import { chapters, terms, beats, duration, mechanism, refs } from './story.js'
+import { clamp, ease, occupancy, cyan, gold, mint, violet, red } from './geometry.js'
+import { exploration } from '../shared/explore.js'
+import { connect } from '../shared/connect.js'
+import { curve } from './atlas.json'
+const $ = (id) => document.getElementById(id),
+  film = $('film'),
+  canvas = $('world'),
+  scene = $('scene'),
+  drawer = $('drawer'),
+  info = $('info'),
+  lab = $('experiment')
+const icon = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'
+function button(id, title, d, fn, caption = '') {
+  const b = $(id)
+  b.title = title
+  b.setAttribute('aria-label', title)
+  b.innerHTML = icon(d) + (caption ? '<span>' + caption + '</span>' : '')
+  b.onclick = fn
+}
+let view
+try {
+  view = stage(canvas)
+} catch (e) {
+  $('error').hidden = false
+  throw e
+}
+let sec = 0,
+  index = -1,
+  mode = 0,
+  playing = false,
+  dirty = true,
+  selected = null,
+  zoom = 1,
+  yaw = 0,
+  pitch = 0,
+  settle,
+  last = 0
+let reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+let sickle = null,
+  returnTime = null,
+  choice = null,
+  w,
+  h,
+  narrow
+const actors = (i) => view.actors[i]
+const access = [12, 68, 108, 155, 192, 236, 298, 366, 410, 463, 516]
+const poses = {
+  Kidneys: 12,
+  Signal: 23,
+  Marrow: 30,
+  Precursor: 57,
+  Daughter: 81,
+  Ribosomes: 112,
+  Hemoglobin: 308,
+  Nucleus: 151,
+  Reticulocyte: 187,
+  Remnants: 192,
+  Rim: 230,
+  Center: 235,
+  'Air sac': 270,
+  Oxygen: 274,
+  Heme: 306,
+  Throat: 362,
+  Tissue: 397,
+  Spleen: 449,
+  Slit: 462,
+  Iron: 494,
+  Transferrin: 515,
+}
+const stamps = chapters.map((x) => x[0])
+const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
+$('duration').textContent = fmt(duration)
+$('scrub').max = duration
+const colors = {
+  Kidneys: red,
+  Signal: gold,
+  Marrow: gold,
+  Macrophage: violet,
+  Nucleus: violet,
+  Ribosomes: violet,
+  Hemoglobin: red,
+  Oxygen: mint,
+  Heme: gold,
+  'Air sac': cyan,
+  Tissue: cyan,
+  Throat: cyan,
+  Remnants: violet,
+  Slit: cyan,
+  Spleen: violet,
+  Iron: gold,
+  Transferrin: cyan,
+}
+for (let [i, c] of chapters.entries()) {
+  const b = document.createElement('button')
+  b.innerHTML = '<b>' + String(i + 1).padStart(2, '0') + '</b>' + c[1]
+  b.onclick = () => jump(i)
+  $('chapters').append(b)
+}
+for (let [i, items] of view.actors.entries())
+  for (let a of items) {
+    let b = document.createElement('button')
+    b.className = 'tag'
+    b.style.setProperty('--c', colors[a.name] || red)
+    b.innerHTML = '<i></i>' + a.name
+    b.onclick = () => inspect(a)
+    let g = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+    g.innerHTML =
+      '<path fill="none" stroke="' +
+      (colors[a.name] || red) +
+      '" opacity=".76"/><circle r="3.1" stroke="#061420" fill="' +
+      (colors[a.name] || red) +
+      '"/>'
+    a.button = b
+    a.leader = g
+  }
+const route = {
+  places: [
+    'Kidneys',
+    'Marrow',
+    'Marrow',
+    'Marrow',
+    'Blood',
+    'Blood',
+    'Lungs',
+    'Capillary',
+    'Muscle',
+    'Spleen',
+    'Marrow',
+  ],
+  heading:
+    '<small>One human lineage</small><h2>Follow the route</h2><p>Choose a site. The body map shows example locations. The cell repeats the lung and tissue circuit many times.</p>',
+  overlay: 'Process captions',
+  locator: 'Body locator',
+  details(panel, i) {
+    const d = document.createElement('details')
+    d.innerHTML =
+      '<summary>What does the clock mean?</summary><p>' +
+      chapters[i][4] +
+      '. The film compresses development and repeats one example circulation. Measured times refer to the named event. The life stages are not dated predictions for a particular cell.</p>'
+    panel.append(d)
+  },
+}
+function inScene(o) {
+  for (let node = o; node; node = node.parent) if (!node.visible) return false
+  return true
+}
+function actorsNow() {
+  if (index === 6 || index === 8) {
+    const detail = index === 6 ? sec >= 284 && sec < 333 : sec >= 402 && sec < 425
+    return actors(index).filter((a, i) =>
+      a.name === 'Oxygen'
+        ? (i === 2) === detail
+        : ['Heme', 'Hemoglobin'].includes(a.name) === detail,
+    )
+  }
+  return actors(index).filter((a) => a.when(sec))
+}
+function inspect(actor, term) {
+  play(false)
+  selected = actor
+  choice = term
+  if (!actor) {
+    reset()
+    return
+  }
+  const def = term || Object.values(terms).find((v) => v[3].split('|').includes(actor.name))
+  $('heading').textContent = def?.[0] || actor.name
+  $('eyebrow').textContent = 'Inspect  /  ' + chapters[index][2]
+  $('copy').textContent = def?.[2] || chapters[index][3]
+  $('back').hidden = false
+  film.classList.add('detail')
+  reset()
+}
+function clear() {
+  selected = choice = null
+  $('back').hidden = true
+  film.classList.remove('detail')
+  film.classList.remove('compare')
+  $('variant').hidden = true
+  sickle = null
+  returnTime = null
+  dirty = true
+}
+function seek(t) {
+  sec = clamp(t, 0, duration)
+  const i = stamps.findLastIndex((start) => start <= sec)
+  if (i !== index) {
+    clear()
+    index = i
+    $('leaders').replaceChildren()
+    document.querySelectorAll('#tags .tag').forEach((el) => el.remove())
+    for (let a of actors(i)) {
+      $('tags').append(a.button)
+      $('leaders').append(a.leader)
+    }
+    Array.from($('chapters').children).forEach((b, k) =>
+      b.setAttribute('aria-current', String(k === i)),
+    )
+    const c = chapters[i]
+    $('rate').innerHTML =
+      icon('M12 3a9 9 0 1 0 .01 0M12 7v5l4 2') + '<div>' + c[5] + '<span>' + c[6] + '</span></div>'
+    $('prev').disabled = i === 0
+    $('next').disabled = i === 10
+    $('compare').hidden = i !== 7
+    $('oxygen').hidden = i !== 6 && i !== 8
+    $('actions').hidden = $('compare').hidden && $('oxygen').hidden
+  }
+  if (sec >= duration) play(false)
+  dirty = true
+}
+function jump(i) {
+  if (!chapters[i]) return
+  play(false)
+  ui.close()
+  ui.cancel()
+  clear()
+  reset()
+  seek(access[i])
+}
+function reset() {
+  yaw = pitch = 0
+  zoom = 1
+  dirty = true
+}
+function changeZoom(f) {
+  play(false)
+  zoom = clamp(zoom * f, 0.55, 3)
+  dirty = true
+}
+function resize() {
+  narrow = innerWidth <= 720
+  w = scene.clientWidth
+  h = scene.clientHeight
+  view.resize(w, h)
+  dirty = true
+}
+function play(on) {
+  playing = on
+  dirty = true
+  if (on) {
+    ui.close(false)
+    ui.resume()
+    if (returnTime !== null) seek(returnTime)
+    clear()
+    if (sec >= duration) seek(0)
+    settle = { yaw, pitch, zoom, at: performance.now() }
+    resize()
+  }
+  film.classList.toggle('running', on)
+  button(
+    'play',
+    on ? 'Pause (Space)' : 'Play (Space)',
+    on ? 'M7 4v16h3V4zM14 4v16h3V4z' : 'M6 4v16l14-8z',
+    () => play(!playing),
+  )
+  $('play').querySelector('svg').style.fill = 'currentColor'
+}
+function cinema(n) {
+  ui.close()
+  ui.resume()
+  leave()
+  clear()
+  mode = n
+  film.classList.toggle('cinema', !!n)
+  film.classList.toggle('clean', n === 2)
+  resize()
+}
+function back() {
+  if (sickle !== null) leave()
+  else {
+    ui.back()
+    clear()
+    resize()
+  }
+}
+function sources() {
+  play(false)
+  ui.close()
+  const keys = chapters[index][7].split(' ')
+  if (choice) keys.unshift(choice[4])
+  if (index === 7) keys.unshift('sickle')
+  const link = (k) => {
+    const [name, url, note] = refs[k]
+    return (
+      '<p><a href="' +
+      url +
+      '" rel="noopener" target="_blank">' +
+      name +
+      ' ↗</a><br>' +
+      note +
+      '</p>'
+    )
+  }
+  $('notes').innerHTML =
+    '<small>' +
+    chapters[index][2] +
+    '</small><h2>Sources & limits</h2><p>Film seconds describe playback. The clock names a life stage or a measured example. Motion, cell counts and travel between scales are illustrative.</p>' +
+    Array.from(new Set(keys)).map(link).join('') +
+    '<details><summary>Geometry & credits</summary><p>The red cell profile adapts the authored med-assets blood-cell study. Its dimensions come from the separate size reference. The marrow network, heart, body outline, air sacs, vessels and splenic gaps are schematic. Organ models are independently positioned for orientation.</p>' +
+    ['left', 'right', 'hra', 'organs'].map(link).join('') +
+    '<p>Human Reference Atlas data under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>. Surfaces were extracted, normalized, quantized and tinted. No endorsement implied.</p>' +
+    link('oxy') +
+    link('deoxy') +
+    '<p>Protein Data Bank coordinates are <a href="https://www.rcsb.org/pages/usage-policy" rel="noopener" target="_blank">public domain data</a>. Three.js license included in this file.</p></details><p>G for glossary · D for layers · M for camera · C for cinema or clean view · F for full screen · Escape to return.</p>'
+  info.showModal()
+  info.scrollTop = 0
+}
+const ui = exploration({
+  $,
+  film,
+  icon,
+  button,
+  beats,
+  mechanism,
+  terms,
+  refs,
+  route,
+  get: () => ({ index, sec, actors, mode }),
+  openTerm: (dest, term, key) => {
+    leave()
+    const match = (o) => term[3].split('|').includes(o.name)
+    let a =
+      (index === dest && actorsNow().find((o) => match(o) && inScene(o.o))) ||
+      actors(dest).find(match)
+    if (!a) return
+    if (index !== dest || !actorsNow().includes(a) || !inScene(a.o)) {
+      const gas = dest === 8 ? 428 : 274
+      const t = a.name === 'Oxygen' ? gas : poses[a.name]
+      seek(t >= stamps[dest] && t < (stamps[dest + 1] || duration) ? t : access[dest])
+      if (!actorsNow().includes(a)) {
+        const start = stamps[dest],
+          end = stamps[dest + 1] || duration
+        for (let time = start + 4; time < end; time += 3) {
+          seek(time)
+          if (actorsNow().includes(a)) break
+        }
+      }
+    }
+    inspect(a, term)
+  },
+  restore: seek,
+  inspect,
+  pause: () => play(false),
+  jump,
+  sources,
+  refresh: () => (dirty = true),
+  cinema,
+})
+$('back').onclick = back
+$('close').onclick = () => info.close()
+$('rate').onclick = sources
+function leave() {
+  if (returnTime !== null) {
+    const t = returnTime
+    clear()
+    reset()
+    seek(t)
+    resize()
+  }
+}
+$('compare').onclick = () => {
+  play(false)
+  ui.close()
+  ui.cancel()
+  clear()
+  returnTime = sec
+  reset()
+  film.classList.add('compare')
+  $('variant').hidden = false
+  $('lowOxygen').oninput()
+  resize()
+}
+$('lowOxygen').oninput = () => {
+  sickle = +$('lowOxygen').value / 100
+  $('variantText').textContent =
+    sickle < 0.25
+      ? 'With more oxygen, fiber formation is less favored.'
+      : sickle < 0.72
+        ? 'Deoxygenated sickle hemoglobin can assemble into fibers.'
+        : 'Fibers can stiffen and distort the cell. This example shows a possible shape, not a threshold.'
+  dirty = true
+}
+$('leaveVariant').onclick = leave
+function plot() {
+  const p = +$('pressure').value,
+    percent = curve[p],
+    x = 42 + p * 3.25,
+    y = 194 - 1.69 * percent
+  let html = ''
+  for (let i = 0; i <= 100; i += 25)
+    html +=
+      '<path stroke="#334754" d="M42 ' +
+      (194 - i * 1.69) +
+      'h390"/><text x="1" y="' +
+      (199 - i * 1.69) +
+      '">' +
+      i +
+      '%</text>'
+  for (let i = 0; i <= 120; i += 20)
+    html += '<text text-anchor="middle" x="' + (42 + i * 3.25) + '" y="214">' + i + '</text>'
+  html +=
+    '<text x="42" y="15">Occupied sites</text><text x="434" y="234" text-anchor="end">Oxygen pressure (mmHg)</text>'
+  html +=
+    '<polyline fill="none" stroke="#82ebce" stroke-width="3" points="' +
+    curve.map((v, i) => 42 + i * 3.25 + ',' + (194 - v * 1.69)).join(' ') +
+    '"/><path d="M42 ' +
+    y +
+    'H' +
+    x +
+    'V194" fill="none" stroke="#ffce8b" stroke-dasharray="5 4"/><circle cx="' +
+    x +
+    '" cy="' +
+    y +
+    '" r="5.8" fill="#ffce8b"/>'
+  $('chart').innerHTML = html
+  $('pressureText').textContent = p + ' mmHg'
+  $('sat').textContent = percent.toFixed(1) + '%'
+  $('interpret').textContent =
+    p > 75
+      ? 'On the plateau, a pressure change has relatively little effect.'
+      : p > 20
+        ? 'In the steep region, a pressure change releases or loads more oxygen.'
+        : 'At low pressure, fewer binding sites remain occupied.'
+}
+$('oxygen').onclick = () => {
+  play(false)
+  $('pressure').value = index === 6 ? 100 : 40
+  plot()
+  lab.showModal()
+  lab.scrollTop = 0
+}
+$('endLab').onclick = () => lab.close()
+$('pressure').oninput = plot
+for (let b of document.querySelectorAll('[data-p]'))
+  b.onclick = () => {
+    $('pressure').value = b.dataset.p
+    plot()
+  }
+$('scale').onclick = () => {
+  play(false)
+  $('notes').innerHTML =
+    '<small>Reference lengths</small><h2>Across scales</h2><p>The ruler uses the named object at its center depth. It pauses during zoom transitions, cutaways and shape changes. A nanometer (nm) is one thousandth of a micrometer (µm).</p><div id=sizes><div class=axis><span>1</span><span>10</span><span>100</span><span>1k</span><span>10k</span><span>100k nm</span></div></div><p>Each step is tenfold. The 5 µm channel is an authored example. Select a row for its evidence.</p>'
+  for (let [label, n, source] of [
+    ['Developing cell', 15000, 'size'],
+    ['Mature disc', 8000, 'shape'],
+    ['Channel', 5000, 'pass'],
+    ['Hemoglobin', 6, 'deoxy'],
+  ]) {
+    let a = document.createElement('a')
+    a.href = refs[source][1]
+    a.target = '_blank'
+    a.rel = 'noopener'
+    a.innerHTML =
+      '<b>' +
+      label +
+      ' ↗</b><span>' +
+      n.toLocaleString('en-US') +
+      ' nm</span><small>' +
+      refs[source][0] +
+      '</small><i style="--pos:' +
+      Math.log10(n) * 20 +
+      '%"></i>'
+    $('sizes').append(a)
+  }
+  info.showModal()
+  info.scrollTop = 0
+}
+function dimensions(model) {
+  let measure = null,
+    value = 'Schematic',
+    title = 'Anatomical view',
+    caption = 'Independent scales'
+  if (model.micro > 0.96) {
+    measure = model.pixels(model.hb.g, 0.98 * model.micro)
+    value = '~6 nm'
+    title = 'Hemoglobin'
+    caption = 'Molecular view'
+  } else if (index === 2 && sec >= 101 && sec < 115) {
+    measure = model.pixels(model.early, (6.76 * model.early.scale.x) / 15000)
+    value = '15,000 nm'
+    title = 'Developing cell'
+    caption = '15 micrometers (µm)'
+  } else if (index === 7) {
+    measure = model.pixels(model.throat.g, 2.5 / 5000)
+    value = '5,000 nm'
+    title = 'Channel diameter'
+    caption = 'At narrowest point'
+  } else if (index >= 5 && index <= 8 && model.inside < 0.02 && sec < 435) {
+    measure = model.pixels(model.born, (2 * model.born.scale.x) / 8000)
+    value = '~8,000 nm'
+    title = 'Disc diameter'
+    caption = '8 µm reference'
+  } else if (index === 3 || index === 4 || index === 1) {
+    title = 'Maturation'
+    caption = 'Size changes compressed'
+  } else if (model.micro > 0) {
+    title = 'Changing scale'
+    caption = 'From cell to protein'
+  }
+  const bar =
+    measure &&
+    [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000]
+      .filter((n) => n * measure < Math.min(w * (narrow ? 0.34 : 0.19), 264))
+      .pop()
+  $('dimension').textContent = value
+  $('subject').textContent = title
+  $('ticks').hidden = !bar
+  $('ticks').style.width = (bar ? bar * measure : 0) + 'px'
+  $('scaleCaption').textContent = bar
+    ? bar.toLocaleString('en-US') + ' nm ruler · ' + caption
+    : caption
+  const p = [
+    [36, 68],
+    [39, 91],
+    [39, 91],
+    [39, 91],
+    [39, 91],
+    [55, 44],
+    [36, 38],
+    [62, 109],
+    [62, 109],
+    [65, 59],
+    [39, 91],
+  ][index]
+  let [x, y] = p
+  if (index === 0 && sec > 15) {
+    const u = ease(sec, 15, 36)
+    x += 3 * u
+    y += 23 * u
+  }
+  if (index === 4) {
+    const u = ease(sec, 197, 224)
+    x += 16 * u
+    y -= 47 * u
+  }
+  if (index === 6 && sec > 333) {
+    const u = ease(sec, 333, 346)
+    x += 19 * u
+    y += 6 * u
+  }
+  if (index === 10) {
+    const u = ease(sec, 504, 527)
+    x = 65 - 26 * u
+    y = 59 + 32 * u
+  }
+  for (let id of ['pin', 'dot']) {
+    $(id).setAttribute('cx', x)
+    $(id).setAttribute('cy', y)
+  }
+  $('place').textContent = route.places[index]
+  $('life').querySelector('b').textContent = chapters[index][4]
+}
+function overlay(model) {
+  let content = ''
+  if (sickle !== null)
+    content = '<div class=pair><span>Typical disc</span><span>Sickle cell example</span></div>'
+  else if (model.micro > 0.83 && index !== 2) {
+    const amount = occupancy(sec),
+      count = Math.floor(4 * amount + 0.08)
+    content =
+      '<div class=sites>' +
+      [0, 1, 2, 3].map((i) => '<i class="' + (i < count ? 'filled' : '') + '"></i>').join('') +
+      '</div><strong>' +
+      count +
+      ' / 4</strong> sites · one illustrated molecule'
+  } else if (index === 2 && sec >= 96 && sec < 109)
+    content = '1 micrometer (µm) = 1,000 nanometers (nm)'
+  else if (index === 2 && sec > 116 && sec < 134)
+    content = '2 alpha chains + 2 beta chains · 4 hemes'
+  else if (index === 1 && sec > 68 && sec < 89) content = 'One precursor → two daughters'
+  else if (index === 3 && sec > 157 && sec < 177) content = 'Reticulocyte + wrapped nucleus'
+  else if (index === 7) content = '8 µm cell → 5 µm channel'
+  else if (index === 10 && sec >= 534) content = 'Whole body · entry ≈ clearance'
+  else if (index === 10 && sec > 509 && sec < 531) content = 'Macrophage → transferrin → marrow'
+  else if (index === 0 && sec < 39) content = 'Kidney → hormone → marrow'
+  else if (index === 5 && sec > 247) content = 'Right heart → lungs'
+  else if (index === 6 && sec > 336) content = 'Lungs → left heart → body'
+  else if (index === 8 && sec > 430) content = 'Tissues → right heart → lungs'
+  $('strip').hidden = !content
+  if ($('strip').dataset.last !== content) {
+    $('strip').innerHTML = content
+    $('strip').dataset.last = content
+  }
+}
+function render() {
+  const c = chapters[index],
+    time = sec - c[0],
+    cue = c[8].findLast((m) => m[0] <= time)
+  const model = view.render(sec, {
+    reduce,
+    mode,
+    yaw,
+    pitch,
+    zoom,
+    selected,
+    settings: ui.settings,
+    sickle,
+  })
+  if (!selected) {
+    $('heading').textContent = c[3]
+    $('eyebrow').textContent = c[2]
+    if ($('copy').innerHTML !== ui.marked(cue[2])) $('copy').innerHTML = ui.marked(cue[2])
+  }
+  dimensions(model)
+  overlay(model)
+  const active = actorsNow()
+  let placed = []
+  for (let a of actors(index)) {
+    const b = a.button,
+      l = a.leader
+    const visible =
+      active.includes(a) &&
+      (!playing || a.name === cue[1]) &&
+      (!selected || a === selected) &&
+      mode !== 2
+    b.hidden = !visible
+    l.style.display = visible ? '' : 'none'
+    if (!visible) continue
+    const [x, y, z] = model.at(a.o, a.pos)
+    if (z > 1 || z < -1 || x < 0 || x > w || y < 0 || y > h) {
+      b.hidden = true
+      l.style.display = 'none'
+      continue
+    }
+    if (!inScene(a.o)) {
+      b.hidden = true
+      l.style.display = 'none'
+      continue
+    }
+    let bx = (narrow ? (a.x < 0.55 ? 0.225 : 0.775) : a.x) * w,
+      by = (narrow ? (a.y < 0.47 ? 0.08 : 0.91) : a.y) * h
+    let rect = b.getBoundingClientRect()
+    bx = clamp(bx, rect.width * 0.5 + 6, w - rect.width * 0.5 - 6)
+    for (let p of placed)
+      if (
+        Math.abs(p.x - bx) < (p.width + rect.width) / 2 + 6 &&
+        Math.abs(p.y - by) < rect.height + 4
+      )
+        by += by < h / 2 ? rect.height + 6 : -rect.height - 6
+    placed.push({ x: bx, y: by, width: rect.width })
+    b.style.left = bx - rect.width * 0.5 + 'px'
+    b.style.top = by - rect.height * 0.5 + 'px'
+    l.firstChild.setAttribute('d', 'M' + x + ' ' + y + 'L' + bx + ' ' + by)
+    l.lastChild.setAttribute('cx', x)
+    l.lastChild.setAttribute('cy', y)
+  }
+  const opacity =
+    playing && !reduce
+      ? Math.min(
+          index ? ease(time, 0, 0.5) : 1,
+          index < 10 ? ease(stamps[index + 1] - sec, 0, 0.5) : 1,
+        )
+      : 1
+  for (let id of ['tags', 'story', 'facts', 'strip', 'life']) $(id).style.opacity = opacity
+  $('copy').style.opacity = playing && !reduce && cue[0] ? ease(time - cue[0], 0, 0.42) : 1
+  $('time').textContent = fmt(sec)
+  $('scrub').value = sec
+  $('scrub').setAttribute('aria-valuetext', c[1] + ' ' + fmt(sec))
+  dirty = false
+}
+function tick(now) {
+  if (playing) {
+    if (settle) {
+      const left = reduce ? 0 : 1 - ease(now - settle.at, 0, 680)
+      yaw = settle.yaw * left
+      pitch = settle.pitch * left
+      zoom = 1 + (settle.zoom - 1) * left
+      if (!left) settle = null
+    }
+    seek(sec + Math.min(0.1, (now - last) / 1000) * parseFloat($('speed').value))
+  }
+  last = now
+  if (dirty) render()
+  requestAnimationFrame(tick)
+}
+button('prev', 'Previous step', 'M6 5v14M18 5v14L8 12z', () => jump(index - 1))
+button('next', 'Next step', 'M18 5v14M6 5v14l10-7z', () => jump(index + 1))
+button('out', 'Zoom out', 'M5 12h14', () => changeZoom(0.8))
+button('increase', 'Zoom in', 'M5 12h14M12 5v14', () => changeZoom(1.25))
+function flightToggle() {
+  ui.cancel()
+  reduce = !reduce
+  clear()
+  resize()
+  reset()
+  seek(sec)
+  $('flight').setAttribute('aria-pressed', String(!reduce))
+}
+button(
+  'flight',
+  'Camera flight (M)',
+  'M3 6h12v12H3zM15 10l6-4v12l-6-4z',
+  flightToggle,
+  'Camera flight',
+)
+$('flight').setAttribute('aria-pressed', String(!reduce))
+button('reset', 'Reset view', 'M3 10a9 9 0 1 1 1 7M3 4v6h6', reset)
+button(
+  'sources',
+  'Sources and controls',
+  'M5 3h9l5 5v13H5zM14 3v5h5M9 12h6M9 16h5',
+  sources,
+  'Sources',
+)
+function labels() {
+  film.classList.toggle('nolabel')
+  $('labels').setAttribute('aria-pressed', String(!film.classList.contains('nolabel')))
+  dirty = true
+}
+button(
+  'labels',
+  'Toggle labels (L)',
+  'M2 12Q12-4 22 12Q12 28 2 12M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+  labels,
+  'Labels',
+)
+$('labels').setAttribute('aria-pressed', 'true')
+button(
+  'cinema',
+  'Cinema (C) · press C again for clean video, Esc to exit',
+  'M3 5h18v14H3zM4 9h16M4 15h16M8 5v4m8-4v4M8 15v4m8-4v4',
+  () => cinema(1),
+  'Cinema',
+)
+button('full', 'Full screen (F)', 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await document.documentElement.requestFullscreen()
+  } catch {
+    const note = $('hint')
+    note.hidden = false
+    note.textContent =
+      'Full screen unavailable here. Use the browser’s View menu or press C for Cinema.'
+    clearTimeout(window.hintTimer)
+    window.hintTimer = setTimeout(() => (note.hidden = true), 3700)
+  }
+})
+$('scrub').oninput = () => {
+  ui.close()
+  ui.cancel()
+  play(false)
+  clear()
+  resize()
+  seek(+$('scrub').value)
+}
+let drag
+canvas.onpointerdown = (e) => {
+  if (!mode) play(false)
+  canvas.setPointerCapture(e.pointerId)
+  drag = [e.clientX, e.clientY, yaw, pitch]
+}
+canvas.onpointermove = (e) => {
+  if (!drag) return
+  yaw = drag[2] + (e.clientX - drag[0]) * 0.009
+  pitch = clamp(drag[3] + (e.clientY - drag[1]) * 0.009, -1.5, 1.5)
+  dirty = true
+}
+canvas.onlostpointercapture = () => (drag = null)
+canvas.ondblclick = () => (mode ? cinema(0) : reset())
+canvas.onwheel = (e) => {
+  e.preventDefault()
+  changeZoom(Math.exp(-0.001 * e.deltaY))
+}
+document.addEventListener('keydown', (e) => {
+  if (info.open || lab.open || e.ctrlKey || e.metaKey || e.altKey) return
+  let k = e.key.toLowerCase()
+  if (k === 'escape') {
+    if (selected || sickle !== null) back()
+    else cinema(0)
+    return
+  }
+  if (k === 'm') {
+    flightToggle()
+    return
+  }
+  if (k === 'c') {
+    cinema((mode + 1) % 3)
+    return
+  }
+  if (k === 'l' || k === 'f') {
+    $(k === 'l' ? 'labels' : 'full').click()
+    return
+  }
+  if (e.target.matches('select,input') && !mode && k !== ' ') return
+  if (k === ' ' && (!e.target.matches('button') || mode || e.target.matches('#play'))) {
+    e.preventDefault()
+    play(!playing)
+  }
+  if (k === 'home') {
+    e.preventDefault()
+    ui.close()
+    ui.cancel()
+    clear()
+    resize()
+    reset()
+    seek(0)
+  }
+  if (k === '+' || k === '-') changeZoom(k === '+' ? 1.2 : 1 / 1.2)
+  if (k.startsWith('arrow') && e.target === canvas) {
+    e.preventDefault()
+    yaw += k === 'arrowleft' ? -0.14 : k === 'arrowright' ? 0.14 : 0
+    pitch += k === 'arrowup' ? -0.14 : k === 'arrowdown' ? 0.14 : 0
+    dirty = true
+  }
+})
+window.onresize = resize
+document.onvisibilitychange = () => {
+  if (document.hidden) play(false)
+}
+
+resize()
+const linked = connect({
+  id: 'rbc',
+  duration,
+  ui,
+  play,
+  seek,
+  state: () => ({ sec, zoom, yaw, pitch, reduce }),
+  restore: (s) => {
+    zoom = s.zoom
+    pitch = s.pitch
+    yaw = s.yaw
+    reduce = s.reduce
+    $('flight').setAttribute('aria-pressed', String(!reduce))
+  },
+})
+play(!linked && !reduce && !document.hidden)
+requestAnimationFrame(tick)

@@ -137,3 +137,6 @@ header,footer,#tools,#strip{z-index:3}
 @media(min-width:721px) and (max-width:1120px){#tools #labels span{display:none}#strip{left:54%}}
 @media(min-width:721px) and (max-width:920px){#tools{bottom:27%}#strip{left:55%;bottom:18.5%}#termKey{font-size:12px;margin-top:6px}}
 @media(max-width:720px){#termKey{font-size:11.5px;margin-top:5px;line-height:1.22}#termKey span+span{display:none}#story h1{font-size:24px}.detail #back{display:block;margin:4px 0}.detail #story{top:6%}.detail #copy{font-size:12.5px}.detail #story h1{font-size:22px}}
+#companion{color:var(--a);border:1px solid #86e7db52;border-radius:20px;font-size:13px;padding:6px 12px!important}
+@media(max-width:1170px){#companion span{display:none}#companion{padding:6px!important}}
+@media(max-width:440px){#film:not(.cinema) header button,#companion{padding:3px!important}.tools{gap:1px}.tools svg{width:18px}}

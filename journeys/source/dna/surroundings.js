@@ -1,4 +1,4 @@
-import { chip, distantSurface, staticBand, band } from './forms.js'
+import { chip, distantSurface, staticBand, band } from '../shared/forms.js'
 // Soft context around the focused actors. These repeat representative shapes, never a population estimate.
 export function surroundings({
   T,
