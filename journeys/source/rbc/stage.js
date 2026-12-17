@@ -16,8 +16,6 @@ import {
   seed,
   disc,
   dividingPair,
-  bodyMap,
-  marrow,
   phagocyte,
   hemoglobin,
   channel,
@@ -27,6 +25,7 @@ import {
   mint,
 } from './geometry.js'
 import { mesh, mat, ball, tor, tube, batch } from '../shared/shapes.js'
+import { bodyMap, marrow } from './torso.js'
 import { chip } from '../shared/forms.js'
 import { erythroblast } from '../shared/erythroblast.js'
 
@@ -191,10 +190,11 @@ export function stage(canvas) {
   })
   const anchor = (name, target, p, x, y, r, when) => a(name, target, p, x, y, p, r, when)
   const mapActors = [
-    anchor('Kidneys', body.g, V(0.96, -0.56, 0.74), 0.82, 0.41, 1.6, (t) => t < 33),
-    anchor('Signal', body.g, V(0.45, -1.98, 0.62), 0.41, 0.64, 1.9, (t) => t > 14 && t < 37),
-    anchor('Marrow', body.g, V(1.36, -2.55, 0.33), 0.82, 0.69, 2, (t) => t < 38),
-    anchor('Precursor', pair.g, V(0, 0, 0), 0.42, 0.26, 3, (t) => t >= 38),
+    anchor('Kidneys', body.g, body.kidney, 0.82, 0.36, 2.2, (t) => t < 23),
+    anchor('Signal', body.tracer, V(), 0.42, 0.5, 2.1, (t) => t >= 17 && t < 25),
+    anchor('Femur', body.pin, V(), 0.81, 0.65, 2.7, (t) => t < 9 || (t >= 22 && t < 30)),
+    anchor('Marrow', body.pin, V(), 0.81, 0.48, 2.4, (t) => t >= 30 && t < 42),
+    anchor('Precursor', pair.g, V(), 0.42, 0.28, 3, (t) => t >= 42),
   ]
   const cellActors = [
     anchor('Nucleus', cell.nuc, V(), 0.42, 0.22, 2.1, (t) => t < 121),
@@ -245,7 +245,7 @@ export function stage(canvas) {
     ],
     passage('Tissue'),
     [
-      anchor('Spleen', body.g, V(1.56, 0.37, 0), 0.78, 0.33, 1.7, (t) => t < 453),
+      anchor('Spleen', body.g, body.spleen, 0.78, 0.33, 1.7, (t) => t < 453),
       anchor('Slit', slit, V(2.4, 0, 0), 0.78, 0.44, 3.6, (t) => t >= 451 && t < 476),
       anchor('Red cell', born, V(), 0.4, 0.26, 2, (t) => t >= 451 && t < 479),
       anchor('Macrophage', helper.g, V(), 0.82, 0.59, 2.4, (t) => t > 467),
@@ -279,7 +279,7 @@ export function stage(canvas) {
       inside = Math.max(gasIn, gasOut)
     const protein = span(t, 115, 124, 130, 136),
       micro = Math.max(inside, protein)
-    const entry = ease(t, 33, 47),
+    const entry = ease(t, 36, 46),
       leaveBody = span(t, 436, 447, 450, 457)
     const exit = ease(t, 153, 166),
       mature = ease(t, 187, 217)
@@ -296,32 +296,26 @@ export function stage(canvas) {
 
     const macro = helper.g
     if (t < 47 || leaveBody > 0 || (t > 496 && t < 521)) {
-      let journey = t > 496 ? span(t, 496, 502, 509, 521) : leaveBody || 1 - ease(t, 31, 38)
-      show(body.g, 1, 0, 0, t < 47 ? 0 : -12 * (1 - journey))
-      body.g.visible = journey > 0.001
-      body.update(t)
-      body.g.traverse((o) => dissolve(o, journey))
-      const look = span(t, 4, 15, 36, 43)
-      const loc = ease(t, 17, 31)
-      focus.set(look * mix(0.4, 1.16, loc), look * mix(-0.48, -2.45, loc), 0)
-      if (t < 47) d = mix(26 - 14 * look - 6 * ease(t, 27, 37), 16.7, ease(t, 36, 46))
-      else {
-        const splenic = span(t, 446, 451, 452, 457)
-        focus.set(splenic * 1.56, splenic * 0.37, 0)
-        d = 16.7 + journey * 9 - 12 * splenic
-      }
+      const framing = body.update(t, settings, reduce)
+      d = framing.d
+      const weight = t < 47 ? 1 - ease(t, 42, 47) : Math.max(leaveBody, span(t, 496, 502, 509, 521))
+      pan = mix(pan, framing.pan, weight)
+      tilt = mix(tilt, framing.tilt, weight)
+      roll *= 1 - weight
     }
     if ((t >= 31 && t < 187) || t >= 516) {
       const open = t > 516 ? ease(t, 516, 528) : entry * (1 - ease(t, 173, 187))
-      show(niche, 1, 0, 0, -28 * (1 - open) - 10 * protein)
+      show(niche, t < 47 ? 0.48 + 0.52 * open : 1, 0, 0, -10 * (1 - open) - 10 * protein)
       niche.visible = settings.anatomy && open > 0.001
       niche.traverse((o) => {
-        if (o.material) o.material.opacity = Math.min(0.92, (settings.opacity * open) / 47)
+        if (o.material)
+          o.material.opacity =
+            Math.min(0.92, (settings.opacity * open) / 47) * (o.userData.context ?? 1)
       })
       if (t < 99 || t >= 516) {
-        let birth = t > 516 ? ease(t, 524, 535) : ease(t, 33, 43) * (1 - ease(t, 92, 99))
+        let birth = t > 516 ? ease(t, 524, 535) : ease(t, 38, 49) * (1 - ease(t, 92, 99))
         let target = t > 516 ? 0 : ease(t, 75, 93)
-        show(pair.g, birth, -2.57 * target, 0, -13 * (1 - birth))
+        show(pair.g, birth, -2.57 * target, 0, -5 * (1 - birth))
         pair.animate(t > 516 ? 51 : t)
         const glow = span(t, 71, 77, 89, 97)
         highlight.visible = t < 100 && glow > 0.001
@@ -497,8 +491,8 @@ export function stage(canvas) {
     if (t >= 480) {
       const carry = span(t, 506, 515, 520, 532)
       const route = span(t, 495, 504, 509, 516)
-      let x = 1.78 * sin((t - 491) * 0.16) * carry + 1.56 * route,
-        y = 0.66 * cos((t - 491) * 0.19) * carry + 0.37 * route
+      let x = 1.78 * sin((t - 491) * 0.16) * carry + 1.21 * route,
+        y = 0.66 * cos((t - 491) * 0.19) * carry + 1.12 * route
       const k = span(t, 480, 490, 528, 535)
       show(iron, 0.17 * k, x, y, 2.51)
       show(recycle, carry, x, y, 1.84)
@@ -546,7 +540,10 @@ export function stage(canvas) {
       if (visible) {
         root.updateMatrixWorld(true)
         focus.copy(q.localToWorld(selected.focus.clone()))
-        d = Math.max(5.9, selected.radius * 4.9)
+        d =
+          selected.o === body.pin
+            ? Math.min(d, Math.max(6, body.g.scale.x * 255))
+            : Math.max(5.9, selected.radius * 4.9)
         pan = tilt = roll = 0
       }
     } else focus.applyQuaternion(root.quaternion)
@@ -574,6 +571,7 @@ export function stage(canvas) {
         let center = o.getWorldPosition(V()).applyMatrix4(camera.matrixWorldInverse)
         return (unit * height * camera.zoom) / (-2 * center.z * Math.tan((camera.fov * PI) / 360))
       },
+      body,
       born,
       hb,
       cell,

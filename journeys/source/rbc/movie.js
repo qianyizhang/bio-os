@@ -1,3 +1,4 @@
+import { creditNotice } from './torso.js'
 import { stage } from './stage.js'
 import { chapters, terms, beats, duration, mechanism, refs } from './story.js'
 import { clamp, ease, occupancy, cyan, gold, mint, violet, red } from './geometry.js'
@@ -49,7 +50,8 @@ const access = [12, 68, 108, 155, 192, 236, 298, 366, 410, 463, 516]
 const poses = {
   Kidneys: 12,
   Signal: 23,
-  Marrow: 30,
+  Femur: 26,
+  Marrow: 34,
   Precursor: 57,
   Daughter: 81,
   Ribosomes: 112,
@@ -76,6 +78,7 @@ $('scrub').max = duration
 const colors = {
   Kidneys: red,
   Signal: gold,
+  Femur: gold,
   Marrow: gold,
   Macrophage: violet,
   Nucleus: violet,
@@ -298,12 +301,13 @@ function sources() {
     chapters[index][2] +
     '</small><h2>Sources & limits</h2><p>Film seconds describe playback. The clock names a life stage or a measured example. Motion, cell counts and travel between scales are illustrative.</p>' +
     Array.from(new Set(keys)).map(link).join('') +
-    '<details><summary>Geometry & credits</summary><p>The red cell profile adapts the authored med-assets blood-cell study. Its dimensions come from the separate size reference. The marrow network, heart, body outline, air sacs, vessels and splenic gaps are schematic. Organ models are independently positioned for orientation.</p>' +
-    ['left', 'right', 'hra', 'organs'].map(link).join('') +
-    '<p>Human Reference Atlas data under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>. Surfaces were extracted, normalized, quantized and tinted. No endorsement implied.</p>' +
+    '<details><summary>Geometry & credits</summary><p>The red cell profile adapts the med-assets blood-cell study. The opening uses a BodyParts3D body and skeleton with a separately fitted organ group. The gold trace follows a signal through circulation schematically. It does not trace an individual vessel. The cutaway, marrow cells, air sacs, vessels and splenic gaps are teaching illustrations.</p>' +
+    ['anatomy', 'organs'].map(link).join('') +
+    '<p>Both anatomy sources use <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>. Surfaces have been cropped, simplified, fitted and recolored. No endorsement implied.</p>' +
     link('oxy') +
     link('deoxy') +
     '<p>Protein Data Bank coordinates are <a href="https://www.rcsb.org/pages/usage-policy" rel="noopener" target="_blank">public domain data</a>. Three.js license included in this file.</p></details><p>G for glossary · D for layers · M for camera · C for cinema or clean view · F for full screen · Escape to return.</p>'
+  $('notes').querySelector('details').append(creditNotice())
   info.showModal()
   info.scrollTop = 0
 }
@@ -441,7 +445,7 @@ for (let b of document.querySelectorAll('[data-p]'))
 $('scale').onclick = () => {
   play(false)
   $('notes').innerHTML =
-    '<small>Reference lengths</small><h2>Across scales</h2><p>The ruler uses the named object at its center depth. It pauses during zoom transitions, cutaways and shape changes. A nanometer (nm) is one thousandth of a micrometer (µm).</p><div id=sizes><div class=axis><span>1</span><span>10</span><span>100</span><span>1k</span><span>10k</span><span>100k nm</span></div></div><p>Each step is tenfold. The 5 µm channel is an authored example. Select a row for its evidence.</p>'
+    '<small>Reference lengths</small><h2>Across scales</h2><p>The opening ruler uses the left femur landmark in the BodyParts3D model. It measures the model at that depth. The organ group is fitted separately. One millimeter (mm) equals one million nanometers (nm). The ruler pauses during the transition into the cell illustration. One micrometer (µm) equals 1,000 nanometers.</p><div id=sizes><div class=axis><span>1</span><span>10</span><span>100</span><span>1k</span><span>10k</span><span>100k nm</span></div></div><p>Each step is tenfold. The 5 µm channel is an authored example. Select a row for its evidence.</p>'
   for (let [label, n, source] of [
     ['Developing cell', 15000, 'size'],
     ['Mature disc', 8000, 'shape'],
@@ -472,7 +476,21 @@ function dimensions(model) {
     value = 'Schematic',
     title = 'Anatomical view',
     caption = 'Independent scales'
-  if (model.micro > 0.96) {
+  if (index === 0) {
+    value = sec < 27 ? 'Torso' : sec < 38 ? 'Femur' : 'Marrow'
+    title = sec < 27 ? 'Anatomical overview' : sec < 38 ? 'Illustrative section' : 'Magnified view'
+    caption =
+      sec < 27
+        ? 'Fitted organ group'
+        : sec < 38
+          ? 'Upper thighbone'
+          : 'Scale transition · schematic'
+    if (sec < 39 && !selected) {
+      const { g, pin } = model.body
+      const mm = model.pixels(pin, g.scale.x)
+      if (mm > 0) measure = mm / 1e6
+    }
+  } else if (model.micro > 0.96) {
     measure = model.pixels(model.hb.g, 0.98 * model.micro)
     value = '~6 nm'
     title = 'Hemoglobin'
@@ -501,34 +519,43 @@ function dimensions(model) {
   }
   const bar =
     measure &&
-    [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000]
+    [
+      0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 1e6, 2e6, 5e6,
+      1e7, 2e7, 5e7, 1e8, 2e8,
+    ]
       .filter((n) => n * measure < Math.min(w * (narrow ? 0.34 : 0.19), 264))
       .pop()
+  if (index === 0 && bar) {
+    value = bar / 1e6 + ' mm'
+    title = sec < 25 ? 'Model ruler' : 'At the left femur'
+  }
   $('dimension').textContent = value
   $('subject').textContent = title
   $('ticks').hidden = !bar
   $('ticks').style.width = (bar ? bar * measure : 0) + 'px'
   $('scaleCaption').textContent = bar
-    ? bar.toLocaleString('en-US') + ' nm ruler · ' + caption
+    ? index === 0
+      ? bar.toLocaleString('en-US') + ' nm · femur depth'
+      : bar.toLocaleString('en-US') + ' nm ruler · ' + caption
     : caption
   const p = [
-    [36, 68],
-    [39, 91],
-    [39, 91],
-    [39, 91],
-    [39, 91],
+    [64, 68],
+    [62, 100],
+    [62, 100],
+    [62, 100],
+    [62, 100],
     [55, 44],
     [36, 38],
     [62, 109],
     [62, 109],
     [65, 59],
-    [39, 91],
+    [62, 100],
   ][index]
   let [x, y] = p
   if (index === 0 && sec > 15) {
-    const u = ease(sec, 15, 36)
-    x += 3 * u
-    y += 23 * u
+    const u = ease(sec, 17, 28)
+    x -= 2 * u
+    y += 32 * u
   }
   if (index === 4) {
     const u = ease(sec, 197, 224)
@@ -542,14 +569,16 @@ function dimensions(model) {
   }
   if (index === 10) {
     const u = ease(sec, 504, 527)
-    x = 65 - 26 * u
-    y = 59 + 32 * u
+    x = 65 - 3 * u
+    y = 59 + 41 * u
   }
   for (let id of ['pin', 'dot']) {
     $(id).setAttribute('cx', x)
     $(id).setAttribute('cy', y)
   }
-  $('place').textContent = route.places[index]
+  const loc = sec < 17 ? 'Kidneys' : sec < 25 ? 'Blood' : sec < 31 ? 'Upper femur' : 'Marrow'
+  $('place').textContent = index === 0 ? loc : route.places[index]
+  if (index === 0 && !selected) $('eyebrow').textContent = loc
   $('life').querySelector('b').textContent = chapters[index][4]
 }
 function overlay(model) {
@@ -574,7 +603,15 @@ function overlay(model) {
   else if (index === 7) content = '8 µm cell → 5 µm channel'
   else if (index === 10 && sec >= 534) content = 'Whole body · entry ≈ clearance'
   else if (index === 10 && sec > 509 && sec < 531) content = 'Macrophage → transferrin → marrow'
-  else if (index === 0 && sec < 39) content = 'Kidney → hormone → marrow'
+  else if (index === 0)
+    content =
+      sec < 17
+        ? 'Kidney → hormone → marrow'
+        : sec < 27
+          ? 'Signal route · schematic'
+          : sec < 39
+            ? 'Left femur · cutaway'
+            : 'Red marrow → precursor'
   else if (index === 5 && sec > 247) content = 'Right heart → lungs'
   else if (index === 6 && sec > 336) content = 'Lungs → left heart → body'
   else if (index === 8 && sec > 430) content = 'Tissues → right heart → lungs'
@@ -599,7 +636,18 @@ function render() {
     sickle,
   })
   if (!selected) {
-    $('heading').textContent = c[3]
+    $('heading').textContent =
+      index !== 0
+        ? c[3]
+        : sec < 17
+          ? c[3]
+          : sec < 25
+            ? 'Follow the signal'
+            : sec < 31
+              ? 'Find the thighbone'
+              : sec < 39
+                ? 'Look inside the bone'
+                : 'Meet a precursor'
     $('eyebrow').textContent = c[2]
     if ($('copy').innerHTML !== ui.marked(cue[2])) $('copy').innerHTML = ui.marked(cue[2])
   }

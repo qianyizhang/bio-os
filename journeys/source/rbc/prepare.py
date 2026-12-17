@@ -1,80 +1,13 @@
-"""Rebuild compact anatomy, binding-site coordinates and the standard oxygen reference."""
+"""Rebuild binding-site coordinates and the standard oxygen reference."""
 
-import base64
 import hashlib
 import itertools
 import json
-import struct
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-ORIGINAL = HERE.parents[3] / "med-assets/models"
-DEPOSITS = {
-    "lung_pair": (
-        "teaching-economy-r01",
-        "5c56e323c09547b7d3333f2ff222cb165d322e9cac48aa0200733132129abf78",
-    ),
-    "kidney_left": (
-        "teaching-economy-r01",
-        "e000c2b4408caf1bbbbf2a5649c5e0e3ceaf94b3c2bf794da3a2f30587bb3778",
-    ),
-    "kidney_right": (
-        "teaching-economy-r01",
-        "fdddbde55104ab9af2b5ebafea7e52692dad7f94aad85d93a2237cbdd371e3eb",
-    ),
-    "spleen": (
-        "hra-female-v1.10-r03",
-        "4e2637cf6c844aef85ab77c2c1049d4e7647348a13c34d784795b98825f7c8c7",
-    ),
-    "liver": (
-        "teaching-economy-r02",
-        "5978654a1e5b8ac608735dde82434e3fe67c1e1883930c4fa1b60d53fe85dd7d",
-    ),
-}
-
-
-def organ(key, version, digest):
-    source = next((ORIGINAL / key / "exports" / version).glob("*.glb"))
-    blob = source.read_bytes()
-    if hashlib.sha256(blob).hexdigest() != digest:
-        raise ValueError("Review source revision for " + key)
-    length = struct.unpack_from("<I", blob, 12)[0]
-    gltf = json.loads(blob[20 : 20 + length])
-
-    def values(i):
-        a = gltf["accessors"][i]
-        view = gltf["bufferViews"][a["bufferView"]]
-        offset = 28 + length + view.get("byteOffset", 0) + a.get("byteOffset", 0)
-        dtype = np.dtype({5126: "<f4", 5123: "<u2", 5125: "<u4"}[a["componentType"]])
-        width = 3 if a["type"] == "VEC3" else 1
-        return np.ndarray(
-            (a["count"], width),
-            dtype,
-            blob,
-            offset,
-            (view.get("byteStride", width * dtype.itemsize), dtype.itemsize),
-        )
-
-    xyz = []
-    faces = []
-    offset = 0
-    for mesh in gltf["meshes"]:
-        for p in mesh["primitives"]:
-            x = values(p["attributes"]["POSITION"])
-            xyz.append(x)
-            faces.append(values(p["indices"]).flatten().astype(int) + offset)
-            offset += len(x)
-    x = np.vstack(xyz)
-    idx = np.concatenate(faces)
-    assert offset < 65536 and idx.max() < offset
-    print(key, np.ptp(x, 0), offset)
-    x = (x - (x.max(0) + x.min(0)) / 2) / np.ptp(x, 0).max()
-    return [
-        base64.b64encode(a.tobytes()).decode()
-        for a in (np.rint(x * 30000).astype("<i2"), idx.astype("<u2"))
-    ]
 
 
 def oxygenated():
@@ -132,7 +65,6 @@ def oxygenated():
 
 
 def main():
-    organs = {k: organ(k, *v) for k, v in DEPOSITS.items()}
     # Severinghaus 1979, equation 1. Standard adult whole blood, mmHg to percent.
     curve = [
         round(100 * (p**3 + 150 * p) / (p**3 + 150 * p + 23400), 2) for p in range(121)
@@ -141,7 +73,7 @@ def main():
     assert all(a < b for a, b in itertools.pairwise(curve))
     (HERE / "atlas.json").write_text(
         json.dumps(
-            {"organs": organs, "oxy": oxygenated(), "curve": curve},
+            {"oxy": oxygenated(), "curve": curve},
             separators=(",", ":"),
         )
     )

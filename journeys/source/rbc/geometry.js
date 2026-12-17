@@ -42,178 +42,6 @@ export function path(p, c, pts, width) {
     Math.max(36, pts.length * 3),
   )
 }
-const cached = {}
-function organ(parent, key, color, x, y, z, width) {
-  if (!cached[key]) {
-    const [v, f] = atlas.organs[key].map((raw) =>
-      Uint8Array.from(atob(raw), (s) => s.charCodeAt(0)),
-    )
-    const g = new T.BufferGeometry()
-    g.setAttribute(
-      'position',
-      new T.Float32BufferAttribute(
-        Float32Array.from(new Int16Array(v.buffer), (x) => x / 30000),
-        3,
-      ),
-    )
-    g.setIndex(new T.BufferAttribute(new Uint16Array(f.buffer), 1))
-    g.computeVertexNormals()
-    cached[key] = g
-  }
-  let m = mesh(parent, cached[key], color)
-  m.position.set(x, y, z)
-  m.scale.setScalar(width)
-  return m
-}
-export function bodyMap(parent) {
-  const g = group(parent)
-  const half = [
-    [0.52, 5.5],
-    [0.59, 4.85],
-    [1.58, 4.43],
-    [2.46, 4.13],
-    [2.86, 3.3],
-    [2.95, 1.9],
-    [3.18, 0.52],
-    [3.42, -1.1],
-    [3.55, -2.5],
-    [3.67, -3.35],
-    [3.43, -3.75],
-    [3.15, -3.13],
-    [2.91, -2.74],
-    [2.78, -1.91],
-    [2.27, 0.06],
-    [2.04, 1.13],
-    [1.87, 2.07],
-    [1.8, 0.6],
-    [1.63, -0.74],
-    [1.82, -1.75],
-    [2.03, -2.8],
-    [1.94, -4.2],
-    [1.62, -6.3],
-    [0.43, -6.3],
-    [0.3, -4.65],
-    [0, -3.66],
-  ]
-  const outline = [
-    ...half,
-    ...half
-      .slice(0, -1)
-      .reverse()
-      .map(([x, y]) => [-x, y]),
-  ].map(([x, y]) => V(x, y, -0.63))
-  const border = new T.CatmullRomCurve3(outline, true)
-  const cut = new T.Shape(border.getPoints(260).map((v) => new T.Vector2(v.x, v.y)))
-  mesh(g, new T.ShapeGeometry(cut), '#397b97', 0.21).position.z = -0.65
-  mesh(g, new T.TubeGeometry(border, 270, 0.023, 10, true), '#568fa6')
-  const head = ball(g, '#448eaa', 1, V(0, 6.12, -0.66), 0.28)
-  head.scale.set(0.96, 1.42, 0.91)
-  for (let i = 0; i < 23; i++) part(g, '#466580', 0, 4.44 - i * 0.3, -0.45, 0.27, 0.144, 0.23, chip)
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 8; i++) {
-      let y = 4.18 - i * 0.45,
-        x = s * (1.07 + 0.91 * sin((i + 1) * 0.32))
-      path(
-        g,
-        mat('#80d8ec', 0.29),
-        [
-          [0, y, -0.4],
-          [x * 0.86, y - 0.32, -0.75],
-          [x, y - 0.64, -0.37],
-          [x * 0.83, y - 0.92, -0.13],
-          [x * 0.24, y - 0.73, -0.25],
-        ],
-        0.058,
-      )
-    }
-    path(
-      g,
-      '#69819d',
-      [
-        [s * 0.4, -3.35, -0.2],
-        [s * 1.34, -3, -0.4],
-        [s * 1.8, -2.14, -0.17],
-        [s * 1.41, -1.68, -0.14],
-        [s * 0.42, -2.12, -0.26],
-      ],
-      0.22,
-    )
-    path(
-      g,
-      '#7590a6',
-      [
-        [s * 0.94, -3.14, -0.32],
-        [s * 1.38, -3.53, -0.41],
-        [s * 1, -6.18, -0.5],
-      ],
-      0.18,
-    )
-    path(
-      g,
-      '#cb5054',
-      [
-        [s * 0.22, 2.4, 0.28],
-        [s * 0.23, -1.45, 0.25],
-        [s * 0.85, -2.5, 0.17],
-        [s * 1.18, -4.77, 0.05],
-      ],
-      0.047,
-    )
-  }
-  const lungs = organ(g, 'lung_pair', '#c77675', 0, 2.23, 0, 3.56)
-  const left = organ(g, 'kidney_left', '#ac4358', 0.96, -0.57, 0.35, 1.24)
-  const right = organ(g, 'kidney_right', '#ac4358', -0.99, -0.79, 0.35, 1.25)
-  const spleen = organ(g, 'spleen', '#a376ba', 1.56, 0.37, 0.04, 1.21)
-  const liver = organ(g, 'liver', '#ae5050', -0.48, 0.39, 0.68, 2.6)
-  const heart = part(g, '#d94548', 0.32, 1.98, 0.93, 0.59, 0.85, 0.53)
-  heart.rotation.z = 0.51
-  path(
-    g,
-    '#e8584d',
-    [
-      [0.3, 2.4, 1],
-      [0.15, 3.1, 0.9],
-      [0.55, 3, 0.85],
-      [0.26, 1.5, 0.45],
-    ],
-    0.125,
-  )
-  const signal = new T.CatmullRomCurve3([
-    V(0.93, -0.56, 0.94),
-    V(0.28, -0.78, 0.93),
-    V(0.31, -1.62, 0.7),
-    V(0.82, -2.32, 0.41),
-    V(1.36, -2.55, 0.33),
-  ])
-  const trace = mesh(g, new T.TubeGeometry(signal, 60, 0.024, 8), gold)
-  const pulses = Array.from({ length: 5 }, () => part(g, gold, 0, 0, 0, 0.1, 0.1, 0.1, chip))
-  const marker = tor(g, gold, 0.34, 0.031, 1.36, -2.55, 0.33)
-  return {
-    g,
-    update(t) {
-      const recycling = t > 400
-      const k = ease(t, 0, 7)
-      g.rotation.y = 0.28 * sin(t * 0.09)
-      trace.visible = marker.visible = !recycling && t > 15
-      pulses.forEach((m, i) => {
-        m.visible = trace.visible
-        m.position.copy(signal.getPoint((t * 0.094 + i * 0.2) % 1))
-      })
-      for (let o of [left, right, lungs, liver, spleen]) {
-        o.material = mat(
-          o === lungs ? '#e9958d' : o === spleen ? '#c286e6' : o === liver ? '#cd6044' : '#fb7356',
-          recycling
-            ? o === spleen || o === liver
-              ? 1
-              : 0.29
-            : o === left || o === right
-              ? 1
-              : 1 - 0.72 * k,
-        )
-      }
-    },
-  }
-}
 // Adapt the closed generating profile from the authored med-assets blood_cell_study.
 // The meridian and radius use the same material coordinates in all deformations.
 function surface(rows = 56, cols = 84, open = false) {
@@ -300,15 +128,54 @@ export function dividingPair(parent) {
   for (const sign of [-1, 1]) {
     const partGroup = group(g)
     const cap = mesh(partGroup, surface(40, 54, true), mat('#db534a', 0.5).clone())
-    const core = part(partGroup, '#7050ae', 0, 0, 0, 0.93, 0.86, 0.88)
+    // The transparent outer membrane has a luminous grazing edge. The pole
+    // and waist retain identical material coordinates throughout division.
+    cap.material.onBeforeCompile = (s) => {
+      s.fragmentShader = s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+        float edge=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.1);
+        outgoingLight+=vec3(.91,.28,.12)*edge;
+        diffuseColor.a=.34+.62*edge;
+        #include <opaque_fragment>`,
+      )
+    }
+    const core = part(partGroup, '#69509d', 0, 0, 0, 1, 1, 1, new T.SphereGeometry(1, 32, 24))
     const threads = group(core)
     for (let j = 0; j < 5; j++) {
       const pts = Array.from({ length: 25 }, (_, i) =>
-        V((i / 24 - 0.5) * 1.15, 0.13 * sin(0.66 * i + j) + 0.17 * (j - 2), 0.68),
+        V(
+          (i / 24 - 0.5) * 1.15,
+          0.13 * sin(0.66 * i + j) + 0.17 * (j - 2),
+          1.02 - 0.5 * ((i / 24 - 0.5) * 1.15) ** 2 - 0.017 * (j - 2) ** 2,
+        ),
       )
       tube(threads, '#a696dd', pts, 0.027)
     }
-    sides.push({ sign, cap, core, partGroup })
+    const rng = seed(sign > 0 ? 147 : 248)
+    const granules = group(partGroup)
+    const dot = new T.SphereGeometry(1, 9, 7)
+    for (let j = 0; j < 130; j++) {
+      const b = rng() * TAU,
+        r = 1.21 + rng() * 0.42,
+        x = sign * (0.09 + 0.9 * rng()),
+        y = cos(b),
+        z = sin(b)
+      const size = 0.014 + 0.051 * rng()
+      const speck = part(
+        granules,
+        j % 4 ? '#f69991' : '#ffa978',
+        x * r,
+        r * y * Math.sqrt(1 - x * x),
+        r * z * Math.sqrt(1 - x * x),
+        size * 0.87,
+        size * 1.7,
+        size,
+        dot,
+      )
+      speck.rotation.z = b + x
+    }
+    sides.push({ sign, cap, core, partGroup, granules })
   }
   return {
     g,
@@ -316,9 +183,10 @@ export function dividingPair(parent) {
       const split = ease(t, 63, 76),
         away = ease(t, 76, 91),
         copies = ease(t, 57, 65)
-      for (const { sign, cap, core, partGroup } of sides) {
+      for (const { sign, cap, core, partGroup, granules } of sides) {
         const radius = mix(2.32, 1.73, split)
         partGroup.position.x = sign * (radius * split + away * 0.84)
+        granules.scale.setScalar(radius * 0.542)
         cap.geometry.reshape((a, b, v) => {
           const f = a / PI,
             q = f * PI * (0.5 + 0.5 * split)
@@ -339,36 +207,6 @@ export function dividingPair(parent) {
       }
     },
   }
-}
-// Porous marrow stroma and a single macrophage, behind the featured cell.
-export function marrow(parent) {
-  const g = group(parent),
-    rng = seed(82)
-  for (let j = 0; j < 12; j++) {
-    let p = group(
-      g,
-      ((j % 4) - 1.5) * 4.8 + (rng() - 0.5) * 1.3,
-      (Math.floor(j / 4) - 1) * 4.6,
-      -5 - rng() * 3,
-    )
-    p.rotation.z = rng() * 1.7
-    let a = Array.from({ length: 36 }, (_, i) => {
-      const f = (i * TAU) / 36,
-        r = 2.8 + 0.36 * sin(3 * f + j) + 0.23 * cos(5 * f)
-      return V(r * cos(f), r * sin(f), 0.38 * cos(2 * f + j))
-    })
-    mesh(p, new T.TubeGeometry(new T.CatmullRomCurve3(a, true), 95, 0.235, 10, true), '#975946')
-  }
-  for (let j = 0; j < 48; j++) {
-    let x = (rng() - 0.5) * 22,
-      y = (rng() - 0.5) * 14
-    if (Math.hypot(x, y) < 3.6) continue
-    let n = group(g, x, y, -3 - rng() * 2),
-      k = 0.3 + 0.55 * rng()
-    part(n, j % 3 ? '#ae505e' : '#705694', 0, 0, 0, k, k, k)
-    part(n, '#4c3468', 0.07, 0.03, k * 0.6, k * 0.55, k * 0.58, k * 0.47)
-  }
-  return g
 }
 export function phagocyte(parent) {
   const g = group(parent),

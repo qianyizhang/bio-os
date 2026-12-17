@@ -9,5 +9,8 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node dna/test.cjs && node rbc/test.cjs"
+  },
+  "devDependencies": {
+    "meshoptimizer": "1.1.1"
   }
 }

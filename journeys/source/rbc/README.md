@@ -1,6 +1,8 @@
 # Life of a red blood cell
 
-Open [the offline film](../../RBC-lifecycle.html) and choose **Squeeze**. The ruler spans 5,000 nanometers at the center of the narrow passage. Drag to see the back wall. Choose **Compare sickling** to explore one way the red cell can lose flexibility. **Back to film** returns to the paused frame.
+Open [the offline film](../../RBC-lifecycle.html) and follow the gold signal to the left thighbone. At 0:32, pause and orbit the cutaway. The pale supports are trabeculae. The camera moves into a space between them and follows one precursor. The full opening lasts 50 seconds.
+
+Choose **Squeeze** to revisit the cell in circulation. The ruler spans 5,000 nanometers at the center of the narrow passage. Drag to see the back wall. Choose **Compare sickling** to explore one way the red cell can lose flexibility. **Back to film** returns to the paused frame.
 
 ![A human red cell passing a constriction. The highlighted section of the body map shows an example peripheral vessel.](passage.webp)
 
@@ -27,16 +29,25 @@ npm test
 | --- | --- |
 | [story.js](story.js) | Timed captions, scene vocabulary, scope and evidence |
 | [stage.js](stage.js) | Camera, object routes, transitions and selectable landmarks |
-| [geometry.js](geometry.js) | Anatomy, membrane shapes, proteins and binding sites |
+| [torso.js](torso.js) | Torso, bone section, landmarks and transition into marrow |
+| [prepare-torso.mjs](prepare-torso.mjs) | Reduce the source surfaces, fit the organ group and pack [torso.json](torso.json) |
+| [geometry.js](geometry.js) | Membrane shapes, proteins, binding sites and vessels |
 | [movie.js](movie.js) | Playback, local ruler, clock and optional comparisons |
 | [prepare.py](prepare.py) | Build [atlas.json](atlas.json) from source coordinates and tabulate the oxygen curve |
 | [Shared components](../shared/) | Erythroblast, ribbons, primitives, glossary, view controls and return links |
 
 ## Data and limits
 
-Ordinary builds use the checked-in data. Regeneration was tested with Python 3.12 and NumPy 2.5.5. Run `python rbc/prepare.py` from the source directory with the original `med-assets` repository beside `bio-os`. The script checks the source file digests. Regenerating the deoxygenated input follows the [companion extraction instructions](../dna/README.md).
+Ordinary builds use the checked-in data. To refresh the anatomy, run `node rbc/prepare-torso.mjs` from `journeys/source` with the original `med-assets` repository beside `bio-os`. The script checks [pinned input digests](torso-inputs.json). Run `python rbc/check_torso.py` with NumPy and SciPy to check the packed organ surfaces against the frame and each other. The test detects transverse edge and triangle crossings. It allows the aorta to meet the heart shell and excludes coplanar faces, tangencies and complete containment. It does not establish anatomical registration.
 
-**Anatomy.** Kristen Browne and Heidi Schlehlein, Human Reference Atlas, [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The models are the [female lungs v1.3](https://doi.org/10.48539/HBM794.PKQV.978) (2023), [left](https://doi.org/10.48539/HBM449.JPXL.964) and [right](https://doi.org/10.48539/HBM968.HSNL.854) female kidneys v1.3 (2024), and [female liver and spleen v1.10](https://doi.org/10.48539/HBM637.DWBM.744) (2026). The film uses exterior meshes from med-assets teaching exports. It recenters, normalizes, quantizes, recolors and independently positions the surfaces, with recomputed normals. The body, heart, marrow, air sacs, vessels and splenic slits are schematic. Include attribution and the modification notice when distributing footage.
+Run `python rbc/prepare.py` for the oxygen reference and binding sites. Regeneration was tested with Python 3.12 and NumPy 2.5.5. Regenerating the deoxygenated input follows the [companion extraction instructions](../dna/README.md).
+
+**Anatomy and credits**
+
+- [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html) © The Database Center for Life Science, version 4.0. The body envelope, skeleton and upper left femur use the med-assets teaching editions. The cutaway is based on the same FJ3259 femur that appears in the skeleton. Its cortical inset, bone struts and marrow are teaching illustrations. Blood-forming marrow can persist [near the upper end of the femur](https://pmc.ncbi.nlm.nih.gov/articles/PMC12501630/). Distribution varies with age.
+- [TotalSegmentator v2.0.1](https://zenodo.org/records/10047263), Jakob Wasserthal and the TotalSegmentator contributors, University Hospital Basel. The Anatomy Workshop surfaces for the lungs, trachea, heart, aorta, kidneys, liver and spleen come from case s1233. A common display transformation fits them to a separate skeleton, with small surface insets on the lung lobes, heart and liver. They illustrate relative positions. The body and organs represent different sources.
+- Both anatomy sources use [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Adaptations include cropping, mesh simplification, coordinate conversion, fitting, quantization, recomputed normals and new materials. Retain the credits and modification notes when sharing footage. The [original workshop notices](organ-notices.txt) are embedded under **Sources → Geometry & credits**.
+- The model ruler uses the depth of the femur landmark. It switches to a schematic label for the move from bone into cells. The gold path denotes a circulating signal. Its curve and speed are illustrative.
 
 **Red cell.** The disc adapts the authored generating profile from `med-assets/models/blood_cell_study`. The [diameter reference](https://pmc.ncbi.nlm.nih.gov/articles/PMC5395917/) is independent. The 5 micrometer passage is an illustrative choice informed by [confined flow experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC9253111/). The visual deformations, including the sickle comparison, do not compute stress, flow or a patient-specific outcome. The cell division sequence compresses several generations. A retained cell in the spleen illustrates one route to clearance.
 

@@ -27,8 +27,8 @@ export const refs = {
   ],
   marrow: [
     'Adult marrow distribution',
-    'https://pmc.ncbi.nlm.nih.gov/articles/PMC12306906/',
-    'Distribution of active marrow in the adult skeleton. Pelvic marrow is one example. The branching tissue here is schematic.',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC12501630/',
+    'Marrow distribution, figure 3. Blood-forming marrow can persist in the upper thighbone near the hip. Distribution varies with age. This example selects a site below the femoral head.',
   ],
   globin: [
     'Hemoglobin subunit beta',
@@ -125,25 +125,15 @@ export const refs = {
     'https://www.ncbi.nlm.nih.gov/books/NBK620341/',
     'Genetic basis and pathophysiology. Valine replaces glutamate at position six of the mature beta chain. Deoxygenated sickle hemoglobin can polymerize. Deformation depends on concentration, oxygenation and time. The example is schematic.',
   ],
-  hra: [
-    'Human Reference Atlas · lung pair',
-    'https://doi.org/10.48539/HBM794.PKQV.978',
-    'Kristen Browne and Heidi Schlehlein, 2023, female lung v1.3. Human Reference Atlas via med-assets. Teaching edition, adjusted normals, rescaled and recolored.',
-  ],
-  left: [
-    'Left kidney · female v1.3',
-    'https://doi.org/10.48539/HBM449.JPXL.964',
-    'Kristen Browne and Heidi Schlehlein, 2024, Human Reference Atlas. Exterior teaching subset, rescaled and recolored.',
-  ],
-  right: [
-    'Right kidney · female v1.3',
-    'https://doi.org/10.48539/HBM968.HSNL.854',
-    'Kristen Browne and Heidi Schlehlein, 2024, Human Reference Atlas. Exterior teaching subset, rescaled and recolored.',
+  anatomy: [
+    'BodyParts3D · body, skeleton and upper femur',
+    'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html',
+    'BodyParts3D © The Database Center for Life Science, 4.0. Teaching editions from med-assets. FJ3259 is the left femur. The shell, marrow backing and struts in the cutaway are authored teaching geometry.',
   ],
   organs: [
-    'Liver and spleen · female v1.10',
-    'https://doi.org/10.48539/HBM637.DWBM.744',
-    'Kristen Browne and Heidi Schlehlein, 2026, Human Reference Atlas. Exterior surfaces, adjusted display normals on the spleen, rescaled and recolored.',
+    'Anatomy Workshop · thorax and abdomen',
+    'https://zenodo.org/records/10047263',
+    'Jakob Wasserthal and the TotalSegmentator contributors, University Hospital Basel, v2.0.1, case s1233. Five lung lobes, heart, trachea, aorta, liver, kidneys and spleen retain their shared frame. A shared display fit places the group inside a separate skeleton. Lung lobes, heart and liver have a small surface inset for visual separation. The aorta meets the heart shell.',
   ],
 }
 export const duration = 540
@@ -153,11 +143,11 @@ export const chapters = [
     0,
     'Signal',
     'Kidneys',
-    'Who asks for more blood?',
+    'Who calls for more red cells?',
     'Before the cell forms',
     'Oxygen sensing',
     'Kidney → marrow',
-    'epo lineage marrow left right',
+    'epo lineage marrow anatomy organs',
     [
       [
         0,
@@ -169,16 +159,26 @@ export const chapters = [
         'Kidneys',
         'When kidney tissue gets less oxygen, specialized cells increase production of a hormone.',
       ],
-      [19, 'Signal', '<a>Erythropoietin (EPO)</a> travels through the blood to the bone marrow.'],
       [
-        29,
-        'Marrow',
-        'The hormone helps red cell precursors survive. Watch the signal reach the pelvis.',
+        17,
+        'Signal',
+        '<a>Erythropoietin (EPO)</a> travels in blood. Follow the signal to one site where red cells form.',
       ],
       [
-        39,
+        25,
+        'Femur',
+        'Just below the hip, the <a>femur</a> (thighbone) can still contain blood-forming marrow in adults.',
+      ],
+      [
+        31,
         'Marrow',
-        'Between these bony struts, blood-forming stem cells give rise to many lineages. Follow one red cell precursor.',
+        'The pale struts are called <a>trabeculae</a>. Red marrow fills spaces between them.',
+      ],
+      [39, 'Marrow', 'Inside the marrow, erythropoietin helps red cell precursors survive.'],
+      [
+        44,
+        'Precursor',
+        'Blood-forming stem cells give rise to many kinds of cells. Follow one red cell precursor.',
       ],
     ],
   ],
@@ -345,7 +345,7 @@ export const chapters = [
     'Each lung passage',
     '~0.75–1 second',
     'Resting lung capillary transit',
-    'air heart transit transport curve oxy deoxy hra',
+    'air heart transit transport curve oxy deoxy organs',
     [
       [
         0,
@@ -517,6 +517,21 @@ export const chapters = [
   ],
 ]
 export const terms = {
+  femur: [
+    'Femur',
+    'a',
+    'The thighbone. The rounded head fits into the hip socket. The cutaway opens just below it.',
+    'Femur',
+    'anatomy',
+  ],
+  struts: [
+    'Trabeculae',
+    'a',
+    'Thin supports that form a network inside spongy bone. The spaces can contain blood-forming marrow.',
+    'Marrow',
+    'marrow',
+  ],
+
   red: [
     'Red blood cell (RBC)',
     'r',
@@ -541,7 +556,7 @@ export const terms = {
   marrow: [
     'Red bone marrow',
     'c',
-    'Blood-forming tissue within bones. The pelvic site is one example in an adult.',
+    'Blood-forming tissue within bones. The upper thighbone is one possible site in adults.',
     'Marrow',
     'marrow',
   ],
@@ -723,13 +738,13 @@ export const terms = {
   units: [
     'Length and pressure units',
     'c',
-    'One micrometer (µm) equals 1,000 nanometers (nm). Oxygen pressure here is expressed in millimeters of mercury (mmHg).',
+    'One millimeter (mm) equals 1,000 micrometers (µm) or one million nanometers (nm). Oxygen pressure here is expressed in millimeters of mercury (mmHg).',
     'Red cell',
     'transport',
   ],
 }
 const vocabulary = [
-  'red kidney epo marrow stem',
+  'red kidney epo femur struts marrow stem units',
   'precursor island macro daughter marrow',
   'nucleus dna gene mrna ribosome hb heme units',
   'expel pyreno nucleus retic macro',

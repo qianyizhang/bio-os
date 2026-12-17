@@ -77,6 +77,48 @@ async function test() {
       await click('#dismiss')
     }
     const clock = () => el('#scrub').inputValue()
+    // The body, section and cell are one timeline. Check the landmarks and
+    // the return path to an intermediate frame, including a second seek.
+    for (const [t, where, term] of [
+      [1, 'Kidneys', 'Kidneys'],
+      [21, 'Blood', 'Signal'],
+      [26, 'Upper femur', 'Femur'],
+      [34, 'Marrow', 'Marrow'],
+      [45, 'Marrow', 'Precursor'],
+    ]) {
+      await seek(t)
+      assert.equal(await text('#place'), where)
+      assert.equal(await el('#ticks').isVisible(), t < 39)
+      const marker = el('.tag:visible').filter({ hasText: term }).first()
+      await marker.click()
+      await afterFrame()
+      assert(await el('#back').isVisible())
+      await click('#back')
+      await afterFrame()
+      assert.equal(await clock(), String(t))
+    }
+    await seek(12.34)
+    await p.keyboard.press('g')
+    await el('#filter').fill('Trabeculae')
+    await el('.def button').first().click()
+    await afterFrame()
+    assert.equal(await text('#heading'), 'Trabeculae')
+    assert.equal(await clock(), '34')
+    await click('#back')
+    await afterFrame()
+    assert.equal(await clock(), '12.34')
+    await click('#sources')
+    await click('#notes > details > summary')
+    await click('#notes details details summary')
+    assert((await text('#notes')).includes('TotalSegmentator contributors'))
+    assert(await el('#notes a[href*="10047263"]').count())
+    await click('#close')
+    await seek(33)
+    await el('#world').focus()
+    await p.keyboard.press('ArrowRight')
+    await afterFrame()
+    assert.equal(await clock(), '33')
+    await click('#reset')
     await seek(168.31)
     await click('#glossary')
     await p.getByText('All terms', { exact: true }).click()

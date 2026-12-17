@@ -1,0 +1,17 @@
+{
+  "models/skin/exports/teaching-economy-r01/skin_source_frame.glb": "e89de0c33f094e76ba909ba1d5a46a46cf994c0850c080abbf4be43993600b9d",
+  "models/skeleton/exports/teaching-economy-r01/skeleton_source_frame.glb": "ca10c44878ec836c63882855b9af29193e637773059dbc33b15daff044c2bb3c",
+  "models/bone_marrow/exports/teaching-economy-r01/marrow_cutaway.glb": "98c2e5ababce25387867803659b77f04ff1849d29c48fab65ad09b387e75b3d7",
+  "body/anatomy-workshop-r1/body-3d-source/tb3/presentation/task-explorer/anatomy/kidney_left.json": "1a0bddce61e60bd2c815c589aea5781a012bf55c88aa45bc411e62d584bf1ec4",
+  "body/anatomy-workshop-r1/body-3d-source/tb3/presentation/task-explorer/anatomy/kidney_right.json": "23e94ee74c95779079162fe7c9cfe5b767cecf4ab764e87fbe3a2ff52d76a9ba",
+  "body/anatomy-workshop-r1/body-3d-source/tb3/presentation/task-explorer/anatomy/spleen.json": "e29f025133e1c504f5b7c8ab9ded973b1162f45265307c77a6ea0b48f264d285",
+  "body/anatomy-workshop-r1/body-3d-source/tb3/presentation/task-explorer/anatomy/heart.json": "545f45eb67d47965c6e86aa6bd9442069e603a600adaf278db2b90c11cc5f61d",
+  "body/anatomy-workshop-r1/body-3d-source/tb3/presentation/task-explorer/anatomy/liver.json": "0291df82c563728e51897454fd06c0e9ae5fbd9499eec122030db437ec4a550c",
+  "body/anatomy-workshop-r1/body-3d-source/tb3/presentation/task-explorer/anatomy/aorta.json": "af5a15bc6fea88be95ca57fdaa9351f8f4c51ea4a4f6101d613d0a2a8ffe8548",
+  "body/anatomy-workshop-r1/body-3d-source/tb3/presentation/task-explorer/anatomy/trachea.json": "b4b938c153da2192f0526c815f00f65306f1322151ea82cc03a4600da7963416",
+  "body/anatomy-workshop-r1/body-3d-source/tb3/presentation/task-explorer/anatomy/lung_upper_lobe_left.json": "ec02009248f99a7bfcdb91bf856eb05ae526643018e2d1e05d3fc5383039a0fe",
+  "body/anatomy-workshop-r1/body-3d-source/tb3/presentation/task-explorer/anatomy/lung_lower_lobe_left.json": "b22148bc98b0524a76a3d60bccdd9702dd94dc0223fb5276ba15d47ae6c8f6ad",
+  "body/anatomy-workshop-r1/body-3d-source/tb3/presentation/task-explorer/anatomy/lung_upper_lobe_right.json": "e3ca11acda193927cc1ec9e9fe096aa724811aa05f2f775aaf18ff26aee0ab29",
+  "body/anatomy-workshop-r1/body-3d-source/tb3/presentation/task-explorer/anatomy/lung_middle_lobe_right.json": "c5f89cefa2c5894108b84bf933afbd419399f89a7ca786bfb6495e2dba01b819",
+  "body/anatomy-workshop-r1/body-3d-source/tb3/presentation/task-explorer/anatomy/lung_lower_lobe_right.json": "1d23017adc49bf2bd610f3b675be99732f968382db921ccf6adb2fdcffe129bb"
+}

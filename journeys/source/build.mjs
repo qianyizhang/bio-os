@@ -10,6 +10,7 @@ for (const [id, name] of Object.entries({ dna: 'DNA-to-protein', rbc: 'RBC-lifec
     minify: true,
     legalComments: 'none',
     target: 'es2021',
+    loader: { '.txt': 'text' },
   })
   let page = read('shared/page.html')
   if (id === 'rbc') {
