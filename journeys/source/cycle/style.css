@@ -32,14 +32,6 @@
   font-size: clamp(29px, 3vw, 56px);
   line-height: 1.07;
 }
-#termKey {
-  display: flex;
-  gap: 8px;
-  margin: 12px 0 0;
-  color: #ffcf92;
-  font-weight: 500;
-  font-size: 13px;
-}
 #experiments {
   position: absolute;
   left: 4.25%;
@@ -209,9 +201,6 @@
     font-size: 12px;
     left: 56%;
   }
-  #strip small {
-    display: none;
-  }
 }
 @media (min-width: 721px) and (max-width: 970px) {
   #strip {
@@ -255,9 +244,6 @@
   }
   #eyebrow {
     font-size: 10px;
-  }
-  #termKey {
-    display: none;
   }
   #film #story #back {
     font-size: 11px;
@@ -329,9 +315,21 @@
     display: none;
   }
 }
-@media (min-width: 1101px) and (max-width: 1439px) {
+@media (max-width: 1439px), (max-height: 750px) {
   #strip small {
-    display: none;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -65%);
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: #0b1a2d;
+    font-size: 10px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  #strip {
+    padding-top: 10px;
   }
 }
 .phaseClock div {

@@ -101,25 +101,55 @@ async function test() {
     assert.equal(await el('[data-slot]').count(), 46)
     await click('[data-slot="11"]')
     assert.match(await el('#heading').textContent(), /Chromosome 6/)
+    await click('#glossary')
+    await el('#filter').fill('helicase')
+    await click('.def button')
+    assert.equal(await at(), terms.helicase.time)
+    assert.equal(await el('#heading').textContent(), 'Helicase')
+    assert(await el('.tag[data-key="helicase"]').isVisible())
     await click('#back')
     assert.equal(await at(), 785)
+    await seek(100)
+    await click('#compare')
+    await click('[data-trial="unattached"]')
+    await click('#play')
+    await click('.tag[data-key="kinetochore"]')
+    assert.match(await el('#eyebrow').textContent(), /Inspect/)
+    await click('#play')
+    assert((await at()) >= 100 && (await at()) < 110)
+    assert.doesNotMatch(await el('#rate').textContent(), /Comparison/)
+    assert(!(await el('#normal').isVisible()))
+    await seek(401)
+    assert.match(await el('#eyebrow').textContent(), /Prometaphase/)
     await seek(473)
     const clip = { clip: { x: 590, y: 158, width: 670, height: 475 } }
-    const a = await p.screenshot(clip)
+    // A frame callback can precede presentation of the new canvas. Require
+    // two identical captures, independently of the image being tested.
+    async function still() {
+      let prior = await p.screenshot(clip)
+      for (let attempt = 0; attempt < 4; attempt++) {
+        await wait()
+        const current = await p.screenshot(clip)
+        if (current.equals(prior)) return current
+        prior = current
+      }
+      assert.fail('Paused frame did not settle at ' + (await at()))
+    }
+    const a = await still()
     await seek(777)
     await seek(473)
-    assert(a.equals(await p.screenshot(clip)), 'Scrubbing changed the model')
+    assert(a.equals(await still()), 'Scrubbing changed the model')
     await click('#layers')
     await p.getByLabel('Isolate the gold chromosome').check()
     await click('#dismiss')
-    assert(!a.equals(await p.screenshot(clip)))
+    assert(!a.equals(await still()))
     await click('#layers')
     await p.getByLabel('Isolate the gold chromosome').uncheck()
     await click('#dismiss')
     await el('#world').focus()
     await p.keyboard.press('ArrowRight')
     await wait()
-    assert(!a.equals(await p.screenshot(clip)))
+    assert(!a.equals(await still()))
     await click('#reset')
     const before = await el('#ticks').evaluate((e) => e.offsetWidth)
     await click('#increase')
@@ -140,23 +170,49 @@ async function test() {
       })
       await wait()
       assert.equal(await at(), t)
+      const chapter = () => el('#chapters [aria-current="true"]').textContent()
+      if (trial === 'damage') assert.match(await chapter(), /Check/)
+      if (trial === 'unattached') assert.match(await chapter(), /Align/)
       if (trial === 'unequal') assert.match(await el('#strip').innerText(), /45 \/ 47/)
-      const example = await p.screenshot(clip)
+      const example = await still()
       await click('#normal')
-      assert(!example.equals(await p.screenshot(clip)), trial)
+      assert(!example.equals(await still()), trial)
+      if (trial === 'damage') assert.match(await chapter(), /Fold/)
+      if (trial === 'unattached') assert.match(await chapter(), /Separate/)
       await click('#back')
       assert.equal(await at(), 473)
     }
     for (const [width, height] of [
       [1440, 900],
+      [1280, 800],
       [1024, 640],
       [800, 650],
       [390, 844],
     ]) {
       await p.setViewportSize({ width, height })
-      for (const t of [1, 24, 77, 135, 208, 286, 393, 484, 519, 574, 636, 733, 770]) {
+      for (const t of [1, 24, 77, 135, 208, 240, 286, 393, 484, 515, 519, 574, 636, 733, 770]) {
         await seek(t)
         await layout(p, [width, t])
+        if (t >= 68) {
+          const badge = el('#strip small')
+          assert(await badge.isVisible(), 'Missing counter scope at ' + width)
+          assert.equal(
+            await badge.textContent(),
+            t >= 743 ? 'Per daughter' : t >= 612 ? 'One cell · two sets' : 'One cell',
+          )
+        }
+        if (t === 240 || t === 515) {
+          const [a, b] = await p
+            .locator('#leaders g path')
+            .evaluateAll((paths) =>
+              paths.map((p) => p.getAttribute('d').slice(1).split(/[ L]+/).map(Number)),
+            )
+          assert.equal(a.length, 4)
+          assert.equal(b.length, 4)
+          const cross = ([x, y, u, v], p, q) => (u - x) * (q - y) - (v - y) * (p - x)
+          const straddles = (a, b) => cross(a, b[0], b[1]) * cross(a, b[2], b[3]) < 0
+          assert(!(straddles(a, b) && straddles(b, a)), 'Crossed leaders at ' + t)
+        }
       }
       await click('#companion')
       assert(await el('#journeys').evaluate((e) => e.scrollWidth <= e.clientWidth + 1))

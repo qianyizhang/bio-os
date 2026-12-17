@@ -57,7 +57,7 @@ function reset() {
 }
 function seek(t) {
   sec = clamp(t, 0, duration)
-  index = beats.findLastIndex((b) => b.start <= sec)
+  index = beats.findLastIndex((b) => b.start <= shownTime())
   if (sec === duration) play(false)
   refresh()
 }
@@ -75,11 +75,9 @@ function play(on) {
   if (on) {
     ui.close(false)
     if (studyLabel || termKey) {
-      if (origin !== null) seek(origin)
-      ui.resume()
-      termKey = focusKey = studyLabel = null
-      origin = null
-      ui.settings.study = null
+      const saved = origin
+      leave()
+      if (saved !== null) seek(saved)
     }
     if (experiment && sec >= trials[experiment].end) seek(trials[experiment].start)
     if (sec >= duration) seek(0)
@@ -103,10 +101,19 @@ function jump(i) {
   leave()
   seek(beats[i].start)
 }
-function inspect(key) {
+// A new inspection replaces any slot or trial. Every route back to the
+// main film uses the time before the first detour.
+function beginDetour() {
+  const saved = origin ?? sec
+  leave()
+  origin = saved
+}
+function inspect(key, time = shownTime()) {
+  if (!key) return
+  beginDetour()
+  seek(time)
   termKey = key
-  focusKey = key ? terms[key].anchor : null
-  reset()
+  focusKey = terms[key].anchor
 }
 function back() {
   const saved = origin
@@ -143,7 +150,7 @@ function showSources(only) {
     '</p>'
   modal(
     '<small>' +
-      scene.place +
+      (cue().place ?? scene.place) +
       '</small><h2>Sources & limits</h2><p>Playhead time is editorial. Local motion, distances between sites, chromosome shapes and protein contacts are illustrative. The stage clock uses a rapid human cell example. A marrow cell can follow a different schedule.</p>' +
       ids.map(source).join('') +
       '<details><summary>Geometry & credits</summary>' +
@@ -203,7 +210,7 @@ $('rate').onclick = () => showSources()
 $('compare').onclick = () => modal(outcomePanel())
 $('normal').onclick = () => {
   normal = !normal
-  refresh()
+  seek(sec)
 }
 $('notes').onclick = (e) => {
   const el = e.target.closest('button')
@@ -212,9 +219,7 @@ $('notes').onclick = (e) => {
   if (ref) return showSources(ref)
   $('info').close()
   if (slot !== undefined) {
-    const from = origin ?? sec
-    leave()
-    origin = from
+    beginDetour()
     ui.settings.study = +slot === 20 ? 0 : +slot < 20 ? +slot + 1 : +slot
     studyLabel = +slot < 44 ? 'Chromosome ' + (1 + Math.floor(+slot / 2)) : 'Sex chromosome'
     focusKey = 'study'
@@ -227,9 +232,7 @@ $('notes').onclick = (e) => {
     return
   }
   if (trials[trial]) {
-    const from = sec
-    leave()
-    origin = from
+    beginDetour()
     experiment = trial
     seek(trials[trial].start)
     play(!reduce)
@@ -289,12 +292,7 @@ const ui = exploration({
   icon,
   button,
   get: () => ({ index, sec, actors: () => [], mode }),
-  openTerm: ({ time }, _, key) => {
-    experiment = ''
-    normal = false
-    seek(time)
-    inspect(key)
-  },
+  openTerm: ({ time }, _, key) => inspect(key, time),
   restore: seek,
   inspect,
   pause: () => play(false),
@@ -314,7 +312,6 @@ function makeTag() {
   $('tags').append(b)
   b.onclick = () => {
     play(false)
-    if (origin === null) origin = sec
     inspect(b.dataset.key)
   }
   return { b, l }
@@ -388,20 +385,27 @@ function tagList() {
 }
 function project({ anchors, width, height }) {
   let visible = 0
-  const keys = tagList()
+  const keys = tagList().filter(
+    (key) =>
+      anchors[terms[key].anchor] &&
+      !(terms[key].anchor === 'gene' && sec < 100 && !termKey) &&
+      !(key === 'ligase' && !ui.settings.detail),
+  )
+  const projected = (key) => anchors[terms[key].anchor]
+  // Keep moving tags with their anchors. When both are on the lower
+  // product, flank the fragment instead of spanning the entire fork.
+  const flank =
+    keys.length === 2 && keys.every((key) => projected(key)[1] > height * 0.47) && !termKey
+  const axis = flank ? 0 : 1
+  keys.sort((a, b) => projected(a)[axis] - projected(b)[axis])
+
   for (const [j, { b, l }] of tags.entries()) {
     const key = keys[j],
       entry = terms[key],
       a = entry && anchors[entry.anchor]
     b.hidden = true
     l.style.display = 'none'
-    if (
-      !a ||
-      mode === 2 ||
-      film.classList.contains('nolabel') ||
-      (entry.anchor === 'gene' && sec < 100 && !termKey)
-    )
-      continue
+    if (!a || mode === 2 || film.classList.contains('nolabel')) continue
     let [x, y] = a
     const small = innerWidth <= 720
     const color = {
@@ -421,17 +425,30 @@ function project({ anchors, width, height }) {
     }
     const w = b.offsetWidth,
       h = b.offsetHeight
-    const top = keys.length === 1 ? y < height * 0.49 : j === 0
+    const top = keys.length === 1 ? y < height * 0.49 : !flank && j === 0
+    const direction =
+      key === 'helicase' || key === 'kinesin'
+        ? 1
+        : key === 'ligase'
+          ? -1
+          : x > width * 0.64
+            ? -1
+            : 1
     const u = clamp(
-      x + (x > width * 0.64 ? -1 : 1) * width * 0.11,
+      flank
+        ? width * (small ? (j ? 0.76 : 0.24) : j ? 0.793 : 0.486)
+        : x + direction * width * 0.11,
       small ? w * 0.5 + 5 : width * 0.38 + w * 0.5,
       width - w * 0.5 - 9,
     )
+    const bottom = width <= 920 ? 0.645 : 0.706
     const v = small
       ? (top ? 0.095 : 0.895) * height
-      : top
-        ? clamp(y - height * 0.18, height * 0.175, height * 0.37)
-        : clamp(y + height * 0.19, height * 0.565, height * 0.717)
+      : key === 'kinesin' && !termKey
+        ? y + height * 0.016
+        : top
+          ? clamp(y - height * 0.18, height * 0.175, height * 0.37)
+          : clamp(y + height * 0.19, height * 0.565, height * bottom)
     b.style.left = u - w * 0.5 + 'px'
     b.style.top = v - h * 0.5 + 'px'
     l.firstChild.setAttribute('d', 'M' + x + ' ' + y + ' L' + u + ' ' + v)
@@ -445,11 +462,21 @@ function project({ anchors, width, height }) {
   updateTip(visible > 0)
 }
 function cue() {
-  return beats[index].cues.findLast((c) => c.at <= sec)
+  return beats[index].cues.findLast((c) => c.at <= shownTime())
 }
 function counter(t) {
   const { scope, chromosomes, molecules } = counts(t, experiment === 'unequal' && !normal)
   const label = scope + chromosomes + molecules
+  strip.setAttribute(
+    'aria-label',
+    'Open chromosome inventory · ' +
+      scope +
+      ' · ' +
+      chromosomes +
+      ' chromosomes · ' +
+      molecules +
+      ' DNA molecules',
+  )
   strip.hidden = sec < 68
   if (strip.dataset.current === label) return
   strip.dataset.current = label
@@ -476,6 +503,7 @@ function draw() {
     trial = trials[experiment],
     def = terms[termKey]
   const frame = view.render(shownTime(), {
+    ambient: sec,
     mode,
     reduce,
     zoom,
@@ -490,7 +518,7 @@ function draw() {
   film.dataset.view = sec < 32 ? 'body' : sec >= 117 && sec < 282 ? 'copy' : 'cell'
   change(
     $('eyebrow'),
-    trial ? 'Comparison  /  ' + trial.title : def ? 'Inspect  /  ' + b.short : b.place,
+    trial ? 'Comparison  /  ' + trial.title : def ? 'Inspect  /  ' + b.short : (c.place ?? b.place),
   )
   change(
     $('heading'),

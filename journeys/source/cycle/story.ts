@@ -40,7 +40,7 @@ export const refs = {
   speed: {
     title: 'Human replication kinetics',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3248390/',
-    note: 'DNA combing in cultured human HeLa cells, abstract. The mean fork rate of 0.7 kilobases per minute is about 700 bases per minute.',
+    note: 'DNA combing in cultured human HeLa cells, abstract. The mean fork rate of 0.7 kilobases per minute is about 700 base pairs per minute.',
   },
   sites: {
     title: 'Parallel copying sites',
@@ -65,7 +65,7 @@ export const refs = {
   motor: {
     title: 'Human kinesin-5 and sliding microtubules',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10987665/',
-    note: 'Purified human motor studies. The magnified inset shows sliding between overlapping tracks. The walking cycle and angular motion are authored.',
+    note: 'Purified human motor studies. The magnified inset shows sliding between overlapping tracks. The two pairs of heads are joined by a stylized stalk. Head placement and stepping are illustrative.',
   },
   move: {
     title: 'Chromosome motion in early anaphase',
@@ -164,7 +164,7 @@ export const terms = {
   ),
   gene: term(
     'Hemoglobin subunit beta (HBB)',
-    'A gene on the short arm of chromosome 11. Its instructions specify the beta chain of hemoglobin. Gold bands mark one copy in this film.',
+    'A gene on the short arm of chromosome 11. Its instructions specify the beta chain of hemoglobin. Pale bands mark one copy in this film.',
     'hbb',
     106,
     'gene',
@@ -243,7 +243,7 @@ export const terms = {
   ),
   primer: term(
     'Primer',
-    'A short starting segment. In human cells primase starts with ribonucleic acid (RNA).',
+    'The pink stretch is a primer. Primase makes its initial segment from ribonucleic acid (RNA).',
     'fork',
     239,
     'primer',
@@ -253,7 +253,7 @@ export const terms = {
     'DNA ligase',
     'After primers are replaced and gaps filled, this enzyme seals breaks in the backbone.',
     'fork',
-    252,
+    253.8,
     'ligase',
     'a',
   ),
@@ -451,7 +451,7 @@ type Scene = {
   sources: string
   vocab: string
   mechanism: string[]
-  cues: { at: number; title: string; text: string; key: Key }[]
+  cues: { at: number; place?: string; title: string; text: string; key: Key }[]
 }
 const scenes = [
   {
@@ -566,7 +566,7 @@ const scenes = [
     start: 178,
     short: 'Copy',
     place: 'Nucleus · Synthesis',
-    fact: '700 bases / min',
+    fact: '700 base pairs / min',
     detail: 'Mean fork rate · cultured HeLa cells',
     sources: 'fork speed dna',
     vocab: 's fork helicase polymerase leading lagging primer ligase',
@@ -599,13 +599,13 @@ const scenes = [
       {
         at: 236,
         title: 'Start in short sections',
-        text: 'A <r>primer</r> starts each fragment. The lagging strand grows in sections away from the fork.',
+        text: 'A short pink <r>primer</r> starts each fragment. The lagging strand grows in sections away from the fork.',
         key: 'lagging',
       },
       {
         at: 250,
         title: 'Seal the joins',
-        text: 'After primer replacement and filling, <a>DNA ligase</a> seals the remaining breaks.',
+        text: 'DNA replaces the pink primer. Then <a>DNA ligase</a> seals the nick between fragments.',
         key: 'ligase',
       },
       {
@@ -682,6 +682,7 @@ const scenes = [
       },
       {
         at: 401,
+        place: 'Mitosis · Prometaphase',
         title: 'Open the nucleus',
         text: 'In prometaphase the envelope breaks down. Spindle fibers can reach the copies.',
         key: 'prometaphase',

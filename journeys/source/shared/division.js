@@ -147,7 +147,7 @@ function organelles(parent, lite) {
 }
 function contractileBelt(parent) {
   const ring = group(parent)
-  const material = mat('#ff9963')
+  const colors = [pigment('#ffca78'), pigment('#ff9963')]
   for (let k = 0; k < 4; k++) {
     const pts = range(129, (i) => {
       const a = (TAU * i) / 128,
@@ -155,9 +155,10 @@ function contractileBelt(parent) {
         r = 1 + 0.017 * sin(phase)
       return V(0.03 * cos(phase), cos(a) * r, sin(a) * r)
     })
-    tube(ring, k % 2 ? material : '#ffca78', pts, 0.012, 188)
+    tube(ring, colors[k % 2], pts, 0.012, 188)
   }
   const motors = batch(ring, 32, tile)
+  motors.material = pigment('#ffffff')
   for (let i = 0; i < 32; i++) {
     const a = (TAU * i) / 32
     motors.put(
@@ -170,7 +171,17 @@ function contractileBelt(parent) {
     )
   }
   motors.update()
-  return ring
+  return {
+    ring,
+    assemble(t, waist) {
+      const amount = span(t, 641, 665, 725, 732)
+      ring.visible = amount > 0
+      ring.scale.setScalar(waist * 1.01)
+      ring.rotation.x = t * 0.044
+      for (const m of colors) m.opacity = amount
+      motors.material.opacity = ease(amount, 0.18, 1)
+    },
+  }
 }
 function chromosome(parent, hero, lite, i, sign) {
   const color = hero
@@ -352,7 +363,7 @@ export function division(parent, lite = false) {
     const lip = mesh(lesion, new T.TorusGeometry(0.108, 0.02, 10, 32, 2.4), '#ff443f')
     lip.rotation.z = s === 1 ? 0.35 : PI + 0.35
   }
-  const stage = { g, markers, pairs }
+  const stage = { g, markers, pairs, belt: belt.ring }
   stage.animate = (t, options = {}) => {
     const {
       anatomy = true,
@@ -361,6 +372,7 @@ export function division(parent, lite = false) {
       detail = true,
       isolate = false,
       error = '',
+      ambient = t,
       fade = 1,
       depart = 0,
     } = options
@@ -392,7 +404,7 @@ export function division(parent, lite = false) {
     // Move the membrane halves with their contents after abscission.
     for (let i = 0; i < 2; i++) covers[i].position.copy(daughterOffset(signs[i]))
     cyto.visible = anatomy && fade > 0.32 && depart < 0.18
-    if (cyto.visible) organ(t, radius, -radius * cos(q) + release * 0.57, furrow, activity)
+    if (cyto.visible) organ(ambient, radius, -radius * cos(q) + release * 0.57, furrow, activity)
     inner.visible = fade > 0.48
     if (!inner.visible) return
     nucleus.forEach((m, i) => {
@@ -422,9 +434,9 @@ export function division(parent, lite = false) {
       }
       o.position.add(daughterOffset(s))
       o.scale.setScalar((i ? 1 : poleCopies) * (0.82 + 0.18 * assembly))
-      o.rotation.z = 0.31 * s + 0.08 * sin(0.043 * t)
+      o.rotation.z = 0.31 * s + 0.08 * sin(0.043 * ambient)
       o.visible = (i || poleCopies > 0.001) && !isolate
-      if (o.visible) animate(t, assembly * (1 - 0.86 * span(t, 527, 544, 551, 564)))
+      if (o.visible) animate(ambient, assembly * (1 - 0.86 * span(t, 527, 544, 551, 564)))
     })
     fibers.count = main.count = 0
     const wrong = error === 'unequal',
@@ -459,7 +471,10 @@ export function division(parent, lite = false) {
         const start = cent[(pole + 1) / 2].g.position
         const end = strand.kt.position.clone()
         end.x += s * (i ? 0.012 : 0.037)
-        const capture = lost && !i && j ? 0.48 : ease(t, 407 + (i % 13), 434 + (i % 17))
+        const capture =
+          lost && !i && j
+            ? 0.48 + 0.062 * sin(ambient * 1.2)
+            : ease(t, 407 + (i % 13), 434 + (i % 17))
         const tip = start.clone().lerp(end, capture * assembly)
         if (!i && j) markers.track.copy(start).lerp(tip, 0.5)
         if (i) {
@@ -507,17 +522,15 @@ export function division(parent, lite = false) {
     lesion.visible = error === 'damage'
     if (lesion.visible) {
       lesion.position.copy(markers.gene)
-      lesion.rotation.z = 0.23 * t
-      lesion.scale.setScalar(1.08 + 0.12 * sin(t * 1.94))
+      lesion.rotation.z = 0.23 * ambient
+      lesion.scale.setScalar(1.08 + 0.12 * sin(ambient * 1.94))
     }
     ties.position.copy(markers.chromosome)
     const hold = span(t, 351, 371, 606, 612)
     ties.visible = hold > 0 && (options.study == null || options.study === 0)
     ties.scale.setScalar(hold)
-    belt.visible = t > 633 && t < 732
     const waist = radius * sin(q)
-    belt.scale.setScalar(waist * 1.01)
-    belt.rotation.x = t * 0.044
+    belt.assemble(t, waist)
     bridge.visible = t > 728 && t < 743
     bridge.scale.y = 0.14 + release * 1.14
     markers.ring.set(0, waist * 0.89, waist * 0.45)

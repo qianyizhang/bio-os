@@ -112,7 +112,10 @@ export function stage(canvas) {
     renderer.setPixelRatio(Math.min(2, devicePixelRatio))
     renderer.setSize(width, height, false)
   }
-  function render(t, { mode, reduce, yaw, pitch, zoom, settings, experiment, focusKey }) {
+  function render(
+    t,
+    { ambient = t, mode, reduce, yaw, pitch, zoom, settings, experiment, focusKey },
+  ) {
     const narrow = innerWidth <= 720,
       aspect = width / height,
       clean = mode === 2
@@ -156,7 +159,7 @@ export function stage(canvas) {
             settings.opacity * 0.012 * ease(t, 753, 790)
       })
     dust.visible = settings.activity
-    dust.rotation.z = reduce ? 0 : t * 0.0021
+    dust.rotation.z = reduce ? 0 : ambient * 0.0021
     const context =
       1 -
       0.91 *
@@ -173,7 +176,12 @@ export function stage(canvas) {
     cell.g.scale.setScalar(size)
     // Even inside a magnified diagram, update the parent landmark before projection.
     if (t > 20)
-      cell.animate(t, { ...settings, context: settings.reveal ? context : 1, error: experiment })
+      cell.animate(t, {
+        ...settings,
+        ambient: reduce ? t : ambient,
+        context: settings.reveal ? context : 1,
+        error: experiment,
+      })
     cell.g.visible = cellMode
     const m = cell.markers
     const focus = V()
@@ -192,18 +200,18 @@ export function stage(canvas) {
       d = 3.2
     }
     const molecular = reduce ? Number(t >= 120 && t < 276) : span(t, 114, 130, 268, 284)
-    const x = reduce ? Number(t >= 174) : ease(t, 154, 189)
+    const x = reduce ? Number(t >= 178) : ease(t, 154, 178)
     // Follow the same gold locus into a representative length of chromatin.
     // A lateral pan changes from the deposited core to a diagram of copying.
     const loc = m.gene.clone()
     if (reduce) focus.lerp(loc, molecular)
-    const shift = V(1, 0.12, 0).multiplyScalar(0.72)
+    const shift = V(1, 0.12, 0).multiplyScalar(0.82)
     core.g.position.copy(loc).addScaledVector(shift, -x)
     fork.g.position.copy(loc).addScaledVector(shift, 1 - x)
-    core.g.scale.setScalar(0.077 * Math.max(0.01, molecular))
-    fork.g.scale.setScalar(0.068 * Math.max(0.01, molecular))
-    core.g.visible = molecular > 0 && x < 0.99
-    fork.g.visible = molecular > 0 && x > 0.03
+    core.g.scale.setScalar(0.077 * Math.max(0.01, molecular) * (1 - ease(x, 0.78, 1)))
+    fork.g.scale.setScalar(0.068 * Math.max(0.01, molecular) * ease(x, 0, 0.21))
+    core.g.visible = molecular > 0 && x < 1
+    fork.g.visible = molecular > 0 && x > 0
     core.g.rotation.set(-0.44, reduce ? 0.5 : 0.48 + (t - 136) * 0.028, 0.29)
     if (fork.g.visible) fork.animate(t, settings.detail)
     if (fork.g.visible && !reduce)

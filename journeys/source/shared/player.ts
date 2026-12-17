@@ -147,9 +147,9 @@ export function player(c: Controls) {
   }
 }
 export function factIcon(value: string) {
-  if (/Slow motion|second|minute|day|hour|years|ms\b|\/s\b/.test(value))
+  if (/Slow motion|second|minute|day|hour|years|ms\b|\/\s*(?:s|min)\b/.test(value))
     return 'M12 3a9 9 0 1 0 .01 0M12 7v5l4 2'
-  if (/nm|µm|micromet/.test(value)) return 'M3 7h18v10H3zM7 7v5m5-5v3m5-3v5'
+  if (/nm|µm|micromet|nanomet/.test(value)) return 'M3 7h18v10H3zM7 7v5m5-5v3m5-3v5'
   if (/\d|[Tt]wo|[Ff]our|[Oo]ne /.test(value)) return 'M5 6h14M5 12h14M5 18h14M8 3v6m8 0v6m-6 0v6'
   return 'M4 12h16m-6-6 6 6-6 6M4 6v12'
 }

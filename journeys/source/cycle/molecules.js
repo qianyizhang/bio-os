@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { V, group, ease, span, TAU } from '../shared/geometry.js'
+import { V, group, ease, span, mix, TAU } from '../shared/geometry.js'
 import { mesh, mat, tor, tube, batch } from '../shared/shapes.js'
 import { staticBand, band, lobe, chip, tile, blade } from '../shared/forms.js'
 import core from '../assets/nucleosome.json'
@@ -7,8 +7,7 @@ const { sin, cos, PI } = Math,
   seq = (n, f) => Array.from({ length: n }, (_, i) => f(i))
 const mint = '#68ebc5',
   blue = '#65bafb',
-  amber = '#ffc06c',
-  lilac = '#bba1ff'
+  pink = '#ff799b'
 export function nucleosome(parent) {
   const g = group(parent)
   const convert = (p) => V(...p).multiplyScalar(0.048)
@@ -55,6 +54,32 @@ function domain(p, c, x, y, z, s, turn) {
   o.scale.setScalar(s)
   return o
 }
+// Local display units. Twelve base positions represent a much longer
+// fragment. Its primer, bases and eventual join all move with the template.
+const spacing = 0.133
+const pitch = 12 * spacing
+const primerLength = 3 * spacing
+const origin = -1.6
+export function fragmentAt(t) {
+  const cycles = (t - 236) / 10
+  const phase = cycles - Math.floor(cycles)
+  const scroll = cycles * pitch
+  const start = origin - phase * pitch
+  const join = start - pitch
+  const primed = primerLength * ease(phase, 0, 0.1)
+  const oldPrimer = primerLength * (1 - ease(phase, 0.38, 0.56))
+  const nick = 0.135 * (1 - ease(phase, 0.79, 0.89))
+  const front = mix(start - primed, join + nick, ease(phase, 0.12, 0.6))
+  // Use the same intervals for the backbone and the paired bases. Replacing
+  // the previous primer leaves the underlying template unbroken.
+  const sections = [
+    { left: -6.864, right: join - oldPrimer, color: mint },
+    { left: join - oldPrimer, right: join, color: pink },
+    { left: front, right: start - primed, color: mint },
+    { left: start - primed, right: start, color: pink },
+  ]
+  return { phase, scroll, start, join, front, sections }
+}
 export function replication(parent) {
   const g = group(parent)
   const helicase = group(g, 0.95, 0, 0),
@@ -81,19 +106,18 @@ export function replication(parent) {
     clamp.rotation.y = PI / 2
     return o
   })
-  const rails = seq(4, (j) => band(g, mat(j < 2 ? blue : mint), 264, 8))
+  const rails = seq(3, (j) => band(g, mat(j < 2 ? blue : mint), 264, 8))
+  const resolution = [96, 12, 40, 12]
+  const fragments = [mint, pink, mint, pink].map((c, i) => band(g, mat(c), resolution[i], 10))
   const bases = batch(g, 404, tile)
-  const primer = group(g)
-  domain(primer, '#f0839a', 0, 0, 0, 0.223, 0.28)
-  domain(primer, '#f97794', 0.19, -0.18, 0, 0.21, 0.57)
   const ligase = group(g)
   domain(ligase, '#f9be7c', 0, 0, 0, 0.28, 0.19)
   domain(ligase, '#ec7a48', -0.22, 0.25, 0, 0.19, 1)
   const marks = {
     helicase: helicase.position,
     leading: polymerases[0].position,
-    lagging: polymerases[1].position,
-    primer: primer.position,
+    lagging: V(),
+    primer: V(),
     ligase: ligase.position,
     fork: V(0.45, 0, 0),
     template: V(2.22, 0, 0.3),
@@ -109,68 +133,65 @@ export function replication(parent) {
     return V(x, sign * (y + r * cos(phase)), sign * r * sin(phase))
   }
   function animate(t, detail) {
-    const scroll = (t - 178) * 0.23,
-      f = (((scroll % 2.46) + 2.46) % 2.46) / 2.46
+    const { phase, scroll, start, join, front, sections } = fragmentAt(t)
     helicase.rotation.x = 0.68 * sin(t * 0.63)
-    const lag = -1.87 - 1.94 * ease(f, 0.03, 0.84)
-    for (let i = 0; i < 2; i++) {
-      const sign = i ? -1 : 1,
-        poly = polymerases[i]
-      poly.position.set(i ? lag : -1.7, sign * 1.22, 0)
-      poly.rotation.x = sign * 0.4 + 0.22 * sin(t * 0.81)
+    // After extension the polymerase lifts off and returns to the fork.
+    const transit = ease(phase, 0.6, 0.96)
+    polymerases[0].position.set(-1.7, 1.22, 0)
+    polymerases[1].position.set(
+      mix(front, origin, transit),
+      -1.22 - 0.85 * sin(PI * transit),
+      -0.48 * sin(PI * transit),
+    )
+    polymerases.forEach((p, i) => (p.rotation.x = (i ? -1 : 1) * (0.4 + 0.22 * sin(t * 0.81))))
+    for (const [i, { left, right }] of sections.entries()) {
+      const segment = fragments[i]
+      segment.visible = right - left > 0.0001
+      if (!segment.visible) continue
+      const n = resolution[i]
+      const points = seq(n + 1, (j) => path(mix(left, right, j / n), -1, true, scroll))
+      const r = i % 2 ? 0.081 : 0.062
+      segment.trace(points, r, i % 2 ? 0.061 : 0.043)
     }
-    primer.position.set(-1.39, -1.12, 0.22)
-    primer.scale.setScalar(0.72 + 0.26 * cos(TAU * f))
-    ligase.position.set(-4.19, -1.23, 0.38)
-    ligase.scale.setScalar(0.76 + 0.24 * sin(TAU * f))
-    const built = (x, s) => {
-      if (s > 0) return x < -1.62
-      if (x > -1.86) return false
-      if (x < -4.24) return true
-      return x > lag || x < -3.8
-    }
+    marks.lagging.copy(path(join - 0.68, -1, true, scroll))
+    const primer = phase < 0.065 ? sections[1] : sections[3]
+    marks.primer.copy(path((primer.left + primer.right) / 2, -1, true, scroll))
+    // The two lobes straddle the nick. After sealing they lift away and
+    // return upstream, so the next fragment starts without undoing a bond.
+    const recycle = ease(phase, 0.91, 1)
+    const contact = span(phase, 0.69, 0.78, 0.89, 0.99)
+    const seat = path(join + 0.065, -1, true, scroll)
+    const waiting = V(join + pitch * recycle, -1.92, 0.46)
+    ligase.position.copy(waiting).lerp(seat.add(V(0.064, -0.116, 0.13)), contact)
+    ligase.scale.setScalar(0.62 + 0.17 * contact)
     bases.count = 0
     for (const [i, rail] of rails.entries()) {
-      const s = i % 2 ? -1 : 1
-      const points = [],
-        w = []
-      for (let j = 0; j <= 264; j++) {
-        const x = (j - 132) * 0.052,
-          ok = i < 2 || built(x, s)
-        points.push(path(x, s, i >= 2, scroll))
-        w.push(ok ? 0.062 : 0.0003)
-      }
-      rail.trace(points, w, 0.043)
-      // Separate lagging fragments with an actual break in the backbone.
-      const geo = rail.geometry
-      geo.clearGroups()
-      if (i === 3) {
-        rail.material = Array.isArray(rail.material) ? rail.material : [rail.material]
-        let first = -1
-        for (let j = 0; j < w.length; j++) {
-          if (w[j] > 0.001 && first < 0) first = j
-          if (w[j] <= 0.001 && first >= 0) {
-            geo.addGroup(first * 48, (j - first - 1) * 48, 0)
-            first = -1
-          }
-        }
-      }
-      if (i === 2) geo.setDrawRange(0, w.findIndex((r) => r < 0.001) * 48)
+      const end = i === 2 ? -1.62 : 6.864
+      rail.trace(
+        seq(265, (j) => path(mix(-6.864, end, j / 264), i === 1 ? -1 : 1, i === 2, scroll)),
+        0.062,
+        0.043,
+      )
     }
-    for (let k = -50; k < 51; k++) {
-      const x = k * 0.133 - (scroll % 0.133)
+    for (let k = -49; k <= 61; k++) {
+      const x = start + (k + 0.5) * spacing
+      if (Math.abs(x) > 6.864) continue
       for (const sign of [-1, 1]) {
         const a = path(x, sign, false, scroll)
-        const b = path(x, sign, x < 0, scroll)
-        if (x >= 0) b.copy(path(x, -sign, false, scroll))
-        const m = a.clone().lerp(b, 0.5)
-        blade(bases, a, m, 0.074, 0.07, '#b4dcff')
-        if (x < 0 && built(x, sign))
-          blade(bases, b, m, 0.074, 0.07, sign < 0 && x > -2.09 ? '#ff89a7' : mint)
+        const b = x >= 0 ? path(x, -sign, false, scroll) : path(x, sign, true, scroll)
+        const mid = a.clone().lerp(b, 0.5)
+        blade(bases, a, mid, 0.074, 0.07, '#b4dcff')
+        const product =
+          sign === 1
+            ? x <= -1.62
+              ? mint
+              : null
+            : sections.find((r) => x >= r.left && x <= r.right)?.color
+        if (product) blade(bases, b, mid, 0.074, 0.07, product)
       }
     }
     bases.update()
-    primer.visible = ligase.visible = detail
+    ligase.visible = detail
   }
   return { g, markers: marks, animate }
 }
@@ -194,6 +215,19 @@ export function sliding(parent) {
     beads.update()
     return track
   })
+  // The antiparallel ends are linked by a short twisted stalk. The two
+  // necks at each end start on opposite sides of the same cross section.
+  for (const j of [-1, 1])
+    tube(
+      g,
+      j > 0 ? '#ffdc8a' : '#ff9167',
+      seq(49, (k) => {
+        const a = (TAU * 2 * k) / 48
+        return V(j * 0.017 * cos(a), 0.31 * (k / 48 - 0.5), j * 0.017 * sin(a))
+      }),
+      0.016,
+      60,
+    )
   const heads = []
   for (const s of [-1, 1]) {
     for (const j of [-1, 1]) {
@@ -206,18 +240,24 @@ export function sliding(parent) {
   return {
     g,
     markers: marks,
+    rails,
+    heads,
     animate(t) {
-      const a = (t - 494) * 1.74
-      rails.forEach((m, i) => (m.position.x = (i ? 1 : -1) * (0.8 - 1.5 * ease(t, 490, 545))))
+      // Drive both contacts and recovery from the distance traveled by
+      // the rail. During stance the foot's x in the rail frame is constant.
+      const stride = 0.155
+      const distance = 1.5 * ease(t, 490, 545)
+      rails.forEach((m, i) => (m.position.x = (i ? 1 : -1) * (0.8 - distance)))
       for (const { s, j, foot, neck } of heads) {
-        foot.position.set(
-          s * j * 0.183 * cos(a),
-          s * (0.345 - 0.093 * Math.max(0, j * sin(a))),
-          j * 0.046,
-        )
+        const phase = (distance / stride + (j > 0 ? 1 : 0)) % 2
+        const lift = sin(PI * ease(phase, 1, 2))
+        const step = 0.5 - phase + 2 * ease(phase, 1, 2)
+        foot.position.set(s * stride * step, s * (0.338 - 0.125 * lift), j * (0.044 + 0.072 * lift))
         neck.trace(
           seq(9, (k) =>
-            V(0.023 * cos(k), s * k * 0.023, 0.011 * j).lerp(foot.position, (k / 8) ** 2),
+            V(0.017 * j, s * 0.15, 0)
+              .lerp(foot.position, k / 8)
+              .add(V(0, 0, j * 0.032 * sin((PI * k) / 8))),
           ),
           0.035,
           0.025,

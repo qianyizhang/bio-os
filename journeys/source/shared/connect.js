@@ -48,7 +48,7 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
   document.body.append(directory)
   directory.querySelector('button').onclick = () => directory.close()
   control.innerHTML =
-    '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 11L15 6M8 13l7 5"/></svg><span>Journeys</span>'
+    '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 11L15 6M8 13l7 5"/></svg><span>Journeys</span>'
   control.setAttribute('aria-label', 'Journeys')
   control.setAttribute('aria-haspopup', 'dialog')
   const paths = {
