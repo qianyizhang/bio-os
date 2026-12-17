@@ -1,0 +1,28 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+node_modules/
+web/.astro/
+web/dist/
+releases/
+.env
+.env.*
+!.env.example
+*.log
+personal/
+codex-context*.json
+codex-task*.md
+bio-os-journal*.json
+bio-os-*-question.md
+bio-os-*-question.json
+bio-os-*-exploration.json
+
+# Generated world bundles/types/schema are intentionally tracked for review.
+
+# Local visual review bundles.
+.artifacts/

@@ -1,0 +1,45 @@
+# DNA to protein · editable source
+
+Open [the self-contained film](../../DNA-to-protein.html) in a current WebGL 2 browser. No server, installation or internet connection is needed for playback. Source links open external sites. See the [design draft](../../design.md) for the teaching approach.
+
+Space toggles play. G opens the glossary. D opens layers. M toggles camera motion. C cycles captions and clean video. Escape returns to the player. The film is silent. It introduces the hemoglobin subunit beta (HBB) gene and follows its message through the cell. Reduced motion starts paused.
+
+## Rebuild
+
+From this folder, use Node and npm. The lockfile pins the bundler, Three.js and Playwright. The output lives two directories up.
+
+```sh
+npm ci
+npm run build
+npm test
+```
+
+The test launches installed Google Chrome headlessly with an isolated, offline browser context. It exercises the chapters, first-use expansions and matching glossary definitions, a glossary detour and return, the ruler, layers, evidence access, playback, narrow layout and reduced motion.
+
+| Owner | Responsibility |
+| --- | --- |
+| [story.js](story.js) | Chapter timing, short cues, term associations, subject and outcome summaries |
+| [movie.js](movie.js) | Three.js actors, authored movement, evidence, directed camera and controls |
+| [forms.js](forms.js) | Continuous strands, beveled base plates, folded ribbons, local separation and reduced background surfaces |
+| [surroundings.js](surroundings.js) | Context geometry, neighboring activity, shared-message readers |
+| [scale.js](scale.js) | Compartment map, reference dimensions, projection of local rulers |
+| [explore.js](explore.js) | Glossary, location navigation and layer state |
+| [page.html](page.html) and [ui.css](ui.css) | Player markup, styles and reflow |
+| [build.mjs](build.mjs) | Bundle code, local models, CSS and Three.js license into the offline HTML |
+
+The first two numbers in a chapter are the film time in seconds and the authored movement coordinate. The mapping lets a camera move span several short cues. Neither is an experimental clock.
+
+## Molecular inputs
+
+The deoxyribonucleic acid (DNA) double helix and ribonucleic acid (RNA) messages use schematic strands and bases. Their sequence strips carry the code. The folded globins use the alpha-carbon traces and the helix ranges in Protein Data Bank (PDB) entry 2HHB. The two-residue annotation on the alpha chain is drawn as a turn. The ribbon widens over helical regions. Heme appears in its deposited pocket. The intervening motion illustrates folding and does not reconstruct kinetics.
+
+The ordinary build consumes [models.json](models.json). To regenerate it, verify [structures.sha256](structures.sha256), then run [models.py](models.py) from this directory. The verified extraction environment used Python 3.12, gemmi 0.7.5, NumPy 2.5.5, SciPy 1.18.1 and scikit-image 0.26.0.
+
+| Local deposit | Derived asset |
+| --- | --- |
+| [8XRJ](https://www.rcsb.org/structure/8XRJ) | Human RNA polymerase II, author chains A–L, smoothed density surface |
+| [6QZP](https://www.rcsb.org/structure/6QZP) | Human ribosome, large and small subunits separated by chain prefix, excluding the S6 transfer RNA (tRNA) chain |
+| [1EHZ](https://www.rcsb.org/structure/1EHZ) | Yeast phenylalanine tRNA as a representative shape, residues 1–76 |
+| [2HHB](https://www.rcsb.org/structure/2HHB) | Human deoxyhemoglobin, α chains A/C and β chains B/D, backbone traces and heme coordinates |
+
+The coordinate deposits are [wwPDB data under CC0](https://www.rcsb.org/pages/usage-policy). Three.js is MIT licensed and its notice travels inside the HTML. The published structures support shapes and local dimensions. The animated polymerase and ribosomal subunits sit behind the strands in an opened explanatory view. The folded ribbon uses local spacing corrections for intermediate shapes. These checks cover selected separations and do not establish collision-free molecular dynamics. The film stages interactions and compresses distances. Its folding path, cutaways, background counts and camera travel are illustrative. The sequence strip uses [V00499.1](https://www.ebi.ac.uk/ena/browser/view/V00499.1) and the mature chain follows [P68871](https://www.uniprot.org/uniprotkb/P68871/entry).
