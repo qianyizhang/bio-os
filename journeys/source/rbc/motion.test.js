@@ -104,3 +104,56 @@ for (const body of [bodyMap(new T.Group()), anatomy(new T.Group(), overview)]) {
   }
 }
 console.log('Verified continuous body route, circulation signal and scale handoffs.')
+
+// The packed section must be one continuous, outward-facing shell after
+// quantization. A detached vessel or an inverted front changes the cutaway.
+import { heart } from './heart.js'
+const rig = heart(new T.Group())
+const wall = rig.heart.children[0]
+const geo = wall.geometry,
+  coords = geo.attributes.position
+const links = new Int32Array(coords.count).map((_, i) => i)
+function root(i) {
+  while (links[i] !== i) i = links[i]
+  return i
+}
+const edgeUse = new Map()
+let signedVolume = 0
+const a = V(),
+  b = V(),
+  c = V()
+for (let i = 0; i < geo.index.count; i += 3) {
+  const face = geo.index.array.subarray(i, i + 3)
+  a.fromBufferAttribute(coords, face[0])
+  b.fromBufferAttribute(coords, face[1])
+  c.fromBufferAttribute(coords, face[2])
+  signedVolume += a.dot(b.cross(c)) / 6
+  for (let j = 0; j < 3; j++) {
+    const x = face[j],
+      y = face[(j + 1) % 3]
+    links[root(x)] = root(y)
+    const k = Math.min(x, y) * links.length + Math.max(x, y)
+    edgeUse.set(k, (edgeUse.get(k) || 0) + 1)
+  }
+}
+assert(signedVolume > 0, 'Section turned inside out')
+assert.equal(new Set(links.map(root)).size, 1, 'Disconnected tissue')
+assert(
+  [...edgeUse.values()].every((count) => count === 2),
+  'Broken or pinched tissue edge',
+)
+const leaflets = rig.heart.children.filter((m) => m.morphTargetInfluences)
+const pose = (phase) => {
+  rig.set(phase, 'right', 1, 650)
+  return [
+    wall.material.uniforms.pump.value,
+    wall.material.uniforms.fill.value,
+    ...leaflets.map((m) => m.morphTargetInfluences[0]),
+  ]
+}
+assert.deepEqual(pose(0), pose(1))
+const open = pose(0.86)
+const pumping = pose(0.32)
+assert(leaflets.length > 0 && open.slice(2).every((value, i) => value !== pumping[i + 2]))
+assert.deepEqual(pose(0.86), open, 'Seeking must restore the same valve state')
+console.log('Verified joined heart section, valve motion and repeated seek.')

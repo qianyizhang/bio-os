@@ -55,6 +55,7 @@ Use credited anatomy first. Preserve shared coordinates where available. Record 
 | Check | Acceptance criterion |
 | --- | --- |
 | Material and detail | Bone reads as porous ivory, vessels as flexible walls and cells as soft membranes. Imported and procedural surfaces share a consistent light direction and edge quality. |
+| Joined anatomy | Follow a vessel into the organ. Its wall should widen into tissue or end at a visible section. Orbit the heart to check junctions, the shared partition, leaflet attachments and the silhouette during contraction. Keep the highlighted path readable at each crossing. |
 | Motion | Compare a frozen browser frame, neighboring moving frames and the encoded clip at native size. Reject crawling texture, flashing contours, stepped highlights or a trailing copy after motion. Filter texture frequencies below a pixel. Keep depth writes and layer order stable. |
 | Occlusion | Orbit the cutaway and follow its opening forward and backward. Foreground bone passes the viewer, the cluster stays fixed, and no shell slices through the focal cell. Reserve transparency for revealing anatomy. |
 | Readability | Check captioned, paused and clean views on a wide frame and at phone width. The locator remains secondary, the pin is easy to find and labels stay off the main action. |

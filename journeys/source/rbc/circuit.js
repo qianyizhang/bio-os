@@ -1,8 +1,7 @@
 import * as T from 'three'
-import atlas from '../assets/heart.json'
-import { V, group, ease, span, mix, clamp } from './geometry.js'
+import { heart } from './heart.js'
+import { V, group, ease, span, mix } from './geometry.js'
 import { routeAt } from './route.js'
-import { detailLevel } from '../shared/detail.ts'
 
 // The marker follows a projected teaching path on the anterior section.
 // No dimensions or physiological transit times are inferred from this path.
@@ -146,49 +145,55 @@ const line = (pts) => new T.CatmullRomCurve3(pts.map((p) => V(...p)))
 const tracks = Object.fromEntries(Object.entries(routes).map(([key, v]) => [key, line(v)]))
 const heartPaths = {
   right: line([
-    [-1.13, -0.1, 1],
-    [-1.12, 0.96, 1],
-    [-1.03, 1.47, 1],
-    [-0.65, 0.79, 1],
-    [-0.53, 0.24, 1],
-    [-0.21, -0.89, 1],
-    [-0.17, 0.13, 1],
-    [-0.36, 1.17, 1],
-    [-0.33, 1.9, 1],
-    [-1.59, 2.22, 1],
+    [-1.48, -0.48, 0.8],
+    [-1.415, 0.54, 0.77],
+    [-1.16, 1.326, 0.68],
+    [-0.912, 1.02, 0.66],
+    [-0.844, 0.65, 0.618],
+    [-0.744, 0.03, 0.55],
+    [-0.391, -0.805, 0.49],
+    [-0.326, 0.07, 0.628],
+    [-0.358, 1.175, 0.74],
+    [-0.357, 1.789, 1.092],
+    [-0.694, 2.18, 0.986],
+    [-1.89, 2.354, 0.63],
   ]),
   left: line([
-    [-1.37, 1.57, 1],
-    [-0.24, 1.52, 1],
-    [0.58, 1.4, 1],
-    [0.55, 0.67, 1],
-    [0.71, -0.18, 1],
-    [1.02, -1.4, 1],
-    [0.66, -0.15, 1],
-    [0.32, 1.02, 1],
-    [0.39, 2.2, 1],
-    [0.93, 2.96, 1],
-    [1.36, 2.37, 1],
-    [1.42, 0.35, 1],
+    [-1.99, 1.75, 0.58],
+    [-0.24, 1.6, 0.655],
+    [0.765, 1.4, 0.665],
+    [0.835, 0.95, 0.66],
+    [0.79, 0.574, 0.653],
+    [0.714, -0.09, 0.568],
+    [0.876, -1.225, 0.517],
+    [0.49, -0.07, 0.649],
+    [0.317, 1.045, 0.675],
+    [0.254, 2.19, 1.106],
+    [0.624, 2.929, 0.635],
+    [1.162, 2.764, 0.54],
+    [1.439, 1.79, 0.538],
+    [1.525, 0.339, 0.567],
   ]),
 }
 const points = {
   right: [
     [0, 0],
-    [0.18, 0.19],
-    [0.38, 3 / 9],
-    [0.52, 5 / 9],
-    [0.67, 7 / 9],
-    [0.87, 1],
+    [0.243, 2 / 11],
+    [0.374, 4 / 11],
+    [0.494, 6 / 11],
+    [0.637, 8 / 11],
+    [0.763, 10 / 11],
+    [0.872, 1],
     [1, 1],
   ],
   left: [
     [0, 0],
-    [0.16, 2 / 11],
-    [0.35, 3 / 11],
-    [0.49, 5 / 11],
-    [0.64, 7 / 11],
-    [0.88, 1],
+    [0.208, 2 / 13],
+    [0.37, 4 / 13],
+    [0.49, 6 / 13],
+    [0.632, 8 / 13],
+    [0.764, 10 / 13],
+    [0.89, 1],
     [1, 1],
   ],
 }
@@ -197,12 +202,26 @@ function curve(keys, t) {
     1,
     keys.findIndex(([u]) => u >= t),
   )
-  return mix(keys[i - 1][1], keys[i][1], ease(t, keys[i - 1][0], keys[i][0]))
+  const slope = (j) => (keys[j + 1][1] - keys[j][1]) / (keys[j + 1][0] - keys[j][0])
+  const tangent = (j) => {
+    if (!j || j + 1 >= keys.length) return 0
+    const a = slope(j - 1),
+      b = slope(j)
+    return a * b > 0 ? (2 * a * b) / (a + b) : 0
+  }
+  const [start, a] = keys[i - 1],
+    [end, b] = keys[i]
+  const duration = end - start,
+    f = (t - start) / duration
+  return (
+    mix(a, b, ease(t, start, end)) +
+    f * (1 - f) * duration * ((1 - f) * tangent(i - 1) - f * tangent(i))
+  )
 }
 export function journeyState(p) {
   const { id, localSec, progress: u } = p
   const cue = scenes[id].findLast((v) => v[0] <= localSec)
-  const [lead, end] = id === 'right' ? [0.22, 0.83] : [0.16, 0.81]
+  const [lead, end] = id === 'right' ? [0.22, 0.843] : [0.16, 0.842]
   const dist =
     id === 'return'
       ? curve(
@@ -263,71 +282,6 @@ export function journeyState(p) {
     heart: id === 'return' ? 0 : span(u, 0.085, lead + 0.06, end - 0.055, 0.94),
   }
 }
-const decode = (s, Type) => new Type(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer)
-function heart(parent) {
-  const heart = group(parent)
-  const meshes = atlas.parts.map(({ name, xyz, faces, weights, delta }, i) => {
-    const g = new T.BufferGeometry()
-    const positions = (s) =>
-      new T.Float32BufferAttribute(
-        Float32Array.from(decode(s, Int16Array), (x) => x / 4000),
-        3,
-      )
-    g.setAttribute('position', positions(xyz))
-    g.setIndex(new T.BufferAttribute(decode(faces, Uint16Array), 1))
-    g.computeVertexNormals()
-    if (delta) {
-      g.morphAttributes.position = [positions(delta)]
-      g.morphTargetsRelative = true
-    }
-    const valve = /valve/.test(name),
-      vein = /vena cava|Pulmonary trunk|pulmonary artery/.test(name)
-    const color = valve
-      ? '#ffe5af'
-      : vein
-        ? '#458ca5'
-        : i < 4
-          ? ['#ae3546', '#903447', '#c4545b', '#9a485e'][i]
-          : /trabecula|pectinate|papillary|band/.test(name)
-            ? '#bf565b'
-            : '#c64c54'
-    const mat = new T.MeshPhongMaterial({
-      color,
-      side: T.DoubleSide,
-      shininess: 29,
-      specular: 0x45252b,
-      transparent: true,
-    })
-    const m = new T.Mesh(g, mat)
-    m.name = name
-    heart.add(m)
-    return {
-      m,
-      weights,
-      valve,
-      vein,
-      detail: i >= 4 && !valve && !/artery|trunk|vena cava|pulmonary vein|Aorta/.test(name),
-    }
-  })
-  return {
-    heart,
-    set(phase, side, focus, pixels) {
-      const u = phase * 24,
-        k = Math.floor(u)
-      for (const { m, weights, valve, vein, detail } of meshes) {
-        m.visible = !detail || detailLevel(pixels, false) === 'close'
-        if (weights)
-          m.morphTargetInfluences[0] = mix(weights[k], weights[Math.min(24, k + 1)], u - k)
-        const active =
-          side === 'right' ? /Tricuspid|Pulmonary/.test(m.name) : /Mitral|Aortic/.test(m.name)
-        const front = /Pulmonary trunk|pulmonary artery|Aorta/.test(m.name)
-        m.material.opacity = front ? 0.28 : valve && !active ? 0.55 : 1
-        m.material.depthWrite = !front
-        m.material.emissive.setHex(valve && active ? 0xa9500b : 0x000000).multiplyScalar(focus)
-      }
-    },
-  }
-}
 export function circuit(parent, body, cell) {
   const g = group(parent),
     rig = heart(g),
@@ -357,27 +311,33 @@ export function circuit(parent, body, cell) {
     const entry = steady ? 1 : id === 'return' ? ease(u, 0, 0.085) : span(u, 0, 0.085, 0.945, 1)
     const f = routeAt(24)
     body.update(
-      { ...f, network: 0.88, leg: -1, descend: 0, focusKidney: 0, tour: true },
+      {
+        ...f,
+        network: 0.88 * entry * (1 - ease(hView, 0.04, 0.45)),
+        leg: -1,
+        descend: 0,
+        focusKidney: 0,
+        tour: true,
+      },
       settings,
       true,
     )
-    body.g.visible = hView < 0.992
+    body.g.visible = hView <= 0.65 && entry >= 0.05
     body.g.traverse((o) => {
       if (o.material?.uniforms?.opacity)
         o.material.uniforms.opacity.value *= entry * (1 - ease(hView, 0.09, 0.67))
     })
-    if (hView > 0.65 || entry < 0.05) body.g.visible = false
     const landing = id === 'return' ? ease(u, 0.84, 1) : 0
     body.g.position.set(
       -0.15 * hView,
-      -1.8 * hView,
+      -(2.97 + 2.22 * hView) * hView,
       -3 * (1 - landing) - 12 * hView - 27 * (1 - entry),
     )
     body.g.scale.setScalar(0.013 + 0.019 * hView)
     at.copy(point).multiplyScalar(body.g.scale.x).add(body.g.position)
     at.z = 2.14
-    let r = 0.205
-    rig.heart.visible = hView > 0
+    let r = 0.165
+    rig.heart.visible = hView > 0.001
     const active = id !== 'return'
     const phase = active
       ? curve(
@@ -393,18 +353,30 @@ export function circuit(parent, body, cell) {
           u,
         ) % 1
       : 0
-    const heartScale = mix(0.33, 1.16, hView)
-    rig.heart.scale.setScalar(heartScale)
-    rig.heart.position.set(0.12, 1.8 - 2.67 * hView, 1 - hView)
+    const heartScale = mix(0.226, 1.09, hView) * ease(hView, 0, 0.19)
+    rig.heart.scale.set(heartScale * 1.094, heartScale * 0.882, heartScale)
+    rig.heart.position.set(0.12, 1.77 - 2.34 * hView, 1 - hView)
+    rig.heart.rotation.set(
+      steady ? 0 : 0.07 * Math.cos(u * 5),
+      steady ? 0 : (id === 'right' ? 1 : -1) * (0.28 - 0.49 * u),
+      steady ? 0 : 0.094 * hView,
+      'YXZ',
+    )
     const travel = active ? curve(points[id], u) : 0
     const zoom = steady ? 0 : hView * span(u, 0.23, 0.33, 0.69, 0.78)
     if (active) {
       rig.set(phase, id, zoom, viewHeight * hView)
-      local.copy(heartPaths[id].getPoint(travel)).multiplyScalar(heartScale).add(rig.heart.position)
-      at.lerp(local, hView)
-      r += 0.023 * hView
+      local
+        .copy(heartPaths[id].getPoint(travel))
+        .multiply(rig.heart.scale)
+        .applyQuaternion(rig.heart.quaternion)
+        .add(rig.heart.position)
+      // Keep the highlighted cell on the local path while the surrounding
+      // anatomy resolves. Join the body route at the actual selected branch.
+      at.lerp(local, ease(hView, 0.08, 0.68))
+      r -= 0.006 * hView
     }
-    const focus = V().lerp(at, zoom * 0.64)
+    const focus = V().lerp(at, zoom * 0.236)
     focus.z = 0
     const amp = 1 - entry
     // Preserve the exact membrane pose and projection on both microscope boundaries.
@@ -422,19 +394,27 @@ export function circuit(parent, body, cell) {
       mix(pose.y, 0.13, entry),
       mix(pose.z, 0.12, entry),
     )
+    ring.quaternion.copy(parent.quaternion).invert()
     ring.position.copy(cell.position)
     ring.scale.setScalar(r * 1.33)
     ring.material.opacity = entry * (1 - landing)
+    const front = local
+      .set(0, 0, 1)
+      .applyQuaternion(rig.heart.quaternion)
+      .applyQuaternion(parent.quaternion)
+    const unobstructed = ease(front.z, -0.05, 0.6)
+    if (hView > 0.01) ring.material.opacity *= unobstructed
     for (const [i, m] of trail.entries()) {
       const behind = travel - (i + 4) * 0.007
       m.visible = hView > 0.1 && behind >= 0
       if (!m.visible) continue
       m.position
         .copy(heartPaths[id].getPoint(behind))
-        .multiplyScalar(heartScale)
+        .multiply(rig.heart.scale)
+        .applyQuaternion(rig.heart.quaternion)
         .add(rig.heart.position)
       m.scale.setScalar(0.035 * (1 - i / 44))
-      m.material.opacity = hView * (1 - i / 34)
+      m.material.opacity = hView * unobstructed * (1 - i / 34)
     }
     if (landing > 0) {
       // Leave the projected route over the spleen before the next local cutaway.
@@ -443,6 +423,6 @@ export function circuit(parent, body, cell) {
       body.g.scale.setScalar(mix(0.013, 16.7 / (12 / 0.016), landing))
       return { focus, d: mix(16.7, endFrame.d, landing), entry, landing }
     }
-    return { focus, d: 16.7 - 5.6 * zoom, entry, landing }
+    return { focus, d: 16.7 - 3.26 * zoom, entry, landing }
   }
 }

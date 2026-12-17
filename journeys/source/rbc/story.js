@@ -19,7 +19,7 @@ export const refs = {
   cardiac: [
     'Cardiac Atlas · moving section',
     'https://www.nhlbi.nih.gov/health/heart/blood-flow',
-    'med-assets, Cardiac Atlas Animated, anterior cutaway. Original authored 0.8-second loop with wall and leaflet morphs. Reduced meshes and retimed motion. The outlined red cell is an enlarged route marker projected over a cutaway. The vessels joining the organs are schematic. No continuous lumen, clinical flow or measured transit is inferred.',
+    'The Cardiac Atlas Animated model from med-assets supplies the valve leaflets and the timing of its 0.8-second cycle. Chamber walls, vessel junctions and supporting cords are newly drawn in 3D. Contraction and timing are adapted for this lesson. The outlined red cell is an enlarged route marker projected over a cutaway. The vessels joining the organs are schematic. No continuous lumen, clinical flow or measured transit is inferred.',
   ],
   turnover: [
     'Red Blood Cell Population Dynamics',

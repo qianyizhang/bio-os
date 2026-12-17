@@ -273,8 +273,6 @@ function seekFilm(seconds) {
     Array.from($('chapters').children).forEach((b, k) =>
       b.setAttribute('aria-current', String(k === i)),
     )
-    const c = chapters[i]
-    $('rate').innerHTML = icon(factIcon(c[5])) + '<div>' + c[5] + '<span>' + c[6] + '</span></div>'
     $('prev').disabled = i === 0
     $('next').disabled = i === 10
     $('compare').hidden = i !== 7
@@ -807,8 +805,9 @@ function render() {
       activeChapter.innerHTML = activeChapter.dataset.original
   }
   const rate = frame.trip ? ['Slow motion', 'Illustrative transit'] : c.slice(5, 7)
-  if ($('rate').dataset.value !== rate[0]) {
-    $('rate').dataset.value = rate[0]
+  const fact = rate.join('|')
+  if ($('rate').dataset.value !== fact) {
+    $('rate').dataset.value = fact
     $('rate').innerHTML =
       icon(factIcon(rate[0])) + '<div>' + rate[0] + '<span>' + rate[1] + '</span></div>'
   }

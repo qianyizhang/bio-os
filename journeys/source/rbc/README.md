@@ -32,7 +32,8 @@ npm test
 | [route.js](route.js) and [locator.js](locator.js) | Signal progress, branches, body and local inset coordinates, site labels and expanded map |
 | [smooth.mjs](smooth.mjs) | Surface refinement at preparation time for the kidneys and spleen and at load time for the cutaway |
 | [torso.js](torso.js) and [shared anatomy](../shared/anatomy.js) | Full body model, bone cutaway and fixed marrow sightline |
-| [circuit.js](circuit.js) | Projected cell path, chambers, valve motion and route cues |
+| [circuit.js](circuit.js) | Projected cell path, framing and route cues |
+| [heart.js](heart.js) | Tissue shading, contraction, fitted leaflets and moving cords |
 | [recycling.js](recycling.js) | Splenic slit and transferrin close-up |
 | [prepare-torso.mjs](prepare-torso.mjs) | Reduce the source surfaces, fit the organ group and pack [torso.json](torso.json) |
 | [geometry.js](geometry.js) | Membrane shapes, proteins, binding sites and vessels |
@@ -53,7 +54,7 @@ Run `python rbc/prepare.py` for the oxygen reference and binding sites. Regenera
 - Both anatomy sources use [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Adaptations include cropping, mesh simplification, coordinate conversion, fitting, selective smoothing and subdivision, quantization, recomputed normals and new materials. Retain the credits and modification notes when sharing footage. The [distribution credits and license](organ-notices.txt) are embedded under **Sources → Geometry & credits**.
 - The model ruler uses the depth of the femur landmark. At 0:46 it pauses for an illustrative enlargement. The cells share a fixed transform at the selected opening, with exaggerated dimensions for visibility. The gold path denotes a circulating signal. Its curve and speed are illustrative.
 
-**Heart.** Use the map to jump to **Right heart**, **Left heart** or **Return**. The local Cardiac Atlas cutaway preserves synchronized wall and valve animation. Its timing is stretched for teaching. The marked cell follows an authored projection over the cutaway. The coronary anatomy and fluid mechanics are outside the scope of this route.
+**Heart.** Use the map to jump to **Right heart**, **Left heart** or **Return**. The [new cutaway](../assets/heart_section.py) joins the chambers and vessel roots in one tissue surface. It reuses the four Cardiac Atlas valve assemblies and the timing of the atlas heartbeat. The surrounding muscle and simplified supporting cords move with the leaflets. The animation stretches the cycle for teaching. The marked cell follows an authored projection over the cutaway. The coronary anatomy and fluid mechanics are outside the scope of this route.
 
 **Red cell.** The disc adapts the authored generating profile from `med-assets/models/blood_cell_study`. The [diameter reference](https://pmc.ncbi.nlm.nih.gov/articles/PMC5395917/) is independent. The 5 micrometer passage is an illustrative choice informed by [confined flow experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC9253111/). The visual deformations, including the sickle comparison, do not compute stress, flow or a patient-specific outcome. The cell division sequence compresses several generations. A retained cell in the spleen illustrates one route to clearance.
 

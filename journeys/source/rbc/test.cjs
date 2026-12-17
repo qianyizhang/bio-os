@@ -158,7 +158,11 @@ async function test() {
       assert(await el('.def').count())
       await click('#dismiss')
     }
-    await seekFilm(290)
+    // Both passes through the heart share a fact even when their parent chapters differ.
+    for (const t of [290, 434, 290]) {
+      await seekFilm(t)
+      assert((await text('#rate')).includes('Illustrative transit'))
+    }
     await click('#layers')
     await click('.closeUp summary')
     await click('.closeUp button')

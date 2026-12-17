@@ -26,7 +26,7 @@ Ordinary builds need only the prepared files. The following order reproduces bot
 ```sh
 node rbc/prepare-torso.mjs
 node assets/pack-overview.mjs
-node assets/pack-heart.mjs
+PYTHON=python node assets/pack-heart.mjs
 python rbc/check_torso.py
 (cd dna && shasum -a 256 -c structures.sha256 && python models.py)
 python assets/prepare_surfaces.py
@@ -36,7 +36,7 @@ python rbc/prepare.py
 | Prepared geometry | Source and limits |
 | --- | --- |
 | [Full body](rbc/torso.json) and [overview](assets/overview.json) | BodyParts3D skeleton with grouped TotalSegmentator organs. Signed coordinates in 1/32 mm. Preserve the opening through mesh reduction. See [notices](rbc/organ-notices.txt). |
-| [Heart](assets/heart.json) | med-assets `heart/Cardiac_Atlas_Animated/Heart_Cutaway_Animated.glb`. Reduced anterior section, relative displacements and 25 synchronized samples. Fine chordae omitted. Its local coordinates serve the enlarged section only. |
+| [Heart](assets/heart.json) | med-assets `heart/Cardiac_Atlas_Animated/Heart_Cutaway_Animated.glb`. Fitted valve assemblies and 25 synchronized samples. [Section preparation](assets/heart_section.py) uses NumPy, SciPy and scikit-image to build the chamber walls, vessel branches and cut surface. The [packer](assets/pack-heart.mjs) preserves thin joins during reduction. The wall motion and simplified cords are authored for this film. Its local coordinates serve the enlarged section only. |
 | [Traces and hemes](assets/2hhb.json) and [envelopes](assets/globin-shells.json) | [2HHB](https://www.rcsb.org/structure/2HHB), centered in angstroms. Envelopes approximate the deoxygenated structure. They do not measure changes in volume as oxygen binds. |
 | [Transferrin](assets/transferrin.json) | [3V83](https://www.rcsb.org/structure/3V83) chain A, recentered between iron sites and rotated to align them. The two lobes are a smoothed density surface. [Local input](assets/3V83.pdb.gz) under the [Protein Data Bank dedication](https://www.rcsb.org/pages/usage-policy). |
 
