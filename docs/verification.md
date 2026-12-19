@@ -14,7 +14,7 @@ python3 preview.py --port 4391
 node scripts/verify_atlas.mjs 4391
 ```
 
-The [browser test](../scripts/verify_atlas.mjs) uses disposable Chrome contexts, a loopback server and fictional inputs. Add `--capture` to keep working screenshots under `.artifacts/open-atlas/`. It checks the report round trip, all illustrated steps and landmarks, access to evidence at narrow width, comparisons, codon replay, shared flow settings, rotation, GLP-1 cases, both film modes and restoration. It also exercises malformed files, revision reconciliation, unavailable storage and recovery after missing data.
+The [browser test](../scripts/verify_atlas.mjs) uses disposable Chrome contexts, a loopback server and fictional inputs. Add `--capture` to keep working screenshots under `.artifacts/open-atlas/`. It checks the report round trip, all illustrated steps and landmarks, access to evidence at narrow width, comparisons, codon replay, shared flow settings, rotation, GLP-1 cases, both film modes and restoration. The detour from β-globin assembly opens the pocket view and can reopen the film at the original playhead. Missing optional films are reported separately. It also exercises malformed files, revision reconciliation, unavailable storage and recovery after missing data.
 
 For visual review, rotate the body and inspect how the leader lines follow their targets. Compare the two echo windows and check the open border. Turn hemoglobin, enter the contact and check that the ruler refers to that projection. Inspect the five scale changes along the β-globin route. Compare animations with motion paused.
 

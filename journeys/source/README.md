@@ -2,7 +2,7 @@
 
 To change the time spent watching a valve, edit its shot duration in [the timeline](shared/timeline.ts), rebuild, then inspect the chamber, locator and caption together. In the first two films, playback seconds are derived from cumulative shot durations. The division film uses one 810-second clock for its stage and cues. The reduced division scene maps the same poses onto a shorter interval. Experimental rates remain separate.
 
-From this directory with Node.js 22.18 or a newer long-term support release, npm and Google Chrome installed, run
+The [gut signal film](incretin/README.md) reads the compiled GLP-1 world. After a model change, run `uv run bio-os build` at the repository root first. Then, from this directory with Node.js 22.18 or a newer long-term support release, npm and Google Chrome installed, run
 
 ```sh
 npm ci
@@ -10,7 +10,9 @@ npm run build
 npm test
 ```
 
-Use `node build.mjs dna`, `node build.mjs rbc` or `node build.mjs cycle` for just one export. Each file runs offline. Keep the three files together for the **Journeys** navigator. Each destination offers a related scene and a direct start. The red cell film uses the browser’s built-in gzip decoder. Run `node ../prototypes/heart/build.mjs` to refresh the [offline comparison](../prototypes/heart/README.md) after changes to the heart. The [design standard](../design.md) describes shot selection and visual review.
+Use `node build.mjs` followed by a [film ID](shared/films.ts) for one export, such as `node build.mjs dna` or `node build.mjs incretin`. Each file runs offline. Keep the companion HTML files together for the **Journeys** navigator. Each destination offers a related scene and a direct start. The red cell film uses the browser’s built-in gzip decoder. Run `node ../prototypes/heart/build.mjs` to refresh the [offline comparison](../prototypes/heart/README.md) after changes to the heart. The [design standard](../design.md) describes shot selection and visual review.
+
+To make a film available in the free explorer, follow [Extend the atlas](../../docs/extending-worlds.md#extend-the-atlas). Check the [film directory](../../knowledge/atlas/films.yaml) and [investigation offsets](../../knowledge/atlas/investigations.yaml) after retiming. Rebuild the atlas data and web app to refresh the embedded copies.
 
 ## Direct a shot
 

@@ -1372,6 +1372,12 @@
       "file": "When-regulation-breaks.html",
       "id": "diabetes",
       "title": "When regulation breaks"
+    },
+    {
+      "duration": 660,
+      "file": "A-message-from-the-gut.html",
+      "id": "incretin",
+      "title": "A message from the gut"
     }
   ],
   "gaps": [
@@ -3208,6 +3214,27 @@
       ],
       "moments": [
         {
+          "entity_id": "glp1r",
+          "film": "incretin",
+          "label": "Compare the receptor complexes",
+          "seconds": 233,
+          "step": "membrane"
+        },
+        {
+          "entity_id": "camp",
+          "film": "incretin",
+          "label": "Trace the cAMP relay",
+          "seconds": 285,
+          "step": "relay"
+        },
+        {
+          "entity_id": "insulin",
+          "film": "incretin",
+          "label": "Change the glucose context",
+          "seconds": 352,
+          "step": "secretion"
+        },
+        {
           "entity_id": "beta_cell",
           "film": "beta",
           "label": "Go inside a beta cell",
@@ -3361,7 +3388,29 @@
         "oral_absorption",
         "circulation"
       ],
-      "moments": [],
+      "moments": [
+        {
+          "entity_id": "native_glp1",
+          "film": "incretin",
+          "label": "Find an intestinal L cell",
+          "seconds": 82,
+          "step": "native"
+        },
+        {
+          "entity_id": "subcutaneous_space",
+          "film": "incretin",
+          "label": "Look under the skin",
+          "seconds": 498,
+          "step": "injection"
+        },
+        {
+          "entity_id": "oral_semaglutide_snac",
+          "film": "incretin",
+          "label": "Compare tablet entry with injection",
+          "seconds": 531,
+          "step": "oral"
+        }
+      ],
       "nearby": [
         {
           "claim_ids": [
@@ -3492,7 +3541,22 @@
       "mechanism_ids": [
         "circulation"
       ],
-      "moments": [],
+      "moments": [
+        {
+          "entity_id": "semaglutide",
+          "film": "incretin",
+          "label": "Explore the normalized curve",
+          "seconds": 567,
+          "step": "start"
+        },
+        {
+          "entity_id": "semaglutide",
+          "film": "incretin",
+          "label": "Inspect albumin association",
+          "seconds": 467,
+          "step": "compare"
+        }
+      ],
       "nearby": [
         {
           "claim_ids": [
@@ -3692,7 +3756,15 @@
       "mechanism_ids": [
         "indirect_effects"
       ],
-      "moments": [],
+      "moments": [
+        {
+          "entity_id": "semaglutide",
+          "film": "incretin",
+          "label": "Revisit the meal",
+          "seconds": 644,
+          "step": "outcome"
+        }
+      ],
       "nearby": [
         {
           "claim_ids": [
@@ -4100,6 +4172,13 @@
         "insulin_amplification"
       ],
       "moments": [
+        {
+          "entity_id": "insulin",
+          "film": "incretin",
+          "label": "Matched glucose, different routes",
+          "seconds": 41,
+          "step": "secretion"
+        },
         {
           "entity_id": "a1c",
           "film": "diabetes",
@@ -4702,7 +4781,7 @@
       "parent_id": "erythroblast_site"
     }
   ],
-  "revision": "36cdbc0ce4bf9c42",
+  "revision": "03926adfce37f85b",
   "schema_version": "1",
   "seed_revision": "1fd0c001e31dbe7b",
   "sources": [

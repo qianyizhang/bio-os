@@ -720,6 +720,9 @@
   recall: "If glucose is unspecified but receptor activation is supported, can we infer more secretion?"
   answer: "This model leaves secretion unpredicted. The selected cAMP branch can still be supported."
   moments:
+    - {film: incretin, seconds: 233, label: "Compare the receptor complexes", entity_id: glp1r, step: membrane}
+    - {film: incretin, seconds: 285, label: "Trace the cAMP relay", entity_id: camp, step: relay}
+    - {film: incretin, seconds: 352, label: "Change the glucose context", entity_id: insulin, step: secretion}
     - {film: beta, seconds: 125, label: "Go inside a beta cell", entity_id: beta_cell, step: membrane}
     - {film: beta, seconds: 232, label: "Watch the glucose response", entity_id: glucose_molecule, step: secretion}
     - {film: beta, seconds: 402, label: "How does insulin get out?", entity_id: insulin, step: secretion}
@@ -777,6 +780,10 @@
       claim_ids: [c_appetite_observation]
   recall: "Does the oral route turn semaglutide into another molecule?"
   answer: "The active molecule is still semaglutide. SNAC and the gastric entry step belong to the tablet formulation."
+  moments:
+    - {film: incretin, seconds: 82, label: "Find an intestinal L cell", entity_id: native_glp1, step: native}
+    - {film: incretin, seconds: 498, label: "Look under the skin", entity_id: subcutaneous_space, step: injection}
+    - {film: incretin, seconds: 531, label: "Compare tablet entry with injection", entity_id: oral_semaglutide_snac, step: oral}
 
 - id: persistence
   title: "A week later"
@@ -818,6 +825,9 @@
       claim_ids: [c_kidney_trial]
   recall: "Does one half of the normalized amount mean half of an effect?"
   answer: "No. The curve only describes a fraction of an assumed initial systemic amount. No relationship to effect is included."
+  moments:
+    - {film: incretin, seconds: 567, label: "Explore the normalized curve", entity_id: semaglutide, step: start}
+    - {film: incretin, seconds: 467, label: "Inspect albumin association", entity_id: semaglutide, step: compare}
 
 - id: kidney_outcome
   title: "The gap after a trial"
@@ -915,6 +925,8 @@
       claim_ids: [c_emesis_signal]
   recall: "What did the study measure directly?"
   answer: "Energy intake and appetite ratings. Those measurements alone do not identify a complete neural circuit."
+  moments:
+    - {film: incretin, seconds: 644, label: "Revisit the meal", entity_id: semaglutide, step: outcome}
 
 - id: interaction
   title: "Two medicines, one warning"
@@ -1082,5 +1094,6 @@
   recall: "Which two links would you need before giving insulin secretion credit for a lower HbA1c?"
   answer: "Establish what changed glucose exposure or cell turnover, then test how the secretion pathway contributed. The result alone cannot do either."
   moments:
+    - {film: incretin, seconds: 41, label: "Matched glucose, different routes", entity_id: insulin, step: secretion}
     - {film: diabetes, seconds: 530, label: "Change the mix of red cells", entity_id: a1c, step: alternative}
     - {film: beta, seconds: 405, label: "See a granule release insulin", entity_id: insulin, step: secretion}
