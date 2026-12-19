@@ -1,12 +1,33 @@
 # Biological journeys
 
-**Shared film standard**
+[Open the collection](index.html) · [Watch the 52-second Metabolism preview](previews/Metabolism.mp4)
+
+The collection has two mini-series. **The red cell** follows a human lineage through gene expression, circulation and cell division. **Metabolism** returns to one meal from four perspectives. A viewer can start with any question. Each film carries the definitions, evidence and limits needed for its own story.
+
+## The red cell
 
 **How does a kidney signal reach a cell inside a bone?** Play the first 63 seconds of [Life of a red blood cell (RBC)](RBC-lifecycle.html). Watch gold signals enter a vein, spread across branches and reach the left thighbone. Look for the coral cell between the pale struts before the camera enters the gap.
 
 ![Four frames from the red cell opening. The circulation network leads to a cutaway, a cluster between struts and the same coral precursor.](source/rbc/opening.webp)
 
-The 63-second opening is our visual benchmark. In [Deoxyribonucleic acid (DNA) to protein](DNA-to-protein.html), the first 20 seconds revisit the same left femur and marrow opening with a lighter body model. Jumping from the red cell film takes you straight into the cell or its assembled protein. Keep all three files together. **Journeys** connects the red cell precursor to [One cell becomes two](Cell-division.html) and the gene it copies.
+The 63-second opening is our visual benchmark. In [Deoxyribonucleic acid (DNA) to protein](DNA-to-protein.html), the first 20 seconds revisit the same left femur and marrow opening with a lighter body model. Jumping from the red cell film takes you straight into the cell or its assembled protein. **Journeys** connects the red cell precursor to [One cell becomes two](Cell-division.html) and the gene it copies.
+
+## Metabolism
+
+**Why can blood glucose be high before breakfast?** Start [When regulation breaks](When-regulation-breaks.html) with the last meal already over. Let the viewer look inside a drop of blood before introducing insulin resistance. The drop returns after we have seen the liver, a fat cell, a muscle membrane and the pancreatic islet.
+
+| Journey | What the camera follows | Try this |
+| --- | --- | --- |
+| [04 · The fate of a meal](The-fate-of-a-meal.html) · 8:44 | One glucose unit in rice starch, then alternative destinations in liver and muscle. | [Open a villus](The-fate-of-a-meal.html#journey=1&at=165). Find the capillary behind the absorptive cells. |
+| [05 · The sugar thermostat](The-sugar-thermostat.html) · 9:00 | An insulin granule prepared before the meal. Metabolism changes a current, calcium enters and a pore opens. | [Switch between a closed granule and an open pore](The-sugar-thermostat.html#journey=1&at=407&compare=1). Trace the two membranes in the same view. |
+| [06 · When regulation breaks](When-regulation-breaks.html) · 9:18 | The same high reading can have different causes. A separate islet introduces type 1 diabetes. | [Repeat the insulin encounter](When-regulation-breaks.html#journey=1&at=213&compare=1). A carrier already at the surface remains available when the vesicle stays inside. |
+| [07 · A message from the gut](A-message-from-the-gut.html) · 11:00 | A native gut hormone, then a drug that acts at the same receptor. | [Compare the complexes](A-message-from-the-gut.html#journey=1&at=233&compare=1) or [withhold the glucose context](A-message-from-the-gut.html#journey=1&at=352&compare=1). |
+
+Gold marks glucose, mint marks insulin and pink marks native glucagon-like peptide-1 (GLP-1). Pair the colors with distinct shapes. Follow the hexagon through a carrier, the insulin pair out of a granule or the amino end of a peptide into a receptor pocket. When the object changes, say so. In **Cut**, two residues leave a peptide. **Transit** follows a different, intact copy through portal blood, the heart and the lungs to the pancreas.
+
+A useful comparison holds the view still and changes one condition. Match the blood glucose pattern across routes of entry. Match the insulin encounter across muscle responses. Hold exposure and the receptor fixed while changing what is known about glucose. In that last example, a question mark means the model cannot predict secretion. Drawing an empty output vessel would imply a measured absence.
+
+The bridge between series is hemoglobin. Visit [the iron site that binds oxygen](RBC-lifecycle.html#journey=1&at=387) and [the end of a beta chain that can react with glucose](When-regulation-breaks.html#journey=1&at=481). The [same structure](https://www.rcsb.org/structure/2HHB) anchors both views. The attached sugar is a teaching diagram. In the [cell survival comparison](When-regulation-breaks.html#journey=1&at=534&compare=1), older cells carry their modified proteins out of frame as younger cells enter.
 
 ## Choose the next visible detail
 
@@ -160,7 +181,7 @@ At 0:20 the DNA film establishes a 15,000 nm cell example within a [published ra
 
 ## Sharing biology with Bio OS
 
-A journey chooses a path, camera and cues. When it uses a Bio OS world, select the entities, claims, source locations and model outputs at build time. The [GLP-1 rehearsal](source/studio/rehearsal/build.mjs) demonstrates this boundary. Keep world revision, model output, playback and personal history separate.
+A journey chooses a path, camera and cues. When it uses a Bio OS world, select the entities, claims, source locations and model outputs at build time. The [gut signal film](source/incretin/README.md) uses the same two glucose cases as the [GLP-1 rehearsal](source/studio/rehearsal/build.mjs). Its elimination example reads five precomputed fractions from the Python model. The clock starts after systemic entry. Keep world revision, model output, playback and personal history separate.
 
 - **Watch** keeps the main route quiet. Direct attention through movement, framing and a clear handoff.
 - **Inspect** lets a viewer pause, select a meaningful object and find its evidence. Keep decorative geometry passive.
@@ -178,7 +199,7 @@ Open [Life of a red blood cell (RBC)](RBC-lifecycle.html) and select **Globin**.
 - **Explain color locally.** The featured cell is coral. Gold marks the circulating signal in the opening. In the molecular close-up, amber marks the iron site, mint marks oxygen and violet marks the macrophage. Use names and shapes alongside color. The protein retains the same chain colors in both films.
 - **Separate example and population.** One hemoglobin molecule has four sites. The [reference curve](https://pubmed.ncbi.nlm.nih.gov/35496/) represents many molecules. A group of background cells conveys concurrent work. A [whole-body rate](https://pmc.ncbi.nlm.nih.gov/articles/PMC4717490/) needs its own denominator.
 - **Keep optional comparisons reversible.** The normal route plays through. A comparison or glossary visit pauses the film. The other movie opens at a related moment and returns to the original playhead, camera offset and layers.
-- **Share proven parts.** All three films draw from [shared anatomy, ribbons, controls and navigation](source/shared/). Each remains a single offline file. See the [red cell source guide](source/rbc/README.md) for credits, measurement limits and build instructions.
+- **Share proven parts.** The films share [anatomy, ribbons, controls and navigation](source/shared/) where the subjects overlap. Each remains a single offline file. See the [red cell source guide](source/rbc/README.md) for credits, measurement limits and build instructions.
 
 The division journey branches from an early nucleated precursor. The three lineage films build without a compiled world. Other journeys can share evidence without sharing a protagonist or linking to an unrelated film.
 

@@ -1,5 +1,7 @@
 # Authoring offline journeys
 
+[Open the collection](../index.html). **The red cell** contains journeys 01–03. **Metabolism** contains [the meal](meal/README.md), [insulin](beta/README.md), [diabetes](diabetes/README.md) and [GLP-1](incretin/README.md). The [preview](../previews/Metabolism.mp4) is a silent montage of accelerated passages. Use the interactive films to judge timing.
+
 To change the time spent watching a valve, edit its shot duration in [the timeline](shared/timeline.ts), rebuild, then inspect the chamber, locator and caption together. In the first two films, playback seconds are derived from cumulative shot durations. The division film uses one 810-second clock for its stage and cues. The reduced division scene maps the same poses onto a shorter interval. Experimental rates remain separate.
 
 The [gut signal film](incretin/README.md) reads the compiled GLP-1 world. After a model change, run `uv run bio-os build` at the repository root first. Then, from this directory with Node.js 22.18 or a newer long-term support release, npm and Google Chrome installed, run
@@ -10,7 +12,7 @@ npm run build
 npm test
 ```
 
-Use `node build.mjs` followed by a [film ID](shared/films.ts) for one export, such as `node build.mjs dna` or `node build.mjs incretin`. Each file runs offline. Keep the companion HTML files together for the **Journeys** navigator. Each destination offers a related scene and a direct start. The red cell film uses the browser’s built-in gzip decoder. Run `node ../prototypes/heart/build.mjs` to refresh the [offline comparison](../prototypes/heart/README.md) after changes to the heart. The [design standard](../design.md) describes shot selection and visual review.
+Use `node build.mjs` followed by a [film ID](shared/films.ts) for one export, such as `node build.mjs dna` or `node build.mjs incretin`. Each film runs offline. Keep the seven HTML files together for **Journeys**. **From start** plays another film. A related time opens a paused scene and offers a return. The collection page also needs the [previews](../previews/) folder. The red cell film uses the browser’s built-in gzip decoder. Run `node ../prototypes/heart/build.mjs` to refresh the [offline comparison](../prototypes/heart/README.md) after changes to the heart. The [design standard](../design.md) describes shot selection and visual review.
 
 To make a film available in the free explorer, follow [Extend the atlas](../../docs/extending-worlds.md#extend-the-atlas). Check the [film directory](../../knowledge/atlas/films.yaml) and [investigation offsets](../../knowledge/atlas/investigations.yaml) after retiming. Rebuild the atlas data and web app to refresh the embedded copies.
 
@@ -20,6 +22,14 @@ To make a film available in the free explorer, follow [Extend the atlas](../../d
 2. For a timed close-up, follow the right-heart insert in [the timeline](shared/timeline.ts). The surrounding motion holds at coordinate 263 for 52 playback seconds. The `inspection` record sets `closer` to `valves` and `at.valves` to 18 seconds inside the shot. Moving an earlier cut moves the glossary destination with it. The [circulation renderer](rbc/circuit.js) samples the local clock. Keep the camera and mechanism choreography in the film.
 3. Connect a term to a visible actor with `labels` or to an insert with `timeline.target`. Choose a film-local source or reuse [shared references](shared/refs.ts). Keys like `precursor` are local to a story.
 4. For a world-backed shot, follow [the rehearsal](studio/rehearsal/build.mjs). Its first shot selects `glp1r`, `receptor_activation` and `c_receptor_signaling`. The [resolver](shared/world.ts) checks participation and citations. Use compiled cases for alternative outcomes. From the repo root, run `uv run bio-os build` after world edits, then `npm --prefix journeys/source run rehearse`. Open `.artifacts/journeys/GLP1-rehearsal.html` and switch glucose to **Unspecified**. The receptor remains available and insulin output reads **not predicted**.
+
+## Direct a metabolic scene
+
+Start with [one story](meal/story.ts). Give a chapter a duration, location, mechanism and evidence, then place short cues in chapter seconds. The first focus in a cue gets the moving label. Its key must also exist in the scene’s `marks` and the film’s `terms`. A second focus can appear on pause. The [direction helper](metabolism/direction.ts) computes the glossary destinations and rejects missing references.
+
+A scene takes a Three.js group and returns a function of local seconds and the selected view. Return a camera pose, named marks and a short action caption. Use `takes` to change fields at a cue boundary. For an optional comparison, choose a chapter time, give each choice a result and make the same change visible in the scene. [Muscle](diabetes/response.js) replays the same receptor encounter and changes the intracellular response.
+
+A full build writes [the collection](../index.html) from [its template](collection.html) and [moment choices](collection.mjs). A comparison link uses the chapter’s authored time. Other moment links specify playback seconds. Sample the poster in clean cinema mode and save it as `previews/<film id>.webp`. Rebuild all films when changing the registry or shared controls. Individual builds leave the collection alone.
 
 ## Shared responsibilities
 
@@ -57,6 +67,7 @@ python rbc/prepare.py
 | [Heart](assets/heart.json) | med-assets `heart/Cardiac_Atlas_Animated/Heart_Cutaway_Animated.glb`. Fitted valve assemblies and 25 synchronized samples. [Section preparation](assets/heart_section.py) uses NumPy, SciPy and scikit-image to build the chamber walls, vessel branches and cut surface. The [valve packer](assets/pack-heart.mjs) also builds the earlier front section for comparison only. The [volume packer](assets/pack-volume.mjs) stores the intact mesh and compressed tissue field in [heart-volume.json](assets/heart-volume.json). Both use the [same edge checks](assets/simplify-wall.mjs). The wall motion and simplified cords are authored for this film. Its local coordinates serve the enlarged section only. |
 | [Traces and hemes](assets/2hhb.json) and [envelopes](assets/globin-shells.json) | [2HHB](https://www.rcsb.org/structure/2HHB), centered in angstroms. Envelopes approximate the deoxygenated structure. They do not measure changes in volume as oxygen binds. |
 | [Nucleosome](assets/nucleosome.json) | Human histone and DNA traces from [2CV5](https://www.rcsb.org/structure/2CV5). The [packer](assets/pack-core.mjs) uses a pinned local deposit. |
+| [Metabolic series](assets/metabolism/README.md) | Shared abdominal frame and selected protein traces and envelopes. The [abdomen](metabolism/abdomen.js) places authored routes over the organ meshes. Keep the prepared files local while iterating. |
 | [Transferrin](assets/transferrin.json) | [3V83](https://www.rcsb.org/structure/3V83) chain A, recentered between iron sites and rotated to align them. The two lobes are a smoothed density surface. [Local input](assets/3V83.pdb.gz) under the [Protein Data Bank dedication](https://www.rcsb.org/pages/usage-policy). |
 
 ## Review
@@ -66,10 +77,11 @@ Run these from `journeys/source`. Captures require FFmpeg with libx264. The ordi
 | Command | Result |
 | --- | --- |
 | `npm run review -- cycle` | Build and test division, then open `../../.artifacts/journeys/cycle/index.html` for chapters, orbit, phone and a two-second motion sample. |
+| `npm run review -- incretin` | Check both glucose cases, the remaining fractions, controls, links and the receptor close-up. |
 | `npm run review` | Check and capture every registered entry, including the development rehearsal. |
 | `npm run review -- rbc --before=/path/to/old-exports` | Compare both exports at matched chapter entries and playback times. The directory holds the original HTML files. |
 | `npm run review -- dna --capture-only` | Sample the existing HTML without rebuilding or rerunning the interaction suite. |
 
 The studio replaces its working samples on each run. Clips sample deterministic seeks at 12 frames per second. Use actual playback to judge pacing and performance. From the repository root, `uv run python scripts/check.py --journeys` checks both products without recording clips.
 
-The offline suite includes a [two-companion test](shared/connect.test.cjs) for arrival and return. It checks detours, timing, cue visibility, narrow-screen control collisions and marrow sightlines and chromosome inheritance. Compare paired motion at the same event in successive builds. Check near geometry during travel, orbit and backward seeks. A central sightline test leaves side views and transient occlusion for visual review. These are teaching models with authored motion.
+The offline suite checks [both series and preview playback](studio/collection.test.mjs) and [arrival and return from either lineage companion](shared/connect.test.cjs). It checks detours, timing, cue visibility, narrow-screen control collisions and marrow sightlines and chromosome inheritance. Compare paired motion at the same event in successive builds. Check near geometry during travel, orbit and backward seeks. A central sightline test leaves side views and transient occlusion for visual review. These are teaching models with authored motion.
