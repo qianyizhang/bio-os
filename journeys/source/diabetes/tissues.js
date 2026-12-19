@@ -25,7 +25,6 @@ import {
   ease,
   span,
   loop,
-  world,
   appear,
   fade,
 } from '../metabolism/art.js'
@@ -314,15 +313,19 @@ export function adipose(root) {
     for (const q of p) ell(g, tissue('#fa934b'), q, r * 0.67)
     ell(g, coral, [ox, oy, 0], r * 0.86)
   }
+  // Keep the original three-carbon backbone in view as the fatty acids
+  // separate. Its label follows the same object all the way to the vessel.
+  const glycerol = group(root)
+  const glow = light(glycerol, '#d293ff', 0.58)
   const stems = []
   for (let i = -1; i <= 1; i++) {
-    ell(selected, '#b193ed', [-0.11, 0.11 * i, 0], 0.057)
+    ell(glycerol, '#b193ed', [0, 0.11 * i, 0], 0.057)
     const arm = group(selected, 0.001, i * 0.11, 0)
     chain(arm, 0, 0)
     const bridge = bar(selected, tissue(cream), [-0.11, 0.11 * i, 0], [0, 0.11 * i, 0], 0.019)
     stems.push({ arm, bridge, i })
   }
-  bar(selected, '#c790fe', [-0.11, -0.11, 0], [-0.11, 0.11, 0], 0.026)
+  bar(glycerol, '#c790fe', [0, -0.11, 0], [0, 0.11, 0], 0.026)
   const loose = instances(root, rod, 90, tissue('#ffd8ad', { glow: 0.19 }))
   const carbon = instances(root, bead, 80, tissue('#ebdeff', { glow: 0.35 }))
   const hormones = instances(root, bead, 20, tissue('#8dfccc', { glow: 0.35 }))
@@ -335,7 +338,7 @@ export function adipose(root) {
     ...path.getSpacedPoints(66).slice(37, 53),
   )
   const trail = curve(
-    [-0.22, 0.75, 1.87],
+    [0.15, 0.63, 1.89],
     [-0.16, 1.94, 1.1],
     [0.03, 2.59, 0.66],
     ...path.getSpacedPoints(66).slice(36, 55),
@@ -354,6 +357,13 @@ export function adipose(root) {
     fade(drop, 0.92 - 0.57 * span(t, 6, 14, 27, 33))
     fade(shell, 0.43 - 0.32 * span(t, 6, 14, 27, 32))
     appear(selected, span(t, 9, 12, 25, 31))
+    const journey = ease(t, 25, 41)
+    const traveling = point(trail, 0.54 * journey)
+    glycerol.position.copy(traveling)
+    glycerol.position.x += 0.11 * (1 - ease(t, 9, 12))
+    glycerol.rotation.z = journey * 2.59
+    appear(glycerol, span(t, 9, 12, 39, 42), 1 - 0.36 * journey)
+    glow.material.opacity = 0.64 * span(t, 23, 28, 37, 40)
     for (const { arm, bridge, i } of stems) {
       const cut = ease(t, 17 + (i + 1) * 1.58, 21.5 + (i + 1) * 1.58)
       arm.position.set(0.24 * cut, i * (0.11 + 0.17 * cut), 0.016 * sin(i))
@@ -408,7 +418,7 @@ export function adipose(root) {
         lipid: [0.31, 0.33, 1.96],
         triglyceride: selected,
         fatty: t < 27 ? stems[1].arm : point(route, 0.21),
-        glycerol: t < 27 ? world(selected, [-0.11, 0, 0]) : point(trail, 0.26),
+        glycerol: experiment ? point(trail, 0.26) : glycerol,
         insulin: [-0.78, 2.09, 0.32],
         vessel: point(path, 0.53),
       },

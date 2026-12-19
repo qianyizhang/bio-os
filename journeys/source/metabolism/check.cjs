@@ -67,15 +67,26 @@ async function check(story, extra) {
       for (const b of beats) {
         const list = width === 1280 ? b.cues : [b.cues[0], b.cues.at(-1)]
         for (const c of list) {
-          const t = b.start + (c.at + c.end) / 2
-          await seek(t)
-          assert.equal(await p.textContent('#heading'), c.title)
-          await layout(p, [width, t])
+          // A subject can cross the edge as the camera moves, even with a
+          // perfect midpoint. The optical dissolve hides labels intentionally.
+          const cut = c.end === b.seconds || b.takes?.some((t) => t.at === c.end)
+          const span = c.end - c.at - (cut ? b.dissolve : 0)
+          const samples = [(c.at + c.end) / 2]
+          if (width === 1280 && span > 0) {
+            samples.unshift(c.at + span / 6)
+            samples.push(c.at + (span * 5) / 6)
+          }
           const tag = c.focus.split(' ')[0]
-          assert(
-            await p.locator('.tag:visible[data-key="' + tag + '"]').isVisible(),
-            width + ' missing ' + tag + ' at ' + t,
-          )
+          for (const offset of samples) {
+            const t = b.start + offset
+            await seek(t)
+            assert.equal(await p.textContent('#heading'), c.title)
+            await layout(p, [width, t])
+            assert(
+              await p.locator('.tag:visible[data-key="' + tag + '"]').isVisible(),
+              width + ' missing ' + tag + ' at ' + t,
+            )
+          }
         }
         if (!b.compare) continue
         const start = await time()

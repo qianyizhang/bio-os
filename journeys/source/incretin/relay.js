@@ -272,6 +272,13 @@ export function response(root, cases) {
     ell(blade, tissue('#bd89ee', { texture: 5 }), [0, -0.37, 0.04], 0.27, 0.91, 0.41)
     sides.push(blade)
   }
+  const ionPoint = (u, j = 0) =>
+    V(3.76 + 0.052 * sin(j), 1.15 - 4.19 * u, 0.17 * sin(j)).lerp(
+      V(1.05, -1.36, 0.12),
+      ease(u, 0.43, 1),
+    )
+  const ion = ell(root, tissue(sky, { glow: 0.44 }), [0, 0, 0], 0.116)
+  light(ion, sky, 6.3)
   const ions = instances(root, bead, 70, tissue('#b0fafa', { glow: 0.39 }))
   const sugars = instances(root, hex, 57, tissue('#ffe09c', { glow: 0.32 }))
   const unknown = group(root, 0, 0.31, 0.42)
@@ -328,14 +335,13 @@ export function response(root, cases) {
     }
     for (const [i, o] of sides.entries())
       o.rotation.z = (i ? 1 : -1) * (-0.47 + 0.53 * (evidence ? ready : 0))
+    ion.position.copy(ionPoint(0.07 + 0.86 * ease(t, 5.3, 14.21)))
+    appear(ion, evidence ? span(t, 2, 5, 15, 18) : 0, 0.117)
     if (evidence)
       for (let j = 0; j < 34; j++) {
         const u = loop(j / 34 + time * 0.23)
-        const p = V(3.76 + 0.052 * sin(j), 1.15 - 4.19 * u, 0.17 * sin(j)).lerp(
-          V(1.05, -1.36, 0.12),
-          ease(u, 0.43, 1),
-        )
-        const r = 0.077 * ready * span(u, 0, 0.08, 0.86, 1)
+        const p = ionPoint(u, j)
+        const r = 0.077 * ease(ready, 0.63, 0.93) * span(u, 0, 0.08, 0.86, 1)
         if (r > 0.002) ions.addAt(p, sky, r)
       }
     lights.material.opacity = 0.48 * span(open, 0, 0.29, 0.88, 1)
@@ -375,7 +381,7 @@ export function response(root, cases) {
     return {
       ...view,
       marks: {
-        calcium,
+        calcium: ion,
         glucose: [3.13, 1.28, 0.11],
         camp: point(line, 0.46),
         receptor: [-3.51, 0, 0.16],

@@ -90,7 +90,14 @@ export function direct({ chapters, terms, refs, ...film }: Film) {
     ]
     for (const id of citations.join(' ').split(' ').filter(Boolean))
       if (!refs[id]) error('Unknown evidence ' + id)
-    return { ...ch, index, cues, vocab: [...vocab].join(' '), title: cues[0].title }
+    return {
+      ...ch,
+      dissolve: ch.dissolve ?? 1.15,
+      index,
+      cues,
+      vocab: [...vocab].join(' '),
+      title: cues[0].title,
+    }
   })
   for (const key of Object.keys(terms))
     if (!targets[key]) throw Error(film.id + ' / Unreachable term ' + key)

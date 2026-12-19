@@ -200,7 +200,7 @@ export function stage(canvas, builders) {
       if (cut) ch = { ...ch, ...cut, takeAt: cut.at }
       const stop = upcoming ? ch.start + upcoming.at : ch.end
       if (upcoming) next = { ...ch, ...upcoming, takeAt: upcoming.at }
-      const length = ch.dissolve ?? 1.15
+      const length = ch.dissolve
       const alpha =
         next && length > 0 && !state.reduce && !state.term && !state.experiment
           ? ease(sec, stop - length, stop)
