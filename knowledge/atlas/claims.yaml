@@ -1,0 +1,408 @@
+- id: c_ejection
+  statement: "The left ventricular ejection fraction is the fraction of the filled ventricular volume ejected during a beat."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "left ventricle"
+    conditions: ["Forward-flow illustration without regurgitation"]
+  evidence:
+    - source_id: a_heart
+      locator: "What is ejection fraction?"
+      note: "A percentage alone does not specify a volume."
+    - source_id: a_flow
+      locator: "Mechanism, stroke volume"
+      note: "The calculation uses illustrative volumes."
+- id: c_echo
+  statement: "Biplane ejection fraction requires usable left ventricular outlines in apical four- and two-chamber views at end-diastole and end-systole."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "echocardiography"
+    conditions: ["Adult two-dimensional biplane method"]
+  evidence:
+    - source_id: a_echo
+      locator: "Biplane disk summation, p. 32"
+      note: "The paired views here are a drawing. Neither is a diagnostic image."
+- id: c_flow
+  statement: "Cardiac output is the volume ejected per beat multiplied by the number of beats per minute."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "heart"
+    conditions: ["Illustrative steady rate, no backflow"]
+  evidence:
+    - source_id: a_flow
+      locator: "Mechanism, CO and SV"
+      note: "No feedback between rate and filling is simulated."
+- id: c_gas
+  statement: "Oxygen crosses from the air spaces of the lungs into capillary blood. Much of it binds hemoglobin in red cells."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "pulmonary gas exchange"
+    conditions: ["Selected oxygen route in an air-breathing adult"]
+  evidence:
+    - source_id: a_lungs
+      locator: "Gas exchange in your lungs"
+      note: "The cell and gas symbols are enlarged."
+- id: c_delivery
+  statement: "Systemic oxygen delivery depends on flow and arterial oxygen content. The hemoglobin-bound term uses about 1.34 mL O₂ per gram of fully saturated hemoglobin."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "arterial oxygen transport"
+    conditions: ["Teaching calculation, independent flow and content settings, no dissolved oxygen term"]
+  evidence:
+    - source_id: a_delivery
+      locator: "Oxygen delivery equation"
+      note: "Hemoglobin in g/dL is multiplied by ten to express g/L."
+    - source_id: a_saturation
+      locator: "Clinical significance of oxygen content and delivery"
+      note: "This does not measure tissue extraction."
+- id: c_saturation
+  statement: "Saturation describes the occupied fraction of available oxygen-binding capacity. It does not measure the concentration of the carrier."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "blood oxygen"
+    conditions: ["Arterial hemoglobin, normal binding capacity assumed"]
+  evidence:
+    - source_id: a_saturation
+      locator: "Oxygen saturation and tissue oxygenation"
+      note: "A pulse oximeter estimates saturation. No device accuracy is simulated."
+- id: c_cbc
+  statement: "A complete blood count includes the concentration of hemoglobin, the oxygen carrier in red cells."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "blood count"
+    conditions: ["Illustrative hemoglobin in g/dL of whole blood"]
+  evidence:
+    - source_id: a_cbc
+      locator: "What is a complete blood count?"
+      note: "The report does not interpret a person’s result."
+- id: c_altitude
+  statement: "In the first few days at altitude, plasma volume can fall and hemoglobin concentration can rise before additional red cells account for the change."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "altitude acclimatization"
+    conditions: ["Early ascent from lower altitude"]
+  evidence:
+    - source_id: a_altitude
+      locator: "Acclimatization, acute phase"
+      note: "Lower oxygen partial pressure and a fluid shift are distinct from later cell production."
+- id: c_epo
+  statement: "Low oxygen can stimulate the kidney to release erythropoietin (EPO). EPO supports survival of responsive precursors in marrow."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "kidney and erythroid lineage"
+    conditions: ["Sustained hypoxia, selected responsive precursor stages"]
+  evidence:
+    - source_id: a_ascent
+      locator: "Haematological response"
+      note: "Red cell production takes time. Responses vary."
+    - source_id: a_epo
+      locator: "Erythropoietin-dependent survival of erythroid progenitors"
+      note: "Different stages have different signal requirements."
+- id: c_lineage
+  statement: "Cells in the erythroid lineage multiply in marrow, accumulate hemoglobin as they mature and eventually expel the nucleus."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "blood formation"
+    conditions: ["Terminal human erythroid differentiation"]
+  evidence:
+    - source_id: a_erythroid
+      locator: "Overview of human erythropoiesis"
+      note: "The illustration compresses several overlapping stages."
+    - source_id: a_exit
+      locator: "Enucleation and cell cycle exit"
+      note: "A reticulocyte continues to mature."
+- id: c_division
+  statement: "Before mitosis, DNA is copied so each daughter can inherit a genome. Later enucleation of a red cell precursor has a different outcome."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "marrow precursor"
+    conditions: ["Typical mitosis compared with terminal erythroid specialization"]
+  evidence:
+    - source_id: a_division
+      locator: "How genomes replicate, copying and distributing DNA"
+      note: "The gold chromosome is a reference within a full complement."
+    - source_id: a_exit
+      locator: "Overview of pyrenocyte and reticulocyte formation"
+      note: "The wrapped nucleus does not become another circulating red cell."
+- id: c_reticulocyte
+  statement: "An early reticulocyte can continue translating existing messages after it has lost its nucleus."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "young red cells"
+    conditions: ["Primary human reticulocytes, ribosome profiling"]
+  evidence:
+    - source_id: a_reticulocyte
+      locator: "Abstract and introduction, translation after enucleation"
+      note: "Limited to the maturing cell. This is not an assertion about ongoing synthesis in mature red cells."
+- id: c_a1c
+  statement: "HbA1c measures a glycated fraction of hemoglobin, reflecting glucose exposure across circulating red cells over roughly the preceding three months."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "blood glucose measurement"
+    conditions: ["Usual red cell survival, no assay interference assumed"]
+  evidence:
+    - source_id: a_a1c
+      locator: "What is the A1C test?"
+      note: "A blood glucose measurement samples a moment. The A1C percentage is a different measurement."
+- id: c_turnover
+  statement: "A younger population of circulating red cells can give a lower HbA1c for the same average glucose exposure."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "red cell turnover"
+    conditions: ["Shortened survival or recovery after blood loss"]
+  evidence:
+    - source_id: a_survival
+      locator: "Factors that affect interpretation of HbA1c results"
+      note: "The picture illustrates time available for glycation, not the expected size of an effect."
+- id: c_donation
+  statement: "Whole blood donation can complicate HbA1c interpretation in the following weeks. The change varies between donors."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "whole blood donation"
+    conditions: ["Prospective study in blood donors with and without type 2 diabetes"]
+  evidence:
+    - source_id: a_donation
+      locator: "Abstract, Methods and Results, follow-up of donors"
+      note: "A group observation does not predict an individual change. The fixed-glucose comparison is a teaching assumption."
+- id: c_hbb
+  statement: "The HBB gene on chromosome 11 supplies instructions for the β-globin chain of human hemoglobin."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "globin expression"
+    conditions: ["Adult β-globin lineage in marrow"]
+  evidence:
+    - source_id: a_hbb
+      locator: "Summary and Genomic context"
+      note: "The gene, its RNA and its protein are different entities."
+- id: c_message
+  statement: "A copy of the gene is made as RNA and processed. The messenger RNA passes through a nuclear pore and can be translated by cytoplasmic ribosomes."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "gene expression"
+    conditions: ["Eukaryotic protein-coding transcript, selected steps"]
+  evidence:
+    - source_id: a_rna
+      locator: "RNA processing and transport of mature mRNAs from the nucleus"
+      note: "Transcription, processing and transport can overlap."
+    - source_id: a_translate
+      locator: "Ribosomes and RNA translation"
+      note: "The diagram stages events in order for clarity."
+- id: c_codon
+  statement: "In the standard code UAU and UAC specify tyrosine, UUU specifies phenylalanine, and UAA and UAG signal termination."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "cytoplasmic translation"
+    conditions: ["An internal site in a short fictional mRNA, fixed reading frame"]
+  evidence:
+    - source_id: a_code
+      locator: "First, second and third base table"
+      note: "All nine single-letter substitutions of UAU are read in the same frame. This example is independent of the HBB sequence."
+    - source_id: a_translate
+      locator: "Stop codons mark the end of translation"
+      note: "Release factors terminate synthesis. No residue is added for a stop codon."
+- id: c_assembly
+  statement: "Each globin chain associates with heme. Two α and two β chains form the predominant adult hemoglobin tetramer, HbA."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "hemoglobin assembly"
+    conditions: ["Adult red cell lineage, major form HbA"]
+  evidence:
+    - source_id: a_globin
+      locator: "Introduction, adult tetramers and cytosolic heme acquisition"
+      note: "The oxygen carrier stays in the cytoplasm."
+    - source_id: a_assembly
+      locator: "Hemoglobin assembly in erythroid cells"
+      note: "The order of joining here is schematic, not a folding trajectory."
+- id: c_cell_scale
+  statement: "A 15 µm precursor and an 8 µm red cell are illustrative diameters from different stages."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "erythroblast and mature erythrocyte"
+    conditions: ["Representative human dimensions, not measurements of one tracked cell"]
+  evidence:
+    - source_id: a_erythro_size
+      locator: "Discussion of basophilic erythroblast size"
+      note: "Histology reference range 12–17 µm."
+    - source_id: a_red_size
+      locator: "Figure 2, disk dimensions"
+      note: "Typical diameter near 8 µm."
+- id: c_gene_scale
+  statement: "Successive base pairs along ideal B-DNA are spaced by about 0.34 nm. A vertebrate nuclear pore complex spans about 120 nm."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "molecular dimensions"
+    conditions: ["Ideal helix axis and outer diameter of a vertebrate nuclear pore complex"]
+  evidence:
+    - source_id: a_helix
+      locator: "The double helix has structural flexibility"
+      note: "Spacing is along the helix axis."
+    - source_id: a_pore
+      locator: "Introduction, outer diameter of the vertebrate complex"
+      note: "The channel itself is narrower."
+- id: c_ribosome_scale
+  statement: "The larger subunit in the teaching surface spans about 28 nm."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "ribosome"
+    conditions: ["Human 80S cryo-EM reference, simplified teaching envelope"]
+  evidence:
+    - source_id: a_ribosome
+      locator: "6QZP, polymer chains with L prefix"
+      note: "Display span from the mesh used in the DNA Journey, not a general molecular diameter."
+- id: c_contact
+  statement: "Oxygen sits next to the iron in heme. One β-site Fe–O distance in the oxygenated structure is about 1.78 Å."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "oxyhemoglobin"
+    conditions: ["Human HbA, X-ray structure 2DN1 at 1.25 Å resolution"]
+  evidence:
+    - source_id: a_oxy
+      locator: "Assembly 1, chain B, HEM 147 FE and OXY 148 O1"
+      note: "Euclidean separation calculated in three dimensions. Backbone span is about 6 nm. Moving oxygen apart for comparison says nothing about entry paths."
+- id: c_chemistry
+  statement: "Binding involves iron coordination and interactions with the surrounding protein. Shape can suggest a fit but cannot on its own establish oxygen affinity."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "oxyhemoglobin"
+    conditions: ["Oxygenated hemoglobin, pocket interactions and allosteric context"]
+  evidence:
+    - source_id: a_hydrogen
+      locator: "Abstract and discussion of distal histidines"
+      note: "NMR supports hydrogen bonding in both chain types. A projection alone is insufficient."
+    - source_id: a_allostery
+      locator: "Section 4.3, distal hydrogen bond and affinity"
+      note: "Conformation, surroundings and other subunits matter."
+- id: c_emesis_signal
+  statement: "A gut stimulus can travel by vagal sensory pathways to networks in the brainstem that coordinate vomiting."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "gut and brainstem"
+    conditions: ["One gastrointestinal route, evidence across mammals"]
+  evidence:
+    - source_id: a_vagus
+      locator: "Peripheral afferent pathways and brainstem integration"
+      note: "Other triggers can also activate the response. This is not a single switch in the stomach."
+- id: c_expulsion
+  statement: "The upper stomach relaxes while the abdominal wall and costal diaphragm compress the abdomen. The esophageal passage opens during expulsion."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "coordinated motor response"
+    conditions: ["Mammals capable of vomiting, selected digestive and respiratory events"]
+  evidence:
+    - source_id: a_emesis
+      locator: "Abstract, proximal gastric and pharyngo-esophageal responses"
+      note: "Retching and expulsion differ. The schematic omits most timing and airway protection."
+    - source_id: a_diaphragm
+      locator: "Vomiting, crural versus costal diaphragm"
+      note: "The portion encircling the esophagus can relax while the costal portion contracts."
+- id: c_rat
+  statement: "Forceful vomiting in rats remains unproven in this review. Retch-like activity alone is insufficient to establish expulsion."
+  status: open_question
+  context:
+    species: "Rattus norvegicus"
+    system: "comparative physiology"
+    conditions: ["2026 evidence review of retching, expulsion and anti-reflux anatomy"]
+  evidence:
+    - source_id: a_rat
+      locator: "Abstract and sections on the gastroesophageal barrier"
+      note: "Anatomical and coordination differences are candidates, not a demonstrated single cause."
+- id: c_portal
+  statement: "Branches of the portal vein feed narrow liver channels called sinusoids. Blood drains toward central veins."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "hepatic circulation"
+    conditions: ["Selected portal route without hepatic arterial supply"]
+  evidence:
+    - source_id: a_portal
+      locator: "Structure and function, branches and sinusoids"
+      note: "The diagram omits branching ratios, the second inflow and measured geometry."
+- id: c_fibrosis
+  statement: "Collagen deposition can form bands connecting portal regions and central veins. A small tissue sample can miss more extensive changes."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "liver architecture"
+    conditions: ["Histologic review and paired biopsy specimens in human fatty liver disease"]
+  evidence:
+    - source_id: a_bridges
+      locator: "Discussion of bridging fibrosis"
+      note: "Location, continuity and distortion matter."
+    - source_id: a_biopsy
+      locator: "Abstract, Results, paired sample disagreement"
+      note: "One field does not stage a liver."
+- id: c_resistance
+  statement: "Distorted sinusoidal pathways can raise intrahepatic resistance. Pressure also depends on inflow and vascular tone."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "portal circulation"
+    conditions: ["Illustrative liver disease mechanisms with a fixed-flow comparison"]
+  evidence:
+    - source_id: a_resistance
+      locator: "Portal pressure, intrahepatic resistance and dynamic tone"
+      note: "Pressure can change even before advanced fibrosis. No patch-size threshold is inferred."
+    - source_id: a_cirrhosis
+      locator: "Blood and imaging tests"
+      note: "A schematic flow comparison cannot establish global synthetic function."
+- id: c_interaction
+  statement: "Clarithromycin inhibits CYP3A and can raise simvastatin exposure and muscle injury risk. The cited label contraindicates this combination."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "drug interaction"
+    conditions: ["Labeled clarithromycin and simvastatin combination in humans"]
+  evidence:
+    - source_id: a_safety
+      locator: "Sections 4.5 and 5.4, HMG-CoA reductase inhibitors, and the simvastatin interaction row"
+      note: "Specific drug pair. Exposure change is qualitative. No personal medication recommendation."
+- id: c_prediction
+  statement: "Testing an unseen pair of familiar drugs asks a different question from testing an entirely unseen drug."
+  status: supported
+  context:
+    species: "Computational example"
+    system: "prediction evaluation"
+    conditions: ["Pairwise generalization, no patient data or trained model"]
+  evidence:
+    - source_id: a_cold
+      locator: "Abstract and discussion of drug-wise versus pairwise disjoint cross-validation"
+      note: "Related compounds and context may still overlap. The small sets are invented."
+- id: c_kidney_trial
+  statement: "In FLOW the prespecified primary composite occurred less often with semaglutide than placebo. An outcome comparison does not identify the kidney mechanism."
+  status: supported
+  context:
+    species: "Homo sapiens"
+    system: "type 2 diabetes with chronic kidney disease"
+    conditions: ["Randomized trial, median follow-up 3.4 years"]
+  evidence:
+    - source_id: a_trial
+      locator: "Abstract, Methods and Results"
+      note: "Kidney failure, sustained ≥50% decline in eGFR, or kidney or cardiovascular death. Group result."
+    - source_id: a_label
+      locator: "Section 12.1, final sentence"
+      note: "The May 2026 label does not establish the mechanism."

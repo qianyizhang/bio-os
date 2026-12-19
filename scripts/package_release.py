@@ -6,14 +6,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import stat
 import sys
 import zipfile
-
+from pathlib import Path
 
 ROOT_ITEMS = {
-    "README.md", "AGENTS.md", "LICENSE", ".gitignore", "pyproject.toml", "uv.lock",
+    "README.md", "AGENTS.md", "GLOSSARY.md", "LICENSE", ".gitignore", "pyproject.toml", "uv.lock",
     "preview.py", "src", "worlds", "knowledge", "docs", "web", "scripts", "generated", "tests",
 }
 EXCLUDED_PARTS = {
@@ -22,7 +21,13 @@ EXCLUDED_PARTS = {
 }
 REQUIRED = (
     "README.md", "AGENTS.md", "pyproject.toml", "uv.lock", "web/package-lock.json",
-    "web/dist/index.html", "web/dist/worlds/glp1.json", "web/public/worlds/glp1.json",
+    "web/dist/index.html", "web/dist/glp1/index.html", "web/dist/explainers/index.html",
+    "web/dist/worlds/glp1.json", "web/public/worlds/glp1.json",
+    "web/dist/worlds/atlas.json", "web/public/worlds/atlas.json", "web/dist/films/index.json",
+    "web/src/generated/atlas.d.ts", "generated/atlas.schema.json", "tests/test_atlas.py",
+    "web/public/anatomy/atlas.bin", "web/public/anatomy/structures.json",
+    "web/public/licenses/atlas.txt", "web/public/licenses/workshop-notice.md",
+    "web/public/licenses/CC-BY-4.0.txt", "web/public/licenses/TotalSegmentator-v2.0.1-LICENSE.txt",
     "web/src/generated/world.d.ts", "generated/world.schema.json", "generated/build-report.json", "tests/test_world.py",
 )
 
@@ -37,9 +42,9 @@ def included(path: Path, root: Path) -> bool:
         return False
     name = relative.name
     return not (
-        name.startswith(".env") or name.endswith((".pyc", ".pyo", ".log"))
+        name.startswith((".env", "codex-context", "codex-task", "bio-os-journal"))
+        or name.endswith((".pyc", ".pyo", ".log"))
         or any(part.endswith(".egg-info") for part in relative.parts)
-        or name.startswith(("codex-context", "codex-task", "bio-os-journal"))
         or (name.startswith("bio-os-") and name.endswith(("-question.md", "-question.json", "-exploration.json")))
     )
 
@@ -64,18 +69,47 @@ def main() -> int:
         return 1
     report = json.loads((root / "generated/build-report.json").read_text(encoding="utf-8"))
     stale = []
-    for name, expected in report.get("inputs_sha256", {}).items():
+    seed_inputs = report.get("inputs_sha256", {})
+    atlas_inputs = report.get("atlas", {}).get("inputs_sha256", {})
+    for name, expected in {**seed_inputs, **atlas_inputs}.items():
         path = (root / name).resolve()
         if not path.is_relative_to(root) or not path.is_file() or sha256(path.read_bytes()) != expected:
             stale.append(name)
-    if not report.get("inputs_sha256") or stale:
+    if not seed_inputs or not atlas_inputs or stale:
         print("The generated world is stale. Run uv run bio-os build before packaging.\n  " + "\n  ".join(stale), file=sys.stderr)
         return 1
-    bundle = (root / "web/public/worlds/glp1.json").read_bytes()
-    if bundle != (root / "web/dist/worlds/glp1.json").read_bytes():
-        print("The static preview has an older world bundle. Run npm --prefix web run build.", file=sys.stderr)
+    public = root / "web/public"
+    dist = root / "web/dist"
+    for source in public.rglob("*"):
+        if not source.is_file() or not included(source, root):
+            continue
+        target = dist / source.relative_to(public)
+        if (source.is_symlink() or target.is_symlink() or not target.is_file()
+                or target.read_bytes() != source.read_bytes()):
+            print(f"Stale or missing {target}. Run npm --prefix web run build.", file=sys.stderr)
+            return 1
+    world = json.loads((public / "worlds/glp1.json").read_bytes())["world"]
+    atlas = json.loads((public / "worlds/atlas.json").read_bytes())
+    if (atlas["seed_revision"] != world["revision"] or world["revision"] != report["world_revision"]
+            or atlas["revision"] != report["atlas"]["revision"]):
+        print("The atlas, seed and source report disagree. Rebuild before packaging.", file=sys.stderr)
         return 1
-    world = json.loads(bundle)["world"]
+    films = json.loads((dist / "films/index.json").read_bytes())
+    known = {f["id"]: f["file"] for f in atlas["films"]}
+    if any(known.get(key) != filename for key, filename in films.items()):
+        print("The preview contains an unknown Journey.", file=sys.stderr)
+        return 1
+    if {file.name for file in (dist / "films").iterdir()} != {"index.json", *films.values()}:
+        print("Unexpected files in the preview’s film directory. Rebuild the preview.", file=sys.stderr)
+        return 1
+    for key, name in known.items():
+        source = root / "journeys" / name
+        built = dist / "films" / name
+        if (Path(name).name != name or source.is_symlink() or built.is_symlink()
+                or (key in films) != built.is_file()
+                or source.is_file() and (key not in films or source.read_bytes() != built.read_bytes())):
+            print(f"Stale or missing Journey {name}. Rebuild the preview.", file=sys.stderr)
+            return 1
     payloads: list[tuple[str, bytes, bool]] = []
     for path in sorted(root.rglob("*")):
         if not included(path, root):
@@ -90,6 +124,8 @@ def main() -> int:
         "release": "0.1.0",
         "world_id": world["id"],
         "world_revision": world["revision"],
+        "atlas_revision": atlas["revision"],
+        "films": films,
         "preview": "python3 preview.py",
         "checks": "uv run python scripts/check.py",
         "files": [{"path": name, "sha256": sha256(data), "bytes": len(data)} for name, data, _ in payloads],

@@ -1,0 +1,179 @@
+- id: kidneys
+  surface: body
+  label: "Kidneys"
+  summary: "A kidney senses low oxygen. The cells that act on its signal live inside a bone."
+  entity_id: kidney
+  claim_ids: [c_epo]
+  investigations: [kidney_signal, altitude, kidney_outcome]
+
+- id: lungs
+  surface: body
+  label: "Lungs"
+  summary: "A thin surface separates an air space from passing red cells."
+  entity_id: lung
+  claim_ids: [c_gas]
+  investigations: [breath, binding, delivery]
+
+- id: heart
+  surface: body
+  label: "Heart"
+  summary: "Follow a beat into the circulation, or ask what a scan can actually measure."
+  entity_id: heart
+  claim_ids: [c_flow, c_echo]
+  investigations: [pump, echo, delivery]
+
+- id: liver
+  surface: body
+  label: "Liver"
+  summary: "A small patch of scarring leaves the surrounding blood paths out of frame."
+  entity_id: liver
+  claim_ids: [c_portal, c_fibrosis]
+  investigations: [fibrosis, interaction]
+
+- id: stomach
+  surface: body
+  label: "Stomach"
+  summary: "A signal that begins here can recruit muscles far beyond the stomach wall."
+  entity_id: stomach
+  claim_ids: [c_emesis_signal, c_expulsion]
+  investigations: [emesis, routes, appetite]
+
+- id: pancreas
+  surface: body
+  label: "Pancreas"
+  summary: "Choose a beta cell. Which signals reach it, and what else has to be present?"
+  entity_id: pancreas
+  claim_ids: [c_selectivity, c_glucose_dependence]
+  investigations: [beta_signal, routes, persistence]
+
+- id: marrow
+  surface: body
+  label: "Red marrow"
+  summary: "Here, a developing red cell both copies DNA and prepares to live without it."
+  entity_id: marrow
+  claim_ids: [c_division, c_lineage]
+  investigations: [division, globin, codon, kidney_signal]
+
+- id: brain
+  surface: body
+  label: "Brain"
+  summary: "A measured change in appetite leaves a question about the circuits behind it."
+  entity_id: brain
+  claim_ids: [c_appetite_observation]
+  investigations: [appetite, emesis]
+
+- id: circulation
+  surface: body
+  label: "Blood"
+  summary: "A vessel is a way into the sample. Follow one red cell or a molecule that travels with it."
+  entity_id: blood
+  claim_ids: [c_a1c, c_gas]
+  investigations: [a1c, readings, donation, delivery, routes]
+
+- id: cells
+  surface: blood
+  label: "Red cells"
+  summary: "Inside each cell, hemoglobin carries oxygen and can acquire a record of glucose exposure."
+  entity_id: red_cell
+  claim_ids: [c_a1c, c_gas]
+  investigations: [a1c, globin, division, donation, readings]
+
+- id: cargo
+  surface: blood
+  label: "Oxygen"
+  summary: "Zoom from a red cell to a single contact between oxygen and iron."
+  entity_id: oxygen
+  claim_ids: [c_contact]
+  investigations: [binding, delivery, breath]
+
+- id: sugar
+  surface: blood
+  label: "Glucose"
+  summary: "One moment in the plasma. A much longer record on hemoglobin."
+  entity_id: glucose_molecule
+  claim_ids: [c_a1c]
+  investigations: [a1c, beta_signal, donation]
+
+- id: message
+  surface: blood
+  label: "EPO"
+  summary: "Follow a signal from the kidney to the developing cells that can receive it."
+  entity_id: epo
+  claim_ids: [c_epo]
+  investigations: [kidney_signal, altitude, division]
+
+- id: agonist
+  surface: blood
+  label: "Semaglutide"
+  summary: "The route into circulation, the time spent there and the response in a cell are separate questions."
+  entity_id: semaglutide
+  claim_ids: [c_oral_absorption, c_half_life, c_glucose_dependence]
+  investigations: [routes, persistence, beta_signal, kidney_outcome]
+
+- id: report
+  surface: desk
+  label: "HbA1c"
+  sample_value: "5.4%"
+  summary: "A fictional report. Trace this glycated fraction back to the cells that contributed it."
+  entity_id: a1c
+  claim_ids: [c_a1c]
+  investigations: [a1c, donation, lower_a1c]
+
+- id: hb
+  surface: desk
+  label: "Hemoglobin"
+  sample_value: "14 g/dL"
+  summary: "A concentration depends on the amount of hemoglobin and the volume it occupies."
+  entity_id: hb_result
+  claim_ids: [c_cbc, c_altitude]
+  investigations: [readings, altitude, delivery, globin]
+
+- id: spot
+  surface: desk
+  label: "Glucose"
+  sample_value: "94 mg/dL"
+  summary: "What could a single glucose reading miss about the preceding months?"
+  entity_id: glucose_molecule
+  claim_ids: [c_a1c]
+  investigations: [a1c, beta_signal]
+
+- id: scan
+  surface: desk
+  label: "Echo print"
+  summary: "Two views of the same ventricle. See where a measurement becomes unreliable."
+  entity_id: heart
+  claim_ids: [c_echo]
+  investigations: [echo, pump]
+
+- id: meter
+  surface: desk
+  label: "Pulse oximeter"
+  sample_value: "98%"
+  summary: "The saturation reading leaves the number of oxygen carriers out of the picture."
+  entity_id: saturation
+  claim_ids: [c_saturation]
+  investigations: [delivery, breath, binding]
+
+- id: slide
+  surface: desk
+  label: "Liver slide"
+  summary: "Pull back from one field to inspect the network around it."
+  entity_id: liver
+  claim_ids: [c_fibrosis]
+  investigations: [fibrosis]
+
+- id: pack
+  surface: desk
+  label: "Medication list"
+  summary: "Look up the evidence for a named pair, then test what a prediction model would need to learn."
+  entity_id: clarithromycin
+  claim_ids: [c_interaction, c_prediction]
+  investigations: [interaction, prediction, routes]
+
+- id: note
+  surface: desk
+  label: "Lab notebook"
+  summary: "One triplet, one changed letter. Which changes reach the chain?"
+  entity_id: mrna
+  claim_ids: [c_codon]
+  investigations: [codon, globin, binding]

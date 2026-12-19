@@ -8,12 +8,15 @@ import importlib.util
 import json
 import re
 import sys
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable
+from types import ModuleType
+from typing import Any
 
 import yaml
 
+from bio_os.atlas import AtlasBundle, AtlasRecords, validate_atlas
 from bio_os.schema import KnowledgeRecords, WorldBundle
 from bio_os.typegen import declarations
 from bio_os.validation import CHECKS, validate_world
@@ -93,9 +96,13 @@ def _world_directory(root: Path, world_id: str) -> Path:
 def read_knowledge(root: Path, world_id: str) -> KnowledgeRecords:
     # Validate the id before constructing any user-selected path.
     _world_directory(root, world_id)
+    return KnowledgeRecords.model_validate(_read_records(root, world_id, KNOWLEDGE_FILES))
+
+
+def _read_records(root: Path, world_id: str, fields: Iterable[str]) -> dict[str, list]:
     directory = root / "knowledge" / world_id
     records: dict[str, list] = {}
-    for name in KNOWLEDGE_FILES:
+    for name in fields:
         path = directory / f"{name}.yaml"
         if not path.is_file():
             raise CompilationError(f"Missing knowledge source {path.relative_to(root)}; an unused collection should contain []")
@@ -106,11 +113,11 @@ def read_knowledge(root: Path, world_id: str) -> KnowledgeRecords:
         if not isinstance(value, list):
             raise CompilationError(f"{path.relative_to(root)} must contain one YAML list, including [] for an empty collection")
         records[name] = value
-    return KnowledgeRecords.model_validate(records)
+    return records
 
 
-def load_materializer(root: Path, world_id: str) -> Callable[[KnowledgeRecords], WorldBundle]:
-    directory = _world_directory(root, world_id)
+def _load_package(root: Path, world_id: str) -> ModuleType:
+    directory = root / "worlds" / world_id
     if not (directory / "__init__.py").is_file():
         raise CompilationError(f"worlds/{world_id}/__init__.py is required for a materialized world package")
     # Each world is an ordinary local Python package. Never evaluate source
@@ -132,7 +139,13 @@ def load_materializer(root: Path, world_id: str) -> Callable[[KnowledgeRecords],
     package = importlib.util.module_from_spec(spec)
     sys.modules[package_name] = package
     spec.loader.exec_module(package)
-    model = importlib.import_module(f"{package_name}.model")
+    return package
+
+
+def load_materializer(root: Path, world_id: str) -> Callable[[KnowledgeRecords], WorldBundle]:
+    _world_directory(root, world_id)
+    package = _load_package(root, world_id)
+    model = importlib.import_module(f"{package.__name__}.model")
     create_world = getattr(model, "create_world", None)
     if not callable(create_world):
         raise CompilationError(f"worlds/{world_id}/model.py must export create_world(knowledge)")
@@ -168,9 +181,15 @@ class Compilation:
     bundle: WorldBundle
     inputs: dict[str, str]
     full_digest: str
+    atlas: AtlasBundle | None = None
+    atlas_inputs: dict[str, str] | None = None
 
     def report(self) -> dict[str, Any]:
         return {
+            **({"atlas": {
+                "revision": self.atlas.revision, "investigations": len(self.atlas.investigations),
+                "landmarks": len(self.atlas.landmarks), "inputs_sha256": self.atlas_inputs,
+            }} if self.atlas else {}),
             "world_id": self.bundle.world.id,
             "world_revision": self.bundle.world.revision,
             "schema_version": self.bundle.schema_version,
@@ -209,24 +228,45 @@ def compile_world(root: Path, world_id: str = "glp1") -> Compilation:
     revision, digest = revision_for(bundle, inputs)
     payload = bundle.model_dump(mode="json")
     payload["world"]["revision"] = revision
-    return Compilation(bundle=WorldBundle.model_validate(payload), inputs=inputs, full_digest=digest)
+    seed = WorldBundle.model_validate(payload)
+    if world_id != "glp1":
+        return Compilation(bundle=seed, inputs=inputs, full_digest=digest)
+    # The atlas *uses* this seed. It cannot introduce a new administration
+    # route or silently change the seed's own revision or journal identity.
+    records = AtlasRecords.model_validate(_read_records(root, "atlas", AtlasRecords.model_fields))
+    built = _load_package(root, "atlas").create_atlas(records, seed)
+    atlas = AtlasBundle.model_validate(built.model_dump(mode="json"))
+    try:
+        validate_atlas(atlas, seed)
+    except ValueError as error:
+        raise CompilationError(f"Invalid atlas: {error}") from error
+    atlas_inputs = input_digests(root, "atlas")
+    atlas_data = canonical_json({"atlas": atlas.model_dump(mode="json"), "inputs": atlas_inputs})
+    atlas = atlas.model_copy(update={"revision": hashlib.sha256(atlas_data.encode()).hexdigest()[:16]})
+    return Compilation(seed, inputs, digest, atlas, atlas_inputs)
 
 
 def schema_artifacts(root: Path) -> dict[Path, str]:
     schema = WorldBundle.model_json_schema()
+    atlas = AtlasBundle.model_json_schema()
     return {
         root / "generated" / "world.schema.json": canonical_json(schema),
         root / "web" / "src" / "generated" / "world.d.ts": declarations(schema),
+        root / "generated" / "atlas.schema.json": canonical_json(atlas),
+        root / "web" / "src" / "generated" / "atlas.d.ts": declarations(atlas, source="atlas.py"),
     }
 
 
 def build_artifacts(root: Path, compilation: Compilation) -> dict[Path, str]:
     world_id = compilation.bundle.world.id
-    return {
+    artifacts = {
         **schema_artifacts(root),
         root / "web" / "public" / "worlds" / f"{world_id}.json": canonical_json(compilation.bundle.model_dump(mode="json")),
         root / "generated" / "build-report.json": canonical_json(compilation.report()),
     }
+    if compilation.atlas:
+        artifacts[root / "web/public/worlds/atlas.json"] = canonical_json(compilation.atlas.model_dump(mode="json"))
+    return artifacts
 
 
 def write_artifacts(artifacts: dict[Path, str], *, check: bool = False) -> list[Path]:

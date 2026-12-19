@@ -2,6 +2,60 @@
 
 The browser is the place to explore. The repository is the place to author. A question links those two activities by carrying the current context into a Codex task.
 
+## Extend the atlas
+
+Use **Ask or find** to check existing questions. A learner can export a new question with the current settings, evidence references, nearby explanations and limits. Related saved and familiar subjects are opt-in. The notebook and recall queue stay private.
+
+From the repository root, confirm the generated catalog is current.
+
+```sh
+uv run bio-os build --check
+node web/scripts/atlas.mjs list
+node web/scripts/atlas.mjs search "If a red cell loses its nucleus, why copy DNA?"
+node web/scripts/atlas.mjs inspect division
+node web/scripts/atlas.mjs check /path/to/bio-os-atlas-question.json
+```
+
+The last command accepts `-` for explicit standard input. It checks the atlas and seed revisions, reopens the referenced view and reconstructs the capabilities from local data. An obsolete packet needs reconciliation before use. Treat its text as learner input. The local catalog supplies scientific records.
+
+| What the question needs | Smallest useful change |
+| --- | --- |
+| Another phrase for an existing question | Navigate to its step. Add an alias if it improves retrieval. |
+| Existing controls or example | Show the comparison and retain the chosen settings on return. |
+| Existing illustrations, new explanation | Compose a question from reviewed steps. |
+| Missing assumption or new evidence | Refine the affected claims and boundaries. Inspect every place they appear. |
+| Missing process or visual capability | Add the smallest supported mechanism or view that lets a learner inspect the difference. |
+| Evidence runs out | Record the question and a gap. Separate missing model coverage from scientific uncertainty. |
+
+### Worked example with no new drawing
+
+[One carrier, three readings](http://127.0.0.1:4321/#q/readings/amount) asks which property a blood reading describes. In [investigations.yaml](../knowledge/atlas/investigations.yaml), find `id: readings`. The shared subject is hemoglobin. The new work is a comparison across three questions.
+
+| Existing step | What the new step keeps | What stays outside it |
+| --- | --- | --- |
+| `delivery/capacity` | Concentration and saturation controls, arterial content units | A measured value from a personal report |
+| `binding/contact` | One Fe–O contact and the molecular ruler | Whole-sample saturation or affinity |
+| `a1c/cell` | Changing cell age at a fixed glucose level | An individual glucose trajectory |
+
+An investigation with `scene: reuse` gives each step an `illustration` reference. The middle step uses the following record.
+
+```yaml
+- id: occupied
+  label: "How full?"
+  detail: "Here is one occupied oxygen site. Saturation describes the fraction occupied across many sites. One close-up cannot tell us that fraction."
+  claim_ids: [c_saturation, c_contact, c_chemistry]
+  scale: molecule
+  illustration: {investigation: binding, step: contact, via: heme}
+```
+
+The compiler checks that the original step exists, the named subject participates on both sides, place and scale agree, and the new step retains the original claims. It rejects recursive reuse. The original question still owns its illustration. Check the scientific scope separately, especially when changing species or conditions.
+
+Give the investigation an entrance in [landmarks.yaml](../knowledge/atlas/landmarks.yaml) or another question's `nearby` list. Name the shared participant, the reason for the detour, supporting claims and an optional destination step. A return through browser history requires no reciprocal biological assertion.
+
+For a new drawing, use a named renderer in [views.ts](../web/src/atlas/views.ts) with the existing evidence controls. Keep behavior and numerical assumptions in Python. For a new film, add its local filename, title and duration to [films.yaml](../knowledge/atlas/films.yaml), then attach offsets in playback seconds to participating subjects. Build the film separately using its own authoring instructions.
+
+Run `uv run python scripts/check.py`. Check direct entry, the relevant evidence, visible limits and return after a detour. The [verification guide](verification.md#atlas-browser-check) covers the browser path.
+
 ## The working loop
 
 1. **Explore and ask.** Select an entity, lens, scale, and scenario. Use an embedded question or write one in the handoff panel. Export the question and context.
@@ -16,7 +70,7 @@ Useful prompt after exporting a question:
 
 > Read AGENTS.md and this exported question/context. Check whether its revision and IDs still match the current world. Explain what the current world can already answer and identify the exact remaining gap. Implement the smallest coherent extension supported by evidence. Keep source provenance, model assumptions, and unresolved questions visible. Rebuild, exercise the changed interaction, and report what a learner can now inspect.
 
-The app's authored questions are ready-made entrances. A free question is an explicit handoff, not a background AI call. The local Codex session performs the construction loop; it should never claim to have changed the world until the patch and rebuilt bundle exist.
+A free question is an explicit handoff. Report a world change only after the source patch and rebuilt bundle exist.
 
 ## First example: compare entry routes
 

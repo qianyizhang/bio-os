@@ -187,7 +187,7 @@ function shell() {
   app.innerHTML = `
     <header class="topbar">
       <button class="brand" data-action="read" aria-label="Bio OS: illustrated route"><span class="brand-symbol" aria-hidden="true">b<span>·</span></span><span>bio<span class="brand-slash">/</span>os</span></button>
-      <div class="reading-series">FIELD NOTES <span>/</span> 01</div>
+      <a class="reading-series" href="/">← OPEN ATLAS</a>
       <div class="topbar-actions"><button class="quiet-button" data-action="journal">${icon("note")}<span>Notebook</span><span id="journal-count" class="count-pill" hidden>0</span></button><button id="mode-toggle" class="mode-toggle" data-action="explorer">World explorer ${icon("arrow")}</button></div>
     </header>
     <main class="reading-route" id="reading-route" aria-label="Illustrated GLP-1 route"></main>

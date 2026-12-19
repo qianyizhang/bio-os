@@ -15,6 +15,10 @@ The user learns by moving between time, place, mechanism, and scale. Preserve th
 
 Work from the repository root. Do not add an agent backend, a database, a graph engine, a UI framework, or a large ontology import merely because one might eventually be useful.
 
+## Atlas
+
+The root is a free explorer. Body, Bloodstream, Desk and direct question links are peer entrances. Keep the original GLP-1 controls and notebook at `/glp1/`. For atlas questions, follow [Extend the atlas](docs/extending-worlds.md#extend-the-atlas) and check the exported JSON with `node web/scripts/atlas.mjs check <file>`. Compare source revisions first. A visit is separate from a learner's own familiarity mark. Keep navigation connections separate from biological causation.
+
 ## Offline journeys
 
 When `journeys/` is present, use `journeys/design.md` for direction and `journeys/source/README.md` for authoring and checks. Edit film source and rebuild the standalone HTML. Use the affected film's browser suite during iteration. For shared changes, run `uv run python scripts/check.py --journeys` and compare the affected shots in motion. Keep working captures in `.artifacts/`.

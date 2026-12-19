@@ -1,4 +1,27 @@
 ---
-import WorldApp from "../components/WorldApp.astro";
+import "../styles/atlas.css";
 ---
-<WorldApp />
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#091d29" />
+    <meta name="description" content="Explore the body, a blood sample or a study desk. Follow a question across scales, inspect its evidence and save it for later." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Bio OS · Explore biology</title>
+  </head>
+  <body>
+    <a class="skip" href="#explore">Skip to the illustration</a>
+    <div id="atlas" aria-busy="true">
+      <main class="boot"><h1>Bio OS</h1><p>Opening the local atlas…</p>
+        <noscript>Enable JavaScript to explore the illustrations.</noscript></main>
+    </div>
+    <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+    <div id="notice" role="status" hidden></div>
+    <input id="import" type="file" accept="application/json,.json" hidden />
+    <script>
+      import "../atlas/main.ts";
+    </script>
+  </body>
+</html>

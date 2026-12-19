@@ -1,0 +1,1086 @@
+- id: kidney_signal
+  title: "Kidney to marrow"
+  question: "How does a kidney ask a bone for more red cells?"
+  aliases: ["EPO", "oxygen sensing", "kidney signal", "促红素", "缺氧"]
+  subject_id: kidney
+  participant_ids: [kidney, epo, marrow, precursor_cell, oxygen, red_cell, blood]
+  place_id: kidney_site
+  scale: organ
+  scene: signal
+  action: "Follow the EPO signal into blood and inspect the marrow response."
+  boundary: "Only selected responsive precursors are shown. The gold marks represent different copies of the signal. No transit time or cell count is predicted."
+  steps:
+    - id: sense
+      label: "Sense"
+      detail: "A kidney can respond to a shortage of oxygen by making more erythropoietin, or EPO."
+      claim_ids: [c_epo]
+    - id: travel
+      label: "Travel"
+      detail: "EPO travels through the circulation. Look for the gold signal between the kidney and the marrow."
+      claim_ids: [c_epo]
+      place_id: blood_site
+      scale: body
+    - id: respond
+      label: "Respond"
+      detail: "In marrow, EPO supports the survival of responsive developing cells. These cells can go on to form red blood cells."
+      claim_ids: [c_epo, c_lineage]
+      place_id: marrow_site
+      scale: cell
+  nearby:
+    - target: altitude
+      via: kidney
+      reason: "What would set off this signal on a mountain?"
+      claim_ids: [c_epo]
+      step: sustained
+    - target: division
+      via: precursor_cell
+      reason: "Why bother copying DNA if the cell will lose its nucleus?"
+      claim_ids: [c_lineage]
+    - target: kidney_outcome
+      via: kidney
+      reason: "Same kidney, different question. What can a drug trial tell us?"
+      claim_ids: [c_epo]
+  recall: "Which organ sends EPO, and where do the responding cells live?"
+  answer: "The kidney is the signal source in this example. Responsive precursors live in red marrow."
+  moments:
+    - {film: rbc, seconds: 10, label: "From the kidney to the femur", entity_id: kidney, step: sense}
+    - {film: rbc, seconds: 44, label: "Inside the marrow", entity_id: marrow, step: respond}
+
+- id: altitude
+  title: "Blood at altitude"
+  question: "Can hemoglobin rise before you make more red cells?"
+  aliases: ["altitude", "mountains", "plasma volume", "training", "high elevation", "高原", "海拔"]
+  subject_id: hb_result
+  participant_ids: [hb_result, kidney, epo, marrow, red_cell, hemoglobin, blood, oxygen]
+  place_id: blood_site
+  scale: body
+  scene: altitude
+  action: "Compare a change in plasma volume with a change in cell production."
+  boundary: "These are separate thought experiments. Both processes can overlap. The drawing does not predict the size or timing of an individual change."
+  steps:
+    - id: early
+      label: "First few days"
+      detail: "Yes. When plasma volume falls, the same hemoglobin mass occupies less blood volume. Concentration can rise early after ascent."
+      claim_ids: [c_altitude, c_cbc]
+      time: "First few days"
+    - id: sustained
+      label: "Longer exposure"
+      detail: "With sustained low oxygen, the kidney can release more EPO. Marrow can add red cells. Here plasma volume is held fixed to isolate that change."
+      claim_ids: [c_epo]
+      place_id: kidney_site
+      scale: organ
+      time: "Sustained exposure"
+  nearby:
+    - target: kidney_signal
+      via: epo
+      reason: "Trace the hormone that reaches the marrow."
+      claim_ids: [c_epo]
+    - target: delivery
+      via: hemoglobin
+      reason: "What does a concentration change mean for oxygen transport?"
+      claim_ids: [c_cbc]
+    - target: donation
+      via: red_cell
+      reason: "What if some cells leave and younger ones replace them?"
+      claim_ids: [c_cbc]
+  recall: "How could the same hemoglobin mass give a higher concentration?"
+  answer: "It is distributed in less blood volume if plasma volume falls."
+
+- id: delivery
+  title: "Oxygen delivery"
+  question: "Can identical saturation hide different oxygen delivery?"
+  aliases: ["SpO2", "SpO₂", "SaO2", "pulse oximeter", "pulse ox", "anemia", "oxygen levels", "CBC", "血氧仪", "贫血"]
+  subject_id: hemoglobin
+  participant_ids: [hemoglobin, hb_result, red_cell, oxygen, saturation, heart, lung, output, blood]
+  place_id: blood_site
+  scale: body
+  scene: delivery
+  action: "Hold saturation fixed while changing carrier concentration and blood flow."
+  boundary: "Arterial, hemoglobin-bound oxygen only, using 1.34 mL O₂/g Hb at full saturation. No dissolved oxygen, compensation, extraction, device error or patient inference."
+  steps:
+    - id: capacity
+      label: "Per liter"
+      detail: "Saturation tells us how full the available sites are. Fewer carriers mean less oxygen in a liter of blood at the same saturation."
+      claim_ids: [c_saturation, c_delivery, c_cbc]
+    - id: minute
+      label: "Per minute"
+      detail: "Now include how many liters of blood move each minute. Higher flow can offset lower oxygen content in this teaching example."
+      claim_ids: [c_flow, c_delivery]
+  nearby:
+    - target: pump
+      via: output
+      reason: "Where does the flow in this example come from?"
+      claim_ids: [c_flow]
+    - target: breath
+      via: oxygen
+      reason: "See oxygen reach the blood in the first place."
+      claim_ids: [c_saturation]
+    - target: binding
+      via: hemoglobin
+      reason: "Zoom all the way into the site that holds oxygen."
+      claim_ids: [c_delivery]
+    - target: altitude
+      via: hemoglobin
+      reason: "Could the concentration change without adding a cell?"
+      claim_ids: [c_cbc]
+  recall: "If the same fraction of sites is occupied, what else changes oxygen delivery?"
+  answer: "Carrier concentration and flow can both change the amount delivered per minute."
+  moments:
+    - {film: rbc, seconds: 351, label: "Load oxygen in a lung capillary", entity_id: oxygen, step: capacity}
+
+- id: pump
+  title: "The heart as a pump"
+  question: "Do two hearts ejecting 60% move the same volume?"
+  aliases: ["ejection fraction", "EF", "LVEF", "stroke volume", "cardiac output", "pulse", "heart rate", "射血分数", "心排量"]
+  subject_id: heart
+  participant_ids: [heart, output, blood, oxygen]
+  place_id: heart_site
+  scale: organ
+  scene: pump
+  action: "Change starting volume, ejection fraction or rate and carry flow into oxygen delivery."
+  boundary: "Hypothetical left ventricle with no backflow. Starting volume, rate and fraction vary independently. No values are measured from an image."
+  steps:
+    - id: beat
+      label: "One beat"
+      detail: "The ejection fraction is the share of the starting volume pumped out. A smaller starting volume can give a smaller stroke with the same fraction."
+      claim_ids: [c_ejection]
+      time: "One beat"
+    - id: minute
+      label: "One minute"
+      detail: "Multiply the amount ejected on each beat by the heart rate. That gives the flow per minute in this example."
+      claim_ids: [c_flow]
+      time: "One minute"
+  nearby:
+    - target: delivery
+      via: output
+      reason: "How much oxygen could that flow carry?"
+      claim_ids: [c_flow]
+      step: minute
+    - target: echo
+      via: heart
+      reason: "What would the scan have to show to measure the fraction?"
+      claim_ids: [c_ejection]
+    - target: fibrosis
+      via: blood
+      reason: "What if the vessels the blood must pass through become narrower?"
+      claim_ids: [c_flow]
+  recall: "What information does 60% leave out?"
+  answer: "The volume present before the contraction. Rate is also needed to tell how much blood moves per minute."
+  moments:
+    - {film: rbc, seconds: 285, label: "Look inside the right heart", entity_id: heart, step: beat}
+
+- id: echo
+  title: "Reading a heart scan"
+  question: "Can you measure ejection fraction if a border disappears?"
+  aliases: ["A4C", "A2C", "ultrasound", "biplane", "echo", "LVEF", "心脏超声", "切面"]
+  subject_id: heart
+  participant_ids: [heart, output, blood]
+  place_id: heart_site
+  scale: organ
+  scene: echo
+  action: "Compare recognizing a structure with having two usable ventricular outlines."
+  boundary: "Two schematic views at a single instant. A biplane ejection fraction requires both views at the ends of filling and contraction. The missing border is left open."
+  steps:
+    - id: view
+      label: "Recognize"
+      detail: "The apical views look at the same heart from different directions. Seeing a ventricle is a useful first step."
+      claim_ids: [c_echo]
+    - id: measure
+      label: "Trace"
+      detail: "One boundary is obscured. With these drawings we cannot trace the ventricle for a biplane volume estimate. The example with invented volumes is still available."
+      claim_ids: [c_echo, c_ejection]
+  nearby:
+    - target: pump
+      via: heart
+      reason: "Use known example volumes to see what the fraction would mean."
+      claim_ids: [c_ejection]
+    - target: fibrosis
+      via: blood
+      reason: "Another sampling problem. How much can a small tissue window reveal?"
+      claim_ids: [c_echo]
+  recall: "What is missing from the obscured view?"
+  answer: "A usable boundary for the volume measurement. A recognizable organ alone does not supply a fraction."
+
+- id: breath
+  title: "Air meets blood"
+  question: "Where does a breath meet a red cell?"
+  aliases: ["breath", "gas exchange", "alveolus", "airway", "lungs", "呼吸", "肺泡"]
+  subject_id: oxygen
+  participant_ids: [oxygen, lung, red_cell, blood, diaphragm, hemoglobin]
+  place_id: lung_site
+  scale: organ
+  scene: breath
+  action: "Trace oxygen from an air space to the carrier, then back to the whole circulation."
+  boundary: "An enlarged, schematic exchange surface. Arrows give direction, not speed or gas flux. The airway and blood remain separate."
+  steps:
+    - id: air
+      label: "Air sac"
+      detail: "Air reaches small sacs called alveoli. A thin barrier separates air from capillary blood."
+      claim_ids: [c_gas]
+    - id: cross
+      label: "Across the wall"
+      detail: "Oxygen crosses into blood and can bind to hemoglobin inside a red cell. The cell stays on the blood side."
+      claim_ids: [c_gas, c_contact]
+      scale: cell
+    - id: carry
+      label: "To tissue"
+      detail: "Oxygenated blood returns to the heart and is pumped onward. Delivery depends on flow as well as oxygen content."
+      claim_ids: [c_gas, c_delivery]
+      place_id: blood_site
+      scale: body
+  nearby:
+    - target: binding
+      via: oxygen
+      reason: "See the contact between oxygen and iron."
+      claim_ids: [c_contact]
+    - target: delivery
+      via: hemoglobin
+      reason: "What does full saturation leave out?"
+      claim_ids: [c_delivery]
+    - target: emesis
+      via: diaphragm
+      reason: "A different job for the diaphragm. Which muscles expel stomach contents?"
+      claim_ids: [c_gas]
+  recall: "Which crosses the air–blood barrier here, gas or the cell?"
+  answer: "Oxygen crosses. The red cell remains in the blood."
+  moments:
+    - {film: rbc, seconds: 346, label: "Approach the air–blood barrier", entity_id: lung, step: cross}
+
+- id: a1c
+  title: "A glucose history"
+  question: "How can one blood sample remember months?"
+  aliases: ["A1C", "HbA1c", "average glucose", "glycation", "blood test", "high sugar", "diabetes", "血糖", "糖化", "糖尿病"]
+  subject_id: a1c
+  participant_ids: [a1c, red_cell, hemoglobin, glucose_molecule, blood, hb_result]
+  place_id: blood_site
+  scale: cell
+  scene: age
+  action: "Move through a red cell’s life at a fixed glucose level. Compare a snapshot with exposure over time."
+  boundary: "Gold marks illustrate attachments, not a measured percentage or a linear clock. A1C reflects a population. This cannot explain one person’s result."
+  gap_ids: [g_personal_a1c]
+  steps:
+    - id: cell
+      label: "Red cell"
+      detail: "Glucose can attach to hemoglobin inside circulating red cells. Over time, more hemoglobin can acquire a glucose attachment."
+      claim_ids: [c_a1c, c_turnover]
+      time: "Time in circulation"
+    - id: pool
+      label: "Whole sample"
+      detail: "Cells of different ages contribute to a single HbA1c result. It usually reflects glucose exposure over roughly the past three months. A glucose reading captures one moment."
+      claim_ids: [c_a1c]
+      scale: body
+      time: "Roughly three months"
+  nearby:
+    - target: donation
+      via: red_cell
+      reason: "Could donating blood change HbA1c even at the same glucose level?"
+      claim_ids: [c_turnover]
+    - target: binding
+      via: hemoglobin
+      reason: "This protein also carries oxygen. Where does it bind?"
+      claim_ids: [c_a1c]
+    - target: beta_signal
+      via: glucose_molecule
+      reason: "Compare a long glucose history with the immediate context of a beta cell."
+      claim_ids: [c_a1c]
+    - target: lower_a1c
+      via: a1c
+      reason: "If this reading fell, would it prove a drug increased insulin release?"
+      claim_ids: [c_turnover, c_glucose_dependence]
+    - target: delivery
+      via: hemoglobin
+      reason: "How does a blood count use the very same protein?"
+      claim_ids: [c_a1c]
+  recall: "Why might an older red cell carry more glucose attachments?"
+  answer: "At a given glucose level it has been exposed for longer."
+  moments:
+    - {film: diabetes, seconds: 466, label: "See glucose attach to hemoglobin", entity_id: hemoglobin, step: cell}
+    - {film: diabetes, seconds: 517, label: "Compare cell ages at fixed glucose", entity_id: a1c, step: pool}
+    - {film: rbc, seconds: 482, label: "A red cell carrying hemoglobin", entity_id: red_cell, step: cell}
+    - {film: meal, seconds: 276, label: "Where did glucose enter?", entity_id: glucose_molecule, step: pool}
+    - {film: beta, seconds: 224, label: "Compare the glucose a beta cell senses now", entity_id: glucose_molecule, step: pool}
+
+- id: donation
+  title: "After blood donation"
+  question: "Why might a blood donor’s HbA1c fall?"
+  aliases: ["blood loss", "blood donor", "turnover", "reticulocyte", "献血"]
+  subject_id: red_cell
+  participant_ids: [red_cell, a1c, marrow, hemoglobin, glucose_molecule, blood]
+  place_id: blood_site
+  scale: cell
+  scene: donation
+  action: "Follow a mixed-age group before donation, after removal and during recovery."
+  boundary: "An illustrative population at constant glucose. Markers are not a measured effect size. Donors in the study had different responses."
+  observation_ids: [o_donation]
+  gap_ids: [g_personal_a1c]
+  steps:
+    - id: before
+      label: "Before"
+      detail: "Picture a population containing younger and older red cells. Some hemoglobin already carries glucose."
+      claim_ids: [c_a1c, c_turnover]
+      time: "Before donation"
+    - id: draw
+      label: "After the draw"
+      detail: "The drawing removes a mixture of cell ages. The more interesting change happens as the marrow makes replacements."
+      claim_ids: [c_turnover, c_donation, c_lineage]
+      time: "After the draw"
+    - id: recover
+      label: "Weeks later"
+      detail: "The cells in mint rings are younger. Their hemoglobin has had less time to acquire glucose attachments. That can lower HbA1c even if average glucose stays the same."
+      claim_ids: [c_turnover, c_donation]
+      time: "Weeks later"
+  nearby:
+    - target: a1c
+      via: a1c
+      reason: "Look inside just one of these cells."
+      claim_ids: [c_turnover]
+    - target: division
+      via: marrow
+      reason: "Where do replacement cells begin?"
+      claim_ids: [c_lineage]
+    - target: altitude
+      via: red_cell
+      reason: "Changing cell production also matters on a mountain."
+      claim_ids: [c_lineage]
+  recall: "Which matters for this illustration, selecting old cells at donation or adding young ones later?"
+  answer: "Adding younger cells during recovery shifts the age mix."
+  moments:
+    - {film: diabetes, seconds: 524, label: "Watch younger cells replace older ones", entity_id: red_cell, step: recover}
+
+- id: division
+  title: "A nucleus on loan"
+  question: "Why copy DNA if a red cell eventually loses its nucleus?"
+  aliases: ["mitosis", "replication", "enucleation", "red blood cell", "daughters", "nucleus", "细胞分裂", "细胞核", "脱核"]
+  subject_id: precursor_cell
+  participant_ids: [precursor_cell, dna, hbb, globin, mrna, ribosome, red_cell, marrow, hemoglobin]
+  place_id: marrow_site
+  scale: cell
+  scene: division
+  action: "Compare a dividing precursor with a descendant that is finishing maturation."
+  boundary: "The stages are separated by development. The division drawing tracks one chromosome pair schematically. It does not count every division or show a literal time interval."
+  steps:
+    - id: copy
+      label: "Copy"
+      detail: "An early precursor is still making more cells. Before it divides, it copies its DNA so both daughters can inherit a genome."
+      claim_ids: [c_division, c_lineage]
+      place_id: nucleus
+      time: "Before mitosis"
+    - id: share
+      label: "Divide"
+      detail: "Each daughter inherits a copy of HBB. There are now two cells that can read the gene for β-globin."
+      claim_ids: [c_division, c_hbb]
+      place_id: marrow_site
+      time: "Mitosis"
+    - id: exit
+      label: "Lose the nucleus"
+      detail: "Later, a descendant expels its nucleus. The two products have very different fates. Only one is the developing red cell."
+      claim_ids: [c_lineage, c_division]
+      place_id: erythroblast_site
+      time: "Late maturation"
+    - id: retain
+      label: "Keep reading"
+      detail: "An early reticulocyte can briefly keep making protein from messages copied earlier. It no longer has a nuclear HBB gene to transcribe."
+      claim_ids: [c_reticulocyte, c_message]
+      place_id: cytoplasm
+      time: "After enucleation"
+  nearby:
+    - target: globin
+      via: hbb
+      reason: "What does each daughter do with its copy of HBB?"
+      claim_ids: [c_hbb]
+      step: dna
+    - target: codon
+      via: mrna
+      reason: "Can translation outlast the nucleus? Inspect the message that remains."
+      claim_ids: [c_reticulocyte]
+    - target: donation
+      via: red_cell
+      reason: "How does a wave of new cells change a blood result?"
+      claim_ids: [c_lineage]
+      step: recover
+    - target: kidney_signal
+      via: precursor_cell
+      reason: "Which cells listen for a kidney signal?"
+      claim_ids: [c_epo]
+      step: respond
+  recall: "Which event gives two cells a genome, and which leaves one cell without one?"
+  answer: "Mitosis distributes copied genomes to daughter cells. Enucleation later leaves a reticulocyte without the nucleus. Some translation can continue briefly."
+  moments:
+    - {film: cycle, seconds: 101, label: "See the genome copied", entity_id: dna, step: copy}
+    - {film: cycle, seconds: 762, label: "Two daughters inherit DNA", entity_id: precursor_cell, step: share}
+    - {film: rbc, seconds: 169, label: "Watch the nucleus leave", entity_id: precursor_cell, step: exit}
+
+- id: globin
+  title: "Follow β-globin"
+  question: "Where was this protein read, made and put to work?"
+  aliases: ["protein synthesis", "cell compartments", "gene expression", "protein traffic", "transcription", "HBB", "beta globin", "β globin", "ribosomes", "蛋白质", "转录", "翻译"]
+  subject_id: globin
+  participant_ids: [globin, hbb, precursor_cell, marrow, dna, mrna, ribosome, hemoglobin, red_cell, heme, oxygen, blood]
+  place_id: erythroblast_site
+  scale: cell
+  scene: globin
+  action: "Follow one β-globin chain from a marrow precursor to a circulating cell. Look at the ruler on each change of view."
+  boundary: "A schematic route with separate rulers. Cell diameters are examples. Pore size and DNA rise are reference dimensions. Protein distances use a coordinate projection. Motion is illustrative."
+  steps:
+    - id: cell
+      label: "Precursor"
+      detail: "Inside red marrow, a nucleated precursor makes hemoglobin. The recipe stays in the nucleus while the product accumulates in the cytoplasm."
+      claim_ids: [c_lineage, c_cell_scale]
+      place_id: erythroblast_site
+      scale: cell
+    - id: dna
+      label: "Read HBB"
+      detail: "On chromosome 11, the cell transcribes the HBB gene into RNA. The ruler measures distance along ideal B-DNA."
+      claim_ids: [c_hbb, c_message, c_gene_scale]
+      place_id: nucleus
+      scale: molecule
+    - id: export
+      label: "Export RNA"
+      detail: "After processing, an mRNA copy passes through a pore. The DNA stays inside. The gold strand is the message."
+      claim_ids: [c_message, c_gene_scale]
+      place_id: nucleus
+      scale: molecule
+    - id: ribosome
+      label: "Translate"
+      detail: "A free ribosome reads the message in the cytoplasm. Amino acids join a growing β-globin chain."
+      claim_ids: [c_message, c_ribosome_scale]
+      place_id: cytoplasm
+      scale: molecule
+    - id: assembly
+      label: "Assemble"
+      detail: "β-globin associates with heme. Two β and two α chains form adult HbA. The colored traces follow the four chains."
+      claim_ids: [c_assembly, c_contact]
+      place_id: cytoplasm
+      scale: molecule
+    - id: travel
+      label: "Circulate"
+      detail: "The protein stays inside the red cell as it matures and enters circulation. Oxygen can bind to its heme sites in the lungs."
+      claim_ids: [c_lineage, c_gas, c_cell_scale]
+      place_id: blood_site
+      scale: cell
+  nearby:
+    - target: codon
+      via: ribosome
+      reason: "Pause a ribosome and change one letter in a toy message."
+      claim_ids: [c_message]
+    - target: binding
+      via: heme
+      reason: "Zoom into the iron that holds one oxygen molecule."
+      claim_ids: [c_contact]
+      step: pocket
+    - target: division
+      via: precursor_cell
+      reason: "If this recipe is so useful, why does the nucleus leave?"
+      claim_ids: [c_lineage]
+      step: exit
+    - target: a1c
+      via: hemoglobin
+      reason: "What else accumulates on circulating hemoglobin?"
+      claim_ids: [c_a1c]
+  recall: "Which molecule leaves the nucleus, and how does β-globin get to a lung?"
+  answer: "An mRNA copy exits through a pore. Free ribosomes make β-globin in the cytoplasm. As part of hemoglobin it travels inside the red cell."
+  moments:
+    - {film: dna, seconds: 57, label: "See chromosome 11 up close", entity_id: hbb, step: dna}
+    - {film: dna, seconds: 180, label: "Follow RNA through a pore", entity_id: mrna, step: export}
+    - {film: dna, seconds: 250, label: "Watch the ribosome work", entity_id: ribosome, step: ribosome}
+    - {film: dna, seconds: 401, label: "Assemble adult hemoglobin", entity_id: hemoglobin, step: assembly}
+    - {film: diabetes, seconds: 452, label: "Revisit the β chain during glycation", entity_id: globin, step: travel}
+    - {film: rbc, seconds: 346, label: "Return to circulation", entity_id: red_cell, step: travel}
+
+- id: codon
+  title: "One letter in a message"
+  question: "When does one changed letter leave a chain alone, swap an amino acid or stop it?"
+  aliases: ["RNA codon", "one base", "point mutation", "silent", "missense", "nonsense", "translate", "termination", "UAU", "codons", "遗传密码", "密码子", "突变"]
+  subject_id: mrna
+  participant_ids: [mrna, ribosome, globin, precursor_cell]
+  place_id: cytoplasm
+  scale: molecule
+  scene: codon
+  action: "Change any one letter of UAU. Watch the reading position and the growing chain together."
+  boundary: "A fictional five-codon fragment under the standard code. It is separate from the HBB sequence. A chain comparison cannot establish folding, expression or function."
+  steps:
+    - id: read
+      label: "Read"
+      detail: "The ribosome reads three bases at a time. The gold triplet is the only site you can change. UAU codes for tyrosine."
+      claim_ids: [c_message, c_codon]
+    - id: compare
+      label: "Compare"
+      detail: "UAC also specifies tyrosine. UUU changes that position to phenylalanine. UAA or UAG releases the shorter chain before glycine is read."
+      claim_ids: [c_codon]
+  nearby:
+    - target: globin
+      via: ribosome
+      reason: "Where does a real red cell precursor do this work?"
+      claim_ids: [c_message]
+      step: ribosome
+    - target: division
+      via: mrna
+      reason: "What if the cell loses the nucleus but keeps this message?"
+      claim_ids: [c_reticulocyte]
+      step: retain
+  recall: "Starting with UAU, which third letters keep tyrosine and which stop translation?"
+  answer: "U and C give tyrosine. A and G give stop codons under the standard code. A stop codon adds no amino acid."
+  moments:
+    - {film: dna, seconds: 250, label: "See a real β-globin message", entity_id: ribosome, step: read}
+    - {film: dna, seconds: 345, label: "See translation end", entity_id: mrna, step: compare}
+
+- id: binding
+  title: "Does a fit mean binding?"
+  question: "What can shape tell me about binding, and what needs a closer look?"
+  aliases: ["ligand", "protein pocket", "affinity", "shape", "molecules bind", "chemistry", "physics", "interactions", "binding energy", "分子结合", "亲和力", "化学", "物理"]
+  subject_id: heme
+  participant_ids: [heme, hemoglobin, oxygen, globin, red_cell, blood]
+  place_id: blood_site
+  scale: molecule
+  scene: binding
+  action: "Bring the molecules together, find one heme, then inspect the iron–oxygen contact."
+  boundary: "A projection of oxygenated human HbA (2DN1), with oxygen separated for illustration. The approach is staged. A bound structure cannot supply an affinity, rate or free energy."
+  gap_ids: [g_affinity]
+  steps:
+    - id: apart
+      label: "Side by side"
+      detail: "Shape suggests places a molecule could fit and where it might clash. The enlarged O₂ inset helps you see the two atoms."
+      claim_ids: [c_assembly, c_chemistry]
+    - id: pocket
+      label: "Find the pocket"
+      detail: "Each globin chain carries a heme. Here the highlighted β chain surrounds a heme with iron near its center."
+      claim_ids: [c_assembly, c_contact]
+    - id: contact
+      label: "See the contact"
+      detail: "In this oxygenated structure, the iron is about 1.78 Å from the nearer oxygen atom. Other experiments help explain how surrounding residues stabilize bound oxygen."
+      claim_ids: [c_contact, c_chemistry]
+  nearby:
+    - target: globin
+      via: globin
+      reason: "Pull back from this heme to the assembly of all four chains."
+      claim_ids: [c_assembly]
+      step: assembly
+    - target: breath
+      via: oxygen
+      reason: "Which barrier had this oxygen crossed?"
+      claim_ids: [c_gas]
+      step: cross
+    - target: delivery
+      via: hemoglobin
+      reason: "How many carriers are available in a liter of blood?"
+      claim_ids: [c_delivery]
+    - target: a1c
+      via: hemoglobin
+      reason: "The same carrier also records glucose exposure."
+      claim_ids: [c_a1c]
+  recall: "Could you read oxygen affinity directly from this iron–oxygen distance?"
+  answer: "No. It describes one bound geometry. Affinity depends on the relative stability of states under defined conditions. A binding curve would add different evidence."
+  moments:
+    - {film: rbc, seconds: 360, label: "Zoom into oxygen loading", entity_id: oxygen, step: contact}
+    - {film: dna, seconds: 406, label: "See the complete tetramer", entity_id: hemoglobin, step: pocket}
+
+- id: emesis
+  title: "Who does the squeezing?"
+  question: "When the stomach triggers vomiting, which muscles do the work?"
+  aliases: ["vomit", "retching", "nausea", "rat", "rodent", "vagus", "abdominal muscles", "throw up", "vomiting", "呕吐", "胃", "反胃", "老鼠"]
+  subject_id: stomach
+  participant_ids: [stomach, brainstem, diaphragm]
+  place_id: stomach_site
+  scale: organ
+  scene: emesis
+  action: "Follow a gut signal out of the stomach and back to the muscles. Compare what is known in rats."
+  boundary: "One gut-triggered route in an emetic mammal. Many inputs, timing details and airway responses are omitted. The rat comparison distinguishes a missing demonstration from a proved impossibility."
+  gap_ids: [g_rat_emesis]
+  steps:
+    - id: gut
+      label: "Trigger"
+      detail: "A disturbance in the stomach can activate sensory pathways. Here we follow one that travels via the vagus nerve."
+      claim_ids: [c_emesis_signal]
+    - id: relay
+      label: "Relay"
+      detail: "Vagal input reaches the brainstem. A network coordinates responses across the digestive and respiratory systems."
+      claim_ids: [c_emesis_signal, c_expulsion]
+      place_id: brainstem_site
+      scale: body
+    - id: squeeze
+      label: "Expel"
+      detail: "The upper stomach relaxes. The costal diaphragm and abdominal muscles compress the abdomen while the passage through the diaphragm opens."
+      claim_ids: [c_expulsion]
+      place_id: body
+      scale: body
+    - id: compare
+      label: "Rat comparison"
+      detail: "A retch-like movement is different from forceful expulsion. The rat review leaves expulsion unproven. Anatomy and coordination are both under discussion."
+      claim_ids: [c_rat]
+      place_id: body
+      scale: body
+  nearby:
+    - target: breath
+      via: diaphragm
+      reason: "The diaphragm also moves during breathing. Where does oxygen cross?"
+      claim_ids: [c_expulsion]
+    - target: routes
+      via: stomach
+      reason: "The stomach can also be an entry site for a specific tablet."
+      claim_ids: [c_oral_absorption]
+  recall: "Does a stomach trigger tell you where the force of expulsion comes from?"
+  answer: "No. Brainstem networks coordinate the diaphragm and abdominal muscles with relaxation and opening of the exit. A retch alone cannot prove expulsion."
+
+- id: fibrosis
+  title: "One patch of scar"
+  question: "When does a patch of fibrosis change how the whole liver works?"
+  aliases: ["scarring", "cirrhosis", "liver fibrosis", "portal blood flow", "portal pressure", "sinusoids", "biopsy", "肝纤维化", "肝硬化", "肝脏", "门脉"]
+  subject_id: liver
+  participant_ids: [liver, portal_vein, blood]
+  place_id: liver_site
+  scale: cell
+  scene: fibrosis
+  action: "Keep the same central patch in sight. Pull back and compare two possible neighborhoods."
+  boundary: "Schematic portal inflow only. There is no measured pressure, biopsy stage, synthetic function estimate or universal patch-size threshold. The two neighborhoods are thought experiments."
+  gap_ids: [g_portal_pressure]
+  steps:
+    - id: patch
+      label: "The patch"
+      detail: "Collagen is visible in this field. The cut edge hides where it ends. Two very different livers could show this small patch."
+      claim_ids: [c_fibrosis]
+    - id: architecture
+      label: "Connections"
+      detail: "Now compare isolated deposits with bands that bridge neighboring regions. The pattern around the patch changes which sinusoidal paths remain open."
+      claim_ids: [c_fibrosis, c_portal]
+      place_id: liver_site
+      scale: organ
+    - id: flow
+      label: "Blood flow"
+      detail: "Blood from portal branches flows through sinusoids toward central veins. Distorted routes can raise resistance. At fixed flow a larger pressure difference would be needed."
+      claim_ids: [c_portal, c_resistance]
+      place_id: liver_site
+      scale: organ
+  nearby:
+    - target: pump
+      via: blood
+      reason: "Where does the flow per minute come from?"
+      claim_ids: [c_flow]
+      step: minute
+    - target: echo
+      via: blood
+      reason: "Another limited field of view. Can you measure a heart from an incomplete outline?"
+      claim_ids: [c_echo]
+      step: measure
+    - target: interaction
+      via: liver
+      reason: "Follow a different liver question about drug exposure."
+      claim_ids: [c_interaction]
+  recall: "What does a visible patch of collagen leave out?"
+  answer: "How bands connect across the liver, the paths available to blood, vascular tone and inflow. A patch alone cannot tell us portal pressure or global function."
+  moments:
+    - {film: meal, seconds: 328, label: "Trace the portal route", entity_id: portal_vein, step: flow}
+    - {film: meal, seconds: 375, label: "Explore a lobule before adding scar", entity_id: liver, step: architecture}
+
+- id: beta_signal
+  title: "When a signal gets through"
+  question: "Is a GLP-1 receptor enough to make a beta cell release more insulin?"
+  aliases: ["GLP-1R", "GLP1", "cAMP", "insulin secretion", "glucose dependence", "pancreas", "semaglutide", "胰岛素", "胰腺", "司美格鲁肽"]
+  subject_id: beta_cell
+  participant_ids: [beta_cell, pancreas, glucose_molecule, glucose, glp1r, insulin, gs, adenylyl_cyclase, camp, pka_epac, native_glp1, semaglutide, blood]
+  place_id: beta_cell_site
+  scale: cell
+  scene: beta
+  action: "Change what is known about exposure, receptor availability and glucose. See which parts of the path are supported."
+  boundary: "A qualitative branch in one selected beta cell. An unknown input leaves a prediction open. No kinetics, glucose concentration, dose or personal response."
+  mechanism_ids: [receptor_activation, camp_signaling, insulin_amplification]
+  observation_ids: [o_receptor_localization]
+  gap_ids: [g_exposure, g_pka_details]
+  steps:
+    - id: membrane
+      label: "Membrane"
+      detail: "Agonist exposure and an available receptor are both needed here. A highlight on the whole pancreas cannot supply this information."
+      claim_ids: [c_selectivity, c_receptor_signaling]
+      place_id: beta_cell_site
+      scale: cell
+    - id: relay
+      label: "Relay"
+      detail: "The selected receptor branch engages Gs and adenylyl cyclase. cAMP signaling recruits PKA and Epac pathways."
+      claim_ids: [c_receptor_signaling, c_signal_detail_unknown]
+      place_id: beta_cell_site
+      scale: molecule
+    - id: secretion
+      label: "Glucose context"
+      detail: "With elevated glucose and the earlier steps supported, this example supports an increase in glucose-stimulated secretion. Unspecified glucose leaves that inference open."
+      claim_ids: [c_glucose_dependence]
+  nearby:
+    - target: a1c
+      via: glucose_molecule
+      reason: "Compare the glucose context now with the record on hemoglobin."
+      claim_ids: [c_a1c]
+      step: pool
+    - target: routes
+      via: glp1r
+      reason: "How do a native signal, an injection and a tablet reach this receptor?"
+      claim_ids: [c_receptor_signaling]
+    - target: kidney_outcome
+      via: semaglutide
+      reason: "Does this beta-cell pathway explain a kidney trial?"
+      claim_ids: [c_kidney_mechanism_unresolved]
+      step: limit
+  recall: "If glucose is unspecified but receptor activation is supported, can we infer more secretion?"
+  answer: "This model leaves secretion unpredicted. The selected cAMP branch can still be supported."
+  moments:
+    - {film: beta, seconds: 125, label: "Go inside a beta cell", entity_id: beta_cell, step: membrane}
+    - {film: beta, seconds: 232, label: "Watch the glucose response", entity_id: glucose_molecule, step: secretion}
+    - {film: beta, seconds: 402, label: "How does insulin get out?", entity_id: insulin, step: secretion}
+    - {film: meal, seconds: 12, label: "Follow glucose from a grain of rice", entity_id: glucose_molecule, step: secretion}
+
+- id: routes
+  title: "Three ways into blood"
+  question: "How do a gut signal, an injection and a tablet reach the same receptor?"
+  aliases: ["Ozempic", "Rybelsus", "SNAC", "semaglutide routes", "oral vs injection", "native GLP1", "formulation", "口服", "注射", "肠促胰素"]
+  subject_id: semaglutide
+  participant_ids: [semaglutide, native_glp1, glp1r, oral_semaglutide_snac, stomach, gut, subcutaneous_space, blood, pancreas, dpp4, beta_cell]
+  place_id: body
+  scale: body
+  scene: routes
+  action: "Compare the entry site, what travels in blood and where the selected routes converge."
+  boundary: "Selected entries and a shared target only. The map has no absorption rate or bioavailability estimate. Sharing a target does not make formulations interchangeable."
+  mechanism_ids: [native_release, native_inactivation, injection_absorption, oral_absorption, circulation]
+  observation_ids: [o_native_metabolite]
+  gap_ids: [g_exposure]
+  steps:
+    - id: native
+      label: "Gut hormone"
+      detail: "Intestinal L cells release native GLP-1 in response to nutrients. DPP-4 can rapidly inactivate the active peptide."
+      claim_ids: [c_native_release, c_native_inactivation, c_glp1_identity]
+      place_id: gut_site
+      scale: organ
+    - id: injection
+      label: "Injection"
+      detail: "After subcutaneous administration, semaglutide is absorbed into circulation. It is a modified agonist with a different persistence profile."
+      claim_ids: [c_sc_absorption, c_semaglutide_identity]
+      place_id: subcutaneous_site
+      scale: organ
+    - id: oral
+      label: "Tablet"
+      detail: "A tablet pairs semaglutide with SNAC. This formulation enables absorption predominantly in the stomach. Semaglutide is still the active agent."
+      claim_ids: [c_oral_absorption, c_semaglutide_identity]
+      place_id: stomach_site
+      scale: organ
+  nearby:
+    - target: beta_signal
+      via: glp1r
+      reason: "Enter the beta cell at the common target."
+      claim_ids: [c_receptor_signaling]
+    - target: persistence
+      via: semaglutide
+      reason: "Set entry aside. What does one week of elimination mean?"
+      claim_ids: [c_half_life]
+    - target: emesis
+      via: stomach
+      reason: "Same stomach, another role. Can it trigger a response far away?"
+      claim_ids: [c_emesis_signal]
+    - target: appetite
+      via: semaglutide
+      reason: "Which appetite outcomes were actually measured?"
+      claim_ids: [c_appetite_observation]
+  recall: "Does the oral route turn semaglutide into another molecule?"
+  answer: "The active molecule is still semaglutide. SNAC and the gastric entry step belong to the tablet formulation."
+
+- id: persistence
+  title: "A week later"
+  question: "If a drug has a one-week half-life, what is left on day ten?"
+  aliases: ["elimination", "half life", "half the effect", "half the semaglutide", "decay", "semaglutide day 10", "GLP-1", "pharmacokinetics", "半衰期", "第十天"]
+  subject_id: semaglutide
+  participant_ids: [semaglutide, blood, oral_semaglutide_snac, native_glp1]
+  place_id: blood_site
+  scale: body
+  scene: persistence
+  action: "Move through the 28-day example. Compare two routes at the same post-entry day."
+  boundary: "One hypothetical pool, first-order elimination, day zero after entry and a normalized starting amount of 1. No absorption, repeated dosing, concentration or clinical-effect prediction."
+  mechanism_ids: [circulation]
+  gap_ids: [g_individual_trajectory]
+  steps:
+    - id: start
+      label: "After entry"
+      detail: "Day zero starts after entry into blood. At day seven, half the starting amount remains in this example. The curve cannot tell us how much of an effect remains."
+      claim_ids: [c_half_life, c_semaglutide_identity]
+      time: "After systemic entry"
+    - id: compare
+      label: "Compare routes"
+      detail: "The oral and injected examples share a normalized elimination tail. They can have different entry processes and absorbed amounts. Native GLP-1 has no such curve here."
+      claim_ids: [c_half_life, c_oral_absorption, c_sc_absorption, c_native_inactivation]
+      time: "Through day 28"
+  nearby:
+    - target: routes
+      via: semaglutide
+      reason: "What happened before day zero?"
+      claim_ids: [c_oral_absorption]
+      step: oral
+    - target: interaction
+      via: blood
+      reason: "What if another drug changes exposure? Inspect a separate pair."
+      claim_ids: [c_interaction]
+    - target: kidney_outcome
+      via: semaglutide
+      reason: "An amount left in blood cannot stand in for a trial outcome."
+      claim_ids: [c_kidney_trial]
+  recall: "Does one half of the normalized amount mean half of an effect?"
+  answer: "No. The curve only describes a fraction of an assumed initial systemic amount. No relationship to effect is included."
+
+- id: kidney_outcome
+  title: "The gap after a trial"
+  question: "Does a kidney benefit tell us how semaglutide produced it?"
+  aliases: ["FLOW", "chronic kidney disease", "renal protection", "trial outcome", "mechanism unknown", "肾脏", "慢性肾病", "肾保护"]
+  subject_id: kidney
+  participant_ids: [kidney, semaglutide, blood]
+  place_id: kidney_site
+  scale: organ
+  scene: trial
+  action: "Read the trial comparison, then try to connect it to a specific kidney pathway."
+  boundary: "The composite includes kidney failure, sustained ≥50% eGFR decline and kidney or cardiovascular death. The hazard ratio and group counts describe different summaries. Neither identifies the mechanism."
+  observation_ids: [o_flow]
+  gap_ids: [g_kidney_mechanism]
+  steps:
+    - id: outcome
+      label: "Study groups"
+      comparison:
+        heading: "First primary event"
+        left_label: "Semaglutide"
+        left_value: "331 / 1,767"
+        right_label: "Placebo"
+        right_value: "410 / 1,766"
+        summary: "Hazard ratio 0.76 · 95% CI 0.66–0.88"
+      detail: "In FLOW, adults with type 2 diabetes and chronic kidney disease were randomized to semaglutide or placebo. Fewer participants on semaglutide had a first primary event."
+      claim_ids: [c_kidney_trial]
+      place_id: body
+      scale: body
+      time: "Median follow-up of 3.4 years"
+    - id: limit
+      label: "Missing link"
+      detail: "The label leaves the mechanism for kidney risk reduction unsettled. A pancreatic pathway or a kidney highlight cannot fill in the missing steps."
+      claim_ids: [c_kidney_mechanism_unresolved, c_kidney_trial]
+  nearby:
+    - target: kidney_signal
+      via: kidney
+      reason: "Compare a kidney pathway we can trace to its receiving cells."
+      claim_ids: [c_epo]
+    - target: beta_signal
+      via: semaglutide
+      reason: "What does a supported cellular mechanism look like here?"
+      claim_ids: [c_receptor_signaling]
+    - target: appetite
+      via: semaglutide
+      reason: "Compare another measured outcome with a partly mapped route."
+      claim_ids: [c_appetite_observation]
+  recall: "Which evidence supports the outcome, and which limits the explanation?"
+  answer: "The randomized FLOW comparison supports the group outcome. The cited label explicitly leaves the kidney mechanism unestablished."
+
+- id: appetite
+  title: "A meal in a trial"
+  question: "If people ate less, which appetite circuit changed?"
+  aliases: ["appetite", "obesity", "food intake", "hunger", "brain", "satiety", "食欲", "饥饿", "大脑"]
+  subject_id: brain
+  participant_ids: [brain, semaglutide, stomach, blood]
+  place_id: brain_site
+  scale: organ
+  scene: trial
+  action: "Compare a measured meal and an appetite rating with the neural explanation they leave open."
+  boundary: "One small crossover trial in adults with obesity. No individual prediction, brain localization or exhaustive explanation of appetite is supplied."
+  mechanism_ids: [indirect_effects]
+  observation_ids: [o_appetite_trial]
+  gap_ids: [g_neural_appetite]
+  steps:
+    - id: outcome
+      label: "Observed"
+      comparison:
+        heading: "Crossover study · 30 participants"
+        left_label: "Energy intake"
+        left_value: "Lower"
+        right_label: "Appetite ratings"
+        right_value: "Changed"
+        summary: "Semaglutide compared with placebo"
+      detail: "In a crossover study, participants consumed less energy in an unrestricted meal test and reported changes in appetite with semaglutide relative to placebo."
+      claim_ids: [c_appetite_observation]
+      place_id: body
+      scale: body
+      time: "After 12-week periods"
+    - id: limit
+      label: "Unmapped"
+      detail: "The trial did not trace a complete neural pathway. Gastric emptying and other branches also matter to the broader picture."
+      claim_ids: [c_appetite_observation, c_downstream_outcomes]
+  nearby:
+    - target: routes
+      via: semaglutide
+      reason: "Go upstream to the molecule and its entry route."
+      claim_ids: [c_semaglutide_identity]
+    - target: kidney_outcome
+      via: semaglutide
+      reason: "See where another trial ends and a mechanism question begins."
+      claim_ids: [c_kidney_trial]
+    - target: emesis
+      via: stomach
+      reason: "Compare a traceable gut-to-brainstem route for a different response."
+      claim_ids: [c_emesis_signal]
+  recall: "What did the study measure directly?"
+  answer: "Energy intake and appetite ratings. Those measurements alone do not identify a complete neural circuit."
+
+- id: interaction
+  title: "Two medicines, one warning"
+  question: "Why can a usual simvastatin dose become unsafe when an antibiotic is added?"
+  aliases: ["statin", "drug drug interaction", "DDI", "CYP3A", "simvastatin", "clarithromycin", "药物相互作用", "他汀", "克拉霉素"]
+  subject_id: simvastatin
+  participant_ids: [simvastatin, clarithromycin, liver, blood]
+  place_id: body
+  scale: body
+  scene: interaction
+  action: "Inspect a labeled interaction and separate the proposed pathway from the safety statement."
+  boundary: "This is one contraindicated combination in the cited label. A qualitative exposure change cannot give an individual risk, diagnosis, dose or a decision about another pair."
+  steps:
+    - id: path
+      label: "Mechanism"
+      detail: "Clarithromycin inhibits CYP3A. With less of this metabolic activity, simvastatin exposure can rise."
+      claim_ids: [c_interaction]
+    - id: warning
+      label: "Label"
+      detail: "The label contraindicates this combination because of increased muscle injury risk. This evidence is specific to the named drugs."
+      claim_ids: [c_interaction]
+  nearby:
+    - target: prediction
+      via: simvastatin
+      reason: "Would a model recognize a pair it had never seen?"
+      claim_ids: [c_prediction]
+    - target: persistence
+      via: blood
+      reason: "Separate drug entry from elimination in another example."
+      claim_ids: [c_half_life]
+    - target: fibrosis
+      via: liver
+      reason: "Now change questions from metabolism to the route blood takes through a liver."
+      claim_ids: [c_portal]
+      step: flow
+  recall: "Which drug inhibits CYP3A here, and whose exposure can rise?"
+  answer: "Clarithromycin inhibits CYP3A. Simvastatin exposure can rise. The combination is contraindicated in the cited label."
+
+- id: prediction
+  title: "An unfamiliar pair"
+  question: "Could a model predict an interaction for a drug it has never seen?"
+  aliases: ["generalization", "AI model", "data leakage", "new drug", "known interaction", "unseen drug", "machine learning", "cold start", "drug prediction", "新药", "模型", "泛化"]
+  subject_id: clarithromycin
+  participant_ids: [clarithromycin, simvastatin]
+  place_id: body
+  scale: body
+  scene: prediction
+  action: "Hold out a pair, then hold out every training pair containing one compound. Watch which identities remain familiar."
+  boundary: "Invented training sets. A and B stand in for the two drugs in the label example. The letters make no claims about additional interactions. No model or accuracy estimate is supplied."
+  steps:
+    - id: pair
+      label: "Unseen pair"
+      detail: "Both A and B occur in training, each with a different partner. Only their pairing is new at test time."
+      claim_ids: [c_prediction]
+    - id: drug
+      label: "Unseen drug"
+      detail: "Remove all training examples involving B. The test now asks about an unseen drug. Chemical relatives could still overlap."
+      claim_ids: [c_prediction]
+  nearby:
+    - target: interaction
+      via: clarithromycin
+      reason: "Return to the evidence behind the example pair."
+      claim_ids: [c_interaction]
+      step: warning
+  recall: "What must be removed to test generalization to an unseen drug B?"
+  answer: "Every training pair containing B. Simply withholding the test pair leaves the model familiar with B through other partners."
+
+- id: readings
+  title: "One carrier, three readings"
+  question: "How can one protein give me three different readings?"
+  aliases: ["blood report", "how are Hb and A1c related", "SpO2 versus Hb", "blood panel", "化验单", "血红蛋白"]
+  subject_id: hemoglobin
+  participant_ids: [hemoglobin, hb_result, oxygen, red_cell, saturation, a1c, glucose_molecule, heme, blood]
+  place_id: blood_site
+  scale: body
+  scene: reuse
+  action: "Keep the same carrier in mind. Change how much there is, inspect an occupied site and then vary the time a cell has been in blood."
+  boundary: "These examples use different units, time windows and scales. They cannot be converted into one another or used to infer a personal glucose history."
+  gap_ids: [g_personal_a1c]
+  steps:
+    - id: amount
+      label: "How much?"
+      detail: "Hemoglobin concentration counts grams per volume of blood. Change the concentration while leaving the percentage of occupied oxygen sites alone."
+      claim_ids: [c_cbc, c_delivery, c_saturation]
+      illustration: {investigation: delivery, step: capacity, via: hemoglobin}
+    - id: occupied
+      label: "How full?"
+      detail: "Here is one occupied oxygen site. Saturation describes the fraction occupied across many sites. One close-up cannot tell us that fraction."
+      claim_ids: [c_saturation, c_contact, c_chemistry]
+      scale: molecule
+      illustration: {investigation: binding, step: contact, via: heme}
+    - id: exposure
+      label: "How long?"
+      detail: "HbA1c concerns the fraction of hemoglobin with glucose attached. Give a cell more time at the same glucose level. Now the gold marks are glucose attachments."
+      claim_ids: [c_a1c, c_turnover]
+      scale: cell
+      illustration: {investigation: a1c, step: cell, via: red_cell}
+  nearby:
+    - target: donation
+      via: red_cell
+      reason: "What if a sample suddenly contains many younger cells?"
+      claim_ids: [c_turnover]
+      step: recover
+    - target: delivery
+      via: hemoglobin
+      reason: "Add flow to turn oxygen content into delivery per minute."
+      claim_ids: [c_delivery]
+      step: minute
+    - target: globin
+      via: hemoglobin
+      reason: "Where was this carrier put together?"
+      claim_ids: [c_assembly]
+      step: assembly
+  recall: "Which reading tells you the number of grams of carrier in a volume of blood?"
+  answer: "Hemoglobin concentration. Oxygen saturation concerns occupied sites. HbA1c concerns glycated hemoglobin and reflects exposure over time."
+  moments:
+    - {film: rbc, seconds: 360, label: "Oxygen and the carrier", entity_id: oxygen, step: occupied}
+    - {film: diabetes, seconds: 452, label: "Glucose and the same carrier", entity_id: hemoglobin, step: exposure}
+
+- id: lower_a1c
+  title: "From a result to a cause"
+  question: "Would a lower HbA1c prove that a GLP-1 drug increased insulin secretion?"
+  aliases: ["lower A1c", "lower HbA1c", "insulin and A1c", "HbA1c fell", "糖化下降"]
+  subject_id: a1c
+  participant_ids: [a1c, hemoglobin, red_cell, glucose_molecule, glucose, beta_cell, insulin, glp1r, semaglutide, native_glp1]
+  place_id: blood_site
+  scale: cell
+  scene: reuse
+  action: "Work backward from a measurement. Try a different cell age mix and then inspect the inputs to the secretion pathway."
+  boundary: "Two separate illustrations test the inference. They do not simulate a single patient or calculate the effect of a drug on HbA1c."
+  gap_ids: [g_personal_a1c, g_individual_trajectory]
+  mechanism_ids: [insulin_amplification]
+  steps:
+    - id: reading
+      label: "The result"
+      detail: "No. HbA1c summarizes the glycated fraction of hemoglobin in a group of red cells. It does not measure insulin secretion."
+      scale: body
+      claim_ids: [c_a1c]
+      illustration: {investigation: a1c, step: pool, via: a1c}
+    - id: alternative
+      label: "Another cause"
+      detail: "Keep the glucose level fixed. A shift toward younger red cells can lower the reading because they have had less time to accumulate glucose attachments."
+      claim_ids: [c_turnover, c_donation]
+      illustration: {investigation: donation, step: recover, via: red_cell}
+    - id: secretion
+      label: "Test the pathway"
+      detail: "Now change the known inputs to a beta cell. Elevated glucose can support amplification in this pathway. Other effects also influence glucose, so the blood result cannot identify which path changed."
+      place_id: beta_cell_site
+      claim_ids: [c_glucose_dependence, c_receptor_signaling, c_downstream_outcomes]
+      illustration: {investigation: beta_signal, step: secretion, via: insulin}
+  nearby:
+    - target: beta_signal
+      via: glp1r
+      reason: "Which parts of the relay still work if the glucose level is unspecified?"
+      claim_ids: [c_receptor_signaling]
+      step: relay
+    - target: donation
+      via: red_cell
+      reason: "See what blood donors actually experienced."
+      claim_ids: [c_donation]
+    - target: kidney_outcome
+      via: semaglutide
+      reason: "Does a randomized outcome settle a mechanism?"
+      claim_ids: [c_kidney_trial]
+  recall: "Which two links would you need before giving insulin secretion credit for a lower HbA1c?"
+  answer: "Establish what changed glucose exposure or cell turnover, then test how the secretion pathway contributed. The result alone cannot do either."
+  moments:
+    - {film: diabetes, seconds: 530, label: "Change the mix of red cells", entity_id: a1c, step: alternative}
+    - {film: beta, seconds: 405, label: "See a granule release insulin", entity_id: insulin, step: secretion}

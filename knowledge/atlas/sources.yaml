@@ -1,0 +1,264 @@
+- id: a_heart
+  title: "Understanding ejection fraction"
+  url: https://www.heart.org/en/health-topics/heart-failure/diagnosing-heart-failure/ejection-fraction-heart-failure-measurement
+  kind: education
+  citation: "American Heart Association, Ejection fraction measurement"
+  retrieved: '2026-12-19'
+- id: a_echo
+  title: "Echocardiography in adults"
+  url: https://www.asecho.org/wp-content/uploads/2025/04/2019_Comprehensive-TTE.pdf#page=32
+  kind: guideline
+  citation: "American Society of Echocardiography, Comprehensive transthoracic examination, 2019"
+  retrieved: '2026-12-19'
+- id: a_flow
+  title: "Physiology of cardiac output"
+  url: https://www.ncbi.nlm.nih.gov/books/NBK470455/
+  kind: review
+  citation: "StatPearls, Cardiac Output, NBK470455"
+  retrieved: '2026-12-19'
+- id: a_lungs
+  title: "What breathing does for the body"
+  url: https://www.nhlbi.nih.gov/health/lungs/breathing-benefits
+  kind: education
+  citation: "NHLBI, How the lungs work"
+  retrieved: '2026-12-19'
+- id: a_delivery
+  title: "Oxygen delivery and circulatory support"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1116088/
+  kind: review
+  citation: "BMJ, Circulatory support, PMC1116088"
+  retrieved: '2026-12-19'
+- id: a_saturation
+  title: "Oxygen saturation"
+  url: https://www.ncbi.nlm.nih.gov/books/NBK525974/
+  kind: review
+  citation: "StatPearls, Oxygen Saturation, NBK525974"
+  retrieved: '2026-12-19'
+- id: a_cbc
+  title: "Complete blood count"
+  url: https://medlineplus.gov/lab-tests/complete-blood-count-cbc/
+  kind: education
+  citation: "National Library of Medicine, MedlinePlus Medical Tests"
+  retrieved: '2026-12-19'
+- id: a_altitude
+  title: "High-altitude travel"
+  url: https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html
+  kind: guideline
+  citation: "CDC Yellow Book, High-altitude travel and altitude illness"
+  retrieved: '2026-12-19'
+- id: a_ascent
+  title: "Humans at extreme altitudes"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8606906/
+  kind: review
+  citation: "Humans at extreme altitudes, PMC8606906"
+  retrieved: '2026-12-19'
+- id: a_epo
+  title: "Oxygen sensing and red cell production"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4497972/
+  kind: review
+  citation: "Anaemia in kidney disease, PMC4497972"
+  retrieved: '2026-12-19'
+- id: a_erythroid
+  title: "Human red cell development"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9029096/
+  kind: review
+  citation: "Molecular and cellular mechanisms that regulate human erythropoiesis, PMC9029096"
+  retrieved: '2026-12-19'
+- id: a_exit
+  title: "Erythroblast enucleation at a glance"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11529606/
+  kind: review
+  citation: "Journal of Cell Science, 2024, PMID 39397781"
+  retrieved: '2026-12-19'
+- id: a_reticulocyte
+  title: "Translation in maturing reticulocytes"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5111367/
+  kind: primary
+  citation: "Dynamic regulation of a ribosome rescue pathway in erythroid cells and platelets, PMC5111367"
+  retrieved: '2026-12-19'
+- id: a_a1c
+  title: "The A1C test"
+  url: https://www.niddk.nih.gov/health-information/diagnostic-tests/a1c-test/
+  kind: education
+  citation: "NIDDK, The A1C Test and Diabetes"
+  retrieved: '2026-12-19'
+- id: a_survival
+  title: "Factors affecting HbA1c interpretation"
+  url: https://ngsp.org/factors.asp
+  kind: reference
+  citation: "National Glycohemoglobin Standardization Program, Factors that interfere with HbA1c test results"
+  retrieved: '2026-12-19'
+- id: a_donation
+  title: "Whole blood donation and HbA1c"
+  url: https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0170802
+  kind: primary
+  citation: "Dijkstra et al., PLoS ONE 12, e0170802 (2017)"
+  retrieved: '2026-12-19'
+- id: a_assembly
+  title: "Heme and erythropoiesis"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4040894/
+  kind: review
+  citation: "Heme and erythropoiesis, PMC4040894"
+  retrieved: '2026-12-19'
+- id: a_globin
+  title: "Hemoglobin inside and outside red cells"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4403290/
+  kind: review
+  citation: "Extracellular hemoglobin, PMC4403290"
+  retrieved: '2026-12-19'
+- id: a_hbb
+  title: "Human HBB gene"
+  url: https://www.ncbi.nlm.nih.gov/gene/3043
+  kind: curated_database
+  citation: "NCBI Gene, human HBB, 3043"
+  retrieved: '2026-12-19'
+- id: a_rna
+  title: "From DNA to RNA"
+  url: https://www.ncbi.nlm.nih.gov/books/NBK26887/
+  kind: textbook
+  citation: "Alberts et al., Molecular Biology of the Cell, chapter 6"
+  retrieved: '2026-12-19'
+- id: a_translate
+  title: "From RNA to protein"
+  url: https://www.ncbi.nlm.nih.gov/books/NBK26829/
+  kind: textbook
+  citation: "Alberts et al., Molecular Biology of the Cell, chapter 6"
+  retrieved: '2026-12-19'
+- id: a_code
+  title: "Standard genetic code"
+  url: https://www.ncbi.nlm.nih.gov/sites/books/NBK2327/bin/stdcode.pdf
+  kind: reference
+  citation: "National Center for Biotechnology Information, Standard Genetic Code, table"
+  retrieved: '2026-12-19'
+- id: a_helix
+  title: "B-DNA geometry"
+  url: https://www.ncbi.nlm.nih.gov/books/NBK21134/
+  kind: textbook
+  citation: "Brown, Genomes, chapter 1"
+  retrieved: '2026-12-19'
+- id: a_erythro_size
+  title: "Human erythroblast dimensions"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8864112/
+  kind: primary
+  citation: "Transmission Electron Microscopy to Follow Ultrastructural Modifications of Erythroblasts, PMC8864112"
+  retrieved: '2026-12-19'
+- id: a_pore
+  title: "Nuclear pore architecture"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10054137/
+  kind: primary
+  citation: "Structure of cytoplasmic ring of nuclear pore complex by integrative cryo-EM and AlphaFold, PMC10054137"
+  retrieved: '2026-12-19'
+- id: a_ribosome
+  title: "Human 80S ribosome"
+  url: https://www.rcsb.org/structure/6QZP
+  kind: structure
+  citation: "Natchiar et al., wwPDB 6QZP, EMD-3883"
+  retrieved: '2026-12-19'
+- id: a_oxy
+  title: "Oxygenated human hemoglobin"
+  url: https://www.rcsb.org/structure/2DN1
+  kind: structure
+  citation: "Park et al., wwPDB 2DN1, X-ray, 1.25 Å"
+  retrieved: '2026-12-19'
+- id: a_hydrogen
+  title: "Hydrogen bonds in oxyhemoglobin"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC27028/
+  kind: primary
+  citation: "NMR reveals hydrogen bonds between oxygen and distal histidines in oxyhemoglobin, PMC27028"
+  retrieved: '2026-12-19'
+- id: a_allostery
+  title: "Oxygen affinity"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4507747/
+  kind: review
+  citation: "A new look at hemoglobin allostery, PMC4507747"
+  retrieved: '2026-12-19'
+- id: a_red_size
+  title: "Red cell mechanics and dimensions"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8878405/
+  kind: review
+  citation: "Microfluidics approach to the mechanical properties of red blood cell membrane, PMC8878405"
+  retrieved: '2026-12-19'
+- id: a_vagus
+  title: "Vagus and brainstem coordination"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3893663/
+  kind: review
+  citation: "The role of vagal neurocircuits in the regulation of nausea and vomiting, PMC3893663"
+  retrieved: '2026-12-19'
+- id: a_emesis
+  title: "Digestive tract mechanics during vomiting"
+  url: https://pubmed.ncbi.nlm.nih.gov/36606433/
+  kind: review
+  citation: "Lang, Physiology of the Digestive Tract Correlates of Vomiting, PMID 36606433"
+  retrieved: '2026-12-19'
+- id: a_diaphragm
+  title: "Two parts of the diaphragm"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1570921/
+  kind: review
+  citation: "The diaphragm, two physiological muscles in one, PMC1570921"
+  retrieved: '2026-12-19'
+- id: a_rat
+  title: "Emesis in rodents, a critical review"
+  url: https://www.mdpi.com/2079-7737/15/1/35
+  kind: review
+  citation: "Emesis in rodents, present or absent? Biology 15(1), 35 (2026)"
+  retrieved: '2026-12-19'
+- id: a_portal
+  title: "Portal venous anatomy"
+  url: https://www.ncbi.nlm.nih.gov/books/NBK554589/
+  kind: review
+  citation: "StatPearls, Portal Venous System, NBK554589"
+  retrieved: '2026-12-19'
+- id: a_biopsy
+  title: "Sampling variability of liver biopsy"
+  url: https://pubmed.ncbi.nlm.nih.gov/15940625/
+  kind: primary
+  citation: "Ratziu et al., Gastroenterology (2005), PMID 15940625"
+  retrieved: '2026-12-19'
+- id: a_bridges
+  title: "Histology of fibrotic bridges"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12387026/
+  kind: review
+  citation: "Histological and Molecular Evaluation of Liver Biopsies, PMC12387026"
+  retrieved: '2026-12-19'
+- id: a_resistance
+  title: "Portal resistance and inflow"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9547264/
+  kind: review
+  citation: "Portal Hypertension in Nonalcoholic Fatty Liver Disease, PMC9547264"
+  retrieved: '2026-12-19'
+- id: a_cirrhosis
+  title: "What different liver tests assess"
+  url: https://www.niddk.nih.gov/health-information/liver-disease/cirrhosis/diagnosis
+  kind: education
+  citation: "NIDDK, Diagnosis of Cirrhosis"
+  retrieved: '2026-12-19'
+- id: a_safety
+  title: "Clarithromycin extended-release tablets"
+  url: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d328f5d-73c1-4df7-a3df-71d0e0221181
+  kind: regulatory_label
+  citation: "DailyMed, clarithromycin extended release, set ID 1d328f5d-73c1-4df7-a3df-71d0e0221181"
+  retrieved: '2026-12-19'
+- id: a_cold
+  title: "Evaluation on unseen drugs"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13750547/
+  kind: perspective
+  citation: "Beyond unseen entities, auditable cold-start evaluation for drug interaction prediction, PMID 43008011"
+  retrieved: '2026-12-19'
+- id: a_trial
+  title: "The FLOW trial"
+  url: https://pubmed.ncbi.nlm.nih.gov/38785209/
+  kind: primary
+  citation: "Perkovic et al., Effects of Semaglutide on Chronic Kidney Disease in Patients with Type 2 Diabetes, NEJM 2024"
+  retrieved: '2026-12-19'
+- id: a_label
+  title: "Semaglutide injection label"
+  url: https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/209637s038lbl.pdf#page=14
+  kind: regulatory_label
+  citation: "FDA, Ozempic injection prescribing information, reference 5808230"
+  retrieved: '2026-12-19'
+- id: a_division
+  title: "Genome copying and inheritance"
+  url: https://www.ncbi.nlm.nih.gov/books/NBK21135/
+  kind: textbook
+  citation: "Brown, Genomes, How Genomes Replicate and Evolve"
+  retrieved: '2026-12-19'

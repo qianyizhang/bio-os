@@ -1,6 +1,24 @@
 # Release verification
 
-This is a source and executable starter, with explicit limits to the verification performed for this release.
+Check the source contracts, then exercise the built browser. Dated sections below describe the builds tested at that time.
+
+## Atlas browser check
+
+Run `uv run python scripts/check.py` from the repository root. In the full checkout with Chrome and the Journey test dependencies installed, serve the generated preview in one terminal and exercise it from another.
+
+```sh
+python3 preview.py --port 4391
+```
+
+```sh
+node scripts/verify_atlas.mjs 4391
+```
+
+The [browser test](../scripts/verify_atlas.mjs) uses disposable Chrome contexts, a loopback server and fictional inputs. Add `--capture` to keep working screenshots under `.artifacts/open-atlas/`. It checks the report round trip, all illustrated steps and landmarks, access to evidence at narrow width, comparisons, codon replay, shared flow settings, rotation, GLP-1 cases, both film modes and restoration. It also exercises malformed files, revision reconciliation, unavailable storage and recovery after missing data.
+
+For visual review, rotate the body and inspect how the leader lines follow their targets. Compare the two echo windows and check the open border. Turn hemoglobin, enter the contact and check that the ruler refers to that projection. Inspect the five scale changes along the β-globin route. Compare animations with motion paused.
+
+Use `python3.12 scripts/prepare_atlas.py --check` in a full checkout with the pinned med-assets sibling to check geometry provenance. These checks cover technical behavior. Scientific interpretation, visual teaching quality, screen-reader usability and physical touch still merit human review.
 
 ## Interactive signal scene · 2026-12-12
 
@@ -22,7 +40,7 @@ The meshes are independently scaled teaching exteriors. No clinical validation, 
 
 **Limits:** the earlier Chrome disconnection is resolved. These are bounded functional and visual checks, not a full accessibility audit. Screen-reader use, physical touch, OS-level reduced-motion settings, cross-browser behavior and text enlargement were not tested in this update. Malformed/stale session and journal rejection were tested through their stable import interfaces, not by editing browser storage. Learning comprehension and transfer remain unmeasured.
 
-The [single review bundle](../.artifacts/progressive-learning/README.md) contains current captures, the baseline comparison and source recovery. Earlier sections below record previous builds; their checks do not substitute for the current results above.
+The earlier verification material used the local `.artifacts/progressive-learning/` directory. The sections below retain their historical scope.
 
 ## Automated gates
 
@@ -34,9 +52,9 @@ uv run python scripts/check.py
 
 It validates the world, runs the Python and TypeScript state tests, regenerates the bundle/schema/types, checks TypeScript, and builds the static Astro app. The original starter release was checked on Linux with Python 3.12.14 and Node.js 24.22.1. The illustrated route update also passed the integrated gates on macOS.
 
-The 27 Python tests cover concrete risks: broken references, duplicate identities and YAML keys, unsafe YAML tags, missing claim context, unsupported causal claims, invented certainty, containment cycles, scenario composition, qualitative state transitions, stale downstream results, numeric bounds, deterministic compilation, source revision tracking, and preserving the last valid bundle after an invalid source edit.
+The Python suite covers atlas composition, source-step reuse, example invariants, film references and broken references, duplicate identities and YAML keys, unsafe YAML tags, missing claim context, unsupported causal claims, invented certainty, containment cycles, scenario composition, qualitative state transitions, stale downstream results, numeric bounds, deterministic compilation, source revision tracking, and preserving the last valid bundle after an invalid source edit.
 
-The 10 TypeScript state tests cover the portable personal-state boundary: round trips, schema/world mismatches, invalid references and cursor values, revision reconciliation, historical context preservation, malformed journal records, a full 500-entry notebook, and question exports that retain their exact context.
+The browser state suite covers the portable personal-state boundary through round trips, schema/world mismatches, invalid references and cursor values, revision reconciliation, historical context preservation, malformed journal records, a full 500-entry notebook, and question exports that retain their exact context.
 
 Generated output can be checked without changing it:
 
@@ -46,19 +64,19 @@ uv run bio-os build --check
 
 The source digest manifest is in `generated/build-report.json`. The release packager refuses missing required files, stale model inputs, and a static preview whose world bundle differs from the generated bundle. The ZIP includes a `RELEASE_MANIFEST.json` with individual file hashes.
 
-## Compiled interaction smoke check
+## Compiled interaction smoke check · original starter
 
 The actual compiled JavaScript and generated world bundle were also exercised in an isolated Happy DOM 20.8.8 environment. Ten workflow checks passed, with no runtime errors. The checks covered initial mount, scenario/lens/scale changes, selected-ligand filtering and distinct diagram-node coordinates, time controls and labels, evidence markup, navigator search/disclosures, guide and seed questions, the contents of an exported Markdown Blob, note persistence and restoration, malformed-state recovery, and the narrow-viewport navigation state.
 
 The app's world-data fetch was supplied from the built local JSON; it made no external service call. This was a DOM/runtime check, not a real-browser rendering check. The emulator and temporary harness are not runtime dependencies or part of the packaged test suites.
 
-## Clean extraction
+## Clean extraction · original starter
 
 The release ZIP was extracted into a fresh directory without its development environment or `node_modules`. All archive CRCs and manifest file hashes matched. The extracted Python tests, TypeScript state tests, and `bio-os build --check` passed using the installed language runtimes and Python dependencies.
 
 The extracted `preview.py` was started from a different working directory using only Python's standard library. An HTTP smoke check inside the permitted command environment received 200 responses for the page and world JSON, and the served world revision matched the manifest. This checks the packaged server and assets; it is distinct from the visual browser limitation below.
 
-## Browser verification
+## Browser verification · illustrated GLP-1 route
 
 The illustrated route was exercised in Chrome for Testing on macOS at 1360 and 390 pixels wide. The check covered scene navigation, sources, keyboard focus, the chart handoff, scenario changes, mechanism evidence, and saving a question. Cross-browser and learner acceptance were not assessed.
 
@@ -76,9 +94,9 @@ disclosure and link navigation, touch at 390 px, reduced motion, and the
 static fallback with JavaScript disabled. Anatomy’s line-end checker reported
 zero floating ends at all three relay stations and all five labeled gauge stops.
 
-## Local acceptance path
+## GLP-1 acceptance path
 
-Start `python3 preview.py`, open the printed URL, and try this short path:
+Start `python3 preview.py` and open `/glp1/` on the printed origin.
 
 1. Follow the body route into the blood and cell. Inspect a question's sources and close the dialog with Escape. Each control must change a visible highlight while preserving the scene.
 2. From the cell, open the relay detour. Change its stage, reload, then Return. The original cell stage and case must be restored.

@@ -2,13 +2,13 @@
 
 **An explorable biology world that grows with your questions.**
 
-Start with a small, source-backed GLP-1 world. Follow a molecule across places, inspect a cellular mechanism, compare formulations, and move between scales. Ask a question the current world cannot answer, hand its context to Codex, and extend the same world in source code.
+Start anywhere in the **Body**, **Bloodstream** or **Desk**. Rotate the anatomy, select an object or bring your own question. Follow the same subject across mechanisms, scales and films. Save a view to revisit it later.
 
-This is a working starter repository, not a model of the entire human body. Its purpose is to make biological explanations inspectable, connected, and revisable.
+The atlas is an educational prototype. It uses a small GLP-1 model, a broader catalog of source-backed investigations and fictional teaching inputs. It offers no personal diagnosis or treatment prediction.
 
 ## Offline films in the repository
 
-Open any of the three HTML files under `journeys/` directly to follow gene expression, a red blood cell or cell division. Keep them together for cross-film navigation. See `journeys/source/README.md` for setup and visual review. The explorer ZIP below ships separately.
+The atlas opens local films at related moments. **Explore** starts paused. **Cinema** plays quietly. Close the film to resume the atlas with the same settings. You can also open individual HTML files in `journeys/` directly. Keep the siblings together for the film navigator. See `journeys/source/README.md` for production and review.
 
 ## Open it immediately
 
@@ -21,9 +21,22 @@ python3 preview.py
 
 Open **http://127.0.0.1:4321**. On Windows, use `py preview.py` if your Python command is `py`. Stop the server with Ctrl+C. The app runs locally; evidence links open their original websites. Opening `web/dist/index.html` directly with `file://` is not supported.
 
-The included build is a snapshot. After editing source, rebuild it using the development commands below.
+The ZIP includes a snapshot. For a fresh Git checkout, follow [Develop with Codex](#develop-with-codex) before starting the preview.
 
 ## What to try
+
+| Start | Try | What to look for |
+| --- | --- | --- |
+| [Desk](http://127.0.0.1:4321/#desk/report) | Choose HbA1c, then Body and Bloodstream. Open **A glucose history**. | Change cell age, compare donation and use the clock beside Back to return to the same report. |
+| [Body](http://127.0.0.1:4321/#body/marrow) | Open **A nucleus on loan**. | Contrast division with enucleation. Open a Journey at the same subject. |
+| [Bloodstream](http://127.0.0.1:4321/#blood/cargo) | Open **Does a fit mean binding?** | Rotate hemoglobin, find a pocket, then inspect the iron–oxygen distance. |
+| [One carrier](http://127.0.0.1:4321/#q/readings/amount) | Compare amount, saturation and glucose exposure. | Three illustrations work together with their own controls, units and evidence. |
+
+Use **Ask or find** or press `/`. Matching runs locally. **Compare** shows two connected views side by side. Mark a question familiar or save it to influence nearby suggestions and practice recall. A visit alone only records where you have been. Export a question to give Codex the context for a [new investigation](docs/extending-worlds.md#extend-the-atlas).
+
+### Original GLP-1 explorer
+
+Open [the GLP-1 explorer](http://127.0.0.1:4321/glp1/) for its full case controls, stories and separate notebook.
 
 1. Start with **Follow a signal**. Drag a 3D organ or use arrow keys. Select **Pancreas** → **Inside the cell**. Set glucose to **Unspecified**. The relay stays supported while insulin release becomes a question mark. Try the same change for the receptor.
 2. Open **Nearby questions & other stories** for a relay detour, the half-life story or an entry-route comparison. These are optional. **Return** restores the earlier case, day, stage and view.
@@ -83,6 +96,9 @@ No API key or agent server is bundled. Embedded questions have authored answers;
 
 | Location | Responsibility |
 | --- | --- |
+| `knowledge/atlas/` | Investigations, landmarks, film directory, evidence and links to shared subjects |
+| `worlds/atlas/` | Compiled oxygen transport examples and a short fictional translation comparison |
+| `web/src/atlas/` | Free exploration, interactive diagrams, films, notebook, recall and Codex export |
 | `knowledge/glp1/` | Human-editable YAML: entities, places, claims, sources, observations, questions, gaps, and short lessons |
 | `worlds/glp1/` | Concrete Python world composition, named mechanisms, scenarios, and the numerical illustration |
 | `src/bio_os/` | Shared Pydantic abstractions, reference validation, deterministic build, CLI, and type generation |
@@ -112,18 +128,17 @@ Python owns the canonical schema and numerical illustration. TypeScript owns int
 - **Time is explicit.** Ordered explanatory steps are not measured seconds. Numerical trajectories have named quantities, units, assumptions, and bounds.
 - **Growth is explanatory improvement.** A useful answer may focus an existing mechanism, correct a claim, remove a misleading edge, or document an uncertainty. It need not add nodes.
 
-## What this first world can and cannot do
+## Scope
 
 The seed supports entity/role distinctions, a scoped beta-cell signaling explanation, formulation/entry comparisons, evidence inspection, and a normalized semaglutide persistence illustration. It is deliberately small enough to read.
 
 The seven-day half-life example models only a single systemic elimination tail. Its day-zero value is normalized after systemic entry. It does not calculate absorption, dosing schedules, individual concentrations, appetite, body weight, glucose outcomes, or clinical responses. The native-peptide scenario has no invented numerical time curve.
 
-The [3D teaching surfaces](web/public/licenses/organs.txt) are independently fitted. The route and cell drawings are schematic and not to scale. Four organizational viewing levels are implemented initially; an atom-to-organism quantitative scale atlas remains an extension. The brain/appetite branch is marked as unmodeled. A separate source-scoped unresolved question demonstrates scientific uncertainty.
-
-The current browser opens one seeded world. The core abstractions and documented extension workflow support expanding it and authoring another world; a polished multi-world launcher is not included yet.
+The [atlas locator](web/public/licenses/atlas.txt) and [GLP-1 organ views](web/public/licenses/organs.txt) use selected educational surfaces. Only specific illustrations carry rulers. Each ruler applies to the indicated object in that view. Read [limitations](docs/limitations.md) before interpreting one of the examples.
 
 ## Design and extension guides
 
+- [Glossary](GLOSSARY.md) for world, atlas, investigation and Journey terminology.
 - [Architecture](docs/architecture.md): source boundaries, compilation, and state separation.
 - [Governing principles](docs/principles.md): what coherent growth means.
 - [Extending worlds](docs/extending-worlds.md): the question-to-patch workflow and a second-world exercise.
@@ -139,8 +154,8 @@ uv run python scripts/check.py
 python3 scripts/package_release.py
 ```
 
-The packager includes source, lockfiles, generated data, and the built preview. It excludes environments, dependencies, caches, personal exports, credentials, and version-control internals. It produces `releases/bio-os-starter.zip` plus a checksum.
+The packager includes source, lockfiles, generated data, and the built preview. It excludes environments, dependencies, caches, personal exports, credentials and version-control internals. The preview includes available catalog films. Film authoring source lives in the full checkout. Rebuilding the browser without that source directory leaves the atlas usable with the films unavailable. It produces `releases/bio-os-starter.zip` plus a checksum.
 
 ## License and sources
 
-Original code and authored documentation are released under [MIT](LICENSE). The [3D surface credits and licenses](web/public/licenses/organs.txt) and [instrument license](web/public/licenses/anatomy.txt) travel with the preview. Referenced publications, databases, labels, and their names remain under their respective terms. The repository stores original summaries and source metadata; it does not bundle copies of papers or prescribing-information PDFs. Source URLs and section locators are available in the app and in `knowledge/glp1/sources.yaml` and `claims.yaml`.
+Original code and authored documentation are released under [MIT](LICENSE). The [atlas credits](web/public/licenses/atlas.txt), [3D surface credits and licenses](web/public/licenses/organs.txt) and [instrument license](web/public/licenses/anatomy.txt) travel with the preview. Referenced publications, databases, labels, and their names remain under their respective terms. The repository stores original summaries and source metadata; it does not bundle copies of papers or prescribing-information PDFs. Source URLs and section locators are available in the app and in the `sources.yaml` and `claims.yaml` files under `knowledge/glp1/` and `knowledge/atlas/`.

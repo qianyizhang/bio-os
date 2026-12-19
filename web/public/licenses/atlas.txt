@@ -1,0 +1,34 @@
+Bio OS · Atlas teaching geometry
+
+BodyParts3D © The Database Center for Life Science, version 4.0.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+Teaching editions of the exterior, skeleton and upper left femur, via med-assets
+and Bio OS red cell Journey. The marrow and bone inset are illustrative.
+
+Jakob Wasserthal and the TotalSegmentator contributors, University Hospital Basel.
+TotalSegmentator v2.0.1, s1233, https://zenodo.org/records/10047263 .
+Thoracic and abdominal surfaces from Anatomy Workshop R1 and the s1233 r02
+liver, pancreas and portal region in med-assets. The brain is a separately
+authored teaching model. Retain workshop-notice.md with this notice.
+Both anatomy sources are distributed under the Creative Commons Attribution
+4.0 International license. See CC-BY-4.0.txt and
+https://creativecommons.org/licenses/by/4.0/ . The underlying label-source
+license is also included as TotalSegmentator-v2.0.1-LICENSE.txt.
+
+Changes include selection, cropping, coordinate conversion, smoothing,
+simplification, fitting, quantization, calculated normals, new shading and
+teaching colors. The skin, skeleton, brain and organs are separate fits.
+This is an educational locator. Do not measure the assembled surfaces.
+No source endorsement is implied.
+
+PDB data from the wwPDB archive under CC0.
+https://www.rcsb.org/pages/usage-policy
+2DN1, Park et al. Human oxyhemoglobin. https://www.rcsb.org/structure/2DN1
+Assembly 1, 570 resolved alpha carbons. Val1 is missing from both deposited
+chains. Orthographic projection of selected coordinates. The contact plane
+contains heme iron and both oxygen atoms. Strokes and radii are illustrative.
+6QZP, Natchiar et al. Human ribosome. https://www.rcsb.org/structure/6QZP
+Reduced projection of the large and small subunit teaching surfaces from the
+DNA to protein Journey. The new plates use authored colors and paths.
+
+Source selection and adaptation are recorded in scripts/prepare_atlas.py.

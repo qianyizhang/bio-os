@@ -1,6 +1,6 @@
 # Explorer frontend
 
-This is a static Astro site with a TypeScript interaction layer. The browser reads the generated `public/worlds/glp1.json` bundle; it does not infer biology or run a second implementation of the Python model.
+The static Astro app reads the generated `public/worlds/atlas.json` and `public/worlds/glp1.json` bundles. The atlas checks its seed revision before displaying the two together.
 
 From this directory, after the root model build:
 
@@ -11,7 +11,17 @@ npm run dev
 
 `npm run check` checks the TypeScript sources, `npm test` exercises personal-state, route/return, sampled-view and agent-handoff contracts, and `npm run build` compiles Astro into `dist/`. The root README includes the no-install preview path for the packaged build.
 
-## Files to understand
+## Atlas at `/`
+
+- [Main controller](src/atlas/main.ts) owns browser history, motion, dialogs and the optional local notebook.
+- [Catalog](src/atlas/catalog.ts) resolves subjects, scales, landmarks, supported settings and direct links.
+- [Views](src/atlas/views.ts) joins authored illustrations to the shared selection, evidence and connection controls. [Body](src/atlas/body.ts) mounts a rotating locator with a fallback drawing. [Journey](src/atlas/journey.ts) opens available films on demand.
+- [Journal](src/atlas/journal.ts) separates visited, saved, familiar, personal entries and the recall schedule. Private state stays in this browser until explicit export.
+- [Questions](src/atlas/questions.ts) handles matching, suggestions and the handoff checked by [the CLI](scripts/atlas.mjs). See the [worked example](../docs/extending-worlds.md#extend-the-atlas).
+
+Use `/#body/marrow`, `/#blood/cargo`, `/#desk/report` or `/#q/globin/assembly` to enter directly. The fragment selects a subject. Browser history restores its exact settings. A copied link excludes personal notes and previous settings.
+
+## GLP-1 files to understand
 
 - `src/components/WorldApp.astro`: shared document shell, styles and script entry point; the two pages select an entry encounter.
 - `src/scripts/world.ts`: linked views, evidence inspector, questions, SVG scenes and interaction handling.
@@ -23,9 +33,9 @@ npm run dev
 
 New entities automatically appear in the searchable navigator. Mechanism cards and evidence inspectors are data-driven. Participant and compartment diagrams use curated coordinates for the initial lesson and assign additional rows to unfamiliar IDs. The body and beta-cell drawings are explicitly curated introductory scenes: they do not claim to be a universal anatomy renderer. Extend those drawings deliberately when a new authored lesson requires them.
 
-The current root page loads one seed world. Adding a second world requires a world selector or route and its introductory view configuration; the generic knowledge, mechanisms, question, journal and evidence components are reusable.
+The atlas and the detailed GLP-1 explorer use separate navigation and storage. Another independent materialized world still needs an explicit presentation and a reviewed way to combine compatible references.
 
-## Personal state is a separate artifact
+## GLP-1 personal state
 
 The notebook uses the browser's `localStorage`, keyed by world ID and format version. Export it to carry it between browsers, preview ports or devices. Imports validate the format, fields, world identity and current references before replacing the active exploration. If a world revision changed, missing references are reconciled while historical notebook entries retain their original context. Malformed saved data is left untouched until the learner explicitly replaces it, with a download option for recovery.
 
@@ -35,7 +45,7 @@ The time chart displays precomputed samples from the Python toy model. It does n
 
 ## Connected learning encounters
 
-Both `/` and `/explainers/` use `src/components/WorldApp.astro` and the same controller. Legacy `/explainers/#signal` and `#persistence` URLs enter the corresponding shared encounter; a reload resumes that page's current encounter.
+Both `/glp1/` and `/explainers/` use `src/components/WorldApp.astro` and the same controller. Legacy `/explainers/#signal` and `#persistence` URLs enter the corresponding shared encounter; a reload resumes that page's current encounter.
 
 - `src/lib/learning-curriculum.ts` owns encounter identities, route order, named nearby questions, focus targets and claim references.
 - `src/lib/scene.ts` draws the selected cell pathway and linked organ stops. `src/lib/anatomy.ts` renders static teaching meshes on demand and handles rotation. The [3D credits](public/licenses/organs.txt) describe the independent source frames.

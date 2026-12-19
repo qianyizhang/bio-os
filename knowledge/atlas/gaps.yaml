@@ -1,0 +1,28 @@
+- id: g_rat_emesis
+  title: Can a rat expel stomach contents by vomiting?
+  kind: scientific_unknown
+  description: The 2026 review separates signs of retching from demonstrated forceful expulsion. Its authors leave expulsion unproven.
+  entity_ids: [stomach, diaphragm]
+  claim_ids: [c_rat]
+  next_step: Compare the definition of expulsion with evidence for retching and reflux before extending a species comparison.
+- id: g_affinity
+  title: What affinity would this structure predict?
+  kind: unmodeled
+  description: The coordinate view has no binding free energy, solvent model or measured binding curve for the chosen conditions.
+  entity_ids: [oxygen, heme, hemoglobin]
+  claim_ids: [c_chemistry]
+  next_step: Find condition-matched measurements before introducing a binding curve.
+- id: g_portal_pressure
+  title: Can we infer portal pressure from one patch?
+  kind: unmodeled
+  description: The section lacks whole-organ sampling, inflow measurements and a calibrated resistance model.
+  entity_ids: [portal_vein, liver]
+  claim_ids: [c_fibrosis, c_resistance]
+  next_step: Inspect how vascular measurements complement histology in one defined population.
+- id: g_personal_a1c
+  title: What explains a particular HbA1c change?
+  kind: unmodeled
+  description: The illustrated cohorts do not contain a personal glucose history, cell age distribution or assay data.
+  entity_ids: [a1c, red_cell]
+  claim_ids: [c_turnover, c_donation]
+  next_step: Compare evidence for measurement windows without interpreting an individual result.

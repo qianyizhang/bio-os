@@ -1,6 +1,6 @@
 # Content guide
 
-Knowledge files are lists of records in `knowledge/<world>/`. Read the current examples and the authoritative contracts in `src/bio_os/schema.py` before adding fields. Build-generated schema and TypeScript files are outputs, not places to introduce a new abstraction.
+Knowledge files are lists of records in `knowledge/<world>/`. Read the current examples and the authoritative contracts in `src/bio_os/schema.py` and `src/bio_os/atlas.py` before adding fields. Build-generated schema and TypeScript files are outputs, not places to introduce a new abstraction.
 
 ## Records and their jobs
 
@@ -57,6 +57,20 @@ Leave optional information absent when there is no evidence. Use gaps to explain
 The current schema has a coarse gap distinction, not a complete measurement ontology. Before adding assay datasets, introduce explicit states for unmeasured, undetected with a detection limit, censored, and supported absence where relevant. Do not overload `null` with every one of these meanings.
 
 Physical-size ranges require a unit and a supporting claim. Clarify what was measured: length, diameter, thickness, a conformation, a population distribution, or a schematic estimate. Organizational scale is a separate field. An object drawn at a molecular viewing level is not automatically a molecule of a measured size.
+
+## Atlas records
+
+The atlas has three navigation records in addition to shared scientific record types. See [Extend the atlas](extending-worlds.md#extend-the-atlas) for the implementation and verification loop.
+
+| File | What belongs here |
+| --- | --- |
+| [landmarks.yaml](../knowledge/atlas/landmarks.yaml) | One selectable organ, circulating participant or desk object and the questions reachable from it |
+| [investigations.yaml](../knowledge/atlas/investigations.yaml) | A question, participants, steps with claim references, transferable illustrations, neighboring questions, scope, recall and optional film moments |
+| [films.yaml](../knowledge/atlas/films.yaml) | Approved sibling HTML filenames, titles and total playback seconds |
+
+Reuse a seed identifier when the meaning is identical. The physical glucose molecule in blood and the glucose condition in a signaling scenario have separate meanings. A report row is a measurement. It cannot supply the settings for a fictional intervention.
+
+For a connection, name the subject that the learner can follow in both questions. Use the reason to make the next question inviting and the claim references to identify the relevant evidence. Record illustrative changes of scale separately from any physical ruler. Use seconds only for a film offset or a sourced quantity with an explicit domain.
 
 ## Questions and lessons
 

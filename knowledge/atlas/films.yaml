@@ -1,0 +1,24 @@
+- id: rbc
+  title: Life of a red blood cell
+  file: RBC-lifecycle.html
+  duration: 706
+- id: dna
+  title: DNA to protein
+  file: DNA-to-protein.html
+  duration: 441
+- id: cycle
+  title: Cell division
+  file: Cell-division.html
+  duration: 810
+- id: meal
+  title: The fate of a meal
+  file: The-fate-of-a-meal.html
+  duration: 524
+- id: beta
+  title: The sugar thermostat
+  file: The-sugar-thermostat.html
+  duration: 540
+- id: diabetes
+  title: When regulation breaks
+  file: When-regulation-breaks.html
+  duration: 558

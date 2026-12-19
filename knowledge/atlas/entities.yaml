@@ -1,0 +1,290 @@
+- id: heart
+  label: "Heart"
+  kind: organ
+  scale: organ
+  description: "Pumps blood through the circulation."
+  aliases: ["left ventricle","heart rate","心脏"]
+  composition: []
+  roles: []
+  place_ids: [heart_site]
+  claim_ids: [c_ejection, c_flow]
+  external_ids: {}
+- id: lung
+  label: "Lungs"
+  kind: organ
+  scale: organ
+  description: "Air spaces meet blood vessels across a thin exchange surface."
+  aliases: ["air sacs","alveoli","breath","肺","呼吸"]
+  composition: []
+  roles: []
+  place_ids: [lung_site]
+  claim_ids: [c_gas]
+  external_ids: {}
+- id: oxygen
+  label: "Oxygen"
+  kind: molecule
+  scale: molecule
+  description: "A gas molecule carried at the heme iron sites of hemoglobin."
+  aliases: ["O2","O₂","氧气"]
+  composition: []
+  roles: []
+  place_ids: [lung_site, blood_site]
+  claim_ids: [c_gas, c_contact]
+  external_ids: {}
+- id: saturation
+  label: "Oxygen saturation"
+  kind: observable
+  scale: body
+  description: "The fraction of available oxygen-binding capacity occupied."
+  aliases: ["SpO2","SaO2","pulse oximeter","血氧"]
+  composition: []
+  roles: []
+  place_ids: [blood_site]
+  claim_ids: [c_saturation]
+  external_ids: {}
+- id: output
+  label: "Cardiac output"
+  kind: observable
+  scale: organ
+  description: "Blood volume pumped per minute."
+  aliases: ["stroke volume","blood flow","心排量"]
+  composition: []
+  roles: []
+  place_ids: [heart_site]
+  claim_ids: [c_flow]
+  external_ids: {}
+- id: kidney
+  label: "Kidneys"
+  kind: organ
+  scale: organ
+  description: "An oxygen-sensitive source of erythropoietin in this explanation."
+  aliases: ["renal","肾脏","肾"]
+  composition: []
+  roles: []
+  place_ids: [kidney_site]
+  claim_ids: [c_epo]
+  external_ids: {}
+- id: epo
+  label: "Erythropoietin"
+  kind: hormone
+  scale: molecule
+  description: "A signal supporting responsive red cell precursors."
+  aliases: ["EPO","促红细胞生成素"]
+  composition: []
+  roles: []
+  place_ids: [kidney_site, blood_site, marrow_site]
+  claim_ids: [c_epo]
+  external_ids: {}
+- id: marrow
+  label: "Red marrow"
+  kind: tissue
+  scale: organ
+  description: "A site of blood cell development. The atlas uses the upper femur as one example."
+  aliases: ["bone marrow","femur","骨髓"]
+  composition: []
+  roles: []
+  place_ids: [marrow_site]
+  claim_ids: [c_lineage]
+  external_ids: {}
+- id: precursor_cell
+  label: "Red cell precursor"
+  kind: cell_type
+  scale: cell
+  description: "A developing, nucleated cell in the erythroid lineage."
+  aliases: ["erythroblast","red cell lineage","有核红细胞"]
+  composition: []
+  roles: []
+  place_ids: [marrow_site]
+  claim_ids: [c_lineage, c_cell_scale]
+  external_ids: {}
+  size: {min: 12, max: 17, unit: µm, claim_id: c_cell_scale}
+- id: red_cell
+  label: "Red blood cell"
+  kind: cell_type
+  scale: cell
+  description: "A circulating cell that carries hemoglobin. Individual drawings are examples."
+  aliases: ["erythrocyte","RBC","red cells","红细胞"]
+  composition: []
+  roles: []
+  place_ids: [blood_site]
+  claim_ids: [c_gas, c_cell_scale]
+  external_ids: {}
+  size: {min: 8, max: 8, unit: µm, claim_id: c_cell_scale}
+- id: hemoglobin
+  label: "Hemoglobin"
+  kind: protein
+  scale: molecule
+  description: "A heme-containing oxygen carrier. The selected adult form is HbA."
+  aliases: ["Hb","HbA","haemoglobin","血红蛋白"]
+  composition: [α-globin, β-globin, heme]
+  roles: []
+  place_ids: [cytoplasm, blood_site]
+  claim_ids: [c_assembly, c_delivery]
+  external_ids: {}
+  size: {min: 6, max: 6, unit: nm, claim_id: c_contact}
+- id: hb_result
+  label: "Hemoglobin concentration"
+  kind: observable
+  scale: body
+  description: "Mass of hemoglobin per volume of blood in a complete blood count."
+  aliases: ["CBC","Hgb","anemia","anaemia","血常规","贫血"]
+  composition: []
+  roles: []
+  place_ids: [blood_site]
+  claim_ids: [c_cbc]
+  external_ids: {}
+- id: a1c
+  label: "HbA1c"
+  kind: observable
+  scale: body
+  description: "A laboratory measure of the fraction of glycated hemoglobin."
+  aliases: ["A1C","glycated hemoglobin","糖化血红蛋白","糖化"]
+  composition: []
+  roles: []
+  place_ids: [blood_site]
+  claim_ids: [c_a1c, c_turnover]
+  external_ids: {}
+- id: glucose_molecule
+  label: "Glucose"
+  kind: molecule
+  scale: molecule
+  description: "The sugar in circulation. Its concentration and the seed’s glucose context are different concepts."
+  aliases: ["blood glucose","sugar","血糖","葡萄糖"]
+  composition: []
+  roles: []
+  place_ids: [blood_site]
+  claim_ids: [c_a1c]
+  external_ids: {}
+- id: hbb
+  label: "HBB"
+  kind: gene
+  scale: molecule
+  description: "A gene on chromosome 11 carrying β-globin instructions."
+  aliases: ["beta globin gene","chromosome 11","基因"]
+  composition: []
+  roles: []
+  place_ids: [nucleus]
+  claim_ids: [c_hbb]
+  external_ids: {NCBI_Gene: '3043'}
+- id: dna
+  label: "DNA"
+  kind: nucleic_acid
+  scale: molecule
+  description: "The genetic material in the nucleated precursor."
+  aliases: ["chromosome","replication","染色体"]
+  composition: []
+  roles: []
+  place_ids: [nucleus]
+  claim_ids: [c_hbb, c_division]
+  external_ids: {}
+- id: mrna
+  label: "Messenger RNA"
+  kind: nucleic_acid
+  scale: molecule
+  description: "A transcribed message read by ribosomes."
+  aliases: ["mRNA","codon","triplet","密码子","信使RNA"]
+  composition: []
+  roles: []
+  place_ids: [nucleus, cytoplasm]
+  claim_ids: [c_message]
+  external_ids: {}
+- id: ribosome
+  label: "Ribosome"
+  kind: molecular_machine
+  scale: molecule
+  description: "The cellular machinery that reads a message and assembles a chain."
+  aliases: ["translation","核糖体","翻译"]
+  composition: []
+  roles: []
+  place_ids: [cytoplasm]
+  claim_ids: [c_message, c_codon, c_ribosome_scale]
+  external_ids: {}
+  size: {min: 28, max: 28, unit: nm, claim_id: c_ribosome_scale}
+- id: globin
+  label: "β-globin"
+  kind: protein_chain
+  scale: molecule
+  description: "One chain in adult hemoglobin, encoded by HBB."
+  aliases: ["beta globin","beta-globin","β globin","珠蛋白"]
+  composition: []
+  roles: []
+  place_ids: [cytoplasm]
+  claim_ids: [c_hbb, c_assembly]
+  external_ids: {UniProtKB: P68871}
+- id: heme
+  label: "Heme"
+  kind: cofactor
+  scale: molecule
+  description: "An iron-containing group held within a globin chain."
+  aliases: ["iron","Fe","haem","血红素"]
+  composition: []
+  roles: []
+  place_ids: [cytoplasm, blood_site]
+  claim_ids: [c_contact, c_assembly]
+  external_ids: {}
+- id: brainstem
+  label: "Brainstem"
+  kind: organ_region
+  scale: organ
+  description: "Networks that coordinate several parts of the emetic response."
+  aliases: ["hindbrain","脑干"]
+  composition: []
+  roles: []
+  place_ids: [brainstem_site]
+  claim_ids: [c_emesis_signal]
+  external_ids: {}
+- id: diaphragm
+  label: "Diaphragm"
+  kind: muscle
+  scale: organ
+  description: "A muscle with regions that play different roles during expulsion."
+  aliases: ["breathing muscle","膈肌"]
+  composition: []
+  roles: []
+  place_ids: [body]
+  claim_ids: [c_expulsion]
+  external_ids: {}
+- id: liver
+  label: "Liver"
+  kind: organ
+  scale: organ
+  description: "A perfused organ whose tissue architecture affects flow."
+  aliases: ["hepatic","fibrosis","scarring","cirrhosis","肝脏","肝硬化","纤维化"]
+  composition: []
+  roles: []
+  place_ids: [liver_site]
+  claim_ids: [c_portal, c_resistance]
+  external_ids: {}
+- id: portal_vein
+  label: "Portal vein"
+  kind: blood_vessel
+  scale: organ
+  description: "A blood inflow to the liver."
+  aliases: ["sinusoid","portal pressure","门静脉"]
+  composition: []
+  roles: []
+  place_ids: [liver_site]
+  claim_ids: [c_portal]
+  external_ids: {}
+- id: simvastatin
+  label: "Simvastatin"
+  kind: drug
+  scale: molecule
+  description: "The drug whose exposure can increase in this interaction."
+  aliases: ["statin","辛伐他汀"]
+  composition: []
+  roles: []
+  place_ids: [blood_site]
+  claim_ids: [c_interaction]
+  external_ids: {}
+- id: clarithromycin
+  label: "Clarithromycin"
+  kind: drug
+  scale: molecule
+  description: "The inhibitor in the selected labeled interaction."
+  aliases: ["antibiotic","克拉霉素"]
+  composition: []
+  roles: []
+  place_ids: [blood_site]
+  claim_ids: [c_interaction]
+  external_ids: {}

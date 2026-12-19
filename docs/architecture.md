@@ -1,6 +1,6 @@
 # Architecture
 
-Bio OS keeps scientific evidence, authored explanations, executable examples, and a learner's exploration separate. They meet in a versioned world bundle that the browser can display without inventing biological behavior.
+Bio OS keeps scientific evidence, authored explanations, executable examples, and a learner's exploration separate. The browser joins the validated seed and atlas only when their recorded revisions agree.
 
 ## The two authoring stages
 
@@ -15,8 +15,12 @@ flowchart TD
     A --> M[Explicit mechanisms and scenarios]
     K --> V[Validate and materialize]
     M --> V
-    V --> B[Versioned world bundle]
-    B --> U[Linked exploration views]
+    V --> B[GLP-1 bundle]
+    B --> T[Atlas with seed references]
+    V --> T
+    T --> U[Free exploration]
+    B --> E[Detailed GLP-1 explorer]
+    E --> Q
     U --> Q
 ```
 
@@ -28,11 +32,24 @@ The maintained model source is the material between knowledge records and the co
 | --- | --- | --- | --- |
 | Knowledge | `knowledge/<world>/` | Identity, claims, evidence, observations, context, open questions | A universal causal simulation |
 | Materialized world | `worlds/<world>/` | Selected mechanisms, explicit links, scenario steps, model parameters and bounds | Whether every recorded claim applies in every context |
+| Atlas | `knowledge/atlas/`, `worlds/atlas/` | Questions, shared subjects, illustrated steps, optional film moments and bounded teaching examples | A learner's understanding or a new causal pathway |
 | Core | `src/bio_os/` | Pydantic contracts, semantic checks, deterministic build, JSON Schema and TypeScript generation | Scientific correctness of a citation |
 | Browser | `web/src/` | Selection, navigation, visual explanation, evidence inspection, question handoff | New biological facts or independent model equations |
 | Generated release | `generated/`, generated web data, `web/dist/` | A reproducible result of the source | A second editable source of truth |
 
 Python owns the canonical schema. TypeScript declarations are derived from it. This avoids two hand-maintained schemas drifting apart. The small type generator handles the constructs used by this repo; it is not intended as a universal JSON Schema compiler.
+
+## How the atlas joins the world
+
+The [atlas contract](../src/bio_os/atlas.py) extends the seed by reference. The [compiler](../src/bio_os/compiler.py) checks the combined entity, place, claim, observation, source and gap namespaces. It also checks destinations, participation, link evidence, reused steps, film offsets and reachability from a landmark. Adding an investigation to the atlas YAML changes its own revision. A change to the seed also changes the bound atlas revision. Common compiler and schema changes can revise both.
+
+A landmark offers several investigations. An investigation contains the question, a visual action, steps, evidence, limits, a recall prompt and authored connections. A connection needs an identified participant on both sides and a claim from one of them. That requirement makes an explanation inspectable. A causal mechanism still needs independent scientific support.
+
+The browser resolves a view from a focus, lens, camera and example settings. A step determines the relevant place and scale. The scale control lists steps at the requested level, first in the current question and then among directly connected questions. Each browser history entry keeps the view and a short return path. The path can start anywhere. The notebook stores explicit marks, recall timing and personal entries separately. No notebook data changes the scientific bundles.
+
+The atlas compiles its own [teaching cases](../worlds/atlas/examples.py). Oxygen transport inputs select a row by stable ID. Every codon choice selects a precomputed chain and stop position. GLP-1 signal cases and elimination points come directly from the seed. Authored SVG diagrams can be composed into another investigation using [the reuse contract](extending-worlds.md#extend-the-atlas).
+
+The [film endpoint](../web/src/pages/films/%5Bfile%5D.js) includes only named, available files. The [player adapter](../web/src/atlas/journey.ts) uses the original paused-entry fragment and waits for the controls before requesting Cinema. It reads the player clock only for related moments in paused exploration. Closing removes the frame. Playback seconds do not enter scientific timelines.
 
 ## Core abstractions
 
@@ -73,7 +90,7 @@ Personal data stays in browser storage unless the learner exports it. The export
 
 ## Time, place, mechanism, and scale
 
-The opening is a connected set of optional questions. Three routes reuse six encounters: body route, cell pathway, whole-body return, signal relay, persistence and entry-route comparison. A small route map locates the current question; one experiment is primary, and nearby stories stay behind a disclosure. The shared entry shell also serves the legacy explainer URLs.
+The original GLP-1 explorer at `/glp1/` opens on a connected set of optional questions. Three routes reuse six encounters: body route, cell pathway, whole-body return, signal relay, persistence and entry-route comparison. A small route map locates the current question; one experiment is primary, and nearby stories stay behind a disclosure. The shared entry shell also serves the legacy explainer URLs.
 
 The curriculum owns encounter/route/relationship definitions; the session module owns transitions and return snapshots; the effects module presents compiled scenario steps and numerical samples. The browser controller handles storage and DOM events. See [the frontend ownership and extension guide](../web/README.md#connected-learning-encounters).
 
@@ -86,6 +103,8 @@ Scale is a separate description level. Going from pancreas to its beta-cell cont
 Mechanism steps are ordinal. Their order is not an assertion about elapsed seconds, and real processes may overlap. The numerical time view uses elapsed days for a different, explicitly named quantity. Never join these clocks merely because both have a slider.
 
 ## Interactive signal and anatomy
+
+The free atlas uses a rotating WebGL 2 locator and a flat schematic fallback with the same selectable landmarks. [Preparation](../scripts/prepare_atlas.py) selects pinned local geometry for the body and molecular plates. The full source checkout and its sibling med-assets repository are needed only to refresh those assets. Run `python3.12 scripts/prepare_atlas.py --check` to verify them against the source. Keep the [credits](../web/public/licenses/atlas.txt) with derivatives.
 
 The GLP-1 bundle contains eight qualitative signal cases. Python evaluates the existing receptor, cAMP and secretion transitions. The cell view and Explorer read the same case. An optional `signal_case` in view state carries the choice into return frames, journal entries and question exports. Omitted choices use the original available exposure, available receptor and elevated glucose assumptions.
 

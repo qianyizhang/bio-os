@@ -1,0 +1,45 @@
+- id: heart_site
+  label: Heart
+  parent_id: body
+  entity_id: heart
+  description: The left ventricle provides the volume example.
+- id: lung_site
+  label: Lung capillaries
+  parent_id: body
+  entity_id: lung
+  description: The air–blood boundary, with only selected exchange processes.
+- id: kidney_site
+  label: Kidney
+  parent_id: body
+  entity_id: kidney
+  description: A site of oxygen sensing. This view does not represent the full nephron.
+- id: liver_site
+  label: Liver
+  parent_id: body
+  entity_id: liver
+  description: Portal inflow and tissue organization.
+- id: brainstem_site
+  label: Brainstem
+  parent_id: body
+  entity_id: brainstem
+  description: Emetic coordination, distinct from the appetite question.
+- id: marrow_site
+  label: Red marrow
+  parent_id: body
+  entity_id: marrow
+  description: A schematic niche inside one representative bone.
+- id: erythroblast_site
+  label: Developing red cell
+  parent_id: marrow_site
+  entity_id: precursor_cell
+  description: A single stage of erythroid development.
+- id: nucleus
+  label: Nucleus
+  parent_id: erythroblast_site
+  entity_id: precursor_cell
+  description: Where a message is made from HBB.
+- id: cytoplasm
+  label: Cytoplasm
+  parent_id: erythroblast_site
+  entity_id: precursor_cell
+  description: Where the message is read.

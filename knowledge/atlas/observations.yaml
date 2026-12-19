@@ -1,0 +1,20 @@
+- id: o_donation
+  label: A follow-up after whole blood donation
+  description: In the study, 12 donors without diabetes and 10 donors with type 2 diabetes had a significant decrease in HbA1c. Responses varied.
+  source_ids: [a_donation]
+  entity_ids: [a1c, red_cell]
+  context:
+    species: Homo sapiens
+    system: Blood donors with and without type 2 diabetes
+    conditions: [Prospective study, Eight weeks of follow-up, Whole blood donation]
+  interpretation_claim_ids: [c_donation]
+- id: o_flow
+  label: First primary composite events in FLOW
+  description: "331 of 1,767 participants assigned semaglutide and 410 of 1,766 assigned placebo had a first primary event. Hazard ratio 0.76 (95% CI 0.66–0.88)."
+  source_ids: [a_trial]
+  entity_ids: [semaglutide, kidney]
+  context:
+    species: Homo sapiens
+    system: Adults with type 2 diabetes and chronic kidney disease meeting trial criteria
+    conditions: [Randomized comparison of subcutaneous semaglutide with placebo, Median follow-up 3.4 years]
+  interpretation_claim_ids: [c_kidney_trial]

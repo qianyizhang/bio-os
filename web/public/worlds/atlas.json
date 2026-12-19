@@ -1,0 +1,5576 @@
+{
+  "claims": [
+    {
+      "context": {
+        "conditions": [
+          "Forward-flow illustration without regurgitation"
+        ],
+        "species": "Homo sapiens",
+        "system": "left ventricle"
+      },
+      "evidence": [
+        {
+          "locator": "What is ejection fraction?",
+          "note": "A percentage alone does not specify a volume.",
+          "source_id": "a_heart"
+        },
+        {
+          "locator": "Mechanism, stroke volume",
+          "note": "The calculation uses illustrative volumes.",
+          "source_id": "a_flow"
+        }
+      ],
+      "id": "c_ejection",
+      "statement": "The left ventricular ejection fraction is the fraction of the filled ventricular volume ejected during a beat.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Adult two-dimensional biplane method"
+        ],
+        "species": "Homo sapiens",
+        "system": "echocardiography"
+      },
+      "evidence": [
+        {
+          "locator": "Biplane disk summation, p. 32",
+          "note": "The paired views here are a drawing. Neither is a diagnostic image.",
+          "source_id": "a_echo"
+        }
+      ],
+      "id": "c_echo",
+      "statement": "Biplane ejection fraction requires usable left ventricular outlines in apical four- and two-chamber views at end-diastole and end-systole.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Illustrative steady rate, no backflow"
+        ],
+        "species": "Homo sapiens",
+        "system": "heart"
+      },
+      "evidence": [
+        {
+          "locator": "Mechanism, CO and SV",
+          "note": "No feedback between rate and filling is simulated.",
+          "source_id": "a_flow"
+        }
+      ],
+      "id": "c_flow",
+      "statement": "Cardiac output is the volume ejected per beat multiplied by the number of beats per minute.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Selected oxygen route in an air-breathing adult"
+        ],
+        "species": "Homo sapiens",
+        "system": "pulmonary gas exchange"
+      },
+      "evidence": [
+        {
+          "locator": "Gas exchange in your lungs",
+          "note": "The cell and gas symbols are enlarged.",
+          "source_id": "a_lungs"
+        }
+      ],
+      "id": "c_gas",
+      "statement": "Oxygen crosses from the air spaces of the lungs into capillary blood. Much of it binds hemoglobin in red cells.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Teaching calculation, independent flow and content settings, no dissolved oxygen term"
+        ],
+        "species": "Homo sapiens",
+        "system": "arterial oxygen transport"
+      },
+      "evidence": [
+        {
+          "locator": "Oxygen delivery equation",
+          "note": "Hemoglobin in g/dL is multiplied by ten to express g/L.",
+          "source_id": "a_delivery"
+        },
+        {
+          "locator": "Clinical significance of oxygen content and delivery",
+          "note": "This does not measure tissue extraction.",
+          "source_id": "a_saturation"
+        }
+      ],
+      "id": "c_delivery",
+      "statement": "Systemic oxygen delivery depends on flow and arterial oxygen content. The hemoglobin-bound term uses about 1.34 mL O₂ per gram of fully saturated hemoglobin.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Arterial hemoglobin, normal binding capacity assumed"
+        ],
+        "species": "Homo sapiens",
+        "system": "blood oxygen"
+      },
+      "evidence": [
+        {
+          "locator": "Oxygen saturation and tissue oxygenation",
+          "note": "A pulse oximeter estimates saturation. No device accuracy is simulated.",
+          "source_id": "a_saturation"
+        }
+      ],
+      "id": "c_saturation",
+      "statement": "Saturation describes the occupied fraction of available oxygen-binding capacity. It does not measure the concentration of the carrier.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Illustrative hemoglobin in g/dL of whole blood"
+        ],
+        "species": "Homo sapiens",
+        "system": "blood count"
+      },
+      "evidence": [
+        {
+          "locator": "What is a complete blood count?",
+          "note": "The report does not interpret a person’s result.",
+          "source_id": "a_cbc"
+        }
+      ],
+      "id": "c_cbc",
+      "statement": "A complete blood count includes the concentration of hemoglobin, the oxygen carrier in red cells.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Early ascent from lower altitude"
+        ],
+        "species": "Homo sapiens",
+        "system": "altitude acclimatization"
+      },
+      "evidence": [
+        {
+          "locator": "Acclimatization, acute phase",
+          "note": "Lower oxygen partial pressure and a fluid shift are distinct from later cell production.",
+          "source_id": "a_altitude"
+        }
+      ],
+      "id": "c_altitude",
+      "statement": "In the first few days at altitude, plasma volume can fall and hemoglobin concentration can rise before additional red cells account for the change.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Sustained hypoxia, selected responsive precursor stages"
+        ],
+        "species": "Homo sapiens",
+        "system": "kidney and erythroid lineage"
+      },
+      "evidence": [
+        {
+          "locator": "Haematological response",
+          "note": "Red cell production takes time. Responses vary.",
+          "source_id": "a_ascent"
+        },
+        {
+          "locator": "Erythropoietin-dependent survival of erythroid progenitors",
+          "note": "Different stages have different signal requirements.",
+          "source_id": "a_epo"
+        }
+      ],
+      "id": "c_epo",
+      "statement": "Low oxygen can stimulate the kidney to release erythropoietin (EPO). EPO supports survival of responsive precursors in marrow.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Terminal human erythroid differentiation"
+        ],
+        "species": "Homo sapiens",
+        "system": "blood formation"
+      },
+      "evidence": [
+        {
+          "locator": "Overview of human erythropoiesis",
+          "note": "The illustration compresses several overlapping stages.",
+          "source_id": "a_erythroid"
+        },
+        {
+          "locator": "Enucleation and cell cycle exit",
+          "note": "A reticulocyte continues to mature.",
+          "source_id": "a_exit"
+        }
+      ],
+      "id": "c_lineage",
+      "statement": "Cells in the erythroid lineage multiply in marrow, accumulate hemoglobin as they mature and eventually expel the nucleus.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Typical mitosis compared with terminal erythroid specialization"
+        ],
+        "species": "Homo sapiens",
+        "system": "marrow precursor"
+      },
+      "evidence": [
+        {
+          "locator": "How genomes replicate, copying and distributing DNA",
+          "note": "The gold chromosome is a reference within a full complement.",
+          "source_id": "a_division"
+        },
+        {
+          "locator": "Overview of pyrenocyte and reticulocyte formation",
+          "note": "The wrapped nucleus does not become another circulating red cell.",
+          "source_id": "a_exit"
+        }
+      ],
+      "id": "c_division",
+      "statement": "Before mitosis, DNA is copied so each daughter can inherit a genome. Later enucleation of a red cell precursor has a different outcome.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Primary human reticulocytes, ribosome profiling"
+        ],
+        "species": "Homo sapiens",
+        "system": "young red cells"
+      },
+      "evidence": [
+        {
+          "locator": "Abstract and introduction, translation after enucleation",
+          "note": "Limited to the maturing cell. This is not an assertion about ongoing synthesis in mature red cells.",
+          "source_id": "a_reticulocyte"
+        }
+      ],
+      "id": "c_reticulocyte",
+      "statement": "An early reticulocyte can continue translating existing messages after it has lost its nucleus.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Usual red cell survival, no assay interference assumed"
+        ],
+        "species": "Homo sapiens",
+        "system": "blood glucose measurement"
+      },
+      "evidence": [
+        {
+          "locator": "What is the A1C test?",
+          "note": "A blood glucose measurement samples a moment. The A1C percentage is a different measurement.",
+          "source_id": "a_a1c"
+        }
+      ],
+      "id": "c_a1c",
+      "statement": "HbA1c measures a glycated fraction of hemoglobin, reflecting glucose exposure across circulating red cells over roughly the preceding three months.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Shortened survival or recovery after blood loss"
+        ],
+        "species": "Homo sapiens",
+        "system": "red cell turnover"
+      },
+      "evidence": [
+        {
+          "locator": "Factors that affect interpretation of HbA1c results",
+          "note": "The picture illustrates time available for glycation, not the expected size of an effect.",
+          "source_id": "a_survival"
+        }
+      ],
+      "id": "c_turnover",
+      "statement": "A younger population of circulating red cells can give a lower HbA1c for the same average glucose exposure.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Prospective study in blood donors with and without type 2 diabetes"
+        ],
+        "species": "Homo sapiens",
+        "system": "whole blood donation"
+      },
+      "evidence": [
+        {
+          "locator": "Abstract, Methods and Results, follow-up of donors",
+          "note": "A group observation does not predict an individual change. The fixed-glucose comparison is a teaching assumption.",
+          "source_id": "a_donation"
+        }
+      ],
+      "id": "c_donation",
+      "statement": "Whole blood donation can complicate HbA1c interpretation in the following weeks. The change varies between donors.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Adult β-globin lineage in marrow"
+        ],
+        "species": "Homo sapiens",
+        "system": "globin expression"
+      },
+      "evidence": [
+        {
+          "locator": "Summary and Genomic context",
+          "note": "The gene, its RNA and its protein are different entities.",
+          "source_id": "a_hbb"
+        }
+      ],
+      "id": "c_hbb",
+      "statement": "The HBB gene on chromosome 11 supplies instructions for the β-globin chain of human hemoglobin.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Eukaryotic protein-coding transcript, selected steps"
+        ],
+        "species": "Homo sapiens",
+        "system": "gene expression"
+      },
+      "evidence": [
+        {
+          "locator": "RNA processing and transport of mature mRNAs from the nucleus",
+          "note": "Transcription, processing and transport can overlap.",
+          "source_id": "a_rna"
+        },
+        {
+          "locator": "Ribosomes and RNA translation",
+          "note": "The diagram stages events in order for clarity.",
+          "source_id": "a_translate"
+        }
+      ],
+      "id": "c_message",
+      "statement": "A copy of the gene is made as RNA and processed. The messenger RNA passes through a nuclear pore and can be translated by cytoplasmic ribosomes.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "An internal site in a short fictional mRNA, fixed reading frame"
+        ],
+        "species": "Homo sapiens",
+        "system": "cytoplasmic translation"
+      },
+      "evidence": [
+        {
+          "locator": "First, second and third base table",
+          "note": "All nine single-letter substitutions of UAU are read in the same frame. This example is independent of the HBB sequence.",
+          "source_id": "a_code"
+        },
+        {
+          "locator": "Stop codons mark the end of translation",
+          "note": "Release factors terminate synthesis. No residue is added for a stop codon.",
+          "source_id": "a_translate"
+        }
+      ],
+      "id": "c_codon",
+      "statement": "In the standard code UAU and UAC specify tyrosine, UUU specifies phenylalanine, and UAA and UAG signal termination.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Adult red cell lineage, major form HbA"
+        ],
+        "species": "Homo sapiens",
+        "system": "hemoglobin assembly"
+      },
+      "evidence": [
+        {
+          "locator": "Introduction, adult tetramers and cytosolic heme acquisition",
+          "note": "The oxygen carrier stays in the cytoplasm.",
+          "source_id": "a_globin"
+        },
+        {
+          "locator": "Hemoglobin assembly in erythroid cells",
+          "note": "The order of joining here is schematic, not a folding trajectory.",
+          "source_id": "a_assembly"
+        }
+      ],
+      "id": "c_assembly",
+      "statement": "Each globin chain associates with heme. Two α and two β chains form the predominant adult hemoglobin tetramer, HbA.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Representative human dimensions, not measurements of one tracked cell"
+        ],
+        "species": "Homo sapiens",
+        "system": "erythroblast and mature erythrocyte"
+      },
+      "evidence": [
+        {
+          "locator": "Discussion of basophilic erythroblast size",
+          "note": "Histology reference range 12–17 µm.",
+          "source_id": "a_erythro_size"
+        },
+        {
+          "locator": "Figure 2, disk dimensions",
+          "note": "Typical diameter near 8 µm.",
+          "source_id": "a_red_size"
+        }
+      ],
+      "id": "c_cell_scale",
+      "statement": "A 15 µm precursor and an 8 µm red cell are illustrative diameters from different stages.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Ideal helix axis and outer diameter of a vertebrate nuclear pore complex"
+        ],
+        "species": "Homo sapiens",
+        "system": "molecular dimensions"
+      },
+      "evidence": [
+        {
+          "locator": "The double helix has structural flexibility",
+          "note": "Spacing is along the helix axis.",
+          "source_id": "a_helix"
+        },
+        {
+          "locator": "Introduction, outer diameter of the vertebrate complex",
+          "note": "The channel itself is narrower.",
+          "source_id": "a_pore"
+        }
+      ],
+      "id": "c_gene_scale",
+      "statement": "Successive base pairs along ideal B-DNA are spaced by about 0.34 nm. A vertebrate nuclear pore complex spans about 120 nm.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Human 80S cryo-EM reference, simplified teaching envelope"
+        ],
+        "species": "Homo sapiens",
+        "system": "ribosome"
+      },
+      "evidence": [
+        {
+          "locator": "6QZP, polymer chains with L prefix",
+          "note": "Display span from the mesh used in the DNA Journey, not a general molecular diameter.",
+          "source_id": "a_ribosome"
+        }
+      ],
+      "id": "c_ribosome_scale",
+      "statement": "The larger subunit in the teaching surface spans about 28 nm.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Human HbA, X-ray structure 2DN1 at 1.25 Å resolution"
+        ],
+        "species": "Homo sapiens",
+        "system": "oxyhemoglobin"
+      },
+      "evidence": [
+        {
+          "locator": "Assembly 1, chain B, HEM 147 FE and OXY 148 O1",
+          "note": "Euclidean separation calculated in three dimensions. Backbone span is about 6 nm. Moving oxygen apart for comparison says nothing about entry paths.",
+          "source_id": "a_oxy"
+        }
+      ],
+      "id": "c_contact",
+      "statement": "Oxygen sits next to the iron in heme. One β-site Fe–O distance in the oxygenated structure is about 1.78 Å.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Oxygenated hemoglobin, pocket interactions and allosteric context"
+        ],
+        "species": "Homo sapiens",
+        "system": "oxyhemoglobin"
+      },
+      "evidence": [
+        {
+          "locator": "Abstract and discussion of distal histidines",
+          "note": "NMR supports hydrogen bonding in both chain types. A projection alone is insufficient.",
+          "source_id": "a_hydrogen"
+        },
+        {
+          "locator": "Section 4.3, distal hydrogen bond and affinity",
+          "note": "Conformation, surroundings and other subunits matter.",
+          "source_id": "a_allostery"
+        }
+      ],
+      "id": "c_chemistry",
+      "statement": "Binding involves iron coordination and interactions with the surrounding protein. Shape can suggest a fit but cannot on its own establish oxygen affinity.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "One gastrointestinal route, evidence across mammals"
+        ],
+        "species": "Homo sapiens",
+        "system": "gut and brainstem"
+      },
+      "evidence": [
+        {
+          "locator": "Peripheral afferent pathways and brainstem integration",
+          "note": "Other triggers can also activate the response. This is not a single switch in the stomach.",
+          "source_id": "a_vagus"
+        }
+      ],
+      "id": "c_emesis_signal",
+      "statement": "A gut stimulus can travel by vagal sensory pathways to networks in the brainstem that coordinate vomiting.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Mammals capable of vomiting, selected digestive and respiratory events"
+        ],
+        "species": "Homo sapiens",
+        "system": "coordinated motor response"
+      },
+      "evidence": [
+        {
+          "locator": "Abstract, proximal gastric and pharyngo-esophageal responses",
+          "note": "Retching and expulsion differ. The schematic omits most timing and airway protection.",
+          "source_id": "a_emesis"
+        },
+        {
+          "locator": "Vomiting, crural versus costal diaphragm",
+          "note": "The portion encircling the esophagus can relax while the costal portion contracts.",
+          "source_id": "a_diaphragm"
+        }
+      ],
+      "id": "c_expulsion",
+      "statement": "The upper stomach relaxes while the abdominal wall and costal diaphragm compress the abdomen. The esophageal passage opens during expulsion.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "2026 evidence review of retching, expulsion and anti-reflux anatomy"
+        ],
+        "species": "Rattus norvegicus",
+        "system": "comparative physiology"
+      },
+      "evidence": [
+        {
+          "locator": "Abstract and sections on the gastroesophageal barrier",
+          "note": "Anatomical and coordination differences are candidates, not a demonstrated single cause.",
+          "source_id": "a_rat"
+        }
+      ],
+      "id": "c_rat",
+      "statement": "Forceful vomiting in rats remains unproven in this review. Retch-like activity alone is insufficient to establish expulsion.",
+      "status": "open_question"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Selected portal route without hepatic arterial supply"
+        ],
+        "species": "Homo sapiens",
+        "system": "hepatic circulation"
+      },
+      "evidence": [
+        {
+          "locator": "Structure and function, branches and sinusoids",
+          "note": "The diagram omits branching ratios, the second inflow and measured geometry.",
+          "source_id": "a_portal"
+        }
+      ],
+      "id": "c_portal",
+      "statement": "Branches of the portal vein feed narrow liver channels called sinusoids. Blood drains toward central veins.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Histologic review and paired biopsy specimens in human fatty liver disease"
+        ],
+        "species": "Homo sapiens",
+        "system": "liver architecture"
+      },
+      "evidence": [
+        {
+          "locator": "Discussion of bridging fibrosis",
+          "note": "Location, continuity and distortion matter.",
+          "source_id": "a_bridges"
+        },
+        {
+          "locator": "Abstract, Results, paired sample disagreement",
+          "note": "One field does not stage a liver.",
+          "source_id": "a_biopsy"
+        }
+      ],
+      "id": "c_fibrosis",
+      "statement": "Collagen deposition can form bands connecting portal regions and central veins. A small tissue sample can miss more extensive changes.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Illustrative liver disease mechanisms with a fixed-flow comparison"
+        ],
+        "species": "Homo sapiens",
+        "system": "portal circulation"
+      },
+      "evidence": [
+        {
+          "locator": "Portal pressure, intrahepatic resistance and dynamic tone",
+          "note": "Pressure can change even before advanced fibrosis. No patch-size threshold is inferred.",
+          "source_id": "a_resistance"
+        },
+        {
+          "locator": "Blood and imaging tests",
+          "note": "A schematic flow comparison cannot establish global synthetic function.",
+          "source_id": "a_cirrhosis"
+        }
+      ],
+      "id": "c_resistance",
+      "statement": "Distorted sinusoidal pathways can raise intrahepatic resistance. Pressure also depends on inflow and vascular tone.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Labeled clarithromycin and simvastatin combination in humans"
+        ],
+        "species": "Homo sapiens",
+        "system": "drug interaction"
+      },
+      "evidence": [
+        {
+          "locator": "Sections 4.5 and 5.4, HMG-CoA reductase inhibitors, and the simvastatin interaction row",
+          "note": "Specific drug pair. Exposure change is qualitative. No personal medication recommendation.",
+          "source_id": "a_safety"
+        }
+      ],
+      "id": "c_interaction",
+      "statement": "Clarithromycin inhibits CYP3A and can raise simvastatin exposure and muscle injury risk. The cited label contraindicates this combination.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Pairwise generalization, no patient data or trained model"
+        ],
+        "species": "Computational example",
+        "system": "prediction evaluation"
+      },
+      "evidence": [
+        {
+          "locator": "Abstract and discussion of drug-wise versus pairwise disjoint cross-validation",
+          "note": "Related compounds and context may still overlap. The small sets are invented.",
+          "source_id": "a_cold"
+        }
+      ],
+      "id": "c_prediction",
+      "statement": "Testing an unseen pair of familiar drugs asks a different question from testing an entirely unseen drug.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Randomized trial, median follow-up 3.4 years"
+        ],
+        "species": "Homo sapiens",
+        "system": "type 2 diabetes with chronic kidney disease"
+      },
+      "evidence": [
+        {
+          "locator": "Abstract, Methods and Results",
+          "note": "Kidney failure, sustained ≥50% decline in eGFR, or kidney or cardiovascular death. Group result.",
+          "source_id": "a_trial"
+        },
+        {
+          "locator": "Section 12.1, final sentence",
+          "note": "The May 2026 label does not establish the mechanism.",
+          "source_id": "a_label"
+        }
+      ],
+      "id": "c_kidney_trial",
+      "statement": "In FLOW the prespecified primary composite occurred less often with semaglutide than placebo. An outcome comparison does not identify the kidney mechanism.",
+      "status": "supported"
+    }
+  ],
+  "entities": [
+    {
+      "aliases": [
+        "left ventricle",
+        "heart rate",
+        "心脏"
+      ],
+      "claim_ids": [
+        "c_ejection",
+        "c_flow"
+      ],
+      "composition": [],
+      "description": "Pumps blood through the circulation.",
+      "external_ids": {},
+      "id": "heart",
+      "kind": "organ",
+      "label": "Heart",
+      "place_ids": [
+        "heart_site"
+      ],
+      "roles": [],
+      "scale": "organ",
+      "size": null
+    },
+    {
+      "aliases": [
+        "air sacs",
+        "alveoli",
+        "breath",
+        "肺",
+        "呼吸"
+      ],
+      "claim_ids": [
+        "c_gas"
+      ],
+      "composition": [],
+      "description": "Air spaces meet blood vessels across a thin exchange surface.",
+      "external_ids": {},
+      "id": "lung",
+      "kind": "organ",
+      "label": "Lungs",
+      "place_ids": [
+        "lung_site"
+      ],
+      "roles": [],
+      "scale": "organ",
+      "size": null
+    },
+    {
+      "aliases": [
+        "O2",
+        "O₂",
+        "氧气"
+      ],
+      "claim_ids": [
+        "c_gas",
+        "c_contact"
+      ],
+      "composition": [],
+      "description": "A gas molecule carried at the heme iron sites of hemoglobin.",
+      "external_ids": {},
+      "id": "oxygen",
+      "kind": "molecule",
+      "label": "Oxygen",
+      "place_ids": [
+        "lung_site",
+        "blood_site"
+      ],
+      "roles": [],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "SpO2",
+        "SaO2",
+        "pulse oximeter",
+        "血氧"
+      ],
+      "claim_ids": [
+        "c_saturation"
+      ],
+      "composition": [],
+      "description": "The fraction of available oxygen-binding capacity occupied.",
+      "external_ids": {},
+      "id": "saturation",
+      "kind": "observable",
+      "label": "Oxygen saturation",
+      "place_ids": [
+        "blood_site"
+      ],
+      "roles": [],
+      "scale": "body",
+      "size": null
+    },
+    {
+      "aliases": [
+        "stroke volume",
+        "blood flow",
+        "心排量"
+      ],
+      "claim_ids": [
+        "c_flow"
+      ],
+      "composition": [],
+      "description": "Blood volume pumped per minute.",
+      "external_ids": {},
+      "id": "output",
+      "kind": "observable",
+      "label": "Cardiac output",
+      "place_ids": [
+        "heart_site"
+      ],
+      "roles": [],
+      "scale": "organ",
+      "size": null
+    },
+    {
+      "aliases": [
+        "renal",
+        "肾脏",
+        "肾"
+      ],
+      "claim_ids": [
+        "c_epo"
+      ],
+      "composition": [],
+      "description": "An oxygen-sensitive source of erythropoietin in this explanation.",
+      "external_ids": {},
+      "id": "kidney",
+      "kind": "organ",
+      "label": "Kidneys",
+      "place_ids": [
+        "kidney_site"
+      ],
+      "roles": [],
+      "scale": "organ",
+      "size": null
+    },
+    {
+      "aliases": [
+        "EPO",
+        "促红细胞生成素"
+      ],
+      "claim_ids": [
+        "c_epo"
+      ],
+      "composition": [],
+      "description": "A signal supporting responsive red cell precursors.",
+      "external_ids": {},
+      "id": "epo",
+      "kind": "hormone",
+      "label": "Erythropoietin",
+      "place_ids": [
+        "kidney_site",
+        "blood_site",
+        "marrow_site"
+      ],
+      "roles": [],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "bone marrow",
+        "femur",
+        "骨髓"
+      ],
+      "claim_ids": [
+        "c_lineage"
+      ],
+      "composition": [],
+      "description": "A site of blood cell development. The atlas uses the upper femur as one example.",
+      "external_ids": {},
+      "id": "marrow",
+      "kind": "tissue",
+      "label": "Red marrow",
+      "place_ids": [
+        "marrow_site"
+      ],
+      "roles": [],
+      "scale": "organ",
+      "size": null
+    },
+    {
+      "aliases": [
+        "erythroblast",
+        "red cell lineage",
+        "有核红细胞"
+      ],
+      "claim_ids": [
+        "c_lineage",
+        "c_cell_scale"
+      ],
+      "composition": [],
+      "description": "A developing, nucleated cell in the erythroid lineage.",
+      "external_ids": {},
+      "id": "precursor_cell",
+      "kind": "cell_type",
+      "label": "Red cell precursor",
+      "place_ids": [
+        "marrow_site"
+      ],
+      "roles": [],
+      "scale": "cell",
+      "size": {
+        "claim_id": "c_cell_scale",
+        "max": 17.0,
+        "min": 12.0,
+        "unit": "µm"
+      }
+    },
+    {
+      "aliases": [
+        "erythrocyte",
+        "RBC",
+        "red cells",
+        "红细胞"
+      ],
+      "claim_ids": [
+        "c_gas",
+        "c_cell_scale"
+      ],
+      "composition": [],
+      "description": "A circulating cell that carries hemoglobin. Individual drawings are examples.",
+      "external_ids": {},
+      "id": "red_cell",
+      "kind": "cell_type",
+      "label": "Red blood cell",
+      "place_ids": [
+        "blood_site"
+      ],
+      "roles": [],
+      "scale": "cell",
+      "size": {
+        "claim_id": "c_cell_scale",
+        "max": 8.0,
+        "min": 8.0,
+        "unit": "µm"
+      }
+    },
+    {
+      "aliases": [
+        "Hb",
+        "HbA",
+        "haemoglobin",
+        "血红蛋白"
+      ],
+      "claim_ids": [
+        "c_assembly",
+        "c_delivery"
+      ],
+      "composition": [
+        "α-globin",
+        "β-globin",
+        "heme"
+      ],
+      "description": "A heme-containing oxygen carrier. The selected adult form is HbA.",
+      "external_ids": {},
+      "id": "hemoglobin",
+      "kind": "protein",
+      "label": "Hemoglobin",
+      "place_ids": [
+        "cytoplasm",
+        "blood_site"
+      ],
+      "roles": [],
+      "scale": "molecule",
+      "size": {
+        "claim_id": "c_contact",
+        "max": 6.0,
+        "min": 6.0,
+        "unit": "nm"
+      }
+    },
+    {
+      "aliases": [
+        "CBC",
+        "Hgb",
+        "anemia",
+        "anaemia",
+        "血常规",
+        "贫血"
+      ],
+      "claim_ids": [
+        "c_cbc"
+      ],
+      "composition": [],
+      "description": "Mass of hemoglobin per volume of blood in a complete blood count.",
+      "external_ids": {},
+      "id": "hb_result",
+      "kind": "observable",
+      "label": "Hemoglobin concentration",
+      "place_ids": [
+        "blood_site"
+      ],
+      "roles": [],
+      "scale": "body",
+      "size": null
+    },
+    {
+      "aliases": [
+        "A1C",
+        "glycated hemoglobin",
+        "糖化血红蛋白",
+        "糖化"
+      ],
+      "claim_ids": [
+        "c_a1c",
+        "c_turnover"
+      ],
+      "composition": [],
+      "description": "A laboratory measure of the fraction of glycated hemoglobin.",
+      "external_ids": {},
+      "id": "a1c",
+      "kind": "observable",
+      "label": "HbA1c",
+      "place_ids": [
+        "blood_site"
+      ],
+      "roles": [],
+      "scale": "body",
+      "size": null
+    },
+    {
+      "aliases": [
+        "blood glucose",
+        "sugar",
+        "血糖",
+        "葡萄糖"
+      ],
+      "claim_ids": [
+        "c_a1c"
+      ],
+      "composition": [],
+      "description": "The sugar in circulation. Its concentration and the seed’s glucose context are different concepts.",
+      "external_ids": {},
+      "id": "glucose_molecule",
+      "kind": "molecule",
+      "label": "Glucose",
+      "place_ids": [
+        "blood_site"
+      ],
+      "roles": [],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "beta globin gene",
+        "chromosome 11",
+        "基因"
+      ],
+      "claim_ids": [
+        "c_hbb"
+      ],
+      "composition": [],
+      "description": "A gene on chromosome 11 carrying β-globin instructions.",
+      "external_ids": {
+        "NCBI_Gene": "3043"
+      },
+      "id": "hbb",
+      "kind": "gene",
+      "label": "HBB",
+      "place_ids": [
+        "nucleus"
+      ],
+      "roles": [],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "chromosome",
+        "replication",
+        "染色体"
+      ],
+      "claim_ids": [
+        "c_hbb",
+        "c_division"
+      ],
+      "composition": [],
+      "description": "The genetic material in the nucleated precursor.",
+      "external_ids": {},
+      "id": "dna",
+      "kind": "nucleic_acid",
+      "label": "DNA",
+      "place_ids": [
+        "nucleus"
+      ],
+      "roles": [],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "mRNA",
+        "codon",
+        "triplet",
+        "密码子",
+        "信使RNA"
+      ],
+      "claim_ids": [
+        "c_message"
+      ],
+      "composition": [],
+      "description": "A transcribed message read by ribosomes.",
+      "external_ids": {},
+      "id": "mrna",
+      "kind": "nucleic_acid",
+      "label": "Messenger RNA",
+      "place_ids": [
+        "nucleus",
+        "cytoplasm"
+      ],
+      "roles": [],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "translation",
+        "核糖体",
+        "翻译"
+      ],
+      "claim_ids": [
+        "c_message",
+        "c_codon",
+        "c_ribosome_scale"
+      ],
+      "composition": [],
+      "description": "The cellular machinery that reads a message and assembles a chain.",
+      "external_ids": {},
+      "id": "ribosome",
+      "kind": "molecular_machine",
+      "label": "Ribosome",
+      "place_ids": [
+        "cytoplasm"
+      ],
+      "roles": [],
+      "scale": "molecule",
+      "size": {
+        "claim_id": "c_ribosome_scale",
+        "max": 28.0,
+        "min": 28.0,
+        "unit": "nm"
+      }
+    },
+    {
+      "aliases": [
+        "beta globin",
+        "beta-globin",
+        "β globin",
+        "珠蛋白"
+      ],
+      "claim_ids": [
+        "c_hbb",
+        "c_assembly"
+      ],
+      "composition": [],
+      "description": "One chain in adult hemoglobin, encoded by HBB.",
+      "external_ids": {
+        "UniProtKB": "P68871"
+      },
+      "id": "globin",
+      "kind": "protein_chain",
+      "label": "β-globin",
+      "place_ids": [
+        "cytoplasm"
+      ],
+      "roles": [],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "iron",
+        "Fe",
+        "haem",
+        "血红素"
+      ],
+      "claim_ids": [
+        "c_contact",
+        "c_assembly"
+      ],
+      "composition": [],
+      "description": "An iron-containing group held within a globin chain.",
+      "external_ids": {},
+      "id": "heme",
+      "kind": "cofactor",
+      "label": "Heme",
+      "place_ids": [
+        "cytoplasm",
+        "blood_site"
+      ],
+      "roles": [],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "hindbrain",
+        "脑干"
+      ],
+      "claim_ids": [
+        "c_emesis_signal"
+      ],
+      "composition": [],
+      "description": "Networks that coordinate several parts of the emetic response.",
+      "external_ids": {},
+      "id": "brainstem",
+      "kind": "organ_region",
+      "label": "Brainstem",
+      "place_ids": [
+        "brainstem_site"
+      ],
+      "roles": [],
+      "scale": "organ",
+      "size": null
+    },
+    {
+      "aliases": [
+        "breathing muscle",
+        "膈肌"
+      ],
+      "claim_ids": [
+        "c_expulsion"
+      ],
+      "composition": [],
+      "description": "A muscle with regions that play different roles during expulsion.",
+      "external_ids": {},
+      "id": "diaphragm",
+      "kind": "muscle",
+      "label": "Diaphragm",
+      "place_ids": [
+        "body"
+      ],
+      "roles": [],
+      "scale": "organ",
+      "size": null
+    },
+    {
+      "aliases": [
+        "hepatic",
+        "fibrosis",
+        "scarring",
+        "cirrhosis",
+        "肝脏",
+        "肝硬化",
+        "纤维化"
+      ],
+      "claim_ids": [
+        "c_portal",
+        "c_resistance"
+      ],
+      "composition": [],
+      "description": "A perfused organ whose tissue architecture affects flow.",
+      "external_ids": {},
+      "id": "liver",
+      "kind": "organ",
+      "label": "Liver",
+      "place_ids": [
+        "liver_site"
+      ],
+      "roles": [],
+      "scale": "organ",
+      "size": null
+    },
+    {
+      "aliases": [
+        "sinusoid",
+        "portal pressure",
+        "门静脉"
+      ],
+      "claim_ids": [
+        "c_portal"
+      ],
+      "composition": [],
+      "description": "A blood inflow to the liver.",
+      "external_ids": {},
+      "id": "portal_vein",
+      "kind": "blood_vessel",
+      "label": "Portal vein",
+      "place_ids": [
+        "liver_site"
+      ],
+      "roles": [],
+      "scale": "organ",
+      "size": null
+    },
+    {
+      "aliases": [
+        "statin",
+        "辛伐他汀"
+      ],
+      "claim_ids": [
+        "c_interaction"
+      ],
+      "composition": [],
+      "description": "The drug whose exposure can increase in this interaction.",
+      "external_ids": {},
+      "id": "simvastatin",
+      "kind": "drug",
+      "label": "Simvastatin",
+      "place_ids": [
+        "blood_site"
+      ],
+      "roles": [],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "antibiotic",
+        "克拉霉素"
+      ],
+      "claim_ids": [
+        "c_interaction"
+      ],
+      "composition": [],
+      "description": "The inhibitor in the selected labeled interaction.",
+      "external_ids": {},
+      "id": "clarithromycin",
+      "kind": "drug",
+      "label": "Clarithromycin",
+      "place_ids": [
+        "blood_site"
+      ],
+      "roles": [],
+      "scale": "molecule",
+      "size": null
+    }
+  ],
+  "films": [
+    {
+      "duration": 706,
+      "file": "RBC-lifecycle.html",
+      "id": "rbc",
+      "title": "Life of a red blood cell"
+    },
+    {
+      "duration": 441,
+      "file": "DNA-to-protein.html",
+      "id": "dna",
+      "title": "DNA to protein"
+    },
+    {
+      "duration": 810,
+      "file": "Cell-division.html",
+      "id": "cycle",
+      "title": "Cell division"
+    },
+    {
+      "duration": 524,
+      "file": "The-fate-of-a-meal.html",
+      "id": "meal",
+      "title": "The fate of a meal"
+    },
+    {
+      "duration": 540,
+      "file": "The-sugar-thermostat.html",
+      "id": "beta",
+      "title": "The sugar thermostat"
+    },
+    {
+      "duration": 558,
+      "file": "When-regulation-breaks.html",
+      "id": "diabetes",
+      "title": "When regulation breaks"
+    }
+  ],
+  "gaps": [
+    {
+      "claim_ids": [
+        "c_rat"
+      ],
+      "description": "The 2026 review separates signs of retching from demonstrated forceful expulsion. Its authors leave expulsion unproven.",
+      "entity_ids": [
+        "stomach",
+        "diaphragm"
+      ],
+      "id": "g_rat_emesis",
+      "kind": "scientific_unknown",
+      "next_step": "Compare the definition of expulsion with evidence for retching and reflux before extending a species comparison.",
+      "title": "Can a rat expel stomach contents by vomiting?"
+    },
+    {
+      "claim_ids": [
+        "c_chemistry"
+      ],
+      "description": "The coordinate view has no binding free energy, solvent model or measured binding curve for the chosen conditions.",
+      "entity_ids": [
+        "oxygen",
+        "heme",
+        "hemoglobin"
+      ],
+      "id": "g_affinity",
+      "kind": "unmodeled",
+      "next_step": "Find condition-matched measurements before introducing a binding curve.",
+      "title": "What affinity would this structure predict?"
+    },
+    {
+      "claim_ids": [
+        "c_fibrosis",
+        "c_resistance"
+      ],
+      "description": "The section lacks whole-organ sampling, inflow measurements and a calibrated resistance model.",
+      "entity_ids": [
+        "portal_vein",
+        "liver"
+      ],
+      "id": "g_portal_pressure",
+      "kind": "unmodeled",
+      "next_step": "Inspect how vascular measurements complement histology in one defined population.",
+      "title": "Can we infer portal pressure from one patch?"
+    },
+    {
+      "claim_ids": [
+        "c_turnover",
+        "c_donation"
+      ],
+      "description": "The illustrated cohorts do not contain a personal glucose history, cell age distribution or assay data.",
+      "entity_ids": [
+        "a1c",
+        "red_cell"
+      ],
+      "id": "g_personal_a1c",
+      "kind": "unmodeled",
+      "next_step": "Compare evidence for measurement windows without interpreting an individual result.",
+      "title": "What explains a particular HbA1c change?"
+    }
+  ],
+  "investigations": [
+    {
+      "action": "Follow the EPO signal into blood and inspect the marrow response.",
+      "aliases": [
+        "EPO",
+        "oxygen sensing",
+        "kidney signal",
+        "促红素",
+        "缺氧"
+      ],
+      "answer": "The kidney is the signal source in this example. Responsive precursors live in red marrow.",
+      "boundary": "Only selected responsive precursors are shown. The gold marks represent different copies of the signal. No transit time or cell count is predicted.",
+      "gap_ids": [],
+      "id": "kidney_signal",
+      "mechanism_ids": [],
+      "moments": [
+        {
+          "entity_id": "kidney",
+          "film": "rbc",
+          "label": "From the kidney to the femur",
+          "seconds": 10,
+          "step": "sense"
+        },
+        {
+          "entity_id": "marrow",
+          "film": "rbc",
+          "label": "Inside the marrow",
+          "seconds": 44,
+          "step": "respond"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_epo"
+          ],
+          "reason": "What would set off this signal on a mountain?",
+          "step": "sustained",
+          "target": "altitude",
+          "via": "kidney"
+        },
+        {
+          "claim_ids": [
+            "c_lineage"
+          ],
+          "reason": "Why bother copying DNA if the cell will lose its nucleus?",
+          "step": null,
+          "target": "division",
+          "via": "precursor_cell"
+        },
+        {
+          "claim_ids": [
+            "c_epo"
+          ],
+          "reason": "Same kidney, different question. What can a drug trial tell us?",
+          "step": null,
+          "target": "kidney_outcome",
+          "via": "kidney"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "kidney",
+        "epo",
+        "marrow",
+        "precursor_cell",
+        "oxygen",
+        "red_cell",
+        "blood"
+      ],
+      "place_id": "kidney_site",
+      "question": "How does a kidney ask a bone for more red cells?",
+      "recall": "Which organ sends EPO, and where do the responding cells live?",
+      "scale": "organ",
+      "scene": "signal",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_epo"
+          ],
+          "comparison": null,
+          "detail": "A kidney can respond to a shortage of oxygen by making more erythropoietin, or EPO.",
+          "id": "sense",
+          "illustration": null,
+          "label": "Sense",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_epo"
+          ],
+          "comparison": null,
+          "detail": "EPO travels through the circulation. Look for the gold signal between the kidney and the marrow.",
+          "id": "travel",
+          "illustration": null,
+          "label": "Travel",
+          "place_id": "blood_site",
+          "scale": "body",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_epo",
+            "c_lineage"
+          ],
+          "comparison": null,
+          "detail": "In marrow, EPO supports the survival of responsive developing cells. These cells can go on to form red blood cells.",
+          "id": "respond",
+          "illustration": null,
+          "label": "Respond",
+          "place_id": "marrow_site",
+          "scale": "cell",
+          "time": null
+        }
+      ],
+      "subject_id": "kidney",
+      "title": "Kidney to marrow"
+    },
+    {
+      "action": "Compare a change in plasma volume with a change in cell production.",
+      "aliases": [
+        "altitude",
+        "mountains",
+        "plasma volume",
+        "training",
+        "high elevation",
+        "高原",
+        "海拔"
+      ],
+      "answer": "It is distributed in less blood volume if plasma volume falls.",
+      "boundary": "These are separate thought experiments. Both processes can overlap. The drawing does not predict the size or timing of an individual change.",
+      "gap_ids": [],
+      "id": "altitude",
+      "mechanism_ids": [],
+      "moments": [],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_epo"
+          ],
+          "reason": "Trace the hormone that reaches the marrow.",
+          "step": null,
+          "target": "kidney_signal",
+          "via": "epo"
+        },
+        {
+          "claim_ids": [
+            "c_cbc"
+          ],
+          "reason": "What does a concentration change mean for oxygen transport?",
+          "step": null,
+          "target": "delivery",
+          "via": "hemoglobin"
+        },
+        {
+          "claim_ids": [
+            "c_cbc"
+          ],
+          "reason": "What if some cells leave and younger ones replace them?",
+          "step": null,
+          "target": "donation",
+          "via": "red_cell"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "hb_result",
+        "kidney",
+        "epo",
+        "marrow",
+        "red_cell",
+        "hemoglobin",
+        "blood",
+        "oxygen"
+      ],
+      "place_id": "blood_site",
+      "question": "Can hemoglobin rise before you make more red cells?",
+      "recall": "How could the same hemoglobin mass give a higher concentration?",
+      "scale": "body",
+      "scene": "altitude",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_altitude",
+            "c_cbc"
+          ],
+          "comparison": null,
+          "detail": "Yes. When plasma volume falls, the same hemoglobin mass occupies less blood volume. Concentration can rise early after ascent.",
+          "id": "early",
+          "illustration": null,
+          "label": "First few days",
+          "place_id": null,
+          "scale": null,
+          "time": "First few days"
+        },
+        {
+          "claim_ids": [
+            "c_epo"
+          ],
+          "comparison": null,
+          "detail": "With sustained low oxygen, the kidney can release more EPO. Marrow can add red cells. Here plasma volume is held fixed to isolate that change.",
+          "id": "sustained",
+          "illustration": null,
+          "label": "Longer exposure",
+          "place_id": "kidney_site",
+          "scale": "organ",
+          "time": "Sustained exposure"
+        }
+      ],
+      "subject_id": "hb_result",
+      "title": "Blood at altitude"
+    },
+    {
+      "action": "Hold saturation fixed while changing carrier concentration and blood flow.",
+      "aliases": [
+        "SpO2",
+        "SpO₂",
+        "SaO2",
+        "pulse oximeter",
+        "pulse ox",
+        "anemia",
+        "oxygen levels",
+        "CBC",
+        "血氧仪",
+        "贫血"
+      ],
+      "answer": "Carrier concentration and flow can both change the amount delivered per minute.",
+      "boundary": "Arterial, hemoglobin-bound oxygen only, using 1.34 mL O₂/g Hb at full saturation. No dissolved oxygen, compensation, extraction, device error or patient inference.",
+      "gap_ids": [],
+      "id": "delivery",
+      "mechanism_ids": [],
+      "moments": [
+        {
+          "entity_id": "oxygen",
+          "film": "rbc",
+          "label": "Load oxygen in a lung capillary",
+          "seconds": 351,
+          "step": "capacity"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_flow"
+          ],
+          "reason": "Where does the flow in this example come from?",
+          "step": null,
+          "target": "pump",
+          "via": "output"
+        },
+        {
+          "claim_ids": [
+            "c_saturation"
+          ],
+          "reason": "See oxygen reach the blood in the first place.",
+          "step": null,
+          "target": "breath",
+          "via": "oxygen"
+        },
+        {
+          "claim_ids": [
+            "c_delivery"
+          ],
+          "reason": "Zoom all the way into the site that holds oxygen.",
+          "step": null,
+          "target": "binding",
+          "via": "hemoglobin"
+        },
+        {
+          "claim_ids": [
+            "c_cbc"
+          ],
+          "reason": "Could the concentration change without adding a cell?",
+          "step": null,
+          "target": "altitude",
+          "via": "hemoglobin"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "hemoglobin",
+        "hb_result",
+        "red_cell",
+        "oxygen",
+        "saturation",
+        "heart",
+        "lung",
+        "output",
+        "blood"
+      ],
+      "place_id": "blood_site",
+      "question": "Can identical saturation hide different oxygen delivery?",
+      "recall": "If the same fraction of sites is occupied, what else changes oxygen delivery?",
+      "scale": "body",
+      "scene": "delivery",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_saturation",
+            "c_delivery",
+            "c_cbc"
+          ],
+          "comparison": null,
+          "detail": "Saturation tells us how full the available sites are. Fewer carriers mean less oxygen in a liter of blood at the same saturation.",
+          "id": "capacity",
+          "illustration": null,
+          "label": "Per liter",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_flow",
+            "c_delivery"
+          ],
+          "comparison": null,
+          "detail": "Now include how many liters of blood move each minute. Higher flow can offset lower oxygen content in this teaching example.",
+          "id": "minute",
+          "illustration": null,
+          "label": "Per minute",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        }
+      ],
+      "subject_id": "hemoglobin",
+      "title": "Oxygen delivery"
+    },
+    {
+      "action": "Change starting volume, ejection fraction or rate and carry flow into oxygen delivery.",
+      "aliases": [
+        "ejection fraction",
+        "EF",
+        "LVEF",
+        "stroke volume",
+        "cardiac output",
+        "pulse",
+        "heart rate",
+        "射血分数",
+        "心排量"
+      ],
+      "answer": "The volume present before the contraction. Rate is also needed to tell how much blood moves per minute.",
+      "boundary": "Hypothetical left ventricle with no backflow. Starting volume, rate and fraction vary independently. No values are measured from an image.",
+      "gap_ids": [],
+      "id": "pump",
+      "mechanism_ids": [],
+      "moments": [
+        {
+          "entity_id": "heart",
+          "film": "rbc",
+          "label": "Look inside the right heart",
+          "seconds": 285,
+          "step": "beat"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_flow"
+          ],
+          "reason": "How much oxygen could that flow carry?",
+          "step": "minute",
+          "target": "delivery",
+          "via": "output"
+        },
+        {
+          "claim_ids": [
+            "c_ejection"
+          ],
+          "reason": "What would the scan have to show to measure the fraction?",
+          "step": null,
+          "target": "echo",
+          "via": "heart"
+        },
+        {
+          "claim_ids": [
+            "c_flow"
+          ],
+          "reason": "What if the vessels the blood must pass through become narrower?",
+          "step": null,
+          "target": "fibrosis",
+          "via": "blood"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "heart",
+        "output",
+        "blood",
+        "oxygen"
+      ],
+      "place_id": "heart_site",
+      "question": "Do two hearts ejecting 60% move the same volume?",
+      "recall": "What information does 60% leave out?",
+      "scale": "organ",
+      "scene": "pump",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_ejection"
+          ],
+          "comparison": null,
+          "detail": "The ejection fraction is the share of the starting volume pumped out. A smaller starting volume can give a smaller stroke with the same fraction.",
+          "id": "beat",
+          "illustration": null,
+          "label": "One beat",
+          "place_id": null,
+          "scale": null,
+          "time": "One beat"
+        },
+        {
+          "claim_ids": [
+            "c_flow"
+          ],
+          "comparison": null,
+          "detail": "Multiply the amount ejected on each beat by the heart rate. That gives the flow per minute in this example.",
+          "id": "minute",
+          "illustration": null,
+          "label": "One minute",
+          "place_id": null,
+          "scale": null,
+          "time": "One minute"
+        }
+      ],
+      "subject_id": "heart",
+      "title": "The heart as a pump"
+    },
+    {
+      "action": "Compare recognizing a structure with having two usable ventricular outlines.",
+      "aliases": [
+        "A4C",
+        "A2C",
+        "ultrasound",
+        "biplane",
+        "echo",
+        "LVEF",
+        "心脏超声",
+        "切面"
+      ],
+      "answer": "A usable boundary for the volume measurement. A recognizable organ alone does not supply a fraction.",
+      "boundary": "Two schematic views at a single instant. A biplane ejection fraction requires both views at the ends of filling and contraction. The missing border is left open.",
+      "gap_ids": [],
+      "id": "echo",
+      "mechanism_ids": [],
+      "moments": [],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_ejection"
+          ],
+          "reason": "Use known example volumes to see what the fraction would mean.",
+          "step": null,
+          "target": "pump",
+          "via": "heart"
+        },
+        {
+          "claim_ids": [
+            "c_echo"
+          ],
+          "reason": "Another sampling problem. How much can a small tissue window reveal?",
+          "step": null,
+          "target": "fibrosis",
+          "via": "blood"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "heart",
+        "output",
+        "blood"
+      ],
+      "place_id": "heart_site",
+      "question": "Can you measure ejection fraction if a border disappears?",
+      "recall": "What is missing from the obscured view?",
+      "scale": "organ",
+      "scene": "echo",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_echo"
+          ],
+          "comparison": null,
+          "detail": "The apical views look at the same heart from different directions. Seeing a ventricle is a useful first step.",
+          "id": "view",
+          "illustration": null,
+          "label": "Recognize",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_echo",
+            "c_ejection"
+          ],
+          "comparison": null,
+          "detail": "One boundary is obscured. With these drawings we cannot trace the ventricle for a biplane volume estimate. The example with invented volumes is still available.",
+          "id": "measure",
+          "illustration": null,
+          "label": "Trace",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        }
+      ],
+      "subject_id": "heart",
+      "title": "Reading a heart scan"
+    },
+    {
+      "action": "Trace oxygen from an air space to the carrier, then back to the whole circulation.",
+      "aliases": [
+        "breath",
+        "gas exchange",
+        "alveolus",
+        "airway",
+        "lungs",
+        "呼吸",
+        "肺泡"
+      ],
+      "answer": "Oxygen crosses. The red cell remains in the blood.",
+      "boundary": "An enlarged, schematic exchange surface. Arrows give direction, not speed or gas flux. The airway and blood remain separate.",
+      "gap_ids": [],
+      "id": "breath",
+      "mechanism_ids": [],
+      "moments": [
+        {
+          "entity_id": "lung",
+          "film": "rbc",
+          "label": "Approach the air–blood barrier",
+          "seconds": 346,
+          "step": "cross"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_contact"
+          ],
+          "reason": "See the contact between oxygen and iron.",
+          "step": null,
+          "target": "binding",
+          "via": "oxygen"
+        },
+        {
+          "claim_ids": [
+            "c_delivery"
+          ],
+          "reason": "What does full saturation leave out?",
+          "step": null,
+          "target": "delivery",
+          "via": "hemoglobin"
+        },
+        {
+          "claim_ids": [
+            "c_gas"
+          ],
+          "reason": "A different job for the diaphragm. Which muscles expel stomach contents?",
+          "step": null,
+          "target": "emesis",
+          "via": "diaphragm"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "oxygen",
+        "lung",
+        "red_cell",
+        "blood",
+        "diaphragm",
+        "hemoglobin"
+      ],
+      "place_id": "lung_site",
+      "question": "Where does a breath meet a red cell?",
+      "recall": "Which crosses the air–blood barrier here, gas or the cell?",
+      "scale": "organ",
+      "scene": "breath",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_gas"
+          ],
+          "comparison": null,
+          "detail": "Air reaches small sacs called alveoli. A thin barrier separates air from capillary blood.",
+          "id": "air",
+          "illustration": null,
+          "label": "Air sac",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_gas",
+            "c_contact"
+          ],
+          "comparison": null,
+          "detail": "Oxygen crosses into blood and can bind to hemoglobin inside a red cell. The cell stays on the blood side.",
+          "id": "cross",
+          "illustration": null,
+          "label": "Across the wall",
+          "place_id": null,
+          "scale": "cell",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_gas",
+            "c_delivery"
+          ],
+          "comparison": null,
+          "detail": "Oxygenated blood returns to the heart and is pumped onward. Delivery depends on flow as well as oxygen content.",
+          "id": "carry",
+          "illustration": null,
+          "label": "To tissue",
+          "place_id": "blood_site",
+          "scale": "body",
+          "time": null
+        }
+      ],
+      "subject_id": "oxygen",
+      "title": "Air meets blood"
+    },
+    {
+      "action": "Move through a red cell’s life at a fixed glucose level. Compare a snapshot with exposure over time.",
+      "aliases": [
+        "A1C",
+        "HbA1c",
+        "average glucose",
+        "glycation",
+        "blood test",
+        "high sugar",
+        "diabetes",
+        "血糖",
+        "糖化",
+        "糖尿病"
+      ],
+      "answer": "At a given glucose level it has been exposed for longer.",
+      "boundary": "Gold marks illustrate attachments, not a measured percentage or a linear clock. A1C reflects a population. This cannot explain one person’s result.",
+      "gap_ids": [
+        "g_personal_a1c"
+      ],
+      "id": "a1c",
+      "mechanism_ids": [],
+      "moments": [
+        {
+          "entity_id": "hemoglobin",
+          "film": "diabetes",
+          "label": "See glucose attach to hemoglobin",
+          "seconds": 466,
+          "step": "cell"
+        },
+        {
+          "entity_id": "a1c",
+          "film": "diabetes",
+          "label": "Compare cell ages at fixed glucose",
+          "seconds": 517,
+          "step": "pool"
+        },
+        {
+          "entity_id": "red_cell",
+          "film": "rbc",
+          "label": "A red cell carrying hemoglobin",
+          "seconds": 482,
+          "step": "cell"
+        },
+        {
+          "entity_id": "glucose_molecule",
+          "film": "meal",
+          "label": "Where did glucose enter?",
+          "seconds": 276,
+          "step": "pool"
+        },
+        {
+          "entity_id": "glucose_molecule",
+          "film": "beta",
+          "label": "Compare the glucose a beta cell senses now",
+          "seconds": 224,
+          "step": "pool"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_turnover"
+          ],
+          "reason": "Could donating blood change HbA1c even at the same glucose level?",
+          "step": null,
+          "target": "donation",
+          "via": "red_cell"
+        },
+        {
+          "claim_ids": [
+            "c_a1c"
+          ],
+          "reason": "This protein also carries oxygen. Where does it bind?",
+          "step": null,
+          "target": "binding",
+          "via": "hemoglobin"
+        },
+        {
+          "claim_ids": [
+            "c_a1c"
+          ],
+          "reason": "Compare a long glucose history with the immediate context of a beta cell.",
+          "step": null,
+          "target": "beta_signal",
+          "via": "glucose_molecule"
+        },
+        {
+          "claim_ids": [
+            "c_turnover",
+            "c_glucose_dependence"
+          ],
+          "reason": "If this reading fell, would it prove a drug increased insulin release?",
+          "step": null,
+          "target": "lower_a1c",
+          "via": "a1c"
+        },
+        {
+          "claim_ids": [
+            "c_a1c"
+          ],
+          "reason": "How does a blood count use the very same protein?",
+          "step": null,
+          "target": "delivery",
+          "via": "hemoglobin"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "a1c",
+        "red_cell",
+        "hemoglobin",
+        "glucose_molecule",
+        "blood",
+        "hb_result"
+      ],
+      "place_id": "blood_site",
+      "question": "How can one blood sample remember months?",
+      "recall": "Why might an older red cell carry more glucose attachments?",
+      "scale": "cell",
+      "scene": "age",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_a1c",
+            "c_turnover"
+          ],
+          "comparison": null,
+          "detail": "Glucose can attach to hemoglobin inside circulating red cells. Over time, more hemoglobin can acquire a glucose attachment.",
+          "id": "cell",
+          "illustration": null,
+          "label": "Red cell",
+          "place_id": null,
+          "scale": null,
+          "time": "Time in circulation"
+        },
+        {
+          "claim_ids": [
+            "c_a1c"
+          ],
+          "comparison": null,
+          "detail": "Cells of different ages contribute to a single HbA1c result. It usually reflects glucose exposure over roughly the past three months. A glucose reading captures one moment.",
+          "id": "pool",
+          "illustration": null,
+          "label": "Whole sample",
+          "place_id": null,
+          "scale": "body",
+          "time": "Roughly three months"
+        }
+      ],
+      "subject_id": "a1c",
+      "title": "A glucose history"
+    },
+    {
+      "action": "Follow a mixed-age group before donation, after removal and during recovery.",
+      "aliases": [
+        "blood loss",
+        "blood donor",
+        "turnover",
+        "reticulocyte",
+        "献血"
+      ],
+      "answer": "Adding younger cells during recovery shifts the age mix.",
+      "boundary": "An illustrative population at constant glucose. Markers are not a measured effect size. Donors in the study had different responses.",
+      "gap_ids": [
+        "g_personal_a1c"
+      ],
+      "id": "donation",
+      "mechanism_ids": [],
+      "moments": [
+        {
+          "entity_id": "red_cell",
+          "film": "diabetes",
+          "label": "Watch younger cells replace older ones",
+          "seconds": 524,
+          "step": "recover"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_turnover"
+          ],
+          "reason": "Look inside just one of these cells.",
+          "step": null,
+          "target": "a1c",
+          "via": "a1c"
+        },
+        {
+          "claim_ids": [
+            "c_lineage"
+          ],
+          "reason": "Where do replacement cells begin?",
+          "step": null,
+          "target": "division",
+          "via": "marrow"
+        },
+        {
+          "claim_ids": [
+            "c_lineage"
+          ],
+          "reason": "Changing cell production also matters on a mountain.",
+          "step": null,
+          "target": "altitude",
+          "via": "red_cell"
+        }
+      ],
+      "observation_ids": [
+        "o_donation"
+      ],
+      "participant_ids": [
+        "red_cell",
+        "a1c",
+        "marrow",
+        "hemoglobin",
+        "glucose_molecule",
+        "blood"
+      ],
+      "place_id": "blood_site",
+      "question": "Why might a blood donor’s HbA1c fall?",
+      "recall": "Which matters for this illustration, selecting old cells at donation or adding young ones later?",
+      "scale": "cell",
+      "scene": "donation",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_a1c",
+            "c_turnover"
+          ],
+          "comparison": null,
+          "detail": "Picture a population containing younger and older red cells. Some hemoglobin already carries glucose.",
+          "id": "before",
+          "illustration": null,
+          "label": "Before",
+          "place_id": null,
+          "scale": null,
+          "time": "Before donation"
+        },
+        {
+          "claim_ids": [
+            "c_turnover",
+            "c_donation",
+            "c_lineage"
+          ],
+          "comparison": null,
+          "detail": "The drawing removes a mixture of cell ages. The more interesting change happens as the marrow makes replacements.",
+          "id": "draw",
+          "illustration": null,
+          "label": "After the draw",
+          "place_id": null,
+          "scale": null,
+          "time": "After the draw"
+        },
+        {
+          "claim_ids": [
+            "c_turnover",
+            "c_donation"
+          ],
+          "comparison": null,
+          "detail": "The cells in mint rings are younger. Their hemoglobin has had less time to acquire glucose attachments. That can lower HbA1c even if average glucose stays the same.",
+          "id": "recover",
+          "illustration": null,
+          "label": "Weeks later",
+          "place_id": null,
+          "scale": null,
+          "time": "Weeks later"
+        }
+      ],
+      "subject_id": "red_cell",
+      "title": "After blood donation"
+    },
+    {
+      "action": "Compare a dividing precursor with a descendant that is finishing maturation.",
+      "aliases": [
+        "mitosis",
+        "replication",
+        "enucleation",
+        "red blood cell",
+        "daughters",
+        "nucleus",
+        "细胞分裂",
+        "细胞核",
+        "脱核"
+      ],
+      "answer": "Mitosis distributes copied genomes to daughter cells. Enucleation later leaves a reticulocyte without the nucleus. Some translation can continue briefly.",
+      "boundary": "The stages are separated by development. The division drawing tracks one chromosome pair schematically. It does not count every division or show a literal time interval.",
+      "gap_ids": [],
+      "id": "division",
+      "mechanism_ids": [],
+      "moments": [
+        {
+          "entity_id": "dna",
+          "film": "cycle",
+          "label": "See the genome copied",
+          "seconds": 101,
+          "step": "copy"
+        },
+        {
+          "entity_id": "precursor_cell",
+          "film": "cycle",
+          "label": "Two daughters inherit DNA",
+          "seconds": 762,
+          "step": "share"
+        },
+        {
+          "entity_id": "precursor_cell",
+          "film": "rbc",
+          "label": "Watch the nucleus leave",
+          "seconds": 169,
+          "step": "exit"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_hbb"
+          ],
+          "reason": "What does each daughter do with its copy of HBB?",
+          "step": "dna",
+          "target": "globin",
+          "via": "hbb"
+        },
+        {
+          "claim_ids": [
+            "c_reticulocyte"
+          ],
+          "reason": "Can translation outlast the nucleus? Inspect the message that remains.",
+          "step": null,
+          "target": "codon",
+          "via": "mrna"
+        },
+        {
+          "claim_ids": [
+            "c_lineage"
+          ],
+          "reason": "How does a wave of new cells change a blood result?",
+          "step": "recover",
+          "target": "donation",
+          "via": "red_cell"
+        },
+        {
+          "claim_ids": [
+            "c_epo"
+          ],
+          "reason": "Which cells listen for a kidney signal?",
+          "step": "respond",
+          "target": "kidney_signal",
+          "via": "precursor_cell"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "precursor_cell",
+        "dna",
+        "hbb",
+        "globin",
+        "mrna",
+        "ribosome",
+        "red_cell",
+        "marrow",
+        "hemoglobin"
+      ],
+      "place_id": "marrow_site",
+      "question": "Why copy DNA if a red cell eventually loses its nucleus?",
+      "recall": "Which event gives two cells a genome, and which leaves one cell without one?",
+      "scale": "cell",
+      "scene": "division",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_division",
+            "c_lineage"
+          ],
+          "comparison": null,
+          "detail": "An early precursor is still making more cells. Before it divides, it copies its DNA so both daughters can inherit a genome.",
+          "id": "copy",
+          "illustration": null,
+          "label": "Copy",
+          "place_id": "nucleus",
+          "scale": null,
+          "time": "Before mitosis"
+        },
+        {
+          "claim_ids": [
+            "c_division",
+            "c_hbb"
+          ],
+          "comparison": null,
+          "detail": "Each daughter inherits a copy of HBB. There are now two cells that can read the gene for β-globin.",
+          "id": "share",
+          "illustration": null,
+          "label": "Divide",
+          "place_id": "marrow_site",
+          "scale": null,
+          "time": "Mitosis"
+        },
+        {
+          "claim_ids": [
+            "c_lineage",
+            "c_division"
+          ],
+          "comparison": null,
+          "detail": "Later, a descendant expels its nucleus. The two products have very different fates. Only one is the developing red cell.",
+          "id": "exit",
+          "illustration": null,
+          "label": "Lose the nucleus",
+          "place_id": "erythroblast_site",
+          "scale": null,
+          "time": "Late maturation"
+        },
+        {
+          "claim_ids": [
+            "c_reticulocyte",
+            "c_message"
+          ],
+          "comparison": null,
+          "detail": "An early reticulocyte can briefly keep making protein from messages copied earlier. It no longer has a nuclear HBB gene to transcribe.",
+          "id": "retain",
+          "illustration": null,
+          "label": "Keep reading",
+          "place_id": "cytoplasm",
+          "scale": null,
+          "time": "After enucleation"
+        }
+      ],
+      "subject_id": "precursor_cell",
+      "title": "A nucleus on loan"
+    },
+    {
+      "action": "Follow one β-globin chain from a marrow precursor to a circulating cell. Look at the ruler on each change of view.",
+      "aliases": [
+        "protein synthesis",
+        "cell compartments",
+        "gene expression",
+        "protein traffic",
+        "transcription",
+        "HBB",
+        "beta globin",
+        "β globin",
+        "ribosomes",
+        "蛋白质",
+        "转录",
+        "翻译"
+      ],
+      "answer": "An mRNA copy exits through a pore. Free ribosomes make β-globin in the cytoplasm. As part of hemoglobin it travels inside the red cell.",
+      "boundary": "A schematic route with separate rulers. Cell diameters are examples. Pore size and DNA rise are reference dimensions. Protein distances use a coordinate projection. Motion is illustrative.",
+      "gap_ids": [],
+      "id": "globin",
+      "mechanism_ids": [],
+      "moments": [
+        {
+          "entity_id": "hbb",
+          "film": "dna",
+          "label": "See chromosome 11 up close",
+          "seconds": 57,
+          "step": "dna"
+        },
+        {
+          "entity_id": "mrna",
+          "film": "dna",
+          "label": "Follow RNA through a pore",
+          "seconds": 180,
+          "step": "export"
+        },
+        {
+          "entity_id": "ribosome",
+          "film": "dna",
+          "label": "Watch the ribosome work",
+          "seconds": 250,
+          "step": "ribosome"
+        },
+        {
+          "entity_id": "hemoglobin",
+          "film": "dna",
+          "label": "Assemble adult hemoglobin",
+          "seconds": 401,
+          "step": "assembly"
+        },
+        {
+          "entity_id": "globin",
+          "film": "diabetes",
+          "label": "Revisit the β chain during glycation",
+          "seconds": 452,
+          "step": "travel"
+        },
+        {
+          "entity_id": "red_cell",
+          "film": "rbc",
+          "label": "Return to circulation",
+          "seconds": 346,
+          "step": "travel"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_message"
+          ],
+          "reason": "Pause a ribosome and change one letter in a toy message.",
+          "step": null,
+          "target": "codon",
+          "via": "ribosome"
+        },
+        {
+          "claim_ids": [
+            "c_contact"
+          ],
+          "reason": "Zoom into the iron that holds one oxygen molecule.",
+          "step": "pocket",
+          "target": "binding",
+          "via": "heme"
+        },
+        {
+          "claim_ids": [
+            "c_lineage"
+          ],
+          "reason": "If this recipe is so useful, why does the nucleus leave?",
+          "step": "exit",
+          "target": "division",
+          "via": "precursor_cell"
+        },
+        {
+          "claim_ids": [
+            "c_a1c"
+          ],
+          "reason": "What else accumulates on circulating hemoglobin?",
+          "step": null,
+          "target": "a1c",
+          "via": "hemoglobin"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "globin",
+        "hbb",
+        "precursor_cell",
+        "marrow",
+        "dna",
+        "mrna",
+        "ribosome",
+        "hemoglobin",
+        "red_cell",
+        "heme",
+        "oxygen",
+        "blood"
+      ],
+      "place_id": "erythroblast_site",
+      "question": "Where was this protein read, made and put to work?",
+      "recall": "Which molecule leaves the nucleus, and how does β-globin get to a lung?",
+      "scale": "cell",
+      "scene": "globin",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_lineage",
+            "c_cell_scale"
+          ],
+          "comparison": null,
+          "detail": "Inside red marrow, a nucleated precursor makes hemoglobin. The recipe stays in the nucleus while the product accumulates in the cytoplasm.",
+          "id": "cell",
+          "illustration": null,
+          "label": "Precursor",
+          "place_id": "erythroblast_site",
+          "scale": "cell",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_hbb",
+            "c_message",
+            "c_gene_scale"
+          ],
+          "comparison": null,
+          "detail": "On chromosome 11, the cell transcribes the HBB gene into RNA. The ruler measures distance along ideal B-DNA.",
+          "id": "dna",
+          "illustration": null,
+          "label": "Read HBB",
+          "place_id": "nucleus",
+          "scale": "molecule",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_message",
+            "c_gene_scale"
+          ],
+          "comparison": null,
+          "detail": "After processing, an mRNA copy passes through a pore. The DNA stays inside. The gold strand is the message.",
+          "id": "export",
+          "illustration": null,
+          "label": "Export RNA",
+          "place_id": "nucleus",
+          "scale": "molecule",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_message",
+            "c_ribosome_scale"
+          ],
+          "comparison": null,
+          "detail": "A free ribosome reads the message in the cytoplasm. Amino acids join a growing β-globin chain.",
+          "id": "ribosome",
+          "illustration": null,
+          "label": "Translate",
+          "place_id": "cytoplasm",
+          "scale": "molecule",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_assembly",
+            "c_contact"
+          ],
+          "comparison": null,
+          "detail": "β-globin associates with heme. Two β and two α chains form adult HbA. The colored traces follow the four chains.",
+          "id": "assembly",
+          "illustration": null,
+          "label": "Assemble",
+          "place_id": "cytoplasm",
+          "scale": "molecule",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_lineage",
+            "c_gas",
+            "c_cell_scale"
+          ],
+          "comparison": null,
+          "detail": "The protein stays inside the red cell as it matures and enters circulation. Oxygen can bind to its heme sites in the lungs.",
+          "id": "travel",
+          "illustration": null,
+          "label": "Circulate",
+          "place_id": "blood_site",
+          "scale": "cell",
+          "time": null
+        }
+      ],
+      "subject_id": "globin",
+      "title": "Follow β-globin"
+    },
+    {
+      "action": "Change any one letter of UAU. Watch the reading position and the growing chain together.",
+      "aliases": [
+        "RNA codon",
+        "one base",
+        "point mutation",
+        "silent",
+        "missense",
+        "nonsense",
+        "translate",
+        "termination",
+        "UAU",
+        "codons",
+        "遗传密码",
+        "密码子",
+        "突变"
+      ],
+      "answer": "U and C give tyrosine. A and G give stop codons under the standard code. A stop codon adds no amino acid.",
+      "boundary": "A fictional five-codon fragment under the standard code. It is separate from the HBB sequence. A chain comparison cannot establish folding, expression or function.",
+      "gap_ids": [],
+      "id": "codon",
+      "mechanism_ids": [],
+      "moments": [
+        {
+          "entity_id": "ribosome",
+          "film": "dna",
+          "label": "See a real β-globin message",
+          "seconds": 250,
+          "step": "read"
+        },
+        {
+          "entity_id": "mrna",
+          "film": "dna",
+          "label": "See translation end",
+          "seconds": 345,
+          "step": "compare"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_message"
+          ],
+          "reason": "Where does a real red cell precursor do this work?",
+          "step": "ribosome",
+          "target": "globin",
+          "via": "ribosome"
+        },
+        {
+          "claim_ids": [
+            "c_reticulocyte"
+          ],
+          "reason": "What if the cell loses the nucleus but keeps this message?",
+          "step": "retain",
+          "target": "division",
+          "via": "mrna"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "mrna",
+        "ribosome",
+        "globin",
+        "precursor_cell"
+      ],
+      "place_id": "cytoplasm",
+      "question": "When does one changed letter leave a chain alone, swap an amino acid or stop it?",
+      "recall": "Starting with UAU, which third letters keep tyrosine and which stop translation?",
+      "scale": "molecule",
+      "scene": "codon",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_message",
+            "c_codon"
+          ],
+          "comparison": null,
+          "detail": "The ribosome reads three bases at a time. The gold triplet is the only site you can change. UAU codes for tyrosine.",
+          "id": "read",
+          "illustration": null,
+          "label": "Read",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_codon"
+          ],
+          "comparison": null,
+          "detail": "UAC also specifies tyrosine. UUU changes that position to phenylalanine. UAA or UAG releases the shorter chain before glycine is read.",
+          "id": "compare",
+          "illustration": null,
+          "label": "Compare",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        }
+      ],
+      "subject_id": "mrna",
+      "title": "One letter in a message"
+    },
+    {
+      "action": "Bring the molecules together, find one heme, then inspect the iron–oxygen contact.",
+      "aliases": [
+        "ligand",
+        "protein pocket",
+        "affinity",
+        "shape",
+        "molecules bind",
+        "chemistry",
+        "physics",
+        "interactions",
+        "binding energy",
+        "分子结合",
+        "亲和力",
+        "化学",
+        "物理"
+      ],
+      "answer": "No. It describes one bound geometry. Affinity depends on the relative stability of states under defined conditions. A binding curve would add different evidence.",
+      "boundary": "A projection of oxygenated human HbA (2DN1), with oxygen separated for illustration. The approach is staged. A bound structure cannot supply an affinity, rate or free energy.",
+      "gap_ids": [
+        "g_affinity"
+      ],
+      "id": "binding",
+      "mechanism_ids": [],
+      "moments": [
+        {
+          "entity_id": "oxygen",
+          "film": "rbc",
+          "label": "Zoom into oxygen loading",
+          "seconds": 360,
+          "step": "contact"
+        },
+        {
+          "entity_id": "hemoglobin",
+          "film": "dna",
+          "label": "See the complete tetramer",
+          "seconds": 406,
+          "step": "pocket"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_assembly"
+          ],
+          "reason": "Pull back from this heme to the assembly of all four chains.",
+          "step": "assembly",
+          "target": "globin",
+          "via": "globin"
+        },
+        {
+          "claim_ids": [
+            "c_gas"
+          ],
+          "reason": "Which barrier had this oxygen crossed?",
+          "step": "cross",
+          "target": "breath",
+          "via": "oxygen"
+        },
+        {
+          "claim_ids": [
+            "c_delivery"
+          ],
+          "reason": "How many carriers are available in a liter of blood?",
+          "step": null,
+          "target": "delivery",
+          "via": "hemoglobin"
+        },
+        {
+          "claim_ids": [
+            "c_a1c"
+          ],
+          "reason": "The same carrier also records glucose exposure.",
+          "step": null,
+          "target": "a1c",
+          "via": "hemoglobin"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "heme",
+        "hemoglobin",
+        "oxygen",
+        "globin",
+        "red_cell",
+        "blood"
+      ],
+      "place_id": "blood_site",
+      "question": "What can shape tell me about binding, and what needs a closer look?",
+      "recall": "Could you read oxygen affinity directly from this iron–oxygen distance?",
+      "scale": "molecule",
+      "scene": "binding",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_assembly",
+            "c_chemistry"
+          ],
+          "comparison": null,
+          "detail": "Shape suggests places a molecule could fit and where it might clash. The enlarged O₂ inset helps you see the two atoms.",
+          "id": "apart",
+          "illustration": null,
+          "label": "Side by side",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_assembly",
+            "c_contact"
+          ],
+          "comparison": null,
+          "detail": "Each globin chain carries a heme. Here the highlighted β chain surrounds a heme with iron near its center.",
+          "id": "pocket",
+          "illustration": null,
+          "label": "Find the pocket",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_contact",
+            "c_chemistry"
+          ],
+          "comparison": null,
+          "detail": "In this oxygenated structure, the iron is about 1.78 Å from the nearer oxygen atom. Other experiments help explain how surrounding residues stabilize bound oxygen.",
+          "id": "contact",
+          "illustration": null,
+          "label": "See the contact",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        }
+      ],
+      "subject_id": "heme",
+      "title": "Does a fit mean binding?"
+    },
+    {
+      "action": "Follow a gut signal out of the stomach and back to the muscles. Compare what is known in rats.",
+      "aliases": [
+        "vomit",
+        "retching",
+        "nausea",
+        "rat",
+        "rodent",
+        "vagus",
+        "abdominal muscles",
+        "throw up",
+        "vomiting",
+        "呕吐",
+        "胃",
+        "反胃",
+        "老鼠"
+      ],
+      "answer": "No. Brainstem networks coordinate the diaphragm and abdominal muscles with relaxation and opening of the exit. A retch alone cannot prove expulsion.",
+      "boundary": "One gut-triggered route in an emetic mammal. Many inputs, timing details and airway responses are omitted. The rat comparison distinguishes a missing demonstration from a proved impossibility.",
+      "gap_ids": [
+        "g_rat_emesis"
+      ],
+      "id": "emesis",
+      "mechanism_ids": [],
+      "moments": [],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_expulsion"
+          ],
+          "reason": "The diaphragm also moves during breathing. Where does oxygen cross?",
+          "step": null,
+          "target": "breath",
+          "via": "diaphragm"
+        },
+        {
+          "claim_ids": [
+            "c_oral_absorption"
+          ],
+          "reason": "The stomach can also be an entry site for a specific tablet.",
+          "step": null,
+          "target": "routes",
+          "via": "stomach"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "stomach",
+        "brainstem",
+        "diaphragm"
+      ],
+      "place_id": "stomach_site",
+      "question": "When the stomach triggers vomiting, which muscles do the work?",
+      "recall": "Does a stomach trigger tell you where the force of expulsion comes from?",
+      "scale": "organ",
+      "scene": "emesis",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_emesis_signal"
+          ],
+          "comparison": null,
+          "detail": "A disturbance in the stomach can activate sensory pathways. Here we follow one that travels via the vagus nerve.",
+          "id": "gut",
+          "illustration": null,
+          "label": "Trigger",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_emesis_signal",
+            "c_expulsion"
+          ],
+          "comparison": null,
+          "detail": "Vagal input reaches the brainstem. A network coordinates responses across the digestive and respiratory systems.",
+          "id": "relay",
+          "illustration": null,
+          "label": "Relay",
+          "place_id": "brainstem_site",
+          "scale": "body",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_expulsion"
+          ],
+          "comparison": null,
+          "detail": "The upper stomach relaxes. The costal diaphragm and abdominal muscles compress the abdomen while the passage through the diaphragm opens.",
+          "id": "squeeze",
+          "illustration": null,
+          "label": "Expel",
+          "place_id": "body",
+          "scale": "body",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_rat"
+          ],
+          "comparison": null,
+          "detail": "A retch-like movement is different from forceful expulsion. The rat review leaves expulsion unproven. Anatomy and coordination are both under discussion.",
+          "id": "compare",
+          "illustration": null,
+          "label": "Rat comparison",
+          "place_id": "body",
+          "scale": "body",
+          "time": null
+        }
+      ],
+      "subject_id": "stomach",
+      "title": "Who does the squeezing?"
+    },
+    {
+      "action": "Keep the same central patch in sight. Pull back and compare two possible neighborhoods.",
+      "aliases": [
+        "scarring",
+        "cirrhosis",
+        "liver fibrosis",
+        "portal blood flow",
+        "portal pressure",
+        "sinusoids",
+        "biopsy",
+        "肝纤维化",
+        "肝硬化",
+        "肝脏",
+        "门脉"
+      ],
+      "answer": "How bands connect across the liver, the paths available to blood, vascular tone and inflow. A patch alone cannot tell us portal pressure or global function.",
+      "boundary": "Schematic portal inflow only. There is no measured pressure, biopsy stage, synthetic function estimate or universal patch-size threshold. The two neighborhoods are thought experiments.",
+      "gap_ids": [
+        "g_portal_pressure"
+      ],
+      "id": "fibrosis",
+      "mechanism_ids": [],
+      "moments": [
+        {
+          "entity_id": "portal_vein",
+          "film": "meal",
+          "label": "Trace the portal route",
+          "seconds": 328,
+          "step": "flow"
+        },
+        {
+          "entity_id": "liver",
+          "film": "meal",
+          "label": "Explore a lobule before adding scar",
+          "seconds": 375,
+          "step": "architecture"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_flow"
+          ],
+          "reason": "Where does the flow per minute come from?",
+          "step": "minute",
+          "target": "pump",
+          "via": "blood"
+        },
+        {
+          "claim_ids": [
+            "c_echo"
+          ],
+          "reason": "Another limited field of view. Can you measure a heart from an incomplete outline?",
+          "step": "measure",
+          "target": "echo",
+          "via": "blood"
+        },
+        {
+          "claim_ids": [
+            "c_interaction"
+          ],
+          "reason": "Follow a different liver question about drug exposure.",
+          "step": null,
+          "target": "interaction",
+          "via": "liver"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "liver",
+        "portal_vein",
+        "blood"
+      ],
+      "place_id": "liver_site",
+      "question": "When does a patch of fibrosis change how the whole liver works?",
+      "recall": "What does a visible patch of collagen leave out?",
+      "scale": "cell",
+      "scene": "fibrosis",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_fibrosis"
+          ],
+          "comparison": null,
+          "detail": "Collagen is visible in this field. The cut edge hides where it ends. Two very different livers could show this small patch.",
+          "id": "patch",
+          "illustration": null,
+          "label": "The patch",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_fibrosis",
+            "c_portal"
+          ],
+          "comparison": null,
+          "detail": "Now compare isolated deposits with bands that bridge neighboring regions. The pattern around the patch changes which sinusoidal paths remain open.",
+          "id": "architecture",
+          "illustration": null,
+          "label": "Connections",
+          "place_id": "liver_site",
+          "scale": "organ",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_portal",
+            "c_resistance"
+          ],
+          "comparison": null,
+          "detail": "Blood from portal branches flows through sinusoids toward central veins. Distorted routes can raise resistance. At fixed flow a larger pressure difference would be needed.",
+          "id": "flow",
+          "illustration": null,
+          "label": "Blood flow",
+          "place_id": "liver_site",
+          "scale": "organ",
+          "time": null
+        }
+      ],
+      "subject_id": "liver",
+      "title": "One patch of scar"
+    },
+    {
+      "action": "Change what is known about exposure, receptor availability and glucose. See which parts of the path are supported.",
+      "aliases": [
+        "GLP-1R",
+        "GLP1",
+        "cAMP",
+        "insulin secretion",
+        "glucose dependence",
+        "pancreas",
+        "semaglutide",
+        "胰岛素",
+        "胰腺",
+        "司美格鲁肽"
+      ],
+      "answer": "This model leaves secretion unpredicted. The selected cAMP branch can still be supported.",
+      "boundary": "A qualitative branch in one selected beta cell. An unknown input leaves a prediction open. No kinetics, glucose concentration, dose or personal response.",
+      "gap_ids": [
+        "g_exposure",
+        "g_pka_details"
+      ],
+      "id": "beta_signal",
+      "mechanism_ids": [
+        "receptor_activation",
+        "camp_signaling",
+        "insulin_amplification"
+      ],
+      "moments": [
+        {
+          "entity_id": "beta_cell",
+          "film": "beta",
+          "label": "Go inside a beta cell",
+          "seconds": 125,
+          "step": "membrane"
+        },
+        {
+          "entity_id": "glucose_molecule",
+          "film": "beta",
+          "label": "Watch the glucose response",
+          "seconds": 232,
+          "step": "secretion"
+        },
+        {
+          "entity_id": "insulin",
+          "film": "beta",
+          "label": "How does insulin get out?",
+          "seconds": 402,
+          "step": "secretion"
+        },
+        {
+          "entity_id": "glucose_molecule",
+          "film": "meal",
+          "label": "Follow glucose from a grain of rice",
+          "seconds": 12,
+          "step": "secretion"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_a1c"
+          ],
+          "reason": "Compare the glucose context now with the record on hemoglobin.",
+          "step": "pool",
+          "target": "a1c",
+          "via": "glucose_molecule"
+        },
+        {
+          "claim_ids": [
+            "c_receptor_signaling"
+          ],
+          "reason": "How do a native signal, an injection and a tablet reach this receptor?",
+          "step": null,
+          "target": "routes",
+          "via": "glp1r"
+        },
+        {
+          "claim_ids": [
+            "c_kidney_mechanism_unresolved"
+          ],
+          "reason": "Does this beta-cell pathway explain a kidney trial?",
+          "step": "limit",
+          "target": "kidney_outcome",
+          "via": "semaglutide"
+        }
+      ],
+      "observation_ids": [
+        "o_receptor_localization"
+      ],
+      "participant_ids": [
+        "beta_cell",
+        "pancreas",
+        "glucose_molecule",
+        "glucose",
+        "glp1r",
+        "insulin",
+        "gs",
+        "adenylyl_cyclase",
+        "camp",
+        "pka_epac",
+        "native_glp1",
+        "semaglutide",
+        "blood"
+      ],
+      "place_id": "beta_cell_site",
+      "question": "Is a GLP-1 receptor enough to make a beta cell release more insulin?",
+      "recall": "If glucose is unspecified but receptor activation is supported, can we infer more secretion?",
+      "scale": "cell",
+      "scene": "beta",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_selectivity",
+            "c_receptor_signaling"
+          ],
+          "comparison": null,
+          "detail": "Agonist exposure and an available receptor are both needed here. A highlight on the whole pancreas cannot supply this information.",
+          "id": "membrane",
+          "illustration": null,
+          "label": "Membrane",
+          "place_id": "beta_cell_site",
+          "scale": "cell",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_receptor_signaling",
+            "c_signal_detail_unknown"
+          ],
+          "comparison": null,
+          "detail": "The selected receptor branch engages Gs and adenylyl cyclase. cAMP signaling recruits PKA and Epac pathways.",
+          "id": "relay",
+          "illustration": null,
+          "label": "Relay",
+          "place_id": "beta_cell_site",
+          "scale": "molecule",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_glucose_dependence"
+          ],
+          "comparison": null,
+          "detail": "With elevated glucose and the earlier steps supported, this example supports an increase in glucose-stimulated secretion. Unspecified glucose leaves that inference open.",
+          "id": "secretion",
+          "illustration": null,
+          "label": "Glucose context",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        }
+      ],
+      "subject_id": "beta_cell",
+      "title": "When a signal gets through"
+    },
+    {
+      "action": "Compare the entry site, what travels in blood and where the selected routes converge.",
+      "aliases": [
+        "Ozempic",
+        "Rybelsus",
+        "SNAC",
+        "semaglutide routes",
+        "oral vs injection",
+        "native GLP1",
+        "formulation",
+        "口服",
+        "注射",
+        "肠促胰素"
+      ],
+      "answer": "The active molecule is still semaglutide. SNAC and the gastric entry step belong to the tablet formulation.",
+      "boundary": "Selected entries and a shared target only. The map has no absorption rate or bioavailability estimate. Sharing a target does not make formulations interchangeable.",
+      "gap_ids": [
+        "g_exposure"
+      ],
+      "id": "routes",
+      "mechanism_ids": [
+        "native_release",
+        "native_inactivation",
+        "injection_absorption",
+        "oral_absorption",
+        "circulation"
+      ],
+      "moments": [],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_receptor_signaling"
+          ],
+          "reason": "Enter the beta cell at the common target.",
+          "step": null,
+          "target": "beta_signal",
+          "via": "glp1r"
+        },
+        {
+          "claim_ids": [
+            "c_half_life"
+          ],
+          "reason": "Set entry aside. What does one week of elimination mean?",
+          "step": null,
+          "target": "persistence",
+          "via": "semaglutide"
+        },
+        {
+          "claim_ids": [
+            "c_emesis_signal"
+          ],
+          "reason": "Same stomach, another role. Can it trigger a response far away?",
+          "step": null,
+          "target": "emesis",
+          "via": "stomach"
+        },
+        {
+          "claim_ids": [
+            "c_appetite_observation"
+          ],
+          "reason": "Which appetite outcomes were actually measured?",
+          "step": null,
+          "target": "appetite",
+          "via": "semaglutide"
+        }
+      ],
+      "observation_ids": [
+        "o_native_metabolite"
+      ],
+      "participant_ids": [
+        "semaglutide",
+        "native_glp1",
+        "glp1r",
+        "oral_semaglutide_snac",
+        "stomach",
+        "gut",
+        "subcutaneous_space",
+        "blood",
+        "pancreas",
+        "dpp4",
+        "beta_cell"
+      ],
+      "place_id": "body",
+      "question": "How do a gut signal, an injection and a tablet reach the same receptor?",
+      "recall": "Does the oral route turn semaglutide into another molecule?",
+      "scale": "body",
+      "scene": "routes",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_native_release",
+            "c_native_inactivation",
+            "c_glp1_identity"
+          ],
+          "comparison": null,
+          "detail": "Intestinal L cells release native GLP-1 in response to nutrients. DPP-4 can rapidly inactivate the active peptide.",
+          "id": "native",
+          "illustration": null,
+          "label": "Gut hormone",
+          "place_id": "gut_site",
+          "scale": "organ",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_sc_absorption",
+            "c_semaglutide_identity"
+          ],
+          "comparison": null,
+          "detail": "After subcutaneous administration, semaglutide is absorbed into circulation. It is a modified agonist with a different persistence profile.",
+          "id": "injection",
+          "illustration": null,
+          "label": "Injection",
+          "place_id": "subcutaneous_site",
+          "scale": "organ",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_oral_absorption",
+            "c_semaglutide_identity"
+          ],
+          "comparison": null,
+          "detail": "A tablet pairs semaglutide with SNAC. This formulation enables absorption predominantly in the stomach. Semaglutide is still the active agent.",
+          "id": "oral",
+          "illustration": null,
+          "label": "Tablet",
+          "place_id": "stomach_site",
+          "scale": "organ",
+          "time": null
+        }
+      ],
+      "subject_id": "semaglutide",
+      "title": "Three ways into blood"
+    },
+    {
+      "action": "Move through the 28-day example. Compare two routes at the same post-entry day.",
+      "aliases": [
+        "elimination",
+        "half life",
+        "half the effect",
+        "half the semaglutide",
+        "decay",
+        "semaglutide day 10",
+        "GLP-1",
+        "pharmacokinetics",
+        "半衰期",
+        "第十天"
+      ],
+      "answer": "No. The curve only describes a fraction of an assumed initial systemic amount. No relationship to effect is included.",
+      "boundary": "One hypothetical pool, first-order elimination, day zero after entry and a normalized starting amount of 1. No absorption, repeated dosing, concentration or clinical-effect prediction.",
+      "gap_ids": [
+        "g_individual_trajectory"
+      ],
+      "id": "persistence",
+      "mechanism_ids": [
+        "circulation"
+      ],
+      "moments": [],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_oral_absorption"
+          ],
+          "reason": "What happened before day zero?",
+          "step": "oral",
+          "target": "routes",
+          "via": "semaglutide"
+        },
+        {
+          "claim_ids": [
+            "c_interaction"
+          ],
+          "reason": "What if another drug changes exposure? Inspect a separate pair.",
+          "step": null,
+          "target": "interaction",
+          "via": "blood"
+        },
+        {
+          "claim_ids": [
+            "c_kidney_trial"
+          ],
+          "reason": "An amount left in blood cannot stand in for a trial outcome.",
+          "step": null,
+          "target": "kidney_outcome",
+          "via": "semaglutide"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "semaglutide",
+        "blood",
+        "oral_semaglutide_snac",
+        "native_glp1"
+      ],
+      "place_id": "blood_site",
+      "question": "If a drug has a one-week half-life, what is left on day ten?",
+      "recall": "Does one half of the normalized amount mean half of an effect?",
+      "scale": "body",
+      "scene": "persistence",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_half_life",
+            "c_semaglutide_identity"
+          ],
+          "comparison": null,
+          "detail": "Day zero starts after entry into blood. At day seven, half the starting amount remains in this example. The curve cannot tell us how much of an effect remains.",
+          "id": "start",
+          "illustration": null,
+          "label": "After entry",
+          "place_id": null,
+          "scale": null,
+          "time": "After systemic entry"
+        },
+        {
+          "claim_ids": [
+            "c_half_life",
+            "c_oral_absorption",
+            "c_sc_absorption",
+            "c_native_inactivation"
+          ],
+          "comparison": null,
+          "detail": "The oral and injected examples share a normalized elimination tail. They can have different entry processes and absorbed amounts. Native GLP-1 has no such curve here.",
+          "id": "compare",
+          "illustration": null,
+          "label": "Compare routes",
+          "place_id": null,
+          "scale": null,
+          "time": "Through day 28"
+        }
+      ],
+      "subject_id": "semaglutide",
+      "title": "A week later"
+    },
+    {
+      "action": "Read the trial comparison, then try to connect it to a specific kidney pathway.",
+      "aliases": [
+        "FLOW",
+        "chronic kidney disease",
+        "renal protection",
+        "trial outcome",
+        "mechanism unknown",
+        "肾脏",
+        "慢性肾病",
+        "肾保护"
+      ],
+      "answer": "The randomized FLOW comparison supports the group outcome. The cited label explicitly leaves the kidney mechanism unestablished.",
+      "boundary": "The composite includes kidney failure, sustained ≥50% eGFR decline and kidney or cardiovascular death. The hazard ratio and group counts describe different summaries. Neither identifies the mechanism.",
+      "gap_ids": [
+        "g_kidney_mechanism"
+      ],
+      "id": "kidney_outcome",
+      "mechanism_ids": [],
+      "moments": [],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_epo"
+          ],
+          "reason": "Compare a kidney pathway we can trace to its receiving cells.",
+          "step": null,
+          "target": "kidney_signal",
+          "via": "kidney"
+        },
+        {
+          "claim_ids": [
+            "c_receptor_signaling"
+          ],
+          "reason": "What does a supported cellular mechanism look like here?",
+          "step": null,
+          "target": "beta_signal",
+          "via": "semaglutide"
+        },
+        {
+          "claim_ids": [
+            "c_appetite_observation"
+          ],
+          "reason": "Compare another measured outcome with a partly mapped route.",
+          "step": null,
+          "target": "appetite",
+          "via": "semaglutide"
+        }
+      ],
+      "observation_ids": [
+        "o_flow"
+      ],
+      "participant_ids": [
+        "kidney",
+        "semaglutide",
+        "blood"
+      ],
+      "place_id": "kidney_site",
+      "question": "Does a kidney benefit tell us how semaglutide produced it?",
+      "recall": "Which evidence supports the outcome, and which limits the explanation?",
+      "scale": "organ",
+      "scene": "trial",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_kidney_trial"
+          ],
+          "comparison": {
+            "heading": "First primary event",
+            "left_label": "Semaglutide",
+            "left_value": "331 / 1,767",
+            "right_label": "Placebo",
+            "right_value": "410 / 1,766",
+            "summary": "Hazard ratio 0.76 · 95% CI 0.66–0.88"
+          },
+          "detail": "In FLOW, adults with type 2 diabetes and chronic kidney disease were randomized to semaglutide or placebo. Fewer participants on semaglutide had a first primary event.",
+          "id": "outcome",
+          "illustration": null,
+          "label": "Study groups",
+          "place_id": "body",
+          "scale": "body",
+          "time": "Median follow-up of 3.4 years"
+        },
+        {
+          "claim_ids": [
+            "c_kidney_mechanism_unresolved",
+            "c_kidney_trial"
+          ],
+          "comparison": null,
+          "detail": "The label leaves the mechanism for kidney risk reduction unsettled. A pancreatic pathway or a kidney highlight cannot fill in the missing steps.",
+          "id": "limit",
+          "illustration": null,
+          "label": "Missing link",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        }
+      ],
+      "subject_id": "kidney",
+      "title": "The gap after a trial"
+    },
+    {
+      "action": "Compare a measured meal and an appetite rating with the neural explanation they leave open.",
+      "aliases": [
+        "appetite",
+        "obesity",
+        "food intake",
+        "hunger",
+        "brain",
+        "satiety",
+        "食欲",
+        "饥饿",
+        "大脑"
+      ],
+      "answer": "Energy intake and appetite ratings. Those measurements alone do not identify a complete neural circuit.",
+      "boundary": "One small crossover trial in adults with obesity. No individual prediction, brain localization or exhaustive explanation of appetite is supplied.",
+      "gap_ids": [
+        "g_neural_appetite"
+      ],
+      "id": "appetite",
+      "mechanism_ids": [
+        "indirect_effects"
+      ],
+      "moments": [],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_semaglutide_identity"
+          ],
+          "reason": "Go upstream to the molecule and its entry route.",
+          "step": null,
+          "target": "routes",
+          "via": "semaglutide"
+        },
+        {
+          "claim_ids": [
+            "c_kidney_trial"
+          ],
+          "reason": "See where another trial ends and a mechanism question begins.",
+          "step": null,
+          "target": "kidney_outcome",
+          "via": "semaglutide"
+        },
+        {
+          "claim_ids": [
+            "c_emesis_signal"
+          ],
+          "reason": "Compare a traceable gut-to-brainstem route for a different response.",
+          "step": null,
+          "target": "emesis",
+          "via": "stomach"
+        }
+      ],
+      "observation_ids": [
+        "o_appetite_trial"
+      ],
+      "participant_ids": [
+        "brain",
+        "semaglutide",
+        "stomach",
+        "blood"
+      ],
+      "place_id": "brain_site",
+      "question": "If people ate less, which appetite circuit changed?",
+      "recall": "What did the study measure directly?",
+      "scale": "organ",
+      "scene": "trial",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_appetite_observation"
+          ],
+          "comparison": {
+            "heading": "Crossover study · 30 participants",
+            "left_label": "Energy intake",
+            "left_value": "Lower",
+            "right_label": "Appetite ratings",
+            "right_value": "Changed",
+            "summary": "Semaglutide compared with placebo"
+          },
+          "detail": "In a crossover study, participants consumed less energy in an unrestricted meal test and reported changes in appetite with semaglutide relative to placebo.",
+          "id": "outcome",
+          "illustration": null,
+          "label": "Observed",
+          "place_id": "body",
+          "scale": "body",
+          "time": "After 12-week periods"
+        },
+        {
+          "claim_ids": [
+            "c_appetite_observation",
+            "c_downstream_outcomes"
+          ],
+          "comparison": null,
+          "detail": "The trial did not trace a complete neural pathway. Gastric emptying and other branches also matter to the broader picture.",
+          "id": "limit",
+          "illustration": null,
+          "label": "Unmapped",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        }
+      ],
+      "subject_id": "brain",
+      "title": "A meal in a trial"
+    },
+    {
+      "action": "Inspect a labeled interaction and separate the proposed pathway from the safety statement.",
+      "aliases": [
+        "statin",
+        "drug drug interaction",
+        "DDI",
+        "CYP3A",
+        "simvastatin",
+        "clarithromycin",
+        "药物相互作用",
+        "他汀",
+        "克拉霉素"
+      ],
+      "answer": "Clarithromycin inhibits CYP3A. Simvastatin exposure can rise. The combination is contraindicated in the cited label.",
+      "boundary": "This is one contraindicated combination in the cited label. A qualitative exposure change cannot give an individual risk, diagnosis, dose or a decision about another pair.",
+      "gap_ids": [],
+      "id": "interaction",
+      "mechanism_ids": [],
+      "moments": [],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_prediction"
+          ],
+          "reason": "Would a model recognize a pair it had never seen?",
+          "step": null,
+          "target": "prediction",
+          "via": "simvastatin"
+        },
+        {
+          "claim_ids": [
+            "c_half_life"
+          ],
+          "reason": "Separate drug entry from elimination in another example.",
+          "step": null,
+          "target": "persistence",
+          "via": "blood"
+        },
+        {
+          "claim_ids": [
+            "c_portal"
+          ],
+          "reason": "Now change questions from metabolism to the route blood takes through a liver.",
+          "step": "flow",
+          "target": "fibrosis",
+          "via": "liver"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "simvastatin",
+        "clarithromycin",
+        "liver",
+        "blood"
+      ],
+      "place_id": "body",
+      "question": "Why can a usual simvastatin dose become unsafe when an antibiotic is added?",
+      "recall": "Which drug inhibits CYP3A here, and whose exposure can rise?",
+      "scale": "body",
+      "scene": "interaction",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_interaction"
+          ],
+          "comparison": null,
+          "detail": "Clarithromycin inhibits CYP3A. With less of this metabolic activity, simvastatin exposure can rise.",
+          "id": "path",
+          "illustration": null,
+          "label": "Mechanism",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_interaction"
+          ],
+          "comparison": null,
+          "detail": "The label contraindicates this combination because of increased muscle injury risk. This evidence is specific to the named drugs.",
+          "id": "warning",
+          "illustration": null,
+          "label": "Label",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        }
+      ],
+      "subject_id": "simvastatin",
+      "title": "Two medicines, one warning"
+    },
+    {
+      "action": "Hold out a pair, then hold out every training pair containing one compound. Watch which identities remain familiar.",
+      "aliases": [
+        "generalization",
+        "AI model",
+        "data leakage",
+        "new drug",
+        "known interaction",
+        "unseen drug",
+        "machine learning",
+        "cold start",
+        "drug prediction",
+        "新药",
+        "模型",
+        "泛化"
+      ],
+      "answer": "Every training pair containing B. Simply withholding the test pair leaves the model familiar with B through other partners.",
+      "boundary": "Invented training sets. A and B stand in for the two drugs in the label example. The letters make no claims about additional interactions. No model or accuracy estimate is supplied.",
+      "gap_ids": [],
+      "id": "prediction",
+      "mechanism_ids": [],
+      "moments": [],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_interaction"
+          ],
+          "reason": "Return to the evidence behind the example pair.",
+          "step": "warning",
+          "target": "interaction",
+          "via": "clarithromycin"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "clarithromycin",
+        "simvastatin"
+      ],
+      "place_id": "body",
+      "question": "Could a model predict an interaction for a drug it has never seen?",
+      "recall": "What must be removed to test generalization to an unseen drug B?",
+      "scale": "body",
+      "scene": "prediction",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_prediction"
+          ],
+          "comparison": null,
+          "detail": "Both A and B occur in training, each with a different partner. Only their pairing is new at test time.",
+          "id": "pair",
+          "illustration": null,
+          "label": "Unseen pair",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_prediction"
+          ],
+          "comparison": null,
+          "detail": "Remove all training examples involving B. The test now asks about an unseen drug. Chemical relatives could still overlap.",
+          "id": "drug",
+          "illustration": null,
+          "label": "Unseen drug",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        }
+      ],
+      "subject_id": "clarithromycin",
+      "title": "An unfamiliar pair"
+    },
+    {
+      "action": "Keep the same carrier in mind. Change how much there is, inspect an occupied site and then vary the time a cell has been in blood.",
+      "aliases": [
+        "blood report",
+        "how are Hb and A1c related",
+        "SpO2 versus Hb",
+        "blood panel",
+        "化验单",
+        "血红蛋白"
+      ],
+      "answer": "Hemoglobin concentration. Oxygen saturation concerns occupied sites. HbA1c concerns glycated hemoglobin and reflects exposure over time.",
+      "boundary": "These examples use different units, time windows and scales. They cannot be converted into one another or used to infer a personal glucose history.",
+      "gap_ids": [
+        "g_personal_a1c"
+      ],
+      "id": "readings",
+      "mechanism_ids": [],
+      "moments": [
+        {
+          "entity_id": "oxygen",
+          "film": "rbc",
+          "label": "Oxygen and the carrier",
+          "seconds": 360,
+          "step": "occupied"
+        },
+        {
+          "entity_id": "hemoglobin",
+          "film": "diabetes",
+          "label": "Glucose and the same carrier",
+          "seconds": 452,
+          "step": "exposure"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_turnover"
+          ],
+          "reason": "What if a sample suddenly contains many younger cells?",
+          "step": "recover",
+          "target": "donation",
+          "via": "red_cell"
+        },
+        {
+          "claim_ids": [
+            "c_delivery"
+          ],
+          "reason": "Add flow to turn oxygen content into delivery per minute.",
+          "step": "minute",
+          "target": "delivery",
+          "via": "hemoglobin"
+        },
+        {
+          "claim_ids": [
+            "c_assembly"
+          ],
+          "reason": "Where was this carrier put together?",
+          "step": "assembly",
+          "target": "globin",
+          "via": "hemoglobin"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "hemoglobin",
+        "hb_result",
+        "oxygen",
+        "red_cell",
+        "saturation",
+        "a1c",
+        "glucose_molecule",
+        "heme",
+        "blood"
+      ],
+      "place_id": "blood_site",
+      "question": "How can one protein give me three different readings?",
+      "recall": "Which reading tells you the number of grams of carrier in a volume of blood?",
+      "scale": "body",
+      "scene": "reuse",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_cbc",
+            "c_delivery",
+            "c_saturation"
+          ],
+          "comparison": null,
+          "detail": "Hemoglobin concentration counts grams per volume of blood. Change the concentration while leaving the percentage of occupied oxygen sites alone.",
+          "id": "amount",
+          "illustration": {
+            "investigation": "delivery",
+            "step": "capacity",
+            "via": "hemoglobin"
+          },
+          "label": "How much?",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_saturation",
+            "c_contact",
+            "c_chemistry"
+          ],
+          "comparison": null,
+          "detail": "Here is one occupied oxygen site. Saturation describes the fraction occupied across many sites. One close-up cannot tell us that fraction.",
+          "id": "occupied",
+          "illustration": {
+            "investigation": "binding",
+            "step": "contact",
+            "via": "heme"
+          },
+          "label": "How full?",
+          "place_id": null,
+          "scale": "molecule",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_a1c",
+            "c_turnover"
+          ],
+          "comparison": null,
+          "detail": "HbA1c concerns the fraction of hemoglobin with glucose attached. Give a cell more time at the same glucose level. Now the gold marks are glucose attachments.",
+          "id": "exposure",
+          "illustration": {
+            "investigation": "a1c",
+            "step": "cell",
+            "via": "red_cell"
+          },
+          "label": "How long?",
+          "place_id": null,
+          "scale": "cell",
+          "time": null
+        }
+      ],
+      "subject_id": "hemoglobin",
+      "title": "One carrier, three readings"
+    },
+    {
+      "action": "Work backward from a measurement. Try a different cell age mix and then inspect the inputs to the secretion pathway.",
+      "aliases": [
+        "lower A1c",
+        "lower HbA1c",
+        "insulin and A1c",
+        "HbA1c fell",
+        "糖化下降"
+      ],
+      "answer": "Establish what changed glucose exposure or cell turnover, then test how the secretion pathway contributed. The result alone cannot do either.",
+      "boundary": "Two separate illustrations test the inference. They do not simulate a single patient or calculate the effect of a drug on HbA1c.",
+      "gap_ids": [
+        "g_personal_a1c",
+        "g_individual_trajectory"
+      ],
+      "id": "lower_a1c",
+      "mechanism_ids": [
+        "insulin_amplification"
+      ],
+      "moments": [
+        {
+          "entity_id": "a1c",
+          "film": "diabetes",
+          "label": "Change the mix of red cells",
+          "seconds": 530,
+          "step": "alternative"
+        },
+        {
+          "entity_id": "insulin",
+          "film": "beta",
+          "label": "See a granule release insulin",
+          "seconds": 405,
+          "step": "secretion"
+        }
+      ],
+      "nearby": [
+        {
+          "claim_ids": [
+            "c_receptor_signaling"
+          ],
+          "reason": "Which parts of the relay still work if the glucose level is unspecified?",
+          "step": "relay",
+          "target": "beta_signal",
+          "via": "glp1r"
+        },
+        {
+          "claim_ids": [
+            "c_donation"
+          ],
+          "reason": "See what blood donors actually experienced.",
+          "step": null,
+          "target": "donation",
+          "via": "red_cell"
+        },
+        {
+          "claim_ids": [
+            "c_kidney_trial"
+          ],
+          "reason": "Does a randomized outcome settle a mechanism?",
+          "step": null,
+          "target": "kidney_outcome",
+          "via": "semaglutide"
+        }
+      ],
+      "observation_ids": [],
+      "participant_ids": [
+        "a1c",
+        "hemoglobin",
+        "red_cell",
+        "glucose_molecule",
+        "glucose",
+        "beta_cell",
+        "insulin",
+        "glp1r",
+        "semaglutide",
+        "native_glp1"
+      ],
+      "place_id": "blood_site",
+      "question": "Would a lower HbA1c prove that a GLP-1 drug increased insulin secretion?",
+      "recall": "Which two links would you need before giving insulin secretion credit for a lower HbA1c?",
+      "scale": "cell",
+      "scene": "reuse",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_a1c"
+          ],
+          "comparison": null,
+          "detail": "No. HbA1c summarizes the glycated fraction of hemoglobin in a group of red cells. It does not measure insulin secretion.",
+          "id": "reading",
+          "illustration": {
+            "investigation": "a1c",
+            "step": "pool",
+            "via": "a1c"
+          },
+          "label": "The result",
+          "place_id": null,
+          "scale": "body",
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_turnover",
+            "c_donation"
+          ],
+          "comparison": null,
+          "detail": "Keep the glucose level fixed. A shift toward younger red cells can lower the reading because they have had less time to accumulate glucose attachments.",
+          "id": "alternative",
+          "illustration": {
+            "investigation": "donation",
+            "step": "recover",
+            "via": "red_cell"
+          },
+          "label": "Another cause",
+          "place_id": null,
+          "scale": null,
+          "time": null
+        },
+        {
+          "claim_ids": [
+            "c_glucose_dependence",
+            "c_receptor_signaling",
+            "c_downstream_outcomes"
+          ],
+          "comparison": null,
+          "detail": "Now change the known inputs to a beta cell. Elevated glucose can support amplification in this pathway. Other effects also influence glucose, so the blood result cannot identify which path changed.",
+          "id": "secretion",
+          "illustration": {
+            "investigation": "beta_signal",
+            "step": "secretion",
+            "via": "insulin"
+          },
+          "label": "Test the pathway",
+          "place_id": "beta_cell_site",
+          "scale": null,
+          "time": null
+        }
+      ],
+      "subject_id": "a1c",
+      "title": "From a result to a cause"
+    }
+  ],
+  "landmarks": [
+    {
+      "claim_ids": [
+        "c_epo"
+      ],
+      "entity_id": "kidney",
+      "id": "kidneys",
+      "investigations": [
+        "kidney_signal",
+        "altitude",
+        "kidney_outcome"
+      ],
+      "label": "Kidneys",
+      "sample_value": null,
+      "summary": "A kidney senses low oxygen. The cells that act on its signal live inside a bone.",
+      "surface": "body"
+    },
+    {
+      "claim_ids": [
+        "c_gas"
+      ],
+      "entity_id": "lung",
+      "id": "lungs",
+      "investigations": [
+        "breath",
+        "binding",
+        "delivery"
+      ],
+      "label": "Lungs",
+      "sample_value": null,
+      "summary": "A thin surface separates an air space from passing red cells.",
+      "surface": "body"
+    },
+    {
+      "claim_ids": [
+        "c_flow",
+        "c_echo"
+      ],
+      "entity_id": "heart",
+      "id": "heart",
+      "investigations": [
+        "pump",
+        "echo",
+        "delivery"
+      ],
+      "label": "Heart",
+      "sample_value": null,
+      "summary": "Follow a beat into the circulation, or ask what a scan can actually measure.",
+      "surface": "body"
+    },
+    {
+      "claim_ids": [
+        "c_portal",
+        "c_fibrosis"
+      ],
+      "entity_id": "liver",
+      "id": "liver",
+      "investigations": [
+        "fibrosis",
+        "interaction"
+      ],
+      "label": "Liver",
+      "sample_value": null,
+      "summary": "A small patch of scarring leaves the surrounding blood paths out of frame.",
+      "surface": "body"
+    },
+    {
+      "claim_ids": [
+        "c_emesis_signal",
+        "c_expulsion"
+      ],
+      "entity_id": "stomach",
+      "id": "stomach",
+      "investigations": [
+        "emesis",
+        "routes",
+        "appetite"
+      ],
+      "label": "Stomach",
+      "sample_value": null,
+      "summary": "A signal that begins here can recruit muscles far beyond the stomach wall.",
+      "surface": "body"
+    },
+    {
+      "claim_ids": [
+        "c_selectivity",
+        "c_glucose_dependence"
+      ],
+      "entity_id": "pancreas",
+      "id": "pancreas",
+      "investigations": [
+        "beta_signal",
+        "routes",
+        "persistence"
+      ],
+      "label": "Pancreas",
+      "sample_value": null,
+      "summary": "Choose a beta cell. Which signals reach it, and what else has to be present?",
+      "surface": "body"
+    },
+    {
+      "claim_ids": [
+        "c_division",
+        "c_lineage"
+      ],
+      "entity_id": "marrow",
+      "id": "marrow",
+      "investigations": [
+        "division",
+        "globin",
+        "codon",
+        "kidney_signal"
+      ],
+      "label": "Red marrow",
+      "sample_value": null,
+      "summary": "Here, a developing red cell both copies DNA and prepares to live without it.",
+      "surface": "body"
+    },
+    {
+      "claim_ids": [
+        "c_appetite_observation"
+      ],
+      "entity_id": "brain",
+      "id": "brain",
+      "investigations": [
+        "appetite",
+        "emesis"
+      ],
+      "label": "Brain",
+      "sample_value": null,
+      "summary": "A measured change in appetite leaves a question about the circuits behind it.",
+      "surface": "body"
+    },
+    {
+      "claim_ids": [
+        "c_a1c",
+        "c_gas"
+      ],
+      "entity_id": "blood",
+      "id": "circulation",
+      "investigations": [
+        "a1c",
+        "readings",
+        "donation",
+        "delivery",
+        "routes"
+      ],
+      "label": "Blood",
+      "sample_value": null,
+      "summary": "A vessel is a way into the sample. Follow one red cell or a molecule that travels with it.",
+      "surface": "body"
+    },
+    {
+      "claim_ids": [
+        "c_a1c",
+        "c_gas"
+      ],
+      "entity_id": "red_cell",
+      "id": "cells",
+      "investigations": [
+        "a1c",
+        "globin",
+        "division",
+        "donation",
+        "readings"
+      ],
+      "label": "Red cells",
+      "sample_value": null,
+      "summary": "Inside each cell, hemoglobin carries oxygen and can acquire a record of glucose exposure.",
+      "surface": "blood"
+    },
+    {
+      "claim_ids": [
+        "c_contact"
+      ],
+      "entity_id": "oxygen",
+      "id": "cargo",
+      "investigations": [
+        "binding",
+        "delivery",
+        "breath"
+      ],
+      "label": "Oxygen",
+      "sample_value": null,
+      "summary": "Zoom from a red cell to a single contact between oxygen and iron.",
+      "surface": "blood"
+    },
+    {
+      "claim_ids": [
+        "c_a1c"
+      ],
+      "entity_id": "glucose_molecule",
+      "id": "sugar",
+      "investigations": [
+        "a1c",
+        "beta_signal",
+        "donation"
+      ],
+      "label": "Glucose",
+      "sample_value": null,
+      "summary": "One moment in the plasma. A much longer record on hemoglobin.",
+      "surface": "blood"
+    },
+    {
+      "claim_ids": [
+        "c_epo"
+      ],
+      "entity_id": "epo",
+      "id": "message",
+      "investigations": [
+        "kidney_signal",
+        "altitude",
+        "division"
+      ],
+      "label": "EPO",
+      "sample_value": null,
+      "summary": "Follow a signal from the kidney to the developing cells that can receive it.",
+      "surface": "blood"
+    },
+    {
+      "claim_ids": [
+        "c_oral_absorption",
+        "c_half_life",
+        "c_glucose_dependence"
+      ],
+      "entity_id": "semaglutide",
+      "id": "agonist",
+      "investigations": [
+        "routes",
+        "persistence",
+        "beta_signal",
+        "kidney_outcome"
+      ],
+      "label": "Semaglutide",
+      "sample_value": null,
+      "summary": "The route into circulation, the time spent there and the response in a cell are separate questions.",
+      "surface": "blood"
+    },
+    {
+      "claim_ids": [
+        "c_a1c"
+      ],
+      "entity_id": "a1c",
+      "id": "report",
+      "investigations": [
+        "a1c",
+        "donation",
+        "lower_a1c"
+      ],
+      "label": "HbA1c",
+      "sample_value": "5.4%",
+      "summary": "A fictional report. Trace this glycated fraction back to the cells that contributed it.",
+      "surface": "desk"
+    },
+    {
+      "claim_ids": [
+        "c_cbc",
+        "c_altitude"
+      ],
+      "entity_id": "hb_result",
+      "id": "hb",
+      "investigations": [
+        "readings",
+        "altitude",
+        "delivery",
+        "globin"
+      ],
+      "label": "Hemoglobin",
+      "sample_value": "14 g/dL",
+      "summary": "A concentration depends on the amount of hemoglobin and the volume it occupies.",
+      "surface": "desk"
+    },
+    {
+      "claim_ids": [
+        "c_a1c"
+      ],
+      "entity_id": "glucose_molecule",
+      "id": "spot",
+      "investigations": [
+        "a1c",
+        "beta_signal"
+      ],
+      "label": "Glucose",
+      "sample_value": "94 mg/dL",
+      "summary": "What could a single glucose reading miss about the preceding months?",
+      "surface": "desk"
+    },
+    {
+      "claim_ids": [
+        "c_echo"
+      ],
+      "entity_id": "heart",
+      "id": "scan",
+      "investigations": [
+        "echo",
+        "pump"
+      ],
+      "label": "Echo print",
+      "sample_value": null,
+      "summary": "Two views of the same ventricle. See where a measurement becomes unreliable.",
+      "surface": "desk"
+    },
+    {
+      "claim_ids": [
+        "c_saturation"
+      ],
+      "entity_id": "saturation",
+      "id": "meter",
+      "investigations": [
+        "delivery",
+        "breath",
+        "binding"
+      ],
+      "label": "Pulse oximeter",
+      "sample_value": "98%",
+      "summary": "The saturation reading leaves the number of oxygen carriers out of the picture.",
+      "surface": "desk"
+    },
+    {
+      "claim_ids": [
+        "c_fibrosis"
+      ],
+      "entity_id": "liver",
+      "id": "slide",
+      "investigations": [
+        "fibrosis"
+      ],
+      "label": "Liver slide",
+      "sample_value": null,
+      "summary": "Pull back from one field to inspect the network around it.",
+      "surface": "desk"
+    },
+    {
+      "claim_ids": [
+        "c_interaction",
+        "c_prediction"
+      ],
+      "entity_id": "clarithromycin",
+      "id": "pack",
+      "investigations": [
+        "interaction",
+        "prediction",
+        "routes"
+      ],
+      "label": "Medication list",
+      "sample_value": null,
+      "summary": "Look up the evidence for a named pair, then test what a prediction model would need to learn.",
+      "surface": "desk"
+    },
+    {
+      "claim_ids": [
+        "c_codon"
+      ],
+      "entity_id": "mrna",
+      "id": "note",
+      "investigations": [
+        "codon",
+        "globin",
+        "binding"
+      ],
+      "label": "Lab notebook",
+      "sample_value": null,
+      "summary": "One triplet, one changed letter. Which changes reach the chain?",
+      "surface": "desk"
+    }
+  ],
+  "observations": [
+    {
+      "context": {
+        "conditions": [
+          "Prospective study",
+          "Eight weeks of follow-up",
+          "Whole blood donation"
+        ],
+        "species": "Homo sapiens",
+        "system": "Blood donors with and without type 2 diabetes"
+      },
+      "description": "In the study, 12 donors without diabetes and 10 donors with type 2 diabetes had a significant decrease in HbA1c. Responses varied.",
+      "entity_ids": [
+        "a1c",
+        "red_cell"
+      ],
+      "id": "o_donation",
+      "interpretation_claim_ids": [
+        "c_donation"
+      ],
+      "label": "A follow-up after whole blood donation",
+      "source_ids": [
+        "a_donation"
+      ]
+    },
+    {
+      "context": {
+        "conditions": [
+          "Randomized comparison of subcutaneous semaglutide with placebo",
+          "Median follow-up 3.4 years"
+        ],
+        "species": "Homo sapiens",
+        "system": "Adults with type 2 diabetes and chronic kidney disease meeting trial criteria"
+      },
+      "description": "331 of 1,767 participants assigned semaglutide and 410 of 1,766 assigned placebo had a first primary event. Hazard ratio 0.76 (95% CI 0.66–0.88).",
+      "entity_ids": [
+        "semaglutide",
+        "kidney"
+      ],
+      "id": "o_flow",
+      "interpretation_claim_ids": [
+        "c_kidney_trial"
+      ],
+      "label": "First primary composite events in FLOW",
+      "source_ids": [
+        "a_trial"
+      ]
+    }
+  ],
+  "places": [
+    {
+      "description": "The left ventricle provides the volume example.",
+      "entity_id": "heart",
+      "id": "heart_site",
+      "label": "Heart",
+      "parent_id": "body"
+    },
+    {
+      "description": "The air–blood boundary, with only selected exchange processes.",
+      "entity_id": "lung",
+      "id": "lung_site",
+      "label": "Lung capillaries",
+      "parent_id": "body"
+    },
+    {
+      "description": "A site of oxygen sensing. This view does not represent the full nephron.",
+      "entity_id": "kidney",
+      "id": "kidney_site",
+      "label": "Kidney",
+      "parent_id": "body"
+    },
+    {
+      "description": "Portal inflow and tissue organization.",
+      "entity_id": "liver",
+      "id": "liver_site",
+      "label": "Liver",
+      "parent_id": "body"
+    },
+    {
+      "description": "Emetic coordination, distinct from the appetite question.",
+      "entity_id": "brainstem",
+      "id": "brainstem_site",
+      "label": "Brainstem",
+      "parent_id": "body"
+    },
+    {
+      "description": "A schematic niche inside one representative bone.",
+      "entity_id": "marrow",
+      "id": "marrow_site",
+      "label": "Red marrow",
+      "parent_id": "body"
+    },
+    {
+      "description": "A single stage of erythroid development.",
+      "entity_id": "precursor_cell",
+      "id": "erythroblast_site",
+      "label": "Developing red cell",
+      "parent_id": "marrow_site"
+    },
+    {
+      "description": "Where a message is made from HBB.",
+      "entity_id": "precursor_cell",
+      "id": "nucleus",
+      "label": "Nucleus",
+      "parent_id": "erythroblast_site"
+    },
+    {
+      "description": "Where the message is read.",
+      "entity_id": "precursor_cell",
+      "id": "cytoplasm",
+      "label": "Cytoplasm",
+      "parent_id": "erythroblast_site"
+    }
+  ],
+  "revision": "36cdbc0ce4bf9c42",
+  "schema_version": "1",
+  "seed_revision": "1fd0c001e31dbe7b",
+  "sources": [
+    {
+      "citation": "American Heart Association, Ejection fraction measurement",
+      "id": "a_heart",
+      "kind": "education",
+      "retrieved": "2026-12-19",
+      "title": "Understanding ejection fraction",
+      "url": "https://www.heart.org/en/health-topics/heart-failure/diagnosing-heart-failure/ejection-fraction-heart-failure-measurement"
+    },
+    {
+      "citation": "American Society of Echocardiography, Comprehensive transthoracic examination, 2019",
+      "id": "a_echo",
+      "kind": "guideline",
+      "retrieved": "2026-12-19",
+      "title": "Echocardiography in adults",
+      "url": "https://www.asecho.org/wp-content/uploads/2025/04/2019_Comprehensive-TTE.pdf#page=32"
+    },
+    {
+      "citation": "StatPearls, Cardiac Output, NBK470455",
+      "id": "a_flow",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Physiology of cardiac output",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK470455/"
+    },
+    {
+      "citation": "NHLBI, How the lungs work",
+      "id": "a_lungs",
+      "kind": "education",
+      "retrieved": "2026-12-19",
+      "title": "What breathing does for the body",
+      "url": "https://www.nhlbi.nih.gov/health/lungs/breathing-benefits"
+    },
+    {
+      "citation": "BMJ, Circulatory support, PMC1116088",
+      "id": "a_delivery",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Oxygen delivery and circulatory support",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1116088/"
+    },
+    {
+      "citation": "StatPearls, Oxygen Saturation, NBK525974",
+      "id": "a_saturation",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Oxygen saturation",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK525974/"
+    },
+    {
+      "citation": "National Library of Medicine, MedlinePlus Medical Tests",
+      "id": "a_cbc",
+      "kind": "education",
+      "retrieved": "2026-12-19",
+      "title": "Complete blood count",
+      "url": "https://medlineplus.gov/lab-tests/complete-blood-count-cbc/"
+    },
+    {
+      "citation": "CDC Yellow Book, High-altitude travel and altitude illness",
+      "id": "a_altitude",
+      "kind": "guideline",
+      "retrieved": "2026-12-19",
+      "title": "High-altitude travel",
+      "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html"
+    },
+    {
+      "citation": "Humans at extreme altitudes, PMC8606906",
+      "id": "a_ascent",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Humans at extreme altitudes",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8606906/"
+    },
+    {
+      "citation": "Anaemia in kidney disease, PMC4497972",
+      "id": "a_epo",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Oxygen sensing and red cell production",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4497972/"
+    },
+    {
+      "citation": "Molecular and cellular mechanisms that regulate human erythropoiesis, PMC9029096",
+      "id": "a_erythroid",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Human red cell development",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9029096/"
+    },
+    {
+      "citation": "Journal of Cell Science, 2024, PMID 39397781",
+      "id": "a_exit",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Erythroblast enucleation at a glance",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11529606/"
+    },
+    {
+      "citation": "Dynamic regulation of a ribosome rescue pathway in erythroid cells and platelets, PMC5111367",
+      "id": "a_reticulocyte",
+      "kind": "primary",
+      "retrieved": "2026-12-19",
+      "title": "Translation in maturing reticulocytes",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5111367/"
+    },
+    {
+      "citation": "NIDDK, The A1C Test and Diabetes",
+      "id": "a_a1c",
+      "kind": "education",
+      "retrieved": "2026-12-19",
+      "title": "The A1C test",
+      "url": "https://www.niddk.nih.gov/health-information/diagnostic-tests/a1c-test/"
+    },
+    {
+      "citation": "National Glycohemoglobin Standardization Program, Factors that interfere with HbA1c test results",
+      "id": "a_survival",
+      "kind": "reference",
+      "retrieved": "2026-12-19",
+      "title": "Factors affecting HbA1c interpretation",
+      "url": "https://ngsp.org/factors.asp"
+    },
+    {
+      "citation": "Dijkstra et al., PLoS ONE 12, e0170802 (2017)",
+      "id": "a_donation",
+      "kind": "primary",
+      "retrieved": "2026-12-19",
+      "title": "Whole blood donation and HbA1c",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0170802"
+    },
+    {
+      "citation": "Heme and erythropoiesis, PMC4040894",
+      "id": "a_assembly",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Heme and erythropoiesis",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4040894/"
+    },
+    {
+      "citation": "Extracellular hemoglobin, PMC4403290",
+      "id": "a_globin",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Hemoglobin inside and outside red cells",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4403290/"
+    },
+    {
+      "citation": "NCBI Gene, human HBB, 3043",
+      "id": "a_hbb",
+      "kind": "curated_database",
+      "retrieved": "2026-12-19",
+      "title": "Human HBB gene",
+      "url": "https://www.ncbi.nlm.nih.gov/gene/3043"
+    },
+    {
+      "citation": "Alberts et al., Molecular Biology of the Cell, chapter 6",
+      "id": "a_rna",
+      "kind": "textbook",
+      "retrieved": "2026-12-19",
+      "title": "From DNA to RNA",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK26887/"
+    },
+    {
+      "citation": "Alberts et al., Molecular Biology of the Cell, chapter 6",
+      "id": "a_translate",
+      "kind": "textbook",
+      "retrieved": "2026-12-19",
+      "title": "From RNA to protein",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK26829/"
+    },
+    {
+      "citation": "National Center for Biotechnology Information, Standard Genetic Code, table",
+      "id": "a_code",
+      "kind": "reference",
+      "retrieved": "2026-12-19",
+      "title": "Standard genetic code",
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK2327/bin/stdcode.pdf"
+    },
+    {
+      "citation": "Brown, Genomes, chapter 1",
+      "id": "a_helix",
+      "kind": "textbook",
+      "retrieved": "2026-12-19",
+      "title": "B-DNA geometry",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK21134/"
+    },
+    {
+      "citation": "Transmission Electron Microscopy to Follow Ultrastructural Modifications of Erythroblasts, PMC8864112",
+      "id": "a_erythro_size",
+      "kind": "primary",
+      "retrieved": "2026-12-19",
+      "title": "Human erythroblast dimensions",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8864112/"
+    },
+    {
+      "citation": "Structure of cytoplasmic ring of nuclear pore complex by integrative cryo-EM and AlphaFold, PMC10054137",
+      "id": "a_pore",
+      "kind": "primary",
+      "retrieved": "2026-12-19",
+      "title": "Nuclear pore architecture",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10054137/"
+    },
+    {
+      "citation": "Natchiar et al., wwPDB 6QZP, EMD-3883",
+      "id": "a_ribosome",
+      "kind": "structure",
+      "retrieved": "2026-12-19",
+      "title": "Human 80S ribosome",
+      "url": "https://www.rcsb.org/structure/6QZP"
+    },
+    {
+      "citation": "Park et al., wwPDB 2DN1, X-ray, 1.25 Å",
+      "id": "a_oxy",
+      "kind": "structure",
+      "retrieved": "2026-12-19",
+      "title": "Oxygenated human hemoglobin",
+      "url": "https://www.rcsb.org/structure/2DN1"
+    },
+    {
+      "citation": "NMR reveals hydrogen bonds between oxygen and distal histidines in oxyhemoglobin, PMC27028",
+      "id": "a_hydrogen",
+      "kind": "primary",
+      "retrieved": "2026-12-19",
+      "title": "Hydrogen bonds in oxyhemoglobin",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC27028/"
+    },
+    {
+      "citation": "A new look at hemoglobin allostery, PMC4507747",
+      "id": "a_allostery",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Oxygen affinity",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4507747/"
+    },
+    {
+      "citation": "Microfluidics approach to the mechanical properties of red blood cell membrane, PMC8878405",
+      "id": "a_red_size",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Red cell mechanics and dimensions",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8878405/"
+    },
+    {
+      "citation": "The role of vagal neurocircuits in the regulation of nausea and vomiting, PMC3893663",
+      "id": "a_vagus",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Vagus and brainstem coordination",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3893663/"
+    },
+    {
+      "citation": "Lang, Physiology of the Digestive Tract Correlates of Vomiting, PMID 36606433",
+      "id": "a_emesis",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Digestive tract mechanics during vomiting",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36606433/"
+    },
+    {
+      "citation": "The diaphragm, two physiological muscles in one, PMC1570921",
+      "id": "a_diaphragm",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Two parts of the diaphragm",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1570921/"
+    },
+    {
+      "citation": "Emesis in rodents, present or absent? Biology 15(1), 35 (2026)",
+      "id": "a_rat",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Emesis in rodents, a critical review",
+      "url": "https://www.mdpi.com/2079-7737/15/1/35"
+    },
+    {
+      "citation": "StatPearls, Portal Venous System, NBK554589",
+      "id": "a_portal",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Portal venous anatomy",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK554589/"
+    },
+    {
+      "citation": "Ratziu et al., Gastroenterology (2005), PMID 15940625",
+      "id": "a_biopsy",
+      "kind": "primary",
+      "retrieved": "2026-12-19",
+      "title": "Sampling variability of liver biopsy",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/15940625/"
+    },
+    {
+      "citation": "Histological and Molecular Evaluation of Liver Biopsies, PMC12387026",
+      "id": "a_bridges",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Histology of fibrotic bridges",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12387026/"
+    },
+    {
+      "citation": "Portal Hypertension in Nonalcoholic Fatty Liver Disease, PMC9547264",
+      "id": "a_resistance",
+      "kind": "review",
+      "retrieved": "2026-12-19",
+      "title": "Portal resistance and inflow",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9547264/"
+    },
+    {
+      "citation": "NIDDK, Diagnosis of Cirrhosis",
+      "id": "a_cirrhosis",
+      "kind": "education",
+      "retrieved": "2026-12-19",
+      "title": "What different liver tests assess",
+      "url": "https://www.niddk.nih.gov/health-information/liver-disease/cirrhosis/diagnosis"
+    },
+    {
+      "citation": "DailyMed, clarithromycin extended release, set ID 1d328f5d-73c1-4df7-a3df-71d0e0221181",
+      "id": "a_safety",
+      "kind": "regulatory_label",
+      "retrieved": "2026-12-19",
+      "title": "Clarithromycin extended-release tablets",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d328f5d-73c1-4df7-a3df-71d0e0221181"
+    },
+    {
+      "citation": "Beyond unseen entities, auditable cold-start evaluation for drug interaction prediction, PMID 43008011",
+      "id": "a_cold",
+      "kind": "perspective",
+      "retrieved": "2026-12-19",
+      "title": "Evaluation on unseen drugs",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13750547/"
+    },
+    {
+      "citation": "Perkovic et al., Effects of Semaglutide on Chronic Kidney Disease in Patients with Type 2 Diabetes, NEJM 2024",
+      "id": "a_trial",
+      "kind": "primary",
+      "retrieved": "2026-12-19",
+      "title": "The FLOW trial",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38785209/"
+    },
+    {
+      "citation": "FDA, Ozempic injection prescribing information, reference 5808230",
+      "id": "a_label",
+      "kind": "regulatory_label",
+      "retrieved": "2026-12-19",
+      "title": "Semaglutide injection label",
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/209637s038lbl.pdf#page=14"
+    },
+    {
+      "citation": "Brown, Genomes, How Genomes Replicate and Evolve",
+      "id": "a_division",
+      "kind": "textbook",
+      "retrieved": "2026-12-19",
+      "title": "Genome copying and inheritance",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK21135/"
+    }
+  ],
+  "translations": [
+    {
+      "chain": [
+        "Met",
+        "Ala",
+        "Tyr",
+        "Gly"
+      ],
+      "changed_base": 0,
+      "codon": "UAU",
+      "meaning": "Tyr",
+      "outcome": "reference",
+      "stop_index": 4
+    },
+    {
+      "chain": [
+        "Met",
+        "Ala",
+        "Asn",
+        "Gly"
+      ],
+      "changed_base": 1,
+      "codon": "AAU",
+      "meaning": "Asn",
+      "outcome": "substitution",
+      "stop_index": 4
+    },
+    {
+      "chain": [
+        "Met",
+        "Ala",
+        "His",
+        "Gly"
+      ],
+      "changed_base": 1,
+      "codon": "CAU",
+      "meaning": "His",
+      "outcome": "substitution",
+      "stop_index": 4
+    },
+    {
+      "chain": [
+        "Met",
+        "Ala",
+        "Asp",
+        "Gly"
+      ],
+      "changed_base": 1,
+      "codon": "GAU",
+      "meaning": "Asp",
+      "outcome": "substitution",
+      "stop_index": 4
+    },
+    {
+      "chain": [
+        "Met",
+        "Ala",
+        "Ser",
+        "Gly"
+      ],
+      "changed_base": 2,
+      "codon": "UCU",
+      "meaning": "Ser",
+      "outcome": "substitution",
+      "stop_index": 4
+    },
+    {
+      "chain": [
+        "Met",
+        "Ala",
+        "Cys",
+        "Gly"
+      ],
+      "changed_base": 2,
+      "codon": "UGU",
+      "meaning": "Cys",
+      "outcome": "substitution",
+      "stop_index": 4
+    },
+    {
+      "chain": [
+        "Met",
+        "Ala",
+        "Phe",
+        "Gly"
+      ],
+      "changed_base": 2,
+      "codon": "UUU",
+      "meaning": "Phe",
+      "outcome": "substitution",
+      "stop_index": 4
+    },
+    {
+      "chain": [
+        "Met",
+        "Ala",
+        "Tyr",
+        "Gly"
+      ],
+      "changed_base": 3,
+      "codon": "UAC",
+      "meaning": "Tyr",
+      "outcome": "same",
+      "stop_index": 4
+    },
+    {
+      "chain": [
+        "Met",
+        "Ala"
+      ],
+      "changed_base": 3,
+      "codon": "UAA",
+      "meaning": "Stop",
+      "outcome": "early_stop",
+      "stop_index": 2
+    },
+    {
+      "chain": [
+        "Met",
+        "Ala"
+      ],
+      "changed_base": 3,
+      "codon": "UAG",
+      "meaning": "Stop",
+      "outcome": "early_stop",
+      "stop_index": 2
+    }
+  ],
+  "transport": [
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 120.6,
+      "delivery_ml_min": 361.8,
+      "ejected_percent": 50.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 3.0,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_100_50_60_10_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 50.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 134.0,
+      "delivery_ml_min": 402.0,
+      "ejected_percent": 50.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 3.0,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_100_50_60_10_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 50.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 180.9,
+      "delivery_ml_min": 542.7,
+      "ejected_percent": 50.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 3.0,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_100_50_60_15_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 50.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 201.0,
+      "delivery_ml_min": 603.0,
+      "ejected_percent": 50.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 3.0,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_100_50_60_15_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 50.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 120.6,
+      "delivery_ml_min": 542.7,
+      "ejected_percent": 50.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 4.5,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_100_50_90_10_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 50.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 134.0,
+      "delivery_ml_min": 603.0,
+      "ejected_percent": 50.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 4.5,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_100_50_90_10_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 50.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 180.9,
+      "delivery_ml_min": 814.05,
+      "ejected_percent": 50.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 4.5,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_100_50_90_15_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 50.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 201.0,
+      "delivery_ml_min": 904.5,
+      "ejected_percent": 50.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 4.5,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_100_50_90_15_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 50.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 120.6,
+      "delivery_ml_min": 434.16,
+      "ejected_percent": 60.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 3.6,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_100_60_60_10_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 60.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 134.0,
+      "delivery_ml_min": 482.4,
+      "ejected_percent": 60.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 3.6,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_100_60_60_10_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 60.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 180.9,
+      "delivery_ml_min": 651.24,
+      "ejected_percent": 60.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 3.6,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_100_60_60_15_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 60.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 201.0,
+      "delivery_ml_min": 723.6,
+      "ejected_percent": 60.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 3.6,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_100_60_60_15_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 60.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 120.6,
+      "delivery_ml_min": 651.24,
+      "ejected_percent": 60.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 5.4,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_100_60_90_10_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 60.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 134.0,
+      "delivery_ml_min": 723.6,
+      "ejected_percent": 60.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 5.4,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_100_60_90_10_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 60.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 180.9,
+      "delivery_ml_min": 976.86,
+      "ejected_percent": 60.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 5.4,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_100_60_90_15_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 60.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 201.0,
+      "delivery_ml_min": 1085.4,
+      "ejected_percent": 60.0,
+      "filling_ml": 100.0,
+      "flow_l_min": 5.4,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_100_60_90_15_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 60.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 120.6,
+      "delivery_ml_min": 542.7,
+      "ejected_percent": 50.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 4.5,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_150_50_60_10_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 75.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 134.0,
+      "delivery_ml_min": 603.0,
+      "ejected_percent": 50.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 4.5,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_150_50_60_10_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 75.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 180.9,
+      "delivery_ml_min": 814.05,
+      "ejected_percent": 50.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 4.5,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_150_50_60_15_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 75.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 201.0,
+      "delivery_ml_min": 904.5,
+      "ejected_percent": 50.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 4.5,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_150_50_60_15_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 75.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 120.6,
+      "delivery_ml_min": 814.05,
+      "ejected_percent": 50.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 6.75,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_150_50_90_10_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 75.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 134.0,
+      "delivery_ml_min": 904.5,
+      "ejected_percent": 50.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 6.75,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_150_50_90_10_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 75.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 180.9,
+      "delivery_ml_min": 1221.08,
+      "ejected_percent": 50.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 6.75,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_150_50_90_15_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 75.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 201.0,
+      "delivery_ml_min": 1356.75,
+      "ejected_percent": 50.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 6.75,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_150_50_90_15_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 75.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 120.6,
+      "delivery_ml_min": 651.24,
+      "ejected_percent": 60.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 5.4,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_150_60_60_10_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 90.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 134.0,
+      "delivery_ml_min": 723.6,
+      "ejected_percent": 60.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 5.4,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_150_60_60_10_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 90.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 180.9,
+      "delivery_ml_min": 976.86,
+      "ejected_percent": 60.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 5.4,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_150_60_60_15_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 90.0
+    },
+    {
+      "beats_per_min": 60.0,
+      "bound_ml_l": 201.0,
+      "delivery_ml_min": 1085.4,
+      "ejected_percent": 60.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 5.4,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_150_60_60_15_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 90.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 120.6,
+      "delivery_ml_min": 976.86,
+      "ejected_percent": 60.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 8.1,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_150_60_90_10_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 90.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 134.0,
+      "delivery_ml_min": 1085.4,
+      "ejected_percent": 60.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 8.1,
+      "hemoglobin_g_dl": 10.0,
+      "id": "flow_150_60_90_10_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 90.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 180.9,
+      "delivery_ml_min": 1465.29,
+      "ejected_percent": 60.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 8.1,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_150_60_90_15_90",
+      "saturation_percent": 90.0,
+      "stroke_ml": 90.0
+    },
+    {
+      "beats_per_min": 90.0,
+      "bound_ml_l": 201.0,
+      "delivery_ml_min": 1628.1,
+      "ejected_percent": 60.0,
+      "filling_ml": 150.0,
+      "flow_l_min": 8.1,
+      "hemoglobin_g_dl": 15.0,
+      "id": "flow_150_60_90_15_100",
+      "saturation_percent": 100.0,
+      "stroke_ml": 90.0
+    }
+  ]
+}

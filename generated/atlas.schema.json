@@ -1,0 +1,1278 @@
+{
+  "$defs": {
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/Context"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "statement": {
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ClaimStatus"
+        }
+      },
+      "required": [
+        "id",
+        "statement",
+        "status",
+        "evidence",
+        "context"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "ClaimStatus": {
+      "enum": [
+        "supported",
+        "contested",
+        "hypothesis",
+        "open_question"
+      ],
+      "title": "ClaimStatus",
+      "type": "string"
+    },
+    "Comparison": {
+      "additionalProperties": false,
+      "description": "Reported groups or qualitative findings, keyed to the step's evidence.",
+      "properties": {
+        "heading": {
+          "minLength": 1,
+          "title": "Heading",
+          "type": "string"
+        },
+        "left_label": {
+          "minLength": 1,
+          "title": "Left Label",
+          "type": "string"
+        },
+        "left_value": {
+          "minLength": 1,
+          "title": "Left Value",
+          "type": "string"
+        },
+        "right_label": {
+          "minLength": 1,
+          "title": "Right Label",
+          "type": "string"
+        },
+        "right_value": {
+          "minLength": 1,
+          "title": "Right Value",
+          "type": "string"
+        },
+        "summary": {
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "heading",
+        "left_label",
+        "left_value",
+        "right_label",
+        "right_value",
+        "summary"
+      ],
+      "title": "Comparison",
+      "type": "object"
+    },
+    "Connection": {
+      "additionalProperties": false,
+      "description": "A reason to visit another question through a shared participant.",
+      "properties": {
+        "claim_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Claim Ids",
+          "type": "array"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "step": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step"
+        },
+        "target": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Target",
+          "type": "string"
+        },
+        "via": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Via",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "via",
+        "reason",
+        "claim_ids"
+      ],
+      "title": "Connection",
+      "type": "object"
+    },
+    "Context": {
+      "additionalProperties": false,
+      "properties": {
+        "conditions": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "species": {
+          "minLength": 1,
+          "title": "Species",
+          "type": "string"
+        },
+        "system": {
+          "minLength": 1,
+          "title": "System",
+          "type": "string"
+        }
+      },
+      "required": [
+        "species",
+        "system",
+        "conditions"
+      ],
+      "title": "Context",
+      "type": "object"
+    },
+    "Entity": {
+      "additionalProperties": false,
+      "description": "A concept/type in this seed world, not an individual physical molecule.",
+      "properties": {
+        "aliases": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Aliases",
+          "type": "array"
+        },
+        "claim_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Claim Ids",
+          "type": "array"
+        },
+        "composition": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Composition",
+          "type": "array"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "external_ids": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "External Ids",
+          "type": "object"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "place_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Place Ids",
+          "type": "array"
+        },
+        "roles": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Roles",
+          "type": "array"
+        },
+        "scale": {
+          "$ref": "#/$defs/Scale"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "scale",
+        "description",
+        "composition",
+        "roles",
+        "aliases",
+        "place_ids",
+        "claim_ids",
+        "external_ids"
+      ],
+      "title": "Entity",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "locator": {
+          "minLength": 1,
+          "title": "Locator",
+          "type": "string"
+        },
+        "note": {
+          "minLength": 1,
+          "title": "Note",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Source Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "locator",
+        "note"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Film": {
+      "additionalProperties": false,
+      "description": "A reviewed static sibling, selected explicitly from the offline collection.",
+      "properties": {
+        "duration": {
+          "exclusiveMinimum": 0,
+          "title": "Duration",
+          "type": "integer"
+        },
+        "file": {
+          "pattern": "^[A-Za-z0-9-]+\\.html$",
+          "title": "File",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "file",
+        "duration"
+      ],
+      "title": "Film",
+      "type": "object"
+    },
+    "Gap": {
+      "additionalProperties": false,
+      "properties": {
+        "claim_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Claim Ids",
+          "type": "array"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "entity_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Entity Ids",
+          "type": "array"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/GapKind"
+        },
+        "next_step": {
+          "minLength": 1,
+          "title": "Next Step",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "kind",
+        "entity_ids",
+        "claim_ids",
+        "next_step"
+      ],
+      "title": "Gap",
+      "type": "object"
+    },
+    "GapKind": {
+      "enum": [
+        "unmodeled",
+        "scientific_unknown"
+      ],
+      "title": "GapKind",
+      "type": "string"
+    },
+    "Illustration": {
+      "additionalProperties": false,
+      "description": "Reuse one authored view while explaining a different question.",
+      "properties": {
+        "investigation": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Investigation",
+          "type": "string"
+        },
+        "step": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Step",
+          "type": "string"
+        },
+        "via": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Via",
+          "type": "string"
+        }
+      },
+      "required": [
+        "investigation",
+        "step",
+        "via"
+      ],
+      "title": "Illustration",
+      "type": "object"
+    },
+    "Investigation": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "minLength": 1,
+          "title": "Action",
+          "type": "string"
+        },
+        "aliases": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Aliases",
+          "type": "array"
+        },
+        "answer": {
+          "minLength": 1,
+          "title": "Answer",
+          "type": "string"
+        },
+        "boundary": {
+          "minLength": 1,
+          "title": "Boundary",
+          "type": "string"
+        },
+        "gap_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Gap Ids",
+          "type": "array"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "mechanism_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Mechanism Ids",
+          "type": "array"
+        },
+        "moments": {
+          "items": {
+            "$ref": "#/$defs/Moment"
+          },
+          "title": "Moments",
+          "type": "array"
+        },
+        "nearby": {
+          "items": {
+            "$ref": "#/$defs/Connection"
+          },
+          "minItems": 1,
+          "title": "Nearby",
+          "type": "array"
+        },
+        "observation_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Observation Ids",
+          "type": "array"
+        },
+        "participant_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Participant Ids",
+          "type": "array"
+        },
+        "place_id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Place Id",
+          "type": "string"
+        },
+        "question": {
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "recall": {
+          "minLength": 1,
+          "title": "Recall",
+          "type": "string"
+        },
+        "scale": {
+          "$ref": "#/$defs/Scale"
+        },
+        "scene": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Scene",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        },
+        "subject_id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Subject Id",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "question",
+        "aliases",
+        "subject_id",
+        "participant_ids",
+        "place_id",
+        "scale",
+        "scene",
+        "action",
+        "boundary",
+        "steps",
+        "nearby",
+        "recall",
+        "answer"
+      ],
+      "title": "Investigation",
+      "type": "object"
+    },
+    "Landmark": {
+      "additionalProperties": false,
+      "description": "A selectable location or object, independent of containment and history.",
+      "properties": {
+        "claim_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Claim Ids",
+          "type": "array"
+        },
+        "entity_id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "investigations": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Investigations",
+          "type": "array"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "sample_value": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sample Value"
+        },
+        "summary": {
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "surface": {
+          "enum": [
+            "body",
+            "blood",
+            "desk"
+          ],
+          "title": "Surface",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "surface",
+        "label",
+        "summary",
+        "entity_id",
+        "claim_ids",
+        "investigations"
+      ],
+      "title": "Landmark",
+      "type": "object"
+    },
+    "Moment": {
+      "additionalProperties": false,
+      "description": "A local, optional film excerpt. The offset is in playback seconds.",
+      "properties": {
+        "entity_id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "film": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Film",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "seconds": {
+          "minimum": 0,
+          "title": "Seconds",
+          "type": "integer"
+        },
+        "step": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Step",
+          "type": "string"
+        }
+      },
+      "required": [
+        "film",
+        "seconds",
+        "label",
+        "entity_id",
+        "step"
+      ],
+      "title": "Moment",
+      "type": "object"
+    },
+    "Observation": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/Context"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "entity_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Entity Ids",
+          "type": "array"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "interpretation_claim_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Interpretation Claim Ids",
+          "type": "array"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "description",
+        "source_ids",
+        "entity_ids",
+        "context",
+        "interpretation_claim_ids"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "Place": {
+      "additionalProperties": false,
+      "description": "A compartment or anatomical location; parenthood means containment.",
+      "properties": {
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "entity_id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Parent Id"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "parent_id",
+        "entity_id",
+        "description"
+      ],
+      "title": "Place",
+      "type": "object"
+    },
+    "Scale": {
+      "enum": [
+        "body",
+        "organ",
+        "cell",
+        "molecule"
+      ],
+      "title": "Scale",
+      "type": "string"
+    },
+    "Size": {
+      "additionalProperties": false,
+      "description": "An optional physical size range, independent from organizational scale.",
+      "properties": {
+        "claim_id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "max": {
+          "exclusiveMinimum": 0,
+          "title": "Max",
+          "type": "number"
+        },
+        "min": {
+          "exclusiveMinimum": 0,
+          "title": "Min",
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "nm",
+            "um",
+            "µm",
+            "mm",
+            "cm",
+            "m"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "min",
+        "max",
+        "unit",
+        "claim_id"
+      ],
+      "title": "Size",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "citation": {
+          "minLength": 1,
+          "title": "Citation",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "retrieved": {
+          "format": "date",
+          "title": "Retrieved",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "url",
+        "kind",
+        "citation",
+        "retrieved"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "description": "One authored state. Step order is not a clock.",
+      "properties": {
+        "claim_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Claim Ids",
+          "type": "array"
+        },
+        "comparison": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Comparison"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "detail": {
+          "minLength": 1,
+          "title": "Detail",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "illustration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Illustration"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "place_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Place Id"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scale"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "time": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Time"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "detail",
+        "claim_ids"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "TranslationExample": {
+      "additionalProperties": false,
+      "description": "One internal codon varied in a short, fictional message.",
+      "properties": {
+        "chain": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Chain",
+          "type": "array"
+        },
+        "changed_base": {
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "title": "Changed Base",
+          "type": "integer"
+        },
+        "codon": {
+          "minLength": 1,
+          "title": "Codon",
+          "type": "string"
+        },
+        "meaning": {
+          "minLength": 1,
+          "title": "Meaning",
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "reference",
+            "same",
+            "substitution",
+            "early_stop"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "stop_index": {
+          "title": "Stop Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "codon",
+        "changed_base",
+        "meaning",
+        "chain",
+        "stop_index",
+        "outcome"
+      ],
+      "title": "TranslationExample",
+      "type": "object"
+    },
+    "TransportSample": {
+      "additionalProperties": false,
+      "properties": {
+        "beats_per_min": {
+          "exclusiveMinimum": 0,
+          "title": "Beats Per Min",
+          "type": "number"
+        },
+        "bound_ml_l": {
+          "exclusiveMinimum": 0,
+          "title": "Bound Ml L",
+          "type": "number"
+        },
+        "delivery_ml_min": {
+          "exclusiveMinimum": 0,
+          "title": "Delivery Ml Min",
+          "type": "number"
+        },
+        "ejected_percent": {
+          "exclusiveMinimum": 0,
+          "title": "Ejected Percent",
+          "type": "number"
+        },
+        "filling_ml": {
+          "exclusiveMinimum": 0,
+          "title": "Filling Ml",
+          "type": "number"
+        },
+        "flow_l_min": {
+          "exclusiveMinimum": 0,
+          "title": "Flow L Min",
+          "type": "number"
+        },
+        "hemoglobin_g_dl": {
+          "exclusiveMinimum": 0,
+          "title": "Hemoglobin G Dl",
+          "type": "number"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "saturation_percent": {
+          "exclusiveMinimum": 0,
+          "title": "Saturation Percent",
+          "type": "number"
+        },
+        "stroke_ml": {
+          "exclusiveMinimum": 0,
+          "title": "Stroke Ml",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "filling_ml",
+        "ejected_percent",
+        "beats_per_min",
+        "hemoglobin_g_dl",
+        "saturation_percent",
+        "stroke_ml",
+        "flow_l_min",
+        "bound_ml_l",
+        "delivery_ml_min"
+      ],
+      "title": "TransportSample",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "claims": {
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "title": "Claims",
+      "type": "array"
+    },
+    "entities": {
+      "items": {
+        "$ref": "#/$defs/Entity"
+      },
+      "title": "Entities",
+      "type": "array"
+    },
+    "films": {
+      "items": {
+        "$ref": "#/$defs/Film"
+      },
+      "title": "Films",
+      "type": "array"
+    },
+    "gaps": {
+      "items": {
+        "$ref": "#/$defs/Gap"
+      },
+      "title": "Gaps",
+      "type": "array"
+    },
+    "investigations": {
+      "items": {
+        "$ref": "#/$defs/Investigation"
+      },
+      "minItems": 1,
+      "title": "Investigations",
+      "type": "array"
+    },
+    "landmarks": {
+      "items": {
+        "$ref": "#/$defs/Landmark"
+      },
+      "minItems": 1,
+      "title": "Landmarks",
+      "type": "array"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/Observation"
+      },
+      "title": "Observations",
+      "type": "array"
+    },
+    "places": {
+      "items": {
+        "$ref": "#/$defs/Place"
+      },
+      "title": "Places",
+      "type": "array"
+    },
+    "revision": {
+      "minLength": 1,
+      "title": "Revision",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "seed_revision": {
+      "minLength": 1,
+      "title": "Seed Revision",
+      "type": "string"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/Source"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "translations": {
+      "items": {
+        "$ref": "#/$defs/TranslationExample"
+      },
+      "minItems": 1,
+      "title": "Translations",
+      "type": "array"
+    },
+    "transport": {
+      "items": {
+        "$ref": "#/$defs/TransportSample"
+      },
+      "minItems": 1,
+      "title": "Transport",
+      "type": "array"
+    }
+  },
+  "required": [
+    "entities",
+    "places",
+    "sources",
+    "claims",
+    "gaps",
+    "observations",
+    "films",
+    "investigations",
+    "landmarks",
+    "schema_version",
+    "revision",
+    "seed_revision",
+    "transport",
+    "translations"
+  ],
+  "title": "AtlasBundle",
+  "type": "object"
+}

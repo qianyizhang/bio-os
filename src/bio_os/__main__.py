@@ -63,6 +63,8 @@ def main(argv: list[str] | None = None) -> int:
         action = "Validated" if args.command == "validate" else ("Verified current build for" if args.check else "Built")
         print(f"{action} {compilation.bundle.world.id} · revision {compilation.bundle.world.revision}")
         print(f"{counts['entities']} entities · {counts['claims']} claims · {counts['mechanisms']} mechanisms · {counts['scenarios']} scenarios")
+        if compilation.atlas:
+            print(f"Atlas · revision {compilation.atlas.revision} · {len(compilation.atlas.investigations)} investigations")
         if args.command == "build" and not args.check:
             print("World bundle: web/public/worlds/" + args.world + ".json")
             print("Frontend source consumes this validated bundle; run npm --prefix web run build to refresh web/dist.")

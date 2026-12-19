@@ -1,9 +1,10 @@
 # Current limits and next iterations
 
-This release is a usable learning scaffold with one small world. It is designed to make extension reviewable, not to claim a complete biology ontology or physiological simulator.
+Bio OS supports selected educational questions and deliberately bounded examples. The atlas links these explanations to a small GLP-1 world and optional offline films.
 
 ## What is implemented
 
+- An atlas with independent Body, Bloodstream and Desk entrances, personal recall, visual comparisons and direct question links.
 - Human-editable evidence and concept records with stable identifiers and explicit context.
 - Concrete Python composition of the GLP-1 example, three entry scenarios, qualitative explanation steps, and one bounded numerical teaching example.
 - Deterministic world materialization and shared schema generation.
@@ -11,7 +12,7 @@ This release is a usable learning scaffold with one small world. It is designed 
 - Entity, claim, and source inspection; optional starter lessons and embedded questions.
 - Personal discovery and question handoff for a local Codex construction loop.
 
-The current browser is an entry point for this seeded world. The reusable contracts and documented extension pattern are the beginning of a framework; they are not a finished multi-world authoring studio.
+An agent can extend the catalog through a source patch. The seed is the only independently materialized world. The atlas is a companion with its own revision and references into that world.
 
 ## Scientific scope
 
@@ -22,6 +23,10 @@ The evidence set is curated for the seed questions, not a systematic review. It 
 The initial mature GLP-1 representation does not model every peptide form or precursor-processing step. The drug comparison separates native GLP-1, semaglutide, and the oral formulation, but does not model dose equivalence or administration schedules. Source records and locators are in `knowledge/glp1/`; current evidence statements are in `claims.yaml`.
 
 ## Numerical scope
+
+The atlas oxygen example uses independent choices of filled ventricular volume, ejection fraction, heart rate, hemoglobin concentration and arterial oxygen saturation. It assumes forward flow, uses 1.34 mL of bound oxygen per gram of fully saturated hemoglobin and omits dissolved oxygen, compensation and extraction. Its displayed volumes are invented. The paired echo drawings supply no measurements. Inspect [the examples](../worlds/atlas/examples.py) and [delivery evidence](../knowledge/atlas/claims.yaml) for the assumptions and sources.
+
+The fictional message varies a single internal codon under the standard code. An unchanged chain here says nothing about expression or folding. Glycation tags, replacement cells and liver flow paths illustrate a comparison. Their numbers and animation speed do not measure a biological rate.
 
 The persistence illustration uses
 
@@ -39,15 +44,15 @@ The model cannot answer a person's glucose, appetite, weight, or treatment-respo
 
 ## Scale and geometry
 
-Body, organ, cell, and molecule are organizational viewing levels. The small intestine, stomach and pancreas use independently fitted [3D teaching surfaces](../web/public/licenses/organs.txt). Their sizes cannot be compared. Vessel, injection site and cell drawings are schematic. There is no atom-level scene, calibrated logarithmic zoom, spatial transport solver, or physical-size atlas yet.
+Body, organ, cell and molecule describe organizational levels. The locator combines separately fitted teaching surfaces. The [GLP-1 organ views](../web/public/licenses/organs.txt) also use independent fits. Avoid comparing their apparent sizes.
 
-The core has a small optional size-range contract with length units. A useful next step is to populate a narrow, well-sourced cross-scale example with clear measurement context. A full dimensional-analysis system or arbitrary units engine is not included.
+The β-globin route switches rulers between selected illustrations. Cell diameters are examples. The DNA reference measures axial spacing. The pore and ribosome have separate reference dimensions. The hemoglobin display rotates a projection of the 2DN1 assembly. The fixed Fe–O–O plane preserves the displayed contact length. Other projected distances can be foreshortened. Shape, the animation and a single bound structure cannot predict affinity, free energy or kinetics. See [geometry credits](../web/public/licenses/atlas.txt).
 
 ## Agent and persistence scope
 
 The browser does not contain a live model service. Embedded answers are authored content. Free questions produce a context-rich handoff; Codex then edits the repository and rebuilds it. Automatic background research, unattended patch acceptance, and live repository mutation are not implemented.
 
-Learner progress is browser-local. Export it when it matters. It is neither a shared account nor scientific evidence. Multiple users, synchronization, review queues, collaborative branches, and retained run histories across model revisions require additional design.
+Learner records belong to this browser and origin. Use a notebook export to move them. Familiarity is self-reported. Recall uses simple timed reminders inside the notebook. No assessment of mastery, reminders outside the browser, cross-device sync or shared editing is provided. An older notebook can be reopened explicitly when all its saved references still resolve. The browser uses current explanations after reconciliation.
 
 ## Useful next iterations
 
@@ -56,7 +61,7 @@ Choose an iteration because it answers a real question, not because the platform
 | Iteration | Capability gained | Necessary discipline |
 | --- | --- | --- |
 | Refine one grouped mechanism | Inspect a deeper cellular explanation | Preserve parent overview and source each new relation |
-| Add a measured size comparison | Build quantitative physical scale intuition | Record dimensions, units, context, and uncertainty |
+| Extend the β-globin rulers to another process | Build quantitative physical scale intuition | Record dimensions, units, context, and uncertainty |
 | Add an observation-led vault world | Test sparse evidence and open scientific questions | Generalize scenario context without inventing a function |
 | Add a scoped transport model | Explain one exposure difference | Name compartments, states, units, parameters, and validation data |
 | Integrate a live agent service | Shorten the question-to-patch loop | Preserve explicit diffs, provenance, deterministic rebuilds, and honest service state |
