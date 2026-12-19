@@ -639,7 +639,7 @@ export const story = direct({
           14,
           'glut4',
           'Add carriers',
-          'The package fuses. Its <c>GLUT4</c> carriers become part of the cell membrane.',
+          'The package fuses. It brings glucose transporter 4, or <c>GLUT4</c>, into the cell membrane.',
         ),
         cue(
           22,
@@ -1070,7 +1070,7 @@ export const story = direct({
           49,
           'a1c',
           'A longer record',
-          'The more stable product stays on the protein. Hemoglobin modified at this site contributes to <a>HbA1c</a>, often called A1c.',
+          'This more stable change stays on the protein. The modified form is hemoglobin A1c, or <a>HbA1c</a>.',
         ),
         cue(
           56,

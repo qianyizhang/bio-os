@@ -8,6 +8,8 @@ const normalize = (s) =>
     .replaceAll('β', 'beta')
     .replaceAll('α', 'alpha')
     .replaceAll('μ', 'u')
+    .replace(/[‐‑‒–—−]/g, '-')
+    .replace(/([a-z])-(?=\d)/g, '$1')
 export function exploration({
   beats,
   terms,
@@ -177,8 +179,8 @@ export function exploration({
     function results() {
       const search = normalize($('filter').value.trim())
       const matches = (k) => {
-        const { name, description } = terms[k]
-        const text = normalize([name, description, k].join(' '))
+        const { name, description, label } = terms[k]
+        const text = normalize([name, label, description, k].join(' '))
         return text.includes(search) || text.replaceAll('ribonucleic acid', 'rna').includes(search)
       }
       let names = Object.keys(terms)
@@ -207,8 +209,7 @@ export function exploration({
           const { name, color, description, ref } = terms[k]
           let d = document.createElement('div')
           d.className = 'def'
-          d.innerHTML =
-            '<strong class="' + color + '">' + name + '</strong><p>' + description + '</p>'
+          d.innerHTML = '<strong class="' + color + '">' + name + '</strong><p>' + description + '</p>'
           const dest = target(k, index)
           if (dest) d.append(goButton(dest.label, () => follow(k, dest)))
           let link = document.createElement('a')

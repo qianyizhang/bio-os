@@ -593,13 +593,18 @@ export const story = direct({
           'This extra response is called the incretin effect. It was smaller in the group with type 2 diabetes.',
         ),
         cue(
-          47,
-          'gip glp1',
-          'More than one messenger',
-          'Two gut hormones contribute. GIP is violet. Follow the pink one, glucagon-like peptide-1, or <r>GLP-1</r>.',
+          46,
+          'gip',
+          'Two gut hormones contribute',
+          'One is glucose-dependent insulinotropic polypeptide, or <v>GIP</v>. Look for the violet strands.',
           'both',
         ),
-        cue(54, 'glp1', 'Where was it made?', 'Return to the lining of the small intestine.'),
+        cue(
+          52,
+          'glp1',
+          'Where was it made?',
+          'Follow the pink hormone, glucagon-like peptide-1 (GLP-1), back to the small intestine.',
+        ),
       ],
     },
     {
@@ -710,7 +715,7 @@ export const story = direct({
           9,
           'dpp',
           'A common encounter',
-          'A protein called <c>DPP-4</c> can cut peptides. It occurs on cell surfaces and also in a soluble form.',
+          'The enzyme dipeptidyl peptidase-4, or <c>DPP-4</c>, can clip the end of a peptide.',
         ),
         cue(
           17,
@@ -919,13 +924,13 @@ export const story = direct({
           15,
           'atp cyclase',
           'Another use for ATP',
-          'Adenylyl cyclase uses ATP to make cyclic AMP. The little rings represent this intracellular messenger.',
+          'The enzyme uses adenosine triphosphate (ATP) to make a small messenger. Watch the little rings.',
         ),
         cue(
           22,
           'camp',
           'One signal, many messengers',
-          'More <c>cyclic AMP</c>, or cAMP, can carry the influence of a receptor to several targets.',
+          'The rings represent cyclic adenosine monophosphate, or <c>cAMP</c>. It reaches several targets.',
         ),
         cue(
           28,
@@ -937,7 +942,7 @@ export const story = direct({
           35,
           'epac',
           'Another through Epac',
-          'A different sensor called <g>Epac</g> responds to cAMP too. Its pathways can help prepare granules for release.',
+          'Exchange protein activated by cAMP, or <g>Epac</g>, can help prepare granules for release.',
         ),
         cue(
           43,
@@ -1285,7 +1290,7 @@ export const story = direct({
           31,
           'snac tablet',
           'A local helper',
-          'The turquoise symbols stand for <c>SNAC</c>. It helps a small fraction of the peptide cross the stomach lining.',
+          'Salcaprozate sodium, or <c>SNAC</c>, is turquoise. It helps a small fraction of the peptide cross the stomach lining.',
           'uptakeDrug',
         ),
         cue(

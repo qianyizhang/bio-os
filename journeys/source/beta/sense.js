@@ -131,6 +131,7 @@ export function sensing(root) {
       glucose: glucose.g,
       kinase: gk.g,
       phosphate,
+      adp: atp.g,
       pyruvate: pieces[0],
       mitochondria: mitochondrial.g,
       atp: t < 32 ? atp.g : replenish.g,

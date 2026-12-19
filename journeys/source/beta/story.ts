@@ -254,6 +254,13 @@ export const story = direct({
       'A carrier of chemical energy. The relative availability of ATP and ADP also influences the electrical state of a beta cell.',
       'energy',
     ),
+    adp: term(
+      'ADP',
+      'Adenosine diphosphate',
+      'After ATP donates a phosphate to glucose, two phosphates remain on ADP. Cells can use energy from metabolism to make ATP again.',
+      'energy',
+      'v',
+    ),
     katp: term(
       'KATP',
       'ATP-sensitive K⁺ channel',
@@ -617,7 +624,7 @@ export const story = direct({
         ),
         cue(
           23,
-          'phosphate atp',
+          'phosphate adp',
           'Spend ATP first',
           'Glucose gains a phosphate. The ATP molecule that supplied it becomes adenosine diphosphate, or ADP.',
         ),
