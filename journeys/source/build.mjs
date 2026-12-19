@@ -12,7 +12,15 @@ for (const [id, { name, title, entry, rehearsal, series }] of Object.entries(fil
     await buildRehearsal({ name, title, entry })
     continue
   }
+  const define = {}
+  if (id === 'incretin') {
+    const { selectIncretin } = await import('./incretin/select.ts')
+    const world = JSON.parse(read('../../web/public/worlds/glp1.json'))
+    define.GUT_SIGNAL = JSON.stringify(selectIncretin(world))
+    console.log('Selected GLP-1 model outputs from revision', world.world.revision)
+  }
   const { outputFiles } = await build({
+    define,
     entryPoints: [entry],
     bundle: true,
     write: false,

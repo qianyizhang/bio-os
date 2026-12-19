@@ -80,7 +80,7 @@ function field(root) {
 
 // The core and epithelial cells share coordinates through the section and
 // magnification. Each brush grows from its own apical end.
-export function villus(parent) {
+export function villus(parent, accent = '#ffc381') {
   const root = group(parent),
     landscape = group(parent)
   field(landscape)
@@ -125,7 +125,7 @@ export function villus(parent) {
         j,
         a,
         patch: j > 3 && cos(a) > 0.43 && dome < 1.13,
-        color: new T.Color(chosen ? '#ffc381' : rng() < 0.09 ? '#c87173' : '#e38b6b').multiplyScalar(
+        color: new T.Color(chosen ? accent : rng() < 0.09 ? '#c87173' : '#e38b6b').multiplyScalar(
           0.76 + rng() * 0.32,
         ),
       })
@@ -240,7 +240,7 @@ export function villus(parent) {
           const r = (detailed ? 0.019 : 0.033) * f
           brush.addAt(
             b,
-            chosen ? '#fff7b6' : '#f3c391',
+            chosen ? (accent === '#ffc381' ? '#fff7b6' : accent) : '#f3c391',
             r,
             0.117 + sin(4 * dx + dy + j) * 0.013,
             r,

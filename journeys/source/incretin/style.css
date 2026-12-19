@@ -1,0 +1,36 @@
+:root {
+  --a: #ffa8ce;
+  --machine: #cbb2ff;
+  --protein: #ff9ac4;
+}
+#modelNotes {
+  padding: 1px 17px 6px;
+  background: #bac9ff0c;
+  border-left: 2px solid #bfaaff78;
+  border-radius: 0 14px 14px 0;
+  margin-bottom: 1.4em;
+}
+#modelNotes h3 {
+  color: #c2b5ff;
+  font-size: 1em;
+}
+#modelNotes p {
+  margin: 0.65em 0 0.8em;
+}
+@media (max-width: 720px) {
+  #film #chapters {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  #film #chapters button {
+    font-size: clamp(9px, 2.68vw, 11px);
+  }
+}
+@media (min-width: 721px) and (max-width: 1160px) {
+  #choices button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  #trial {
+    bottom: 25%;
+  }
+}

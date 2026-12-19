@@ -4,6 +4,7 @@ import { session } from '../shared/runtime/session.ts'
 import { advance, clocks } from '../shared/runtime/clock.ts'
 import { blood, timeline } from '../shared/timeline.ts'
 import { destinations, films } from '../shared/films.ts'
+import { selectIncretin } from '../incretin/select.ts'
 import { selectSignal } from './rehearsal/build.mjs'
 
 let time = 0
@@ -67,7 +68,37 @@ if (process.argv.includes('--world')) {
     const broken = structuredClone(bundle)
     mutate(broken)
     assert.throws(() => selectSignal(broken))
+    assert.throws(() => selectIncretin(broken))
   }
   assert.equal(selectSignal(bundle).revision, bundle.world.revision)
+  const selected = selectIncretin(bundle)
+  const scenario = (b, id) => b.scenarios.find((s) => s.id === id)
+  const points = scenario(bundle, 'injection').persistence.points
+  assert.deepEqual(
+    selected.points,
+    points.filter((p) => p.day % 7 === 0),
+  )
+  assert.deepEqual(selected.cases, selectSignal(bundle).cases)
+  for (const change of [
+    (b) => {
+      scenario(b, 'oral').persistence.points.pop()
+    },
+    (b) => {
+      scenario(b, 'injection').persistence = null
+    },
+    (b) => {
+      scenario(b, 'oral').agent_id = 'native_glp1'
+    },
+    (b) => {
+      b.signal_cases.find((c) => c.id === selected.cases[1].id).secretion = 'potentiation_supported'
+    },
+    (b) => {
+      b.claims.find((c) => c.id === 'c_half_life').evidence = []
+    },
+  ]) {
+    const broken = structuredClone(bundle)
+    change(broken)
+    assert.throws(() => selectIncretin(broken))
+  }
 }
 console.log('Checked detours, clocks and companion destinations.')

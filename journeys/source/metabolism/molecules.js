@@ -284,3 +284,13 @@ export function drift(parent, number = 85, scale = 5, colors = ['#a8cfff', '#eca
     cloud.flush()
   }
 }
+
+// A flat badge and a short tail distinguish ATP from ADP without suggesting
+// that the hexagon or any of the markers is an all-atom structure.
+export function energy(parent) {
+  const g = group(parent)
+  ell(g, tissue('#b992ea', { shine: 42 }), [-0.15, 0, 0], 0.145, 0.14, 0.07, hex)
+  for (let i = 0; i < 2; i++) ell(g, '#f9ce68', [0.033 + i * 0.134, 0, 0], 0.078)
+  const outer = ell(g, '#ffc03a', [0.301, 0, 0], 0.079)
+  return { g, outer }
+}

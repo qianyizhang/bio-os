@@ -60,6 +60,7 @@ export const films: Record<string, Film> = {
     entry: 'meal/movie.js',
     review: 165,
     related: {
+      incretin: (t) => (t < 100 ? 4 : t < 300 ? 68 : 624),
       diabetes: (t) => (t < 300 ? 4 : t < 464 ? 69 : 168),
       beta: (t) => (t < 92 ? 21 : t < 308 ? 5 : t < 469 ? 445 : 110),
     },
@@ -73,6 +74,7 @@ export const films: Record<string, Film> = {
     entry: 'beta/movie.js',
     review: 406,
     related: {
+      incretin: (t) => (t < 106 ? 208 : t < 302 ? 323 : t < 432 ? 281 : 602),
       diabetes: (t) => (t < 107 ? 335 : t < 374 ? 225 : 182),
       meal: (t) => (t < 100 ? 76 : t < 374 ? 277 : 508),
     },
@@ -86,9 +88,24 @@ export const films: Record<string, Film> = {
     entry: 'diabetes/movie.js',
     review: 462,
     related: {
+      incretin: (t) => (t < 274 ? 602 : t < 384 ? 351 : t < 440 ? 555 : 0),
       beta: (t) => (t >= 160 && t < 220 ? 460 : t >= 328 && t < 384 ? 68 : 490),
       meal: (t) => (t < 104 ? 375 : t < 160 ? 302 : t < 220 ? 493 : 0),
       rbc: (t) => (t >= 500 ? blood.start('age') : t >= 460 ? blood.at(328) : blood.at(119)),
+    },
+  },
+  incretin: {
+    series: 'Metabolism',
+    name: 'A-message-from-the-gut',
+    title: 'A message from the gut · GLP-1 and semaglutide',
+    label: 'GLP-1',
+    description: 'Trace a gut signal and a longer-lasting analogue',
+    entry: 'incretin/movie.js',
+    review: 231,
+    related: {
+      meal: (t) => (t < 58 ? 4 : t < 168 ? 163 : t < 204 ? 278 : t < 490 ? 448 : 78),
+      beta: (t) => (t < 204 ? 63 : t < 274 ? 111 : t < 344 ? 356 : 401),
+      diabetes: (t) => (t < 204 ? 238 : t < 378 ? 297 : 275),
     },
   },
   glp1: {

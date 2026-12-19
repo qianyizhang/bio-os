@@ -10,7 +10,15 @@ import { clamp } from '../shared/geometry.js'
 const $ = (id) => document.getElementById(id)
 const icon = (path) => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + path + '"/></svg>'
 const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
-const colors = { a: '#ffc258', c: '#66dae9', g: '#65e6b5', r: '#ff897e', b: '#8abbff', v: '#c6a0ff' }
+const colors = {
+  p: '#ff8fbe',
+  a: '#ffc258',
+  c: '#66dae9',
+  g: '#65e6b5',
+  r: '#ff897e',
+  b: '#8abbff',
+  v: '#c6a0ff',
+}
 const locations = {
   mouth: [52, 20],
   chest: [52, 43],
@@ -194,6 +202,7 @@ export function movie(filmData, builders) {
       '</p><p>Playback seconds are editorial. A protein bar is calculated at the target depth from deposited coordinates. One nanometer (nm) is ten angstroms. Surrounding symbols are enlarged. Dots and paths are illustrative. Use Space to play or pause, G for the glossary, D for layers, M for a steady view, L for labels and C for cinema. Escape returns one step.</p></details>' +
       '<details><summary>Geometry & credits</summary><p>Selected TotalSegmentator v2.0.1 organs from s1233 share a frame. BodyParts3D skeleton, skin and small bowel are fitted separately. Tissue sections, paths and molecular movements are teaching illustrations. Structures from the <a href="https://www.rcsb.org/pages/usage-policy" target="_blank" rel="noopener">Protein Data Bank</a> use selected backbone traces and smoothed surfaces. Ligands, unresolved loops and auxiliary components may be omitted. Three.js is bundled with its license.</p></details>'
     $('notes').lastChild.append(creditNotice())
+    filmData.modelNotes?.($('notes'), b, c, experiment ? variant : null)
     $('info').showModal()
     $('info').scrollTop = 0
   }
@@ -312,7 +321,7 @@ export function movie(filmData, builders) {
         : top
           ? clamp(y - h * 0.16, h * 0.16, h * 0.34)
           : clamp(y + h * 0.17, h * 0.57, h * (experiment ? 0.55 : 0.673))
-      placeLabel(b, l, x, y, bx, by, w, h, size)
+      placeLabel(b, l, x, y, bx, frame.labelRow && !small ? frame.labelRow * h : by, w, h, size)
     }
     updateTip(active.length > 0)
   }
@@ -329,10 +338,10 @@ export function movie(filmData, builders) {
       beats[index + 1],
     )
     const keys = term ? [term] : choice?.focus ? [choice.focus] : frame.focus || c.focus.split(' ')
-    labels(frame, keys)
     const pin = frame.pin || locations[frame.site || b.site]
     $('where').setAttribute('transform', 'translate(' + pin[0] + ' ' + pin[1] + ')')
-    $('place').textContent = b.place
+    if ($('place').textContent !== b.place) $('place').textContent = b.place
+    labels(frame, keys)
     $('trial').hidden = !test
     if (test)
       for (const [i, el] of Array.from($('choices').children).entries())

@@ -189,6 +189,7 @@ export function stage(canvas, builders) {
       pin: frame.pin,
       strip: frame.strip,
       focus: frame.focus,
+      labelRow: frame.labelRow,
     }
   }
   return {

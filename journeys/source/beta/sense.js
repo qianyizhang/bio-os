@@ -1,3 +1,4 @@
+import { energy } from '../metabolism/molecules.js'
 import transporter from '../assets/metabolism/4PYP.json'
 import kinase from '../assets/metabolism/1V4S.json'
 import potassium from '../assets/metabolism/6C3P.json'
@@ -27,16 +28,6 @@ import {
 import { protein, carrier, bilayer, sugar, hex, drift } from '../metabolism/molecules.js'
 import { mitochondrion } from '../metabolism/cell.js'
 import { revealPath } from '../shared/reveal.js'
-
-// A flat badge and a short tail distinguish ATP from ADP without suggesting
-// that the glycose ring or any of the markers is an all-atom structure.
-export function energy(parent) {
-  const g = group(parent)
-  ell(g, tissue('#b992ea', { shine: 42 }), [-0.15, 0, 0], 0.145, 0.14, 0.07, hex)
-  for (let i = 0; i < 2; i++) ell(g, '#f9ce68', [0.033 + i * 0.134, 0, 0], 0.078)
-  const outer = ell(g, '#ffc03a', [0.301, 0, 0], 0.079)
-  return { g, outer }
-}
 
 export function sensing(root) {
   const wall = bilayer(root, {

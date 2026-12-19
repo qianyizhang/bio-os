@@ -1,6 +1,6 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { build } from 'esbuild'
-import { resolveReference } from '../../shared/world.ts'
+import { resolveReference, signalCases } from '../../shared/world.ts'
 const shots = [
   {
     id: 'receptor',
@@ -34,19 +34,9 @@ const shots = [
   },
 ]
 export function selectSignal(bundle) {
-  const { world, signal_cases } = bundle
-  if (world.id !== 'glp1') throw Error('Expected GLP-1 world')
-  const cases = ['elevated', 'unspecified'].map((glucose) => {
-    const selected = signal_cases?.find(
-      (c) => c.glucose === glucose && c.exposure === 'available' && c.receptor === 'available',
-    )
-    if (!selected || shots.some((s) => !selected.descriptions[s.event]))
-      throw Error('Incomplete glucose case ' + glucose)
-    return selected
-  })
   return {
-    revision: world.revision,
-    cases,
+    revision: bundle.world.revision,
+    cases: signalCases(bundle),
     shots: shots.map((s) => ({ ...s, ...resolveReference(bundle, s) })),
   }
 }
