@@ -35,6 +35,7 @@ export const films: Record<string, Film> = {
     review: 48,
     related: {
       cycle: (t) => (t < 63 ? 0 : t < 76 ? 94 : t < 84 ? 631 : t < 109 ? 762 : 54),
+      diabetes: (t) => (t >= blood.start('age') ? 517 : 441),
       dna: (t) => (t >= blood.start('load') ? gene.at(280) : gene.at(7)),
     },
   },
@@ -58,7 +59,10 @@ export const films: Record<string, Film> = {
     description: 'Follow the glucose in a grain of rice',
     entry: 'meal/movie.js',
     review: 165,
-    related: { beta: (t) => (t < 92 ? 21 : t < 308 ? 5 : t < 469 ? 445 : 110) },
+    related: {
+      diabetes: (t) => (t < 300 ? 4 : t < 464 ? 69 : 168),
+      beta: (t) => (t < 92 ? 21 : t < 308 ? 5 : t < 469 ? 445 : 110),
+    },
   },
   beta: {
     series: 'Metabolism',
@@ -68,7 +72,24 @@ export const films: Record<string, Film> = {
     description: 'See why a rise in glucose releases insulin',
     entry: 'beta/movie.js',
     review: 406,
-    related: { meal: (t) => (t < 100 ? 76 : t < 374 ? 277 : 508) },
+    related: {
+      diabetes: (t) => (t < 107 ? 335 : t < 374 ? 225 : 182),
+      meal: (t) => (t < 100 ? 76 : t < 374 ? 277 : 508),
+    },
+  },
+  diabetes: {
+    series: 'Metabolism',
+    name: 'When-regulation-breaks',
+    title: 'When regulation breaks · Diabetes',
+    label: 'Diabetes',
+    description: 'Understand two causes of high blood glucose',
+    entry: 'diabetes/movie.js',
+    review: 462,
+    related: {
+      beta: (t) => (t >= 160 && t < 220 ? 460 : t >= 328 && t < 384 ? 68 : 490),
+      meal: (t) => (t < 104 ? 375 : t < 160 ? 302 : t < 220 ? 493 : 0),
+      rbc: (t) => (t >= 500 ? blood.start('age') : t >= 460 ? blood.at(328) : blood.at(119)),
+    },
   },
   glp1: {
     name: 'GLP1-rehearsal',

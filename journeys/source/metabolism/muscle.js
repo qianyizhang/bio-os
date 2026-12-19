@@ -10,6 +10,7 @@ import {
   light,
   shot,
   seed,
+  mix,
   bead,
   rod,
   tissue,
@@ -174,7 +175,7 @@ export function receptor(parent, scale = 0.027) {
   }
 }
 
-export function delivery(root) {
+export function delivery(root, { baseline = false } = {}) {
   const main = receptor(root, 0.026)
   main.g.position.set(-3.65, 0.48, 0)
   main.g.rotation.y = 0.29
@@ -188,8 +189,13 @@ export function delivery(root) {
     step: 0.149,
     r: 0.077,
     half: 0.129,
-    hole: (x, z) => Math.abs(x - 1.65) < 2.69 || Math.abs(x + 3.64) < 0.42,
+    hole: (x, z) =>
+      Math.abs(x - 1.65) < 2.69 || Math.abs(x + 3.64) < 0.42 || (baseline && Math.abs(x + 1.87) < 0.46),
   })
+  // The matched comparison includes a carrier that was already at the
+  // surface. Failing to recruit one more vesicle cannot imply zero uptake.
+  const existing = baseline ? carrier(root, '#4798ba', 0.405) : null
+  existing?.g.position.set(-1.87, 0, 0)
   const stage = group(root)
   const carriers = []
   for (const sign of [-1, 1]) {
@@ -241,7 +247,7 @@ export function delivery(root) {
     const bind = ease(t, 1, 7)
     const move = ease(t, 9, 14)
     const fuse = ease(t, 14, 20)
-    const update = ease(t, 19, 22)
+    const update = resistant ? 0 : ease(t, 19, 22)
     main.bind(bind, settings.surface)
     particles(time)
     const insulin = world(main.ligand.g, main.ligand.center)
@@ -289,14 +295,21 @@ export function delivery(root) {
       }
       sugars.addAt(p, gold, 0.09, 0.09, 0.09, [time * 0.21, i * 0.09, time * 0.34])
     }
+    if (existing) {
+      const phase = loop(time * 0.29)
+      existing.pose(
+        1 - ease(phase, 0.31, 0.43) + ease(phase, 0.82, 1),
+        span(phase, 0.39, 0.53, 0.75, 0.9),
+      )
+      sugars.addAt([-1.87, 1.63 - phase * 3.4, 0.14], gold, 0.1, 0.1, 0.1, [0.12, 0.29, phase * 3])
+    }
     sugars.flush()
     const travel = ease(t, 22, 28)
     const heroX = resistant ? 2.59 : highlight.x
     tracerSugar.position.set(heroX, 1.86 - 3.97 * travel * (resistant ? 0.12 : 1), 0.22)
     tracerSugar.rotation.z = sin(time) * 0.28
     tracerSugar.visible = t >= 18
-    stored.visible = settings.anatomy && t >= 21
-    appear(stored, t >= 21 && settings.anatomy ? ease(t, 21, 25) : 0)
+    appear(stored, !baseline && t >= 21 && settings.anatomy ? ease(t, 21, 25) : 0)
     const view = shot(t, [
       [0, [-2.58, 4.5, 0], 5.49, 0.34, 0.28],
       [6, [-3.21, 3.03, 0], 6.58, -0.04, 0.22],
@@ -309,6 +322,13 @@ export function delivery(root) {
       [32, [-0.47, 1.08, 0], 13.61, 0.17, 0.19],
       [36, [-0.97, 1.18, 0], 14.4, 0.31, 0.24],
     ])
+    if (baseline) {
+      const end = ease(t, 8, 15)
+      view.target.lerp(V(-0.46, 0.27, 0), end)
+      view.span = mix(view.span, 13.48, end)
+      view.yaw = mix(view.yaw, 0.16, end)
+      view.pitch = mix(view.pitch, 0.14, end)
+    }
     if (experiment)
       Object.assign(view, { target: V(-0.5, 0.17, 0), span: 13.44, yaw: 0.23, pitch: 0.18 })
     const gatePt = t < 12 ? carriers[0].seat.position : highlight
@@ -324,6 +344,7 @@ export function delivery(root) {
         muscle: [1.7, -0.2, 0.32],
         glycogen: [2, -3.28, 0],
         relay: spot,
+        existing: existing?.g,
       },
       strip:
         t < 7
