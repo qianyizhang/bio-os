@@ -1,0 +1,406 @@
+#film {
+  background: #06101e;
+}
+#scene:after {
+  background:
+    linear-gradient(90deg, #050d19 0%, #050d19f5 9%, #050d19da 25%, #050d199e 31%, transparent 41%),
+    linear-gradient(#030b17d9, transparent 15%, transparent 67%, #050e19de 84%, #050e19 89%);
+}
+#story {
+  top: 15%;
+  width: 28%;
+}
+#story h1 {
+  font-size: clamp(32px, 3.03vw, 60px);
+  letter-spacing: -0.046em;
+  line-height: 1.06;
+}
+#story #copy {
+  font-size: clamp(16px, 1.38vw, 23px);
+  line-height: 1.46;
+}
+#story #eyebrow {
+  color: var(--a);
+  text-wrap: balance;
+}
+#story #back,
+#story #resume {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+#map svg {
+  width: clamp(65px, 6.25vw, 100px);
+}
+#map #spot {
+  fill: var(--a);
+}
+#map span {
+  font-weight: 500;
+}
+#facts {
+  bottom: 23%;
+  gap: 9px;
+}
+#facts #scaleCaption {
+  white-space: normal;
+}
+#facts #rate {
+  min-height: 2em;
+  padding: 5px 0;
+  gap: 9px;
+}
+#facts #rate span {
+  max-width: 27ch;
+}
+#facts #rate.gated {
+  border: 1px solid color-mix(in srgb, var(--a) 46%, transparent);
+  padding: 8px 14px;
+  border-radius: 30px;
+  color: var(--a);
+  background: #0a1d2be0;
+}
+#facts #rate.gated:hover {
+  background: #163949;
+}
+#strip {
+  font: 500 13px/1.35 system-ui;
+  letter-spacing: 0.01em;
+  color: var(--a);
+  border-radius: 20px;
+  bottom: 19%;
+  left: 57%;
+  padding: 6px 13px;
+  pointer-events: none;
+}
+#chapters button {
+  flex: 1;
+  min-width: 0;
+}
+#chapters button[aria-current='true'] {
+  position: relative;
+}
+#chapters button[aria-current='true']:after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 0;
+  height: 3px;
+  background: #fff;
+  opacity: 0.72;
+  width: var(--progress, 0%);
+}
+#facts .measure b {
+  font-size: clamp(15px, 1.45vw, 23px);
+}
+#trial {
+  position: absolute;
+  z-index: 4;
+  bottom: 23%;
+  left: 63%;
+  transform: translateX(-50%);
+  background: #071724ee;
+  padding: 8px;
+  border-radius: 16px;
+  text-align: center;
+  border: 1px solid #cde7ff38;
+}
+#trial b {
+  display: block;
+  font-size: 13px;
+  padding: 0 6px 5px;
+  color: #cbdbe7;
+  font-weight: 500;
+}
+#choices {
+  display: flex;
+  gap: 3px;
+  white-space: nowrap;
+}
+#choices button {
+  font-weight: 550;
+  font-size: 14px;
+  padding: 6px 13px;
+}
+#choices button[aria-pressed='true'] {
+  color: #071320;
+  background: var(--a);
+}
+#film:is(.cinema, .panel) #trial,
+#film.panel #map,
+#film[data-activity='experiment'] #strip,
+.clean #map {
+  display: none;
+}
+#notes h3 {
+  font-size: 1.1em;
+  color: white;
+  margin: 1.25em 0 0.55em;
+}
+#notes p {
+  margin: 1em 0;
+}
+#notes p a,
+#drawer a {
+  color: var(--a);
+}
+#notes small {
+  display: inline;
+}
+#notes details {
+  overflow-wrap: anywhere;
+}
+#film .tag {
+  z-index: 1;
+}
+#film.clean #scene {
+  inset: 0;
+}
+#film.clean #scene:after {
+  display: none;
+}
+@media (min-width: 721px) and (max-width: 1150px) {
+  #story {
+    width: 31%;
+  }
+  #facts {
+    width: 31%;
+  }
+  #story h1 {
+    font-size: clamp(26px, 3.15vw, 35px);
+  }
+  #story #copy {
+    font-size: clamp(14px, 1.48vw, 16px);
+  }
+  #tools {
+    bottom: 18%;
+  }
+  #strip {
+    bottom: 18.8%;
+    left: 54%;
+    font-size: 12px;
+  }
+  #film .tools span,
+  .brand span {
+    display: none;
+  }
+  #map svg {
+    width: 60px;
+  }
+  #chapters button {
+    font-size: 12px;
+    padding: 8px 1px;
+  }
+  #chapters b {
+    display: none;
+  }
+}
+@media (min-width: 721px) and (max-height: 735px) {
+  #story {
+    top: 13.8%;
+  }
+  #story h1 {
+    font-size: clamp(24px, 3.05vw, 33px);
+    margin: 9px 0 10px;
+  }
+  #story #copy {
+    font-size: clamp(14px, 1.36vw, 16px);
+    line-height: 1.35;
+  }
+  #story #eyebrow {
+    font-size: 10px;
+  }
+  #story #back,
+  #story #resume {
+    margin-top: 6px;
+    padding: 4px 7px;
+  }
+  #facts {
+    gap: 2px;
+    bottom: 23%;
+    font-size: 12px;
+  }
+  #facts #scaleCaption {
+    font-size: 11px;
+  }
+  #facts #rate.gated {
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+  #map {
+    top: 11%;
+  }
+  #map svg {
+    width: 56px;
+  }
+}
+@media (min-width: 721px) and (max-aspect-ratio: 13/10) {
+  #trial {
+    left: 59%;
+    bottom: 24%;
+    width: max-content;
+    max-width: 51%;
+  }
+  #choices button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 720px) {
+  #film {
+    height: max(100svh, 820px);
+    min-height: 820px;
+  }
+  #film .brand {
+    font-size: 14px;
+    gap: 5px;
+  }
+  #film header {
+    top: 0.85%;
+  }
+  #film .brand span,
+  #film .brand svg {
+    display: none;
+  }
+  #film #story {
+    top: 6.9%;
+    width: 92%;
+    left: 4%;
+  }
+  #film #story h1 {
+    display: block;
+    margin: 5px 0 7px;
+    font-size: clamp(22px, 6.3vw, 30px);
+  }
+  #film #story #copy {
+    font-size: clamp(13px, 3.7vw, 16px);
+    line-height: 1.32;
+  }
+  #film #story #back,
+  #film #story #resume {
+    padding: 4px 7px;
+    font-size: 12px;
+    margin-top: 5px;
+  }
+  #film #story #eyebrow {
+    font-size: 10px;
+  }
+  #film #scene {
+    top: 26%;
+    bottom: 34%;
+  }
+  #film #scene:after {
+    background: linear-gradient(#06101e, transparent 8%, transparent 94%, #06101e);
+  }
+  #film #map {
+    top: 66%;
+    left: 4%;
+    right: auto;
+  }
+  #film.cinema #map {
+    top: 26%;
+    right: 3%;
+    left: auto;
+  }
+  #film #map svg {
+    width: 39px;
+  }
+  #film #map span {
+    font-size: 10px;
+    padding: 2px 5px;
+  }
+  #film #facts {
+    bottom: 17.1%;
+    width: 92%;
+    left: 4%;
+    gap: 8px;
+    grid-template-columns: 1fr auto;
+  }
+  #film #facts .measure b {
+    font-size: 13px;
+  }
+  #film #facts #rate {
+    font-size: 12px;
+  }
+  #film #facts #rate.gated {
+    padding: 7px 10px;
+  }
+  #film #facts #scaleCaption {
+    font-size: 11px;
+  }
+  #film #tools {
+    bottom: 25%;
+    right: 4%;
+  }
+  #film #strip {
+    font-size: 11px;
+    bottom: 34%;
+    left: 5%;
+    transform: none;
+    padding: 4px 8px;
+  }
+  #film #trial {
+    bottom: 33%;
+    left: 50%;
+    max-width: 98%;
+    width: max-content;
+    padding: 5px;
+  }
+  #film #trial b {
+    font-size: 11px;
+  }
+  #film #choices button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #film #chapters {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  #film #chapters button {
+    font-size: 11px;
+    line-height: 1.15;
+    min-height: 26px;
+    padding: 3px 0;
+  }
+  #film #chapters b {
+    display: none;
+  }
+  #film #chapters button[aria-current='true']:after {
+    top: 0;
+    height: 2px;
+  }
+  #film #facts #rate span {
+    max-width: 16ch;
+  }
+  #film #story #termKey {
+    display: none;
+  }
+  #film .tag {
+    font-size: 12px;
+  }
+  #film #tip {
+    display: none;
+  }
+  #film.cinema #scene {
+    bottom: 16%;
+  }
+  #film.cinema #strip {
+    bottom: 15%;
+  }
+  #film.cinema #facts {
+    bottom: 7%;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 960px) {
+  #strip {
+    font-size: 11px;
+    left: 53%;
+    padding: 6px 9px;
+  }
+  #film[data-activity='experiment'] #tools {
+    bottom: 17%;
+  }
+  #film #trial {
+    bottom: 24%;
+    left: 63%;
+  }
+}

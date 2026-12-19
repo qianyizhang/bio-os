@@ -4,7 +4,7 @@ import { build, transform } from 'esbuild'
 const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
 const only = process.argv[2]
 if (only && !Object.hasOwn(films, only)) throw Error('Choose ' + Object.keys(films).join(', '))
-for (const [id, { name, title, entry, rehearsal }] of Object.entries(films)) {
+for (const [id, { name, title, entry, rehearsal, series }] of Object.entries(films)) {
   if (only ? only !== id : rehearsal) continue
   destinations(id)
   if (rehearsal) {
@@ -22,7 +22,8 @@ for (const [id, { name, title, entry, rehearsal }] of Object.entries(films)) {
     loader: { '.txt': 'text', '.glsl': 'text' },
   })
   const variant = (f) => (fs.existsSync(id + '/' + f) ? read(id + '/' + f) : '')
-  const css = await transform(read('shared/ui.css') + variant('style.css'), {
+  const base = series === 'Metabolism' ? read('metabolism/style.css') : ''
+  const css = await transform(read('shared/ui.css') + base + variant('style.css'), {
     loader: 'css',
     minify: true,
   })
@@ -30,8 +31,8 @@ for (const [id, { name, title, entry, rehearsal }] of Object.entries(films)) {
     TITLE: title,
     ID: id,
     BRAND: read(id + '/brand.html'),
-    MAP: read(id + '/map.html'),
-    EXTRA: variant('panels.html'),
+    MAP: series === 'Metabolism' ? read('metabolism/locator.html') : read(id + '/map.html'),
+    EXTRA: (series === 'Metabolism' ? read('metabolism/panels.html') : '') + variant('panels.html'),
   }
   const page = read('shared/page.html').replace(
     /<!--(TITLE|ID|BRAND|MAP|EXTRA)-->/g,

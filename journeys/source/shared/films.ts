@@ -8,6 +8,7 @@ type Film = {
   entry: string
   review: number
   related: Record<string, (seconds: number) => number>
+  series?: 'Metabolism'
   rehearsal?: boolean
 }
 
@@ -48,6 +49,16 @@ export const films: Record<string, Film> = {
       rbc: (t) => blood.at(t >= 733 ? 94 : t >= 605 ? 81 : 69),
       dna: (t) => gene.at(t < 178 ? 29 : 7),
     },
+  },
+  meal: {
+    series: 'Metabolism',
+    name: 'The-fate-of-a-meal',
+    title: 'The fate of a meal · Human metabolism',
+    label: 'After a meal',
+    description: 'Follow the glucose in a grain of rice',
+    entry: 'meal/movie.js',
+    review: 16,
+    related: {},
   },
   glp1: {
     name: 'GLP1-rehearsal',
