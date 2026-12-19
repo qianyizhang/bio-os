@@ -300,7 +300,12 @@ export function movie(filmData, builders) {
       const bx = clamp(
         x + (left ? -1 : 1) * w * 0.135,
         (small ? 5 : w * 0.365) + size.width / 2,
-        w * (top ? (small ? 0.79 : 0.86) : 0.964) - size.width / 2,
+        (top
+          ? small
+            ? w * 0.79
+            : Math.min(w * 0.87, ($('map').getBoundingClientRect().left || w) - 10)
+          : w * 0.964) -
+          size.width / 2,
       )
       const by = small
         ? (top ? 0.09 : experiment ? 0.68 : 0.85) * h

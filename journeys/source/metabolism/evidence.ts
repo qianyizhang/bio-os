@@ -75,3 +75,46 @@ export const tissues = {
     'Human enzyme, chain A. The crystal contains glucose and an activator. The illustration omits the activator and uses a schematic transfer of phosphate.',
   ),
 }
+
+export const endocrine = {
+  pancreas: pmc(
+    '7124086',
+    'The pancreas · anatomy and histology',
+    'The exocrine pancreas sends digestive secretions from acini into ducts. Endocrine cells collect in separate islets. The microscopic fields are independent examples.',
+  ),
+  islet: pmc(
+    '1413730',
+    'Cabrera et al. · Architecture of human islets',
+    'Results and confocal sections of human pancreas. Alpha, beta and delta cells are interspersed and closely associated with vessels. The colors, cell counts and the capillary path in our reconstruction are illustrative.',
+  ),
+  control: book(
+    '279127',
+    'Endotext · Glucagon physiology',
+    'Secretion and actions of glucagon. Glucose and other inputs regulate alpha cells. Glucagon supports hepatic glucose production. The state of the liver and the composition of a meal matter.',
+  ),
+  trigger: cite(
+    'Rorsman & Ashcroft · Beta-cell electrical activity',
+    'https://journals.physiology.org/doi/10.1152/physrev.00008.2017',
+    'Electrical activity in human beta cells and the sections on ATP-sensitive potassium and voltage-gated calcium channels. Human cells have several contributing channels. The film follows a selected triggering path.',
+  ),
+  cargo: pmc(
+    '9174382',
+    'Secretory granules and cAMP',
+    'Granule composition and exocytosis. Mature granules store insulin and C-peptide. Condensed insulin with zinc forms a dense core. Release is regulated at multiple steps.',
+  ),
+  making: paper(
+    '32894308',
+    'The making of insulin in health and disease',
+    'Figure 1 and the account of biosynthesis. The initial chain loses its signal peptide. Proinsulin passes through the Golgi and processing in secretory granules produces mature insulin and C-peptide.',
+  ),
+  exocytosis: pmc(
+    '7966131',
+    'Insulin granule biogenesis and exocytosis',
+    'Granule transport, docking, priming and fusion. Different modes of release exist. The drawing follows one full-fusion event without assigning duration.',
+  ),
+  clearance: pmc(
+    '7440908',
+    'The measurement of insulin clearance',
+    'Introduction and hepatic extraction. Insulin enters the portal circulation first. Secretion and the amount surviving passage through the liver are different quantities.',
+  ),
+}

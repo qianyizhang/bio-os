@@ -111,13 +111,24 @@ export function stage(canvas, builders) {
     const local = t - (ch.takeAt || 0) + (ch.offset || 0)
     const options = { ...state, chapter: ch, u: t / ch.seconds, clock: sec }
     const cue = ch.cues.findLast((c) => t >= c.at)
-    if (state.reduce && (!fixed || fixed.cue !== cue || fixed.variant !== state.variant)) {
+    if (
+      state.reduce &&
+      (!fixed ||
+        fixed.cue !== cue ||
+        fixed.experiment !== state.experiment ||
+        fixed.variant !== state.variant)
+    ) {
       const pose = animate((cue.at + cue.end) / 2 - (ch.takeAt || 0) + (ch.offset || 0), {
         ...options,
         u: (cue.at + cue.end) / 2 / ch.seconds,
         clock: ch.start + (cue.at + cue.end) / 2,
       })
-      fixed = { cue, variant: state.variant, view: { ...pose, target: pose.target.clone() } }
+      fixed = {
+        cue,
+        experiment: state.experiment,
+        variant: state.variant,
+        view: { ...pose, target: pose.target.clone() },
+      }
     }
     const frame = animate(local, options)
     const pose = state.reduce ? fixed.view : frame
