@@ -87,7 +87,7 @@
 #strip:hover {
   border-color: #7abfbf;
 }
-.cinema :is(#experiments, #back),
+.cinema :is(#experiments, :is(#back, #resume)),
 .panel #experiments {
   display: none;
 }
@@ -245,9 +245,12 @@
   #eyebrow {
     font-size: 10px;
   }
-  #film #story #back {
+  #film #story :is(#back, #resume) {
     font-size: 11px;
     margin: 2px 0;
+  }
+  #film #story #resume {
+    margin-left: 6px;
   }
   #experiments {
     top: 22.5%;

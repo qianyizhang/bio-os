@@ -1,3 +1,4 @@
+import { screenPoint } from '../shared/camera/orbit.ts'
 import { revealPath } from '../shared/reveal.js'
 import { sinus, transferrin } from './recycling.js'
 import {
@@ -731,7 +732,7 @@ export function stage(canvas, earlierWall) {
     return {
       at: (o, v) => {
         const p = o.localToWorld(v.clone()).project(camera)
-        return [((p.x + 1) * width) / 2, ((1 - p.y) * height) / 2, p.z]
+        return screenPoint(p,width,height)
       },
       pixels: (o, unit) => {
         let center = o.getWorldPosition(V()).applyMatrix4(camera.matrixWorldInverse)

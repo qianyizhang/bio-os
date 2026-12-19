@@ -1,3 +1,4 @@
+import { ruler } from '../shared/presentation/overlay.ts'
 // Anchor a scale to one object at its center depth. No shared scale is implied between staged actors.
 export function measurements({ $, camera, settings, cast, stage, V, T, film }) {
   const marks = [
@@ -214,14 +215,11 @@ export function measurements({ $, camera, settings, cast, stage, V, T, film }) {
     }
     $('bracket').setAttribute('d', bracket)
     if (!bracket) $('spanLabel').textContent = ''
-    $('ticks').style.width = (bar || 0) + 'px'
-    $('ticks').hidden = !bar
-    $('dimension').textContent = size
-      ? '≈ ' + fmt(size) + ' nm'
-      : bar
-        ? calibration.replace(' ruler', '')
-        : 'Schematic'
-    $('subject').textContent = subject
+    ruler(
+      size ? '≈ ' + fmt(size) + ' nm' : bar ? calibration.replace(' ruler', '') : 'Schematic',
+      subject,
+      bar,
+    )
     $('scaleCaption').textContent =
       bar && intro
         ? 'Reference at femur depth'

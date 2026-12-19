@@ -1,3 +1,4 @@
+import { screenPoint } from '../shared/camera/orbit.ts'
 import * as T from 'three'
 import { group, V, span, ease, mix, seed } from '../shared/geometry.js'
 import { batch, mesh } from '../shared/shapes.js'
@@ -271,7 +272,7 @@ export function stage(canvas) {
     for (const [key, p] of Object.entries(targets)) {
       const projected = p.project(camera)
       if (Math.abs(projected.z) < 1 && Math.abs(projected.x) < 1 && Math.abs(projected.y) < 1)
-        anchors[key] = [((1 + projected.x) * width) / 2, ((1 - projected.y) * height) / 2]
+        anchors[key] = screenPoint(projected,width,height)
     }
     const nmUnit =
       t < 42 ||

@@ -1,3 +1,4 @@
+import { sharedRefs } from '../shared/refs.ts'
 import type { Source, Term, GeneChapter } from '../shared/story.ts'
 // The film clock controls pacing only. Motion coordinates belong to movie.js.
 // Each cue introduces a change, then names the evidence that supports it.
@@ -294,16 +295,8 @@ export const beats = [
   },
 ] satisfies GeneChapter[]
 export const refs = {
-  marrow: {
-    title: 'Red marrow in the femur',
-    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12501630/',
-    note: 'Marrow distribution in the proximal femur varies with age. This scene shows a representative site.',
-  },
-  hbb: {
-    title: 'Hemoglobin subunit beta · gene 3043',
-    url: 'https://www.ncbi.nlm.nih.gov/gene/3043',
-    note: 'National Center for Biotechnology Information, human gene record. The official name is hemoglobin subunit beta. HBB is its symbol.',
-  },
+  marrow: sharedRefs.marrow,
+  hbb: sharedRefs.hbb,
   names: {
     title: 'Nucleic acid names',
     url: 'https://www.genome.gov/genetics-glossary/Nucleic-Acids',

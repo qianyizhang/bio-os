@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["shared/**/*.ts", "rbc/**/*.ts", "dna/**/*.ts"]
+  "include": ["**/*.ts"]
 }

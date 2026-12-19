@@ -10,6 +10,7 @@ node_modules/
 web/.astro/
 web/dist/
 releases/
+/RELEASE_MANIFEST.json
 .env
 .env.*
 !.env.example

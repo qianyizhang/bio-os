@@ -1,6 +1,6 @@
 # Biological journeys
 
-**Shared film standard · 17 December 2026**
+**Shared film standard**
 
 **How does a kidney signal reach a cell inside a bone?** Play the first 63 seconds of [Life of a red blood cell (RBC)](RBC-lifecycle.html). Watch gold signals enter a vein, spread across branches and reach the left thighbone. Look for the coral cell between the pale struts before the camera enters the gap.
 
@@ -36,6 +36,11 @@ Use [shared assets](source/assets/) for stable shapes, [shared geography](source
 | **Containment** · body → bone → marrow | Use a local cutaway to open the outer shell. Approach a particular gap. Keep the nest fixed to it. Let the nearer struts move past the lens faster than the deeper cells. | Scrub both ways. A recognizable fork frames the same cell cluster before it slips past the frame. Near structures occlude what is behind them. |
 | **Magnification** · cell → hemoglobin | Keep the subject at the same position. When literal travel would suggest a false scale, make one matched change in representation. Preserve the shape or composition, label the schematic handoff and suspend the ruler. | The viewer can point to the region that became the close-up. The ruler resumes only when its subject has a supported size. |
 | **Transport** · circulation | Track one identifiable red cell through a connected route. Show branches and the selected exit. Establish the body again before a reversal. | The viewer can follow right heart → lungs → left heart → tissue → venous return. Upward travel follows a visible return route. Chapter changes preserve the current location. |
+| **Transformation** | Hold one landmark while the subject changes form. | The viewer can recognize it on both sides of the change. |
+| **Replication** | Establish the original before framing its copies. | The count and its scope follow the split. |
+| **Assembly** | Show where parts come from, attach and release. | A gripping component moves with its support. Cover the labels and check the contact. |
+| **Checkpoint** | Hold stage progress while ambient activity continues. | Switching to the comparison preserves the playhead and reveals what has changed. |
+| **Feedback** | Return to a familiar location and identify which condition changed. | Show only a response supported for this case. Mark missing context explicitly. |
 
 The [kidney signal](https://pmc.ncbi.nlm.nih.gov/articles/PMC4497972/) is erythropoietin (EPO). It supports survival of responsive precursors. The gold dots represent different copies in [circulating blood](https://www.nhlbi.nih.gov/health/heart/blood-flow). The paths and transit times are schematic. The opening compresses the circuit to keep attention on the response. At 4:30 the red cell film widens to trace venous return. The moving heart section takes over, then the route leads to the lungs. The cell is enlarged on this schematic route.
 
@@ -96,7 +101,7 @@ The film follows one messenger ribonucleic acid (mRNA) copied from the human [he
 | Give each unfamiliar term a visual introduction. | List new terms first, then familiar ones. Search across the journey. |
 | Leave room for narration. Make the action intelligible on mute. | Show who acts, the input, the output and the limits of the explanation. |
 
-A glossary button names the scene it opens. **Aorta** leads to **Left heart**, and **Red marrow** leads to the femur cutaway. **Back to film** returns to the moment the viewer left. Keep chapter names stable during inserts and offer label inspection only when a label is visible. Choosing another chapter deliberately starts a new route. Resume gently returns the camera to its path.
+A glossary button names the scene it opens. **Aorta** leads to **Left heart**, and **Red marrow** leads to the femur cutaway. **Back** retraces one inspection or experiment. **Back to film** marks the last step. **Resume film** returns directly to the original moment and plays. A companion file carries one return view. Keep chapter names stable during inserts and offer label inspection only when a label is visible. Choosing another chapter deliberately starts a new route. Resume gently returns the camera to its path.
 
 For recording, keep a captioned pass and a clean pass on the same timeline. Both should work in a 16:9 frame. Respect reduced motion and offer a steady camera.
 
@@ -153,9 +158,15 @@ At 0:20 the DNA film establishes a 15,000 nm cell example within a [published ra
 - Watch the route with captions, on mute and without overlays. Check that every handoff preserves identity. Inspect the narrow layout and keyboard route. Test a glossary detour, a layer change, a scale change and a return to the original time.
 - Evaluate learning separately. Ask a viewer to locate the message, identify what crosses the pore, compare two sizes and explain why several proteins can come from one message.
 
-## What this could mean for Bio OS
+## Sharing biology with Bio OS
 
-Treat a journey as a path through a world. A future world could own shared places, entities, observations, claims and variants. A film would choose a path, camera and cues. An explorer would use the same identities to offer nearby questions. Preserve the separation between world revision, model output, session position and personal learning history.
+A journey chooses a path, camera and cues. When it uses a Bio OS world, select the entities, claims, source locations and model outputs at build time. The [GLP-1 rehearsal](source/studio/rehearsal/build.mjs) demonstrates this boundary. Keep world revision, model output, playback and personal history separate.
+
+- **Watch** keeps the main route quiet. Direct attention through movement, framing and a clear handoff.
+- **Inspect** lets a viewer pause, select a meaningful object and find its evidence. Keep decorative geometry passive.
+- **Experiment** offers supported alternatives. State what changed and what stayed fixed. An illustrative movement shows an authored possibility. A qualitative case carries the model's conclusion, including “not predicted”. A quantitative readout needs units, context and a supported sample.
+
+For comparisons, distinguish playback, local mechanism progress and ambient activity. Seek to the same pose from both directions. Scientific time belongs to the evidence or the model.
 
 ## Connect journeys through a shared object
 
@@ -169,7 +180,7 @@ Open [Life of a red blood cell (RBC)](RBC-lifecycle.html) and select **Globin**.
 - **Keep optional comparisons reversible.** The normal route plays through. A comparison or glossary visit pauses the film. The other movie opens at a related moment and returns to the original playhead, camera offset and layers.
 - **Share proven parts.** All three films draw from [shared anatomy, ribbons, controls and navigation](source/shared/). Each remains a single offline file. See the [red cell source guide](source/rbc/README.md) for credits, measurement limits and build instructions.
 
-The division journey branches from an early nucleated precursor. These offline films remain independent of the Bio OS world model.
+The division journey branches from an early nucleated precursor. The three lineage films build without a compiled world. Other journeys can share evidence without sharing a protagonist or linking to an unrelated film.
 
 ## Benchmark for intracellular machinery
 

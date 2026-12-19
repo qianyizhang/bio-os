@@ -6,6 +6,10 @@ Start with a small, source-backed GLP-1 world. Follow a molecule across places, 
 
 This is a working starter repository, not a model of the entire human body. Its purpose is to make biological explanations inspectable, connected, and revisable.
 
+## Offline films in the repository
+
+Open any of the three HTML files under `journeys/` directly to follow gene expression, a red blood cell or cell division. Keep them together for cross-film navigation. See `journeys/source/README.md` for setup and visual review. The explorer ZIP below ships separately.
+
 ## Open it immediately
 
 The release ZIP includes the built web app. You need only Python 3.11 or later to explore it:
@@ -44,11 +48,13 @@ npm --prefix web run dev
 
 The development server prints its local URL. Changes to browser source refresh normally. After changing knowledge or Python mechanisms, run `uv run bio-os build` again, then reload the page.
 
-To check and rebuild everything:
+To check and rebuild the world and explorer:
 
 ```sh
 uv run python scripts/check.py
 ```
+
+With the journey dependencies and Google Chrome installed, add `--journeys` to check the films and the development rehearsal too.
 
 To rebuild only the static preview:
 

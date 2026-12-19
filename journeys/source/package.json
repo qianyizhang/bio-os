@@ -9,8 +9,10 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run check && node dna/test.cjs && node rbc/test.cjs && node cycle/test.cjs",
-    "check": "tsc -p tsconfig.json"
+    "test": "npm run check && node studio/contracts.test.mjs && node studio/test.mjs",
+    "check": "tsc -p tsconfig.json",
+    "review": "node studio/review.mjs",
+    "rehearse": "node studio/contracts.test.mjs --world && node build.mjs glp1 && node studio/rehearsal/test.cjs"
   },
   "devDependencies": {
     "meshoptimizer": "1.1.1",

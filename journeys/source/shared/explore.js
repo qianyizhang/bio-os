@@ -1,3 +1,4 @@
+import { session } from './runtime/session.ts'
 import { cutawayDefaults } from './reveal.js'
 import { nameOfLevel } from './detail.ts'
 const normalize = (s) =>
@@ -19,8 +20,8 @@ export function exploration({
   get,
   openTerm,
   restore,
-  inspect,
-  pause,
+  capture,
+  play,
   jump,
   sources,
   refs,
@@ -41,7 +42,64 @@ export function exploration({
   const drawer = $('drawer'),
     panel = $('panel')
   let owner = '',
-    origin = null
+    drawerWasPlaying = false
+  const history = session(
+    () => ({
+      running: owner ? drawerWasPlaying : film.classList.contains('running'),
+      scene: capture(),
+      settings: { ...settings },
+      speed: $('speed').selectedIndex,
+      labels: $('labels').getAttribute('aria-pressed'),
+    }),
+    (saved) => {
+      play(false)
+      Object.assign(settings, saved.settings)
+      applyLayers()
+      $('speed').selectedIndex = saved.speed
+      if (saved.labels !== $('labels').getAttribute('aria-pressed')) $('labels').click()
+      restore(saved.scene)
+      refresh()
+    },
+  )
+  function applyLayers() {
+    for (const [item, cls] of Object.entries({
+      code: 'noCode',
+      map: 'noMap',
+      rate: 'noRate',
+      scale: 'noScale',
+    }))
+      film.classList.toggle(cls, !settings[item])
+  }
+  function controls() {
+    $('back').textContent = history.depth > 1 ? '← Back' : '← Back to film'
+    $('resume').hidden = !history.depth
+    film.dataset.activity = history.mode
+  }
+  function enter(mode = 'inspect') {
+    history.enter(mode)
+    controls()
+  }
+  function cancel() {
+    history.cancel()
+    controls()
+  }
+  function resume() {
+    history.resume()
+    controls()
+  }
+  function back() {
+    const saved = history.back()
+    controls()
+    if (saved?.running && !document.hidden) play(true)
+    const target = history.depth && !$('back').hidden ? 'back' : 'glossary'
+    $(target).focus()
+  }
+  $('resume').onclick = () => {
+    resume()
+    play(true)
+    $('play').focus()
+  }
+  controls()
   const marked = (s) =>
     s.replace(/<([brgacv])>/g, '<strong class="$1">').replace(/<\/[brgacv]>/g, '</strong>')
   const goButton = (label, action, cls = '') => {
@@ -65,7 +123,8 @@ export function exploration({
       close()
       return
     }
-    pause()
+    if (!owner) drawerWasPlaying = film.classList.contains('running')
+    play(false)
     close(false)
     owner = id
     if (get().mode) cinema(0)
@@ -101,7 +160,7 @@ export function exploration({
     }
   }
   function follow(key, dest) {
-    if (origin === null) origin = get().sec
+    enter()
     close(false)
     openTerm(dest, terms[key], key)
     $('back').focus()
@@ -208,7 +267,7 @@ export function exploration({
       panel.append(
         goButton('From the body →', () => {
           close()
-          origin = null
+          cancel()
           route.restart()
         }),
       )
@@ -218,7 +277,7 @@ export function exploration({
         '<span class=loc>' + loc + '</span>' + b.title + '<em>→</em>',
         () => {
           close()
-          origin = null
+          cancel()
           jump(i)
         },
         'row',
@@ -302,13 +361,7 @@ export function exploration({
       input.oninput = () => {
         settings[key] = input.type === 'range' ? +input.value : input.checked
         if (key === 'opacity') l.firstChild.textContent = 'Environment · ' + input.value + '%'
-        for (let [item, cls] of Object.entries({
-          code: 'noCode',
-          map: 'noMap',
-          rate: 'noRate',
-          scale: 'noScale',
-        }))
-          film.classList.toggle(cls, !settings[item])
+        applyLayers()
         refresh()
       }
       l.append(input)
@@ -368,22 +421,9 @@ export function exploration({
     settings,
     marked,
     close,
-    resume: () => {
-      if (origin !== null) {
-        let t = origin
-        origin = null
-        restore(t)
-      }
-    },
-    cancel: () => {
-      origin = null
-    },
-    back: () => {
-      let t = origin
-      origin = null
-      inspect(null)
-      if (t !== null) restore(t)
-      $('glossary').focus()
-    },
+    enter,
+    resume,
+    cancel,
+    back,
   }
 }

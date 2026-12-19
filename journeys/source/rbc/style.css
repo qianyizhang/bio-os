@@ -130,7 +130,7 @@
 #tip {
   bottom: 18%;
 }
-#back {
+:is(#back, #resume) {
   font-size: 14px;
   background: #11192c;
 }

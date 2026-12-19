@@ -1,12 +1,7 @@
 import type { Source, Term } from '../shared/story.ts'
-import { refs as blood } from '../rbc/story.ts'
-import { refs as gene } from '../dna/story.ts'
+import { sharedRefs } from '../shared/refs.ts'
 export const refs = {
-  divide: blood.divide,
-  marrow: gene.marrow,
-  hbb: gene.hbb,
-  anatomy: blood.anatomy,
-  organs: blood.organs,
+  ...sharedRefs,
   size: {
     title: 'Human erythroblast size',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8864112/',

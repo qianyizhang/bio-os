@@ -62,6 +62,13 @@ async function test() {
     await click('#back')
     await afterFrame()
     assert.equal(await el('#scrub').inputValue(), '69')
+    await click('#glossary')
+    await p.getByText('All terms', { exact: true }).click()
+    await p.getByRole('button', { name: 'See in Red marrow →' }).click()
+    await click('#play')
+    await p.waitForFunction(() => +document.querySelector('#scrub').value > 69)
+    await click('#play')
+    assert.equal(await el('#film').getAttribute('data-activity'), 'watch')
     const chapters = el('#chapters button')
     assert.equal(await chapters.count(), 12)
     for (let i = 0; i < 12; i++) {

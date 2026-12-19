@@ -1,3 +1,6 @@
+import { advance } from '../shared/runtime/clock.ts'
+import { guidedView, screenPoint } from '../shared/camera/orbit.ts'
+import { placeLabel, sourceLink } from '../shared/presentation/overlay.ts'
 import { bodyMap, marrow, creditNotice } from '../shared/anatomy.js'
 import overview from '../assets/overview.json'
 import { revealPath } from '../shared/reveal.js'
@@ -280,7 +283,11 @@ function label(name, c, obj, pos, x, y, detail) {
   $('leaders').append(l)
   const t = { b, l, name, c, obj, pos, x, y, detail }
   tags.push(t)
-  b.onclick = () => inspect(t === selection ? null : t)
+  b.onclick = () => {
+    if (t === selection) return ui.back()
+    ui.enter()
+    inspect(t)
+  }
   return t
 }
 function cell() {
@@ -1744,18 +1751,7 @@ function showSources() {
     s.place +
     '</small><h2>Sources & limits</h2><p>Film seconds show teaching time. Study timings refer to the systems named below.</p><p><b>Scale.</b> In the body view a millimeter (mm) is one million nanometers (nm). The bar is at the depth of the left femur. It pauses for the enlarged marrow view and then tracks each named subject at its center depth. The reference cell is 15,000 nm across. Insets, adjacent objects and shortened strands may use different scales. Travel, cutaways and background counts are illustrative.</p>' +
     [...new Set([...s.sources.split(' '), ...(term ? [term.ref] : [])])]
-      .map((k) => {
-        const { title, url, note: text } = refs[k]
-        return (
-          '<p><a target="_blank" rel="noopener" href="' +
-          url +
-          '">' +
-          title +
-          ' ↗</a><br>' +
-          text +
-          '</p>'
-        )
-      })
+      .map((k) => sourceLink(refs[k]))
       .join('') +
     '<details><summary>Models and credits</summary><p>Surfaces derived from smoothed atomic densities. Subunits and strands are independently positioned for visibility. No molecular dynamics or verified docking is implied.</p><p>' +
     ['8XRJ', '6QZP', '1EHZ', '2HHB']
@@ -1782,7 +1778,7 @@ function seek(t) {
 }
 function seekFilm(seconds) {
   position = timeline.sample(seconds)
-  const t = position.track
+  const t = position.stage
   sec = clamp(t, 0, filmLength)
   let i = beats.findLastIndex((b) => b.start <= sec),
     b = beats[i],
@@ -1795,7 +1791,6 @@ function seekFilm(seconds) {
   dirty = true
 }
 function play(on) {
-  playing = on
   dirty = true
   if (on) {
     ui.close(false)
@@ -1804,6 +1799,7 @@ function play(on) {
     inspect(null)
     settle = { yaw, pitch, zoom, at: performance.now() }
   }
+  playing = on
   film.classList.toggle('running', on)
   button(
     'play',
@@ -1940,8 +1936,7 @@ function render() {
       t.b.style.visibility = t.l.style.visibility = active ? 'visible' : 'hidden'
       let a = typeof t.pos === 'function' ? t.pos() : t.pos
       let v = t.obj.localToWorld(a.clone()).project(activeCamera),
-        x = ((1 + v.x) * W) / 2,
-        y = ((1 - v.y) * H) / 2
+        [x, y] = screenPoint(v, W, H)
       let bx = narrow ? (t.x < 0.55 ? 0.19 : 0.81) * W : t.x * W,
         by = narrow ? (t.y < 0.46 ? 0.085 : 0.79) * H : t.y * H
       if (
@@ -1957,11 +1952,7 @@ function render() {
         by += by > H / 2 ? -36 : 36
       let rect = t.b.getBoundingClientRect()
       bx = clamp(bx, rect.width / 2 + 5, W - rect.width / 2 - 5)
-      t.b.style.left = bx - rect.width / 2 + 'px'
-      t.b.style.top = by - rect.height / 2 + 'px'
-      t.l.firstChild.setAttribute('d', 'M' + x + ' ' + y + ' L' + bx + ' ' + by)
-      t.l.lastChild.setAttribute('cx', x)
-      t.l.lastChild.setAttribute('cy', y)
+      placeLabel(t.b, t.l, x, y, bx, by, W, H, rect)
       let strength = selection && selection !== t ? 0.3 : 1
       if (playing && !selection) {
         const focus = cueTargets[index][b.cues.indexOf(cue)]
@@ -2019,14 +2010,9 @@ function render() {
 let settle
 function tick(now) {
   if (playing && settle) {
-    const rest = reduce ? 0 : 1 - smooth(now - settle.at, 0, 750)
-    yaw = settle.yaw * rest
-    pitch = settle.pitch * rest
-    zoom = mix(1, settle.zoom, rest)
-    if (!rest) settle = null
+    ;({ yaw, pitch, zoom, settle } = guidedView(settle, now, 750, reduce))
   }
-  if (playing)
-    seekFilm(position.elapsed + Math.min(0.1, (now - last) / 1000) * parseFloat($('speed').value))
+  if (playing) seekFilm(advance(position.elapsed, now - last, parseFloat($('speed').value)))
   last = now
   if (dirty) render()
   requestAnimationFrame(tick)
@@ -2109,7 +2095,7 @@ tags = [...manyTags, ...tags]
 const ui = exploration({
   route: {
     termTarget(key) {
-      if (key === 'marrow') return { title: 'Red marrow', time: timeline.start('geography') + 8 }
+      return timeline.target(key)
     },
     restart() {
       inspect(null)
@@ -2132,7 +2118,7 @@ const ui = exploration({
     },
     get closeUp() {
       return position.insert
-        ? 'nucleus'
+        ? position.inspection.closer
         : [
             'nucleus',
             'template',
@@ -2217,9 +2203,16 @@ const ui = exploration({
       )
     inspect(proposed, t)
   },
-  restore: seekFilm,
-  inspect,
-  pause: () => play(false),
+  play,
+  capture: () => ({ sec: position.elapsed, selection, term, zoom, yaw, pitch, reduce }),
+  restore(saved) {
+    seekFilm(saved.sec)
+    inspect(saved.selection, saved.term)
+    $('back').hidden = !(selection || term)
+    ;({ zoom, yaw, pitch, reduce } = saved)
+    settle = null
+    $('flight').setAttribute('aria-pressed', String(!reduce))
+  },
   jump,
   sources: showSources,
   refs,

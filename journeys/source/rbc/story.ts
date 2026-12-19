@@ -1,3 +1,4 @@
+import { sharedRefs } from '../shared/refs.ts'
 import type { Source, Term, BloodChapter } from '../shared/story.ts'
 import { offset } from '../shared/timeline.ts'
 import { terms as dna } from '../dna/story.ts'
@@ -37,11 +38,7 @@ export const refs = {
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9029096/',
     note: 'Molecular and cellular mechanisms that regulate human erythropoiesis. Stem cells, progenitor survival and the macrophage at the center of a marrow island. Intermediate progenitors are compressed.',
   },
-  divide: {
-    title: 'How many divisions remain?',
-    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3630836/',
-    note: 'Hu and colleagues, figure 4D. The successive sorted human populations underwent four, three, two, one and zero divisions in culture. One division stands for multiple generations here.',
-  },
+  divide: sharedRefs.divide,
   size: {
     title: 'Developing cell sizes',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8864112/',
@@ -147,16 +144,8 @@ export const refs = {
     url: 'https://www.ncbi.nlm.nih.gov/books/NBK620341/',
     note: 'Genetic basis and pathophysiology. Valine replaces glutamate at position six of the mature beta chain. Deoxygenated sickle hemoglobin can polymerize. Deformation depends on concentration, oxygenation and time. The example is schematic.',
   },
-  anatomy: {
-    title: 'BodyParts3D · body, skeleton and upper femur',
-    url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html',
-    note: 'BodyParts3D © The Database Center for Life Science, 4.0. Teaching editions from med-assets. FJ3259 is the left femur. The shell, marrow backing and struts in the cutaway are authored teaching geometry.',
-  },
-  organs: {
-    title: 'Anatomy Workshop · thorax and abdomen',
-    url: 'https://zenodo.org/records/10047263',
-    note: 'Jakob Wasserthal and the TotalSegmentator contributors, University Hospital Basel, v2.0.1, case s1233. Five lung lobes, heart, trachea, aorta, liver, kidneys and spleen retain their shared frame. A shared display fit places the group inside a separate skeleton. Lung lobes, heart and liver have a small surface inset for visual separation. The aorta meets the heart shell.',
-  },
+  anatomy: sharedRefs.anatomy,
+  organs: sharedRefs.organs,
 } satisfies Record<string, Source>
 export const duration = 540 + offset
 // Each caption has an onset, a focus label and a single thought. Times are film seconds.

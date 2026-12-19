@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import os
 from pathlib import Path
 import shutil
@@ -11,6 +12,9 @@ import sys
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--journeys", action="store_true", help="Also build and check offline films and the GLP-1 rehearsal")
+    args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     npm = shutil.which("npm")
     if npm is None:
@@ -26,6 +30,13 @@ def main() -> int:
         ("Test exploration imports and Codex handoffs", [npm, "--prefix", "web", "test"]),
         ("Build static browser application", [npm, "--prefix", "web", "run", "build"]),
     ]
+    if args.journeys:
+        films = [npm, "--prefix", "journeys/source"]
+        steps.extend([
+            ("Build offline films", [*films, "run", "build"]),
+            ("Test films in Chrome", [*films, "test"]),
+            ("Check the offline GLP-1 rehearsal", [*films, "run", "rehearse"]),
+        ])
     for label, command in steps:
         print(f"\n{label}", flush=True)
         result = subprocess.run(command, cwd=root, env=env, check=False)

@@ -23,7 +23,7 @@ Open [Cell division](../../Cell-division.html) offline. Follow a gold chromosome
 | 11:49 | Follow the shrinking contractile ring and bridge. |
 | 13:05 | The right daughter is the one followed in [Red cell life](../../RBC-lifecycle.html). |
 
-**Explore outcomes** opens three comparisons and a cell fate guide. A comparison plays at five times the selected film speed. Switch between the example and typical progression. When a checkpoint holds the cell, the chapter and counts stay at the arrested stage while the comparison clock runs. Opening a tag or glossary term ends the comparison. **Play** and **Back to film** resume or return to the saved moment at the original speed. The demonstrations illustrate possible outcomes. They do not predict the fate of a particular cell.
+**Explore outcomes** opens three comparisons and a cell fate guide. A comparison plays at five times the selected film speed. Switch between the example and typical progression. When a checkpoint holds the cell, the chapter and counts stay at the arrested stage while the comparison clock runs. Inspect a tag or glossary term during a comparison. **Back** restores the comparison. **Resume film** jumps to the original documentary moment at its saved speed. The demonstrations illustrate possible outcomes. They do not predict the fate of a particular cell.
 
 **Space** toggles playback. **G** opens the scene glossary. **D** opens layers, including isolation and fine detail. **L** toggles projected names. **M** switches to steady views. **C** cycles captioned and clean recording modes. **Escape** exits. Drag to orbit and scroll to zoom. Select the ruler to compare sizes.
 

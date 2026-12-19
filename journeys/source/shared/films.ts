@@ -1,0 +1,70 @@
+import { blood, gene } from './timeline.ts'
+
+type Film = {
+  name: string
+  title: string
+  label: string
+  description: string
+  entry: string
+  review: number
+  related: Record<string, (seconds: number) => number>
+  rehearsal?: boolean
+}
+
+// Related moments use playback seconds. Only explicit relationships become links.
+export const films: Record<string, Film> = {
+  dna: {
+    name: 'DNA-to-protein',
+    title: 'DNA to protein · Human β-globin',
+    label: 'DNA to protein',
+    description: 'Read the gene on chromosome 11',
+    entry: 'dna/movie.js',
+    review: gene.at(195),
+    related: {
+      cycle: (t) => (t < 20 ? 26 : 101),
+      rbc: (t) => (t >= gene.start('fold') ? blood.at(328) : blood.at(121)),
+    },
+  },
+  rbc: {
+    name: 'RBC-lifecycle',
+    title: 'Life of a red blood cell',
+    label: 'Red cell life',
+    description: 'Follow a daughter into circulation',
+    entry: 'rbc/boot.js',
+    review: 48,
+    related: {
+      cycle: (t) => (t < 63 ? 0 : t < 76 ? 94 : t < 84 ? 631 : t < 109 ? 762 : 54),
+      dna: (t) => (t >= blood.start('load') ? gene.at(280) : gene.at(7)),
+    },
+  },
+  cycle: {
+    name: 'Cell-division',
+    title: 'One cell becomes two · Human cell cycle',
+    label: 'Cell division',
+    description: 'See how two daughters inherit the gene',
+    entry: 'cycle/movie.js',
+    review: 473,
+    related: {
+      rbc: (t) => blood.at(t >= 733 ? 94 : t >= 605 ? 81 : 69),
+      dna: (t) => gene.at(t < 178 ? 29 : 7),
+    },
+  },
+  glp1: {
+    name: 'GLP1-rehearsal',
+    title: 'GLP-1 signal rehearsal',
+    label: 'GLP-1',
+    description: 'Inspect a signal case',
+    entry: 'studio/rehearsal/movie.js',
+    review: 4,
+    related: {},
+    rehearsal: true,
+  },
+}
+export function destinations(id: string) {
+  return Object.entries(films[id].related).map(([key, at]) => {
+    const target = films[key]
+    if (!target || key === id || target.rehearsal || !target.related[id])
+      throw Error('Invalid companion route ' + id + ' → ' + key)
+    return { id: key, at, file: target.name + '.html', title: target.label }
+  })
+}

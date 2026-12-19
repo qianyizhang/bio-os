@@ -1,10 +1,10 @@
 // Fixed sibling paths only. Navigation is explicit and neither movie fetches the other.
 // A single detour carries a bounded, versioned view snapshot in the fragment.
-import { links } from './timeline.ts'
+import { films, destinations } from './films.ts'
 const valid = (n, lo, hi, fallback) => (Number.isFinite(n) && n >= lo && n <= hi ? n : fallback)
 export function connect({ id, duration, ui, seek, play, state, restore }) {
   const params = new URLSearchParams(location.hash.slice(1))
-  const routes = links[id] || []
+  const routes = destinations(id)
   const linked = params.get('journey') === '1'
   const returning = linked && !params.has('from')
   const settings = ui.settings
@@ -40,25 +40,22 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
     })
   const control = document.getElementById('companion')
   control.hidden = !routes.length
+  if (!routes.length) return linked
   const directory = document.createElement('dialog')
   directory.id = 'journeys'
   directory.setAttribute('aria-labelledby', 'journeyHeading')
   directory.innerHTML =
-    '<button class="closeJourney" aria-label="Close journeys">Close</button><small>Human biology · Shared world</small><h2 id="journeyHeading">Follow the same lineage</h2><p>Three views of a developing red cell in the marrow. Choose a related moment or start a film from the beginning.</p>'
+    '<button class="closeJourney" aria-label="Close journeys">Close</button><small>Human biology · Shared world</small><h2 id="journeyHeading">Related journeys</h2><p>Choose a related moment or start a film from the beginning.</p>'
   document.body.append(directory)
   directory.querySelector('button').onclick = () => directory.close()
   control.innerHTML =
     '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 11L15 6M8 13l7 5"/></svg><span>Journeys</span>'
   control.setAttribute('aria-label', 'Journeys')
   control.setAttribute('aria-haspopup', 'dialog')
-  const paths = {
-    dna: ['01', 'DNA to protein', 'Read the gene on chromosome 11'],
-    rbc: ['02', 'Red cell life', 'Follow a daughter into circulation'],
-    cycle: ['03', 'Cell division', 'See how two daughters inherit the gene'],
-  }
   const rows = []
-  for (const key of Object.keys(paths)) {
-    const [number, title, info] = paths[key]
+  for (const [i, key] of Object.keys(films).entries()) {
+    const number = String(i + 1).padStart(2, '0')
+    const { label: title, description: info } = films[key]
     const row = document.createElement('div')
     row.className = 'journeyRow'
     row.innerHTML =

@@ -1,3 +1,6 @@
+import { advance } from '../shared/runtime/clock.ts'
+import { guidedView } from '../shared/camera/orbit.ts'
+import { placeLabel, ruler, sourceLink } from '../shared/presentation/overlay.ts'
 import { player, cinemaMode, factIcon, updateTip } from '../shared/player.ts'
 import { blood as timeline } from '../shared/timeline.ts'
 let position = timeline.sample(0)
@@ -46,7 +49,6 @@ let sec = 0,
   last = 0
 let reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 let sickle = null,
-  returnTime = null,
   choice = null,
   w,
   h,
@@ -117,7 +119,11 @@ for (let [i, items] of view.actors.entries())
     b.className = 'tag'
     b.style.setProperty('--c', colors[a.name] || red)
     b.innerHTML = '<i></i>' + a.name
-    b.onclick = () => inspect(a)
+    b.onclick = () => {
+      ui.enter()
+      clear()
+      inspect(a)
+    }
     let g = document.createElementNS('http://www.w3.org/2000/svg', 'g')
     g.innerHTML =
       '<path fill="none" stroke="' +
@@ -128,19 +134,9 @@ for (let [i, items] of view.actors.entries())
     a.button = b
     a.leader = g
   }
-// Local seconds in each insert. Pulmonary arteries leave the right side,
-// while pulmonary veins arrive at the left before ventricular ejection.
-const rightHeart = { vena: 9, atrium: 12, ventricle: 25, valves: 18, pulmonary: 41 }
-const leftHeart = { pulmonary: 5, atrium: 12, valves: 16, ventricle: 25, aorta: 32 }
 const route = {
   termTarget(key) {
-    const left = key === 'aorta' || (index === 6 && Object.hasOwn(leftHeart, key))
-    const times = left ? leftHeart : rightHeart
-    if (!Object.hasOwn(times, key)) return
-    return {
-      title: left ? 'Left heart' : 'Right heart',
-      time: timeline.start(left ? 'left' : 'right') + times[key],
-    }
+    return timeline.target(key, index === 6 ? 'left' : 'right')
   },
   get current() {
     if (!position.insert) return null
@@ -166,9 +162,7 @@ const route = {
   },
   get closeUp() {
     return position.insert
-      ? position.id === 'return'
-        ? 'vena'
-        : 'valves'
+      ? position.inspection.closer
       : [
           sec < 31 ? 'kidney' : 'struts',
           'island',
@@ -267,7 +261,6 @@ function clear() {
   film.classList.remove('compare')
   $('variant').hidden = true
   sickle = null
-  returnTime = null
   dirty = true
 }
 function seek(t) {
@@ -275,7 +268,7 @@ function seek(t) {
 }
 function seekFilm(seconds) {
   position = timeline.sample(seconds)
-  const t = position.track
+  const t = position.stage
   sec = clamp(t, 0, duration)
   const i = stamps.findLastIndex((start) => start <= sec)
   if (i !== index) {
@@ -326,17 +319,16 @@ function resize() {
   dirty = true
 }
 function play(on) {
-  playing = on
   dirty = true
   if (on) {
     ui.close(false)
     ui.resume()
-    if (returnTime !== null) seekFilm(returnTime)
     clear()
     if (sec >= duration) seekFilm(0)
     settle = { yaw, pitch, zoom, at: performance.now() }
     resize()
   }
+  playing = on
   film.classList.toggle('running', on)
   button(
     'play',
@@ -349,19 +341,13 @@ function play(on) {
 function cinema(n) {
   ui.close()
   ui.resume()
-  leave()
   clear()
   mode = n
   cinemaMode(n)
   resize()
 }
 function back() {
-  if (sickle !== null) leave()
-  else {
-    ui.back()
-    clear()
-    resize()
-  }
+  ui.back()
 }
 function sources() {
   play(false)
@@ -370,18 +356,7 @@ function sources() {
   if (choice) keys.unshift(choice.ref)
   if (position.insert) keys.unshift('heart', 'cardiac')
   if (index === 7) keys.unshift('sickle')
-  const link = (k) => {
-    const { title: name, url, note } = refs[k]
-    return (
-      '<p><a href="' +
-      url +
-      '" rel="noopener" target="_blank">' +
-      name +
-      ' ↗</a><br>' +
-      note +
-      '</p>'
-    )
-  }
+  const link = (k) => sourceLink(refs[k])
   $('notes').innerHTML =
     '<small>' +
     chapters[index].place +
@@ -432,7 +407,7 @@ const ui = exploration({
       $('back').hidden = false
       return
     }
-    leave()
+    clear()
     const match = (o) => term.labels.includes(o.name)
     let a =
       (index === dest && actorsNow().find((o) => match(o) && inScene(o.o))) ||
@@ -453,9 +428,24 @@ const ui = exploration({
     }
     inspect(a, term)
   },
-  restore: seekFilm,
-  inspect,
-  pause: () => play(false),
+  play,
+  capture: () => ({ sec: position.elapsed, selected, choice, sickle, zoom, yaw, pitch, reduce }),
+  restore(saved) {
+    clear()
+    seekFilm(saved.sec)
+    if (saved.sickle !== null) {
+      $('lowOxygen').value = saved.sickle * 100
+      variant()
+    } else if (saved.selected) inspect(saved.selected, saved.choice)
+    else if (saved.choice) {
+      choice = saved.choice
+      $('back').hidden = false
+    }
+    ;({ zoom, yaw, pitch, reduce } = saved)
+    settle = null
+    $('flight').setAttribute('aria-pressed', String(!reduce))
+    resize()
+  },
   jump,
   sources,
   refresh: () => (dirty = true),
@@ -464,21 +454,14 @@ const ui = exploration({
 $('back').onclick = back
 $('close').onclick = () => info.close()
 $('rate').onclick = sources
-function leave() {
-  if (returnTime !== null) {
-    const t = returnTime
-    clear()
-    reset()
-    seekFilm(t)
-    resize()
-  }
-}
 $('compare').onclick = () => {
+  ui.enter('experiment')
   play(false)
   ui.close()
-  ui.cancel()
+  variant()
+}
+function variant() {
   clear()
-  returnTime = position.elapsed
   reset()
   film.classList.add('compare')
   $('variant').hidden = false
@@ -495,7 +478,7 @@ $('lowOxygen').oninput = () => {
         : 'Fibers can stiffen and distort the cell. This example shows a possible shape, not a threshold.'
   dirty = true
 }
-$('leaveVariant').onclick = leave
+$('leaveVariant').onclick = back
 function plot() {
   const p = +$('pressure').value,
     percent = curve[p],
@@ -639,10 +622,7 @@ function dimensions(model, frame) {
     value = bar / 1e6 + ' mm'
     title = sec < 34 ? 'Model ruler' : 'At the left femur'
   }
-  $('dimension').textContent = value
-  $('subject').textContent = title
-  $('ticks').hidden = !bar
-  $('ticks').style.width = (bar ? bar * measure : 0) + 'px'
+  ruler(value, title, bar ? bar * measure : 0)
   $('scaleCaption').textContent = bar
     ? index === 0
       ? 'Reference at femur depth'
@@ -860,11 +840,7 @@ function render() {
       )
         by += by < h / 2 ? rect.height + 6 : -rect.height - 6
     placed.push({ x: bx, y: by, width: rect.width })
-    b.style.left = bx - rect.width * 0.5 + 'px'
-    b.style.top = by - rect.height * 0.5 + 'px'
-    l.firstChild.setAttribute('d', 'M' + x + ' ' + y + 'L' + bx + ' ' + by)
-    l.lastChild.setAttribute('cx', x)
-    l.lastChild.setAttribute('cy', y)
+    placeLabel(b, l, x, y, bx, by, w, h, rect)
   }
   const opacity =
     playing && !reduce
@@ -884,13 +860,9 @@ function render() {
 function tick(now) {
   if (playing) {
     if (settle) {
-      const left = reduce ? 0 : 1 - ease(now - settle.at, 0, 680)
-      yaw = settle.yaw * left
-      pitch = settle.pitch * left
-      zoom = 1 + (settle.zoom - 1) * left
-      if (!left) settle = null
+      ;({ yaw, pitch, zoom, settle } = guidedView(settle, now, 680, reduce))
     }
-    seekFilm(position.elapsed + Math.min(0.1, (now - last) / 1000) * parseFloat($('speed').value))
+    seekFilm(advance(position.elapsed, now - last, parseFloat($('speed').value)))
   }
   last = now
   if (dirty) render()
@@ -920,6 +892,7 @@ player({
     const leg = { 5: 'right', 6: 'left', 8: 'return' }[d > 0 ? index : index - 1]
     if (!position.insert && leg) {
       play(false)
+      ui.cancel()
       clear()
       reset()
       seekFilm(timeline.start(leg) + 4)

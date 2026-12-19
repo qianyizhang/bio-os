@@ -1,7 +1,7 @@
 const { buildSync } = require('esbuild')
 const assert = require('node:assert/strict')
 
-// Exercise a third film with real DOM controls without adding a production route.
+// Exercise both arrival directions on the real division routes.
 module.exports = async function checkCompanions(browser) {
   const p = await browser.newPage({ offline: true })
   try {
@@ -9,9 +9,7 @@ module.exports = async function checkCompanions(browser) {
       stdin: {
         resolveDir: __dirname,
         contents: `
-        import {links} from './timeline.ts'
         import {connect} from './connect.js'
-        links.third = ['dna','rbc'].map(id=>({id,title:id,file:id+'.html',at:()=>1}))
         window.connect = connect`,
       },
       bundle: true,
@@ -33,7 +31,7 @@ module.exports = async function checkCompanions(browser) {
           labels.setAttribute('aria-pressed', 'false')
         }
         window.connect({
-          id: 'third',
+          id: 'cycle',
           duration: 60,
           ui: { settings },
           seek: (t) => calls.push(t),
@@ -52,7 +50,10 @@ module.exports = async function checkCompanions(browser) {
       assert.equal(record.interior, !!from)
       assert.deepEqual(
         record.buttons,
-        ['dna', 'rbc'].map((id) => (from === id ? 'Return to ' + id : id)),
+        ['dna', 'rbc'].map(
+          (id) =>
+            (from === id ? 'Return to ' : '') + (id === 'dna' ? 'DNA to protein' : 'Red cell life'),
+        ),
       )
     }
   } finally {

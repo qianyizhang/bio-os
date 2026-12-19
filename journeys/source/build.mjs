@@ -1,17 +1,19 @@
+import { films, destinations } from './shared/films.ts'
 import fs from 'node:fs'
 import { build, transform } from 'esbuild'
 const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
-const films = {
-  cycle: { name: 'Cell-division', title: 'One cell becomes two · Human cell cycle' },
-  dna: { name: 'DNA-to-protein', title: 'DNA to protein · Human β-globin' },
-  rbc: { name: 'RBC-lifecycle', title: 'Life of a red blood cell' },
-}
 const only = process.argv[2]
-if (only && !films[only]) throw Error('Choose dna, rbc or cycle')
-for (const [id, { name, title }] of Object.entries(films)) {
-  if (only && only !== id) continue
+if (only && !Object.hasOwn(films, only)) throw Error('Choose ' + Object.keys(films).join(', '))
+for (const [id, { name, title, entry, rehearsal }] of Object.entries(films)) {
+  if (only ? only !== id : rehearsal) continue
+  destinations(id)
+  if (rehearsal) {
+    const { buildRehearsal } = await import('./studio/rehearsal/build.mjs')
+    await buildRehearsal({ name, title, entry })
+    continue
+  }
   const { outputFiles } = await build({
-    entryPoints: [id === 'rbc' ? 'rbc/boot.js' : id + '/movie.js'],
+    entryPoints: [entry],
     bundle: true,
     write: false,
     minify: true,

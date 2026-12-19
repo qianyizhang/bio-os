@@ -1,3 +1,6 @@
+import { advance, clocks } from '../shared/runtime/clock.ts'
+import { guidedView } from '../shared/camera/orbit.ts'
+import { placeLabel, ruler, sourceLink } from '../shared/presentation/overlay.ts'
 import { player, cinemaMode, factIcon, updateTip } from '../shared/player.ts'
 import { exploration } from '../shared/explore.js'
 import { connect } from '../shared/connect.js'
@@ -41,7 +44,6 @@ let studyLabel = null,
   focusKey = null,
   termKey = null,
   experiment = '',
-  origin = null,
   normal = false,
   settle = null
 const refresh = () => (dirty = true)
@@ -62,23 +64,21 @@ function seek(t) {
   refresh()
 }
 function leave() {
+  resetFocus()
   ui.cancel()
+}
+function resetFocus() {
   ui.settings.study = null
   studyLabel = null
   focusKey = termKey = null
   experiment = ''
-  origin = null
   normal = false
   reset()
 }
 function play(on) {
   if (on) {
     ui.close(false)
-    if (studyLabel || termKey) {
-      const saved = origin
-      leave()
-      if (saved !== null) seek(saved)
-    }
+    if (studyLabel || termKey) ui.resume()
     if (experiment && sec >= trials[experiment].end) seek(trials[experiment].start)
     if (sec >= duration) seek(0)
     settle = { at: performance.now(), yaw, pitch, zoom }
@@ -101,26 +101,19 @@ function jump(i) {
   leave()
   seek(beats[i].start)
 }
-// A new inspection replaces any slot or trial. Every route back to the
-// main film uses the time before the first detour.
-function beginDetour() {
-  const saved = origin ?? sec
-  leave()
-  origin = saved
+function beginDetour(mode) {
+  ui.enter(mode)
+  resetFocus()
 }
 function inspect(key, time = shownTime()) {
   if (!key) return
-  beginDetour()
+  resetFocus()
   seek(time)
   termKey = key
   focusKey = terms[key].anchor
 }
 function back() {
-  const saved = origin
   ui.back()
-  leave()
-  if (saved !== null) seek(saved)
-  play(false)
 }
 function modal(html) {
   play(false)
@@ -140,14 +133,7 @@ function showSources(only) {
           ...scene.sources.split(' '),
         ]),
       ]
-  const source = (k) =>
-    '<p><a href="' +
-    refs[k].url +
-    '" target="_blank" rel="noopener">' +
-    refs[k].title +
-    ' ↗</a><br>' +
-    refs[k].note +
-    '</p>'
+  const source = (k) => sourceLink(refs[k])
   modal(
     '<small>' +
       (cue().place ?? scene.place) +
@@ -232,7 +218,7 @@ $('notes').onclick = (e) => {
     return
   }
   if (trials[trial]) {
-    beginDetour()
+    beginDetour('experiment')
     experiment = trial
     seek(trials[trial].start)
     play(!reduce)
@@ -293,9 +279,25 @@ const ui = exploration({
   button,
   get: () => ({ index, sec, actors: () => [], mode }),
   openTerm: ({ time }, _, key) => inspect(key, time),
-  restore: seek,
-  inspect,
-  pause: () => play(false),
+  play,
+  capture: () => ({
+    sec,
+    studyLabel,
+    focusKey,
+    termKey,
+    experiment,
+    normal,
+    zoom,
+    yaw,
+    pitch,
+    reduce,
+  }),
+  restore(saved) {
+    ;({ studyLabel, focusKey, termKey, experiment, normal, zoom, yaw, pitch, reduce } = saved)
+    settle = null
+    $('flight').setAttribute('aria-pressed', String(!reduce))
+    seek(saved.sec)
+  },
   jump,
   sources: () => showSources(),
   refresh,
@@ -311,6 +313,7 @@ function makeTag() {
   $('leaders').append(l)
   $('tags').append(b)
   b.onclick = () => {
+    ui.enter()
     play(false)
     inspect(b.dataset.key)
   }
@@ -449,12 +452,8 @@ function project({ anchors, width, height }) {
         : top
           ? clamp(y - height * 0.18, height * 0.175, height * 0.37)
           : clamp(y + height * 0.19, height * 0.565, height * bottom)
-    b.style.left = u - w * 0.5 + 'px'
-    b.style.top = v - h * 0.5 + 'px'
-    l.firstChild.setAttribute('d', 'M' + x + ' ' + y + ' L' + u + ' ' + v)
+    placeLabel(b, l, x, y, u, v, width, height, { width: w, height: h })
     l.firstChild.setAttribute('stroke', color)
-    l.lastChild.setAttribute('cx', x)
-    l.lastChild.setAttribute('cy', y)
     l.lastChild.setAttribute('fill', color)
     l.style.display = ''
     visible++
@@ -502,8 +501,9 @@ function draw() {
     c = cue(),
     trial = trials[experiment],
     def = terms[termKey]
-  const frame = view.render(shownTime(), {
-    ambient: sec,
+  const time = clocks(sec, shownTime())
+  const frame = view.render(time.stage, {
+    ambient: time.ambient,
     mode,
     reduce,
     zoom,
@@ -572,10 +572,11 @@ function draw() {
     const target = (max * nmUnit) / pixels,
       step = 10 ** Math.floor(Math.log10(target)),
       len = step * (target / step >= 5 ? 5 : target / step >= 2 ? 2 : 1)
-    change($('dimension'), len.toLocaleString('en-US', { maximumFractionDigits: 3 }) + ' nm')
-    change($('subject'), '')
-    $('ticks').hidden = false
-    $('ticks').style.width = (len * pixels) / nmUnit + 'px'
+    ruler(
+      len.toLocaleString('en-US', { maximumFractionDigits: 3 }) + ' nm',
+      '',
+      (len * pixels) / nmUnit,
+    )
     change(
       $('scaleCaption'),
       (sec > 176 && sec < 278) || (sec > 490 && sec < 540)
@@ -583,9 +584,7 @@ function draw() {
         : 'At focus · nanometers (nm)',
     )
   } else {
-    change($('dimension'), sec < 39 ? 'Upper femur' : sec > 605 ? 'Dividing cell' : 'Magnification')
-    change($('subject'), '')
-    $('ticks').hidden = true
+    ruler(sec < 39 ? 'Upper femur' : sec > 605 ? 'Dividing cell' : 'Magnification', '')
     change($('scaleCaption'), 'Schematic view')
   }
   const f = trial
@@ -610,19 +609,12 @@ function draw() {
 function tick(now) {
   if (playing) {
     if (settle) {
-      const r = reduce ? 0 : 1 - ease(now - settle.at, 0, 850)
-      yaw = settle.yaw * r
-      pitch = settle.pitch * r
-      zoom = 1 + (settle.zoom - 1) * r
-      if (!r) settle = null
+      ;({ yaw, pitch, zoom, settle } = guidedView(settle, now, 850, reduce))
     }
     const trial = trials[experiment],
       end = trial?.end ?? duration
     seek(
-      Math.min(
-        end,
-        sec + Math.min(0.15, (now - last) / 1000) * parseFloat($('speed').value) * (trial ? 5 : 1),
-      ),
+      Math.min(end, advance(sec, now - last, parseFloat($('speed').value) * (trial ? 5 : 1), 0.15)),
     )
     if (sec >= end) play(false)
   }

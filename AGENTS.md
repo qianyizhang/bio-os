@@ -15,6 +15,10 @@ The user learns by moving between time, place, mechanism, and scale. Preserve th
 
 Work from the repository root. Do not add an agent backend, a database, a graph engine, a UI framework, or a large ontology import merely because one might eventually be useful.
 
+## Offline journeys
+
+When `journeys/` is present, use `journeys/design.md` for direction and `journeys/source/README.md` for authoring and checks. Edit film source and rebuild the standalone HTML. Use the affected film's browser suite during iteration. For shared changes, run `uv run python scripts/check.py --journeys` and compare the affected shots in motion. Keep working captures in `.artifacts/`.
+
 ## Commands
 
 ```sh
@@ -28,7 +32,7 @@ npm --prefix web test
 npm --prefix web run build
 ```
 
-`uv run python scripts/check.py` runs the full local verification sequence. `python3 preview.py` serves the included static build without Python packages or Node. `npm --prefix web run dev` starts browser development after the world bundle has been built.
+`uv run python scripts/check.py` runs the world and explorer release checks. `python3 preview.py` serves the included static build without Python packages or Node. `npm --prefix web run dev` starts browser development after the world bundle has been built.
 
 ## Source of truth
 
