@@ -19,7 +19,7 @@ The archive coordinates are CC0. Files retain selected polymer alpha-carbon trac
 | Deposit | Use and boundary |
 | --- | --- |
 | [1HNY](https://www.rcsb.org/structure/1HNY) · [7WMV](https://www.rcsb.org/structure/7WMV) | Human pancreatic amylase and human SGLT1–MAP17. The latter was captured with LX2761. |
-| [1V4S](https://www.rcsb.org/structure/1V4S) · [6JB1](https://www.rcsb.org/structure/6JB1) | Human glucokinase and a rodent pancreatic channel complex. A single Kir6.2/SUR1 pair is repeated four times. The channel was captured with repaglinide and an ATP analogue. |
+| [4PYP](https://www.rcsb.org/structure/4PYP) · [1V4S](https://www.rcsb.org/structure/1V4S) · [6C3P](https://www.rcsb.org/structure/6C3P) | Engineered GLUT1, human glucokinase and human pancreatic KATP channel. A Kir6.2/SUR1 pair from the ATP/ADP-bound propeller form is repeated four times around the pore. |
 | [1TRZ](https://www.rcsb.org/structure/1TRZ) · [6PXV](https://www.rcsb.org/structure/6PXV) · [7WSN](https://www.rcsb.org/structure/7WSN) | One insulin A/B pair from a hexamer, receptor ectodomain with four insulins and human GLUT4 with cytochalasin B. Occupancy and transport dynamics cannot be inferred from these structures. |
 | [6X18](https://www.rcsb.org/structure/6X18) · [7KI0](https://www.rcsb.org/structure/7KI0) | Human GLP-1 receptor complexes. Align receptor residues 137–405. Compare the resolved peptide backbones. The semaglutide side chain requires its own illustration. |
 | [1NU8](https://www.rcsb.org/structure/1NU8) · [1E7H](https://www.rcsb.org/structure/1E7H) | DPP-4 with a tripeptide and human serum albumin with palmitate. Neither deposit measures binding of the featured peptides. |

@@ -26,7 +26,8 @@ SELECTIONS = {
     "7WMV": ("AB", 2.1, 2.3),
     "1V4S": ("A", 2.0, 2.1),
     "1TRZ": ("AB", 1.05, 1.55),
-    "6JB1": ("AB", 3.2, 3.1),
+    "6C3P": ("AE", 3.2, 3.1),
+    "4PYP": ("A", 2.0, 2.2),
     "6PXV": ("ACDEFG", 3.0, 3.1),
     "7WSN": ("A", 2.3, 2.3),
     "6X18": ("RPABG", 2.2, 2.3),
@@ -82,9 +83,12 @@ def proteins(folder: Path) -> None:
             center = [108, 125, 108]
             if pdb == "7KI0":
                 rot, offset = align(model, native[0])
-        elif pdb == "6JB1":
-            center = [169.5, 169.5, 150]
-            rot = axes([0, 0, -1])
+        elif pdb == "6C3P":
+            center = [195, 195, 216]
+            rot = axes([0, 0, 1])
+        elif pdb == "4PYP":
+            center = [584, -33, 201]
+            rot = axes([0.15, -0.86, -0.49])
         elif pdb == "6PXV":
             center = [160.5, 160.5, 245]
             rot = axes([0, 0, -1])
@@ -120,6 +124,9 @@ def proteins(folder: Path) -> None:
             chains[name] = {"runs": runs, "helices": helices,
                             "surface": surface(cloud, step if len(ca) > 60 else 1.2,
                                                sigma if len(ca) > 60 else 1.6)}
+        if pdb == "6C3P":
+            atp = next(r for r in model["A"] if r.name == "ATP")
+            chains["A"]["atp"] = transform([a.pos.tolist() for a in atp]).mean(0).round(3).tolist()
         if pdb == "1TRZ":
             for name in names:
                 chains[name]["sulfur"] = {
