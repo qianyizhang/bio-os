@@ -1437,10 +1437,19 @@ footer,
 /* A shared destination list keeps the header the same width in every film. */
 #journeys {
   width: min(620px, 95vw);
+  max-height: 92svh;
 }
 #journeys p {
   color: var(--dim);
-  margin: 4px 0 24px;
+  margin: 4px 0 16px;
+}
+#journeys h3 {
+  margin: 13px 0 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  text-transform: uppercase;
+  letter-spacing: 1.25px;
+  color: #c4d7e5;
 }
 .journeyRow {
   display: grid;
@@ -1448,7 +1457,7 @@ footer,
   align-items: center;
   gap: 2px 10px;
   border-top: 1px solid #ffffff26;
-  padding: 16px 0;
+  padding: 7px 0;
 }
 .journeyRow b {
   color: #7894a5;
@@ -1485,6 +1494,15 @@ footer,
   color: #acffdc;
   padding: 6px 11px;
   font-size: 14px;
+}
+.journeyRow a:first-of-type:nth-child(3),
+.journeyRow.here span {
+  grid-row: span 2;
+  font-size: 13px;
+}
+.journeyRow a:first-of-type:nth-child(3) {
+  padding: 8px 5px;
+  color: #e2edf8;
 }
 .journeyRow button:hover {
   background: #28535d;

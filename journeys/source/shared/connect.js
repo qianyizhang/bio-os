@@ -1,6 +1,6 @@
 // Fixed sibling paths only. Navigation is explicit and neither movie fetches the other.
 // A single detour carries a bounded, versioned view snapshot in the fragment.
-import { films, destinations } from './films.ts'
+import { films, releases, destinations } from './films.ts'
 const valid = (n, lo, hi, fallback) => (Number.isFinite(n) && n >= lo && n <= hi ? n : fallback)
 export function connect({ id, duration, ui, seek, play, state, restore }) {
   const params = new URLSearchParams(location.hash.slice(1))
@@ -45,7 +45,7 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
   directory.id = 'journeys'
   directory.setAttribute('aria-labelledby', 'journeyHeading')
   directory.innerHTML =
-    '<button class="closeJourney" aria-label="Close journeys">Close</button><small>Human biology · Shared world</small><h2 id="journeyHeading">Related journeys</h2><p>Choose a related moment or start a film from the beginning.</p>'
+    '<button class="closeJourney" aria-label="Close journeys">Close</button><small>Human biology</small><h2 id="journeyHeading">Journeys</h2><p>Open a related scene or play a film from the start.</p>'
   document.body.append(directory)
   directory.querySelector('button').onclick = () => directory.close()
   control.innerHTML =
@@ -53,31 +53,45 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
   control.setAttribute('aria-label', 'Journeys')
   control.setAttribute('aria-haspopup', 'dialog')
   const rows = []
-  for (const [i, key] of Object.keys(films).entries()) {
-    const number = String(i + 1).padStart(2, '0')
-    const { label: title, description: info } = films[key]
-    const row = document.createElement('div')
-    row.className = 'journeyRow'
-    row.innerHTML =
-      '<b>' + number + '</b><div><strong>' + title + '</strong><small>' + info + '</small></div>'
-    if (key === id) {
-      row.classList.add('here')
-      row.innerHTML += '<span>Here</span>'
-    } else {
-      const route = routes.find((item) => item.id === key)
-      if (!route) continue
-      const link = document.createElement('button')
-      link.dataset.to = key
-      row.append(link)
-      setup(link, route, key)
-      const start = document.createElement('a')
-      start.href = './' + route.file
-      start.textContent = 'From start'
-      start.setAttribute('aria-label', 'Play ' + title + ' from the start')
-      row.append(start)
-      rows.push({ link, route })
+  const groups = new Set([films[id].series, ...releases.map((f) => f.series)])
+  for (const series of groups) {
+    const region = document.createElement('section')
+    const title = document.createElement('h3')
+    title.textContent = series
+    region.append(title)
+    for (const item of releases) {
+      if (item.series !== series) continue
+      const row = document.createElement('div')
+      row.className = 'journeyRow'
+      row.innerHTML =
+        '<b>' +
+        item.number +
+        '</b><div><strong>' +
+        item.label +
+        '</strong><small>' +
+        item.description +
+        '</small></div>'
+      if (item.id === id) {
+        row.classList.add('here')
+        row.innerHTML += '<span>Here</span>'
+      } else {
+        const route = routes.find((r) => r.id === item.id)
+        if (route) {
+          const link = document.createElement('button')
+          link.dataset.to = item.id
+          row.append(link)
+          setup(link, route, item.id)
+          rows.push({ link, route })
+        }
+        const start = document.createElement('a')
+        start.href = './' + item.name + '.html'
+        start.textContent = 'From start'
+        start.setAttribute('aria-label', 'Play ' + item.label + ' from the start')
+        row.append(start)
+      }
+      region.append(row)
     }
-    directory.append(row)
+    directory.append(region)
   }
   control.onclick = () => {
     play(false)
@@ -93,6 +107,9 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
         ' →'
     }
     directory.showModal()
+    directory.scrollTop = 0
+    const returningTo = rows.find(({ route }) => route.id === params.get('from'))
+    if (linked && returningTo) returningTo.link.focus()
   }
   function setup(link, route, other) {
     const back = linked && params.get('from') === other
@@ -124,9 +141,8 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
           if (params.has('r' + k)) next.set(k, params.get('r' + k).slice(0, 24))
       } else {
         const layers =
-          ['anatomy', 'activity', 'map', 'scale', 'rate', 'code']
-            .map((k) => +settings[k])
-            .join('') + Number(labels.getAttribute('aria-pressed') === 'true')
+          ['anatomy', 'activity', 'map', 'scale', 'rate', 'code'].map((k) => +settings[k]).join('') +
+          Number(labels.getAttribute('aria-pressed') === 'true')
         const snapshot = {
           at: s.sec,
           zoom: s.zoom,

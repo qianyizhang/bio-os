@@ -436,6 +436,10 @@ export function movie(filmData, builders) {
   $('flight').setAttribute('aria-pressed', String(!reduce))
   resize()
   play(!linked && !reduce && !document.hidden)
+  // A collection link can open a named comparison at its authored moment.
+  // Back goes to the same shot, with no extra state in browser storage.
+  const visit = new URLSearchParams(location.hash.slice(1))
+  if (linked && visit.get('compare') === '1' && chapter().compare && !visit.has('from')) compare()
   function tick(now) {
     if (playing) {
       if (settle) ({ yaw, pitch, zoom, settle } = guidedView(settle, now, 740, reduce))

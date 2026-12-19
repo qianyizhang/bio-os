@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Journeys · Bio OS</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --bg: #070f18;
+        --line: #25343f;
+        --sub: #b1c3cf;
+        --text: #f3f7f9;
+        --a: #8ce5ce;
+        --gap: clamp(15px, 1.7vw, 32px);
+        font:
+          16px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      body {
+        padding: 0 clamp(20px, 5vw, 110px) 36px;
+        max-width: 1830px;
+        margin: auto;
+      }
+      a,
+      button {
+        color: inherit;
+        text-decoration: none;
+      }
+      a,
+      button,
+      video {
+        outline-offset: 6px;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      video:focus-visible {
+        outline: 3px solid #fbd384;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 0;
+        background: none;
+        padding: 0;
+      }
+      svg {
+        width: 1.15em;
+        height: 1.15em;
+        display: inline-block;
+        vertical-align: middle;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      header,
+      .mark,
+      nav,
+      nav a,
+      .meta,
+      .actions,
+      .cta,
+      .clip,
+      .where,
+      .moment,
+      .pair,
+      .pair a,
+      footer {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        min-height: 78px;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        gap: 20px;
+        position: relative;
+        z-index: 1;
+      }
+      .mark {
+        font-size: 21px;
+        gap: 13px;
+        letter-spacing: -0.65px;
+      }
+      .mark svg {
+        color: var(--a);
+        width: 31px;
+        height: 31px;
+      }
+      .mark span {
+        color: var(--sub);
+        font-size: 17px;
+        font-weight: 440;
+        letter-spacing: -0.32px;
+        border-left: 1px solid #37505d;
+        padding-left: 14px;
+      }
+      nav {
+        align-self: stretch;
+        gap: 34px;
+      }
+      nav a {
+        gap: 9px;
+        color: var(--sub);
+        position: relative;
+        font-size: 15px;
+        font-weight: 550;
+      }
+      nav a small {
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        opacity: 0.77;
+      }
+      nav a[aria-current] {
+        color: var(--a);
+      }
+      nav a[aria-current]:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: currentColor;
+      }
+      nav a:hover,
+      .where:hover,
+      .pair a:hover,
+      .moment:hover {
+        color: white;
+      }
+      .issue {
+        isolation: isolate;
+        min-height: clamp(344px, 28.8vw, 485px);
+        display: flex;
+        align-items: center;
+        position: relative;
+        padding: 36px 0;
+      }
+      .art {
+        pointer-events: none;
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 67%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 53%;
+        z-index: -2;
+      }
+      .issue:after {
+        content: '';
+        position: absolute;
+        inset: 0 -2px;
+        z-index: -1;
+        background:
+          linear-gradient(
+            90deg,
+            var(--bg) 0%,
+            var(--bg) 33%,
+            #070f18eb 39%,
+            #070f1870 56%,
+            transparent 69%,
+            transparent 94%,
+            var(--bg)
+          ),
+          linear-gradient(var(--bg), transparent 19%, transparent 64%, var(--bg) 99.5%);
+      }
+      #red-cell {
+        --a: #ffad92;
+      }
+      .intro {
+        max-width: min(52%, 730px);
+      }
+      .meta {
+        gap: 12px;
+        color: var(--a);
+        font-size: 12px;
+        font-weight: 660;
+        letter-spacing: 1.72px;
+        text-transform: uppercase;
+        line-height: 1.4;
+      }
+      .meta span {
+        color: var(--sub);
+        border-left: 1px solid #42565e;
+        padding-left: 12px;
+        text-transform: none;
+        letter-spacing: 0.4px;
+        font-weight: 520;
+        font-size: 13px;
+      }
+      h2 {
+        font-size: clamp(42px, 5.05vw, 86px);
+        font-weight: 600;
+        letter-spacing: -0.058em;
+        line-height: 1.02;
+        margin: 16px 0 15px;
+        text-wrap: balance;
+      }
+      .intro p {
+        font-size: clamp(16px, 1.27vw, 22px);
+        color: #c6d6de;
+        max-width: min(29em, 89%);
+        letter-spacing: -0.15px;
+        line-height: 1.47;
+        text-wrap: pretty;
+      }
+      .actions {
+        gap: 25px;
+        margin-top: 24px;
+        font-size: 15px;
+      }
+      .cta,
+      .clip {
+        gap: 10px;
+        font-weight: 600;
+        min-height: 46px;
+      }
+      .cta {
+        border-radius: 30px;
+        padding: 0 22px 0 18px;
+        background: var(--a);
+        color: #07211f;
+        transition: background 0.2s;
+      }
+      .cta:hover {
+        background: #fff;
+      }
+      .clip {
+        color: #deedf4;
+      }
+      .clip:hover {
+        color: var(--a);
+      }
+      .clip svg {
+        width: 23px;
+        height: 23px;
+      }
+      .clip span {
+        font-size: 13px;
+        color: var(--sub);
+        font-weight: 460;
+      }
+      .where {
+        position: absolute;
+        gap: 9px;
+        right: 2.5%;
+        bottom: 10%;
+        color: #d6e4ed;
+        font-size: 13px;
+        padding: 6px 12px 6px 10px;
+        line-height: 1.45;
+        background: #07101bb8;
+        border: 1px solid #b5cfe538;
+        border-radius: 24px;
+      }
+      .where svg {
+        color: var(--a);
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        color: #c6d6df;
+        font-size: 12px;
+        letter-spacing: 1.6px;
+        font-weight: 620;
+        text-transform: uppercase;
+        margin: 12px 0 17px;
+      }
+      .divider:after {
+        content: '';
+        height: 1px;
+        background: var(--line);
+        flex: 1;
+      }
+      .list {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--gap);
+      }
+      #red-cell .list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      article {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        --cue: var(--a);
+      }
+      article[data-film='meal'] {
+        --cue: #f5c46f;
+      }
+      article[data-film='diabetes'] {
+        --cue: #ffb27c;
+      }
+      article[data-film='incretin'] {
+        --cue: #f8a9ca;
+      }
+      article[data-film='dna'] {
+        --cue: #96c5ff;
+      }
+      article[data-film='cycle'] {
+        --cue: #f1c674;
+      }
+      .watch {
+        display: block;
+        flex: 1;
+      }
+      .still {
+        position: relative;
+        isolation: isolate;
+        display: block;
+        width: 100%;
+        aspect-ratio: 1.82;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #0e2031;
+        border: 1px solid #ffffff11;
+      }
+      .still img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.45s;
+      }
+      .still time,
+      .play {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        background: #08111dd9;
+        font-variant-numeric: tabular-nums;
+      }
+      .still time {
+        bottom: 10px;
+        right: 10px;
+        border-radius: 5px;
+        padding: 3px 7px;
+        font-size: 12px;
+        font-weight: 590;
+      }
+      .play {
+        left: 12px;
+        bottom: 10px;
+        border: 1px solid #ffffff36;
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        transition:
+          color 0.2s,
+          background 0.2s;
+      }
+      .play svg {
+        width: 16px;
+        height: 16px;
+      }
+      .watch:hover .play,
+      .watch:focus-visible .play {
+        color: #111820;
+        background: var(--cue);
+      }
+      .watch:hover img,
+      .watch:focus-visible img {
+        transform: scale(1.052);
+      }
+      h3 {
+        font-weight: 620;
+        margin: 16px 0 7px;
+        font-size: clamp(18px, 1.54vw, 26px);
+        letter-spacing: -0.038em;
+        line-height: 1.15;
+        display: flex;
+        align-items: baseline;
+        gap: 0.52em;
+      }
+      h3 small {
+        color: var(--cue);
+        font-size: 0.68em;
+        letter-spacing: 0;
+        font-weight: 580;
+      }
+      article p {
+        color: var(--sub);
+        font-size: clamp(14px, 1.06vw, 18px);
+        line-height: 1.46;
+        text-wrap: pretty;
+      }
+      .moment {
+        margin-top: 14px;
+        color: var(--cue);
+        gap: 8px;
+        font-size: clamp(12px, 0.972vw, 16px);
+        font-weight: 530;
+        min-height: 32px;
+      }
+      .moment span {
+        font-size: 0.96em;
+        font-variant-numeric: tabular-nums;
+      }
+      .moment svg {
+        height: 14px;
+        width: 14px;
+        flex: none;
+      }
+      .pair {
+        margin-top: 29px;
+        padding: 17px 0;
+        border-block: 1px solid var(--line);
+        gap: 26px;
+        font-size: 14px;
+      }
+      .pair h3 {
+        font-size: 17px;
+        margin: 0;
+        margin-right: auto;
+        letter-spacing: -0.3px;
+        font-weight: 550;
+      }
+      .pair a {
+        gap: 8px;
+        color: #bed5de;
+        padding-block: 6px;
+      }
+      .pair svg {
+        color: #9ddbcf;
+      }
+      footer {
+        gap: 22px;
+        color: #97afbf;
+        flex-wrap: wrap;
+        padding: 20px 0 0;
+        font-size: 13px;
+      }
+      footer span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      footer a {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      kbd {
+        font: inherit;
+        border: 1px solid #455462;
+        border-radius: 4px;
+        padding: 0 7px;
+        color: #d7e6ec;
+      }
+      dialog {
+        background: #0a111c;
+        color: #fff;
+        padding: 0;
+        border: 1px solid #57707e6e;
+        border-radius: 17px;
+        width: min(1120px, 94vw, 131svh);
+        max-width: none;
+        box-shadow: 0 25px 80px #0009;
+      }
+      dialog::backdrop {
+        background: #02060dea;
+        backdrop-filter: blur(9px);
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 9px 14px 9px 19px;
+        font-size: 15px;
+      }
+      .top button {
+        font-size: 14px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 8px 12px;
+        color: var(--sub);
+      }
+      video {
+        display: block;
+        width: 100%;
+        max-height: 80svh;
+        background: black;
+      }
+      @media (max-width: 1050px) {
+        .list {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          row-gap: 28px;
+        }
+        #red-cell .list {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .intro {
+          max-width: 57%;
+        }
+        .actions {
+          font-size: 14px;
+          gap: 18px;
+        }
+        .intro p {
+          max-width: 92%;
+        }
+      }
+      @media (max-width: 760px) {
+        header {
+          align-items: flex-start;
+          flex-direction: column;
+          padding-top: 18px;
+          gap: 8px;
+        }
+        .mark {
+          font-size: 19px;
+        }
+        .mark svg {
+          width: 27px;
+          height: 27px;
+        }
+        nav {
+          height: 47px;
+          gap: 26px;
+        }
+        nav a {
+          font-size: 14px;
+        }
+        .issue {
+          display: block;
+          padding: 0 0 14px;
+        }
+        .art {
+          width: calc(100% + 40px);
+          right: -20px;
+          height: clamp(210px, 52vw, 275px);
+        }
+        .issue:after {
+          inset: 0 -20px auto;
+          height: clamp(211px, 52vw, 276px);
+          background: linear-gradient(var(--bg), transparent 18%, transparent 57%, var(--bg) 100%);
+        }
+        .intro {
+          max-width: 100%;
+          padding-top: clamp(190px, 47vw, 240px);
+        }
+        .meta {
+          font-size: 11px;
+          gap: 10px;
+          letter-spacing: 1.32px;
+        }
+        .meta span {
+          font-size: 12px;
+        }
+        h2 {
+          font-size: clamp(37px, 9.7vw, 52px);
+          margin: 12px 0;
+        }
+        .intro p {
+          font-size: 16px;
+          max-width: 34em;
+        }
+        .actions {
+          margin-top: 20px;
+          gap: 19px;
+        }
+        .cta {
+          padding-inline: 14px;
+          gap: 7px;
+        }
+        .clip {
+          gap: 6px;
+        }
+        .where {
+          font-size: 11px;
+          bottom: auto;
+          top: 12px;
+          right: 0;
+        }
+        .divider {
+          margin-top: 18px;
+          margin-bottom: 15px;
+        }
+        .list,
+        #red-cell .list {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .pair {
+          flex-wrap: wrap;
+          gap: 5px 15px;
+        }
+        .pair h3 {
+          width: 100%;
+          font-size: 17px;
+          margin-bottom: 6px;
+        }
+        footer {
+          gap: 12px;
+        }
+        footer a {
+          margin-left: 0;
+        }
+      }
+      @media (max-width: 570px) {
+        .list,
+        #red-cell .list {
+          grid-template-columns: 1fr;
+          gap: 22px;
+        }
+        .still {
+          aspect-ratio: 2.16;
+        }
+        h3 {
+          font-size: 21px;
+          margin-top: 13px;
+        }
+        article p {
+          font-size: 15px;
+        }
+        .moment {
+          margin-top: 6px;
+          font-size: 14px;
+        }
+        .actions {
+          gap: 15px;
+        }
+        .cta,
+        .clip {
+          min-height: 44px;
+        }
+        footer span:nth-of-type(2),
+        footer span:nth-of-type(3) {
+          display: none;
+        }
+      }
+      @media (max-width: 365px) {
+        body {
+          padding-inline: 16px;
+        }
+        .art {
+          width: calc(100% + 32px);
+          right: -16px;
+        }
+        .issue:after {
+          left: -16px;
+          right: -16px;
+        }
+        .actions {
+          font-size: 13px;
+        }
+        .clip span {
+          display: none;
+        }
+        .cta {
+          padding-inline: 10px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+        .watch:hover img {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
+      <symbol id="play" viewBox="0 0 24 24">
+        <path d="M6 3.5 20 12 6 20.5Z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="jump" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="inspect" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="7.25" />
+        <path d="M16 16 21 21m-14-10.5h7m-3.5-3.5v7" />
+      </symbol>
+      <symbol id="screen" viewBox="0 0 24 24">
+        <rect x="2.25" y="4.5" width="19.5" height="15" rx="3.3" />
+        <path d="M10 9 15 12 10 15Z" fill="currentColor" />
+      </symbol>
+    </svg>
+    <header>
+      <h1 class="mark">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <ellipse cx="18" cy="18" rx="16.2" ry="8.2" transform="rotate(-45 18 18)" />
+          <circle cx="18" cy="18" r="14.7" />
+          <circle cx="18" cy="18" r="3.2" fill="currentColor" />
+          <circle cx="29.9" cy="9.3" r="2.8" fill="currentColor" /></svg
+        >Bio OS <span>Journeys</span>
+      </h1>
+      <nav aria-label="Mini-series">
+        <a href="#red-cell"><small>01</small>The red cell</a
+        ><a href="#metabolism" aria-current="page"><small>02</small>Metabolism</a>
+      </nav>
+    </header>
+    <main>
+      <section id="metabolism" aria-labelledby="m-title">
+        <div class="issue">
+          <img
+            class="art"
+            src="previews/islet.webp"
+            alt="A capillary winds between cells in a pancreatic islet"
+          />
+          <div class="intro">
+            <div class="meta">Series 02 <span>4 films &nbsp;·&nbsp; 38:02</span></div>
+            <h2 id="m-title">From rice to GLP-1</h2>
+            <p>
+              How does a grain of rice prompt insulin release? And why can blood glucose stay high long
+              after a meal?
+            </p>
+            <div class="actions">
+              <a class="cta" href="The-fate-of-a-meal.html"
+                ><svg aria-hidden="true"><use href="#play" /></svg>Start journey 04</a
+              >
+              <button class="clip" data-source="Metabolism" data-title="From rice to GLP-1">
+                <svg aria-hidden="true"><use href="#screen" /></svg>Preview <span>0:52</span>
+              </button>
+            </div>
+          </div>
+          <a class="where" href="The-sugar-thermostat.html#journey=1&amp;at=91"
+            ><svg aria-hidden="true"><use href="#inspect" /></svg>Inside an islet</a
+          >
+        </div>
+        <div class="divider">Metabolism</div>
+        <div class="list"><article data-film="meal">
+      <a class="watch" href="The-fate-of-a-meal.html">
+        <span class="still"><img src="previews/meal.webp" width="960" height="600" alt="">
+          <span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <time datetime="PT524S">8:44</time>
+        </span>
+        <h3><small>04</small>The fate of a meal</h3>
+        <p>Where does the glucose in a grain of rice go?</p>
+      </a>
+      <a class="moment" href="The-fate-of-a-meal.html#journey=1&amp;at=165"><span>2:45</span>Open an intestinal villus<svg aria-hidden="true"><use href="#jump"/></svg></a>
+    </article>
+<article data-film="beta">
+      <a class="watch" href="The-sugar-thermostat.html">
+        <span class="still"><img src="previews/beta.webp" width="960" height="600" alt="">
+          <span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <time datetime="PT540S">9:00</time>
+        </span>
+        <h3><small>05</small>The sugar thermostat</h3>
+        <p>How does a beta cell know when to release insulin?</p>
+      </a>
+      <a class="moment" href="The-sugar-thermostat.html#journey=1&amp;at=407&amp;compare=1"><span>6:47</span>Compare the fusion pore<svg aria-hidden="true"><use href="#jump"/></svg></a>
+    </article>
+<article data-film="diabetes">
+      <a class="watch" href="When-regulation-breaks.html">
+        <span class="still"><img src="previews/diabetes.webp" width="960" height="600" alt="">
+          <span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <time datetime="PT558S">9:18</time>
+        </span>
+        <h3><small>06</small>When regulation breaks</h3>
+        <p>Why can glucose be high even before breakfast?</p>
+      </a>
+      <a class="moment" href="When-regulation-breaks.html#journey=1&amp;at=213&amp;compare=1"><span>3:33</span>Compare insulin responses<svg aria-hidden="true"><use href="#jump"/></svg></a>
+    </article>
+<article data-film="incretin">
+      <a class="watch" href="A-message-from-the-gut.html">
+        <span class="still"><img src="previews/incretin.webp" width="960" height="600" alt="">
+          <span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <time datetime="PT660S">11:00</time>
+        </span>
+        <h3><small>07</small>A message from the gut</h3>
+        <p>How does a gut hormone work, and what makes semaglutide last?</p>
+      </a>
+      <a class="moment" href="A-message-from-the-gut.html#journey=1&amp;at=233&amp;compare=1"><span>3:53</span>Compare GLP-1 and the drug<svg aria-hidden="true"><use href="#jump"/></svg></a>
+    </article></div>
+      </section>
+      <section id="red-cell" aria-labelledby="r-title" hidden>
+        <div class="issue">
+          <img
+            class="art"
+            src="previews/hemoglobin.webp"
+            alt="The folded chains and heme groups in one hemoglobin molecule"
+          />
+          <div class="intro">
+            <div class="meta">Series 01 <span>3 films &nbsp;·&nbsp; 32:37</span></div>
+            <h2 id="r-title">The red cell</h2>
+            <p>
+              How does the body make an oxygen carrier? Read the gene for beta-globin, follow a red cell
+              through the heart and watch a marrow cell divide.
+            </p>
+            <div class="actions">
+              <a class="cta" href="DNA-to-protein.html"
+                ><svg aria-hidden="true"><use href="#play" /></svg>Start journey 01</a
+              >
+              <button class="clip" data-source="Cell-division" data-title="Cell division">
+                <svg aria-hidden="true"><use href="#screen" /></svg>Cell division <span>0:44</span>
+              </button>
+            </div>
+          </div>
+          <a class="where" href="RBC-lifecycle.html#journey=1&amp;at=389"
+            ><svg aria-hidden="true"><use href="#inspect" /></svg>Inside hemoglobin</a
+          >
+        </div>
+        <div class="divider">The red cell</div>
+        <div class="list"><article data-film="dna">
+      <a class="watch" href="DNA-to-protein.html">
+        <span class="still"><img src="previews/dna.webp" width="960" height="600" alt="">
+          <span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <time datetime="PT441S">7:21</time>
+        </span>
+        <h3><small>01</small>DNA to protein</h3>
+        <p>How does a cell read the instructions for beta-globin?</p>
+      </a>
+      <a class="moment" href="DNA-to-protein.html#journey=1&amp;at=96.54838709677419"><span>1:36</span>Watch RNA take shape<svg aria-hidden="true"><use href="#jump"/></svg></a>
+    </article>
+<article data-film="rbc">
+      <a class="watch" href="RBC-lifecycle.html">
+        <span class="still"><img src="previews/rbc.webp" width="960" height="600" alt="">
+          <span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <time datetime="PT706S">11:46</time>
+        </span>
+        <h3><small>02</small>Life of a red blood cell</h3>
+        <p>How does one red cell carry oxygen through the body?</p>
+      </a>
+      <a class="moment" href="RBC-lifecycle.html#journey=1&amp;at=288"><span>4:48</span>Enter the right heart<svg aria-hidden="true"><use href="#jump"/></svg></a>
+    </article>
+<article data-film="cycle">
+      <a class="watch" href="Cell-division.html">
+        <span class="still"><img src="previews/cycle.webp" width="960" height="600" alt="">
+          <span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <time datetime="PT810S">13:30</time>
+        </span>
+        <h3><small>03</small>One cell becomes two</h3>
+        <p>How do two daughter cells inherit the same instructions?</p>
+      </a>
+      <a class="moment" href="Cell-division.html#journey=1&amp;at=473"><span>7:53</span>Inspect a chromosome<svg aria-hidden="true"><use href="#jump"/></svg></a>
+    </article></div>
+      </section>
+      <section class="pair" aria-label="Across the two series">
+        <h3>One protein, two stories</h3>
+        <a href="RBC-lifecycle.html#journey=1&amp;at=387"
+          ><svg aria-hidden="true"><use href="#jump" /></svg>02 &nbsp; Hemoglobin carries oxygen</a
+        >
+        <a href="When-regulation-breaks.html#journey=1&amp;at=481"
+          ><svg aria-hidden="true"><use href="#jump" /></svg>06 &nbsp; Glucose leaves a mark</a
+        >
+      </section>
+    </main>
+    <footer>
+      <span>Pause to explore a scene. Drag to orbit or select a label.</span>
+      <span><kbd>Space</kbd> Play or pause</span><span><kbd>C</kbd> Cinema</span>
+    </footer>
+    <dialog aria-labelledby="viewerTitle">
+      <div class="top">
+        <b id="viewerTitle"></b
+        ><button>
+          Close <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <video
+        muted
+        controls
+        playsinline
+        preload="none"
+        aria-label="Silent preview of selected scenes"
+      ></video>
+    </dialog>
+    <script>
+      const viewer = document.querySelector('dialog')
+      const video = viewer.querySelector('video')
+      function showSeries() {
+        const id = location.hash === '#red-cell' ? 'red-cell' : 'metabolism'
+        for (const section of document.querySelectorAll('section[aria-labelledby]'))
+          section.hidden = section.id !== id
+        for (const link of document.querySelectorAll('nav a')) {
+          if (link.hash === '#' + id) link.setAttribute('aria-current', 'page')
+          else link.removeAttribute('aria-current')
+        }
+        if (viewer.open) viewer.close()
+        window.scrollTo(0, 0)
+      }
+      addEventListener('hashchange', showSeries)
+      showSeries()
+      for (const link of document.querySelectorAll('.clip')) {
+        link.onclick = () => {
+          document.getElementById('viewerTitle').textContent = link.dataset.title + ' · Preview'
+          video.src = 'previews/' + link.dataset.source + '.mp4'
+          viewer.showModal()
+          video.play().catch(() => {})
+        }
+      }
+      viewer.querySelector('button').onclick = () => viewer.close()
+      viewer.onclose = () => {
+        video.pause()
+        video.removeAttribute('src')
+        video.load()
+      }
+    </script>
+  </body>
+</html>

@@ -8,13 +8,14 @@ type Film = {
   entry: string
   review: number
   related: Record<string, (seconds: number) => number>
-  series?: 'Metabolism'
+  series?: 'The red cell' | 'Metabolism'
   rehearsal?: boolean
 }
 
-// Related moments use playback seconds. Only explicit relationships become links.
+// Related moments use playback seconds. Only explicit relationships offer a jump and return.
 export const films: Record<string, Film> = {
   dna: {
+    series: 'The red cell',
     name: 'DNA-to-protein',
     title: 'DNA to protein · Human β-globin',
     label: 'DNA to protein',
@@ -27,6 +28,7 @@ export const films: Record<string, Film> = {
     },
   },
   rbc: {
+    series: 'The red cell',
     name: 'RBC-lifecycle',
     title: 'Life of a red blood cell',
     label: 'Red cell life',
@@ -40,6 +42,7 @@ export const films: Record<string, Film> = {
     },
   },
   cycle: {
+    series: 'The red cell',
     name: 'Cell-division',
     title: 'One cell becomes two · Human cell cycle',
     label: 'Cell division',
@@ -88,9 +91,9 @@ export const films: Record<string, Film> = {
     entry: 'diabetes/movie.js',
     review: 462,
     related: {
-      incretin: (t) => (t < 274 ? 602 : t < 384 ? 351 : t < 440 ? 555 : 0),
+      incretin: (t) => (t < 274 ? 602 : t < 384 ? 351 : t < 440 ? 555 : 4),
       beta: (t) => (t >= 160 && t < 220 ? 460 : t >= 328 && t < 384 ? 68 : 490),
-      meal: (t) => (t < 104 ? 375 : t < 160 ? 302 : t < 220 ? 493 : 0),
+      meal: (t) => (t < 104 ? 375 : t < 160 ? 302 : t < 220 ? 493 : 12),
       rbc: (t) => (t >= 500 ? blood.start('age') : t >= 460 ? blood.at(328) : blood.at(119)),
     },
   },
@@ -127,3 +130,9 @@ export function destinations(id: string) {
     return { id: key, at, file: target.name + '.html', title: target.label }
   })
 }
+
+// Number the released journeys in one place. A development rehearsal never
+// changes the numbering, appears on the shelf or becomes a destination.
+export const releases = Object.entries(films)
+  .filter(([, f]) => !f.rehearsal)
+  .map(([id, film], index) => ({ id, ...film, number: String(index + 1).padStart(2, '0') }))

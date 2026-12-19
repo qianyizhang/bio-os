@@ -55,3 +55,8 @@ for (const [id, { name, title, entry, rehearsal, series }] of Object.entries(fil
   fs.writeFileSync('../' + name + '.html', output)
   console.log(name, Buffer.byteLength(output), 'bytes')
 }
+
+if (!only) {
+  const { collection } = await import('./collection.mjs')
+  fs.writeFileSync('../index.html', await collection(read('collection.html')))
+}
