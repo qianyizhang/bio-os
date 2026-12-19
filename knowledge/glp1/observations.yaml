@@ -1,0 +1,31 @@
+# Observations report what was measured, in what context. Interpretations stay in claims.
+- id: o_receptor_localization
+  label: Receptor localization in sampled primate tissues
+  description: Pyke and colleagues reported cell-specific immunostaining and ligand-binding patterns, including a predominantly beta-cell pancreatic signal. This is localization evidence, not a whole-organ response map.
+  source_ids: [s_pyke_2014]
+  entity_ids: [glp1r, beta_cell, pancreas]
+  context:
+    species: Homo sapiens and nonhuman primates
+    system: Tissue sections examined with validated antibody and ligand binding
+    conditions: [Sampled tissues, Assay-dependent detection, Cross-sectional localization]
+  interpretation_claim_ids: [c_selectivity]
+- id: o_appetite_trial
+  label: Energy intake and appetite in a clinical trial
+  description: A randomized crossover study in thirty adults with obesity reported lower ad-libitum intake and changed appetite ratings after twelve-week semaglutide treatment periods compared with placebo. It did not measure every intermediate neural mechanism.
+  source_ids: [s_blundell_2017]
+  entity_ids: [semaglutide, human]
+  context:
+    species: Homo sapiens
+    system: Clinical feeding and appetite measurements
+    conditions: [Adults with obesity, Randomized double-blind placebo-controlled crossover, Group-level result after twelve-week treatment periods]
+  interpretation_claim_ids: [c_appetite_observation]
+- id: o_native_metabolite
+  label: A truncated GLP-1 metabolite
+  description: Human plasma experiments produced an N-terminally shortened GLP-1 form; the study also detected that metabolite in circulation. Its assay discussion distinguishes intact peptide from peptide-plus-metabolite signals.
+  source_ids: [s_deacon_1995]
+  entity_ids: [native_glp1, dpp4, blood]
+  context:
+    species: Homo sapiens
+    system: In-vitro human plasma and human circulating peptide measurements
+    conditions: [Separate experimental settings, No direct transfer of in-vitro rates to the whole-body scene]
+  interpretation_claim_ids: [c_native_inactivation]

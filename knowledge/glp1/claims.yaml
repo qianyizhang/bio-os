@@ -1,0 +1,173 @@
+# A claim carries its own context and evidence. A citation is not a truth flag.
+- id: c_glp1_identity
+  statement: Active native GLP-1 includes GLP-1(7-36)amide and GLP-1(7-37), processed from proglucagon. Peptide describes composition; hormone and receptor ligand describe roles.
+  status: supported
+  evidence:
+    - source_id: s_iuphar_glp1
+      locator: Summary; compound class; gene/precursor table
+      note: Identifies the amidated active form as an endogenous peptide and connects it to GCG/preproglucagon.
+    - source_id: s_uniprot_proglucagon
+      locator: Protein names and processed peptide feature annotations
+      note: The precursor accession is not an exact identifier for every mature peptide.
+    - source_id: s_reactome_binding
+      locator: General description; mature GLP1 participant
+      note: Includes both active forms and their receptor-ligand role.
+  context:
+    species: Homo sapiens
+    system: Native GLP-1 molecular identity
+    conditions: [Mature active peptide forms, Distinct from the GCG gene and proglucagon precursor]
+- id: c_native_release
+  statement: Intestinal L cells release GLP-1 in response to nutrients; circulating peptide can reach pancreatic beta cells.
+  status: supported
+  evidence:
+    - source_id: s_reactome_glp1
+      locator: General description, first paragraph
+      note: Supports the selected gut-to-pancreas endocrine route; it is not an exhaustive map of GLP-1 biology.
+  context:
+    species: Homo sapiens
+    system: Intestinal endocrine signaling
+    conditions: [Nutrient-associated secretion, Qualitative route without concentration or transit-time parameters]
+- id: c_native_inactivation
+  statement: DPP-4 can cleave active GLP-1(7-36)amide to an N-terminally truncated form. Measuring intact active peptide is different from measuring intact peptide plus metabolites.
+  status: supported
+  evidence:
+    - source_id: s_deacon_1995
+      locator: Abstract; plasma degradation experiment and assay specificity
+      note: Human plasma experiments identified GLP-1(9-36)amide; inhibitor results supported DPP-IV involvement. In-vitro rates are not used as an in-vivo half-life here.
+  context:
+    species: Homo sapiens
+    system: Human plasma degradation and circulating GLP-1 metabolites
+    conditions: [In-vitro cleavage evidence with in-vivo metabolite observations, No fitted native-peptide clearance model]
+- id: c_receptor_signaling
+  statement: In the selected beta-cell pathway, GLP-1R activation engages Gs and adenylyl cyclase, increases cAMP signaling, and recruits PKA and Epac pathways involved in secretion.
+  status: supported
+  evidence:
+    - source_id: s_reactome_glp1
+      locator: General description, Gs/adenylyl cyclase/cAMP and PKA/Epac paragraphs
+      note: A qualitative pathway, not a complete kinetic specification.
+    - source_id: s_uniprot_glp1r
+      locator: Function and subcellular location annotations
+      note: Human receptor identity and G-protein-coupled signaling context.
+  context:
+    species: Homo sapiens
+    system: Pancreatic beta-cell GLP-1R pathway
+    conditions: [Selected Gs-cAMP branch, PKA and Epac represented as a pedagogical group]
+- id: c_glucose_dependence
+  statement: Native GLP-1 and semaglutide have glucose-dependent insulin-secretory effects. Receptor activation alone is not a quantitative prediction of insulin output.
+  status: supported
+  evidence:
+    - source_id: s_ozempic_pi
+      locator: Section 12.1, Mechanism of Action
+      note: Describes insulin secretion in the setting of high blood glucose.
+    - source_id: s_nauck_1993
+      locator: Abstract; insulin response during continued GLP-1(7-36)amide infusion
+      note: In ten adults with type 2 diabetes, insulin returned toward basal levels as glucose normalized despite ongoing native-peptide infusion. This supports glucose dependence without establishing a universal threshold.
+  context:
+    species: Homo sapiens
+    system: Glucose-dependent beta-cell secretion
+    conditions: [Native-peptide human infusion evidence and separate semaglutide pharmacology, Elevated glucose context, No assertion of a universal threshold or an all-or-nothing clinical safety rule]
+- id: c_selectivity
+  statement: Receptor localization differs between cell types within an organ. Pyke and colleagues detected pancreatic GLP-1R mainly in beta cells, with weaker signal in acinar cells.
+  status: supported
+  evidence:
+    - source_id: s_pyke_2014
+      locator: Abstract; pancreatic localization and method description
+      note: Immunohistochemistry with a validated antibody and ligand-binding confirmation; findings are scoped to sampled primate tissues and methods.
+  context:
+    species: Homo sapiens and nonhuman primates
+    system: Sampled tissue receptor localization
+    conditions: [Cell-type-specific evidence, Not a complete organ whitelist, Detection is not a measurement of whole-organ effect]
+- id: c_semaglutide_identity
+  statement: Semaglutide is a modified GLP-1 analogue and GLP-1R agonist. Albumin binding and resistance to DPP-4 degradation help prolong its action.
+  status: supported
+  evidence:
+    - source_id: s_ozempic_pi
+      locator: Sections 11 and 12.1
+      note: Describes structural modifications and the basis for prolonged exposure.
+  context:
+    species: Homo sapiens
+    system: Semaglutide active moiety
+    conditions: [Distinct from native GLP-1, Active moiety distinct from a finished tablet or injection product]
+- id: c_sc_absorption
+  statement: Subcutaneous semaglutide is absorbed into systemic circulation after administration; entry is not instantaneous.
+  status: supported
+  evidence:
+    - source_id: s_ozempic_pi
+      locator: Section 12.3, Absorption
+      note: This seed represents the route qualitatively and does not fit the reported concentration-time profile.
+  context:
+    species: Homo sapiens
+    system: Subcutaneous semaglutide formulation
+    conditions: [Absorption phase separate from elimination, No administered dose encoded in the toy model]
+- id: c_oral_absorption
+  statement: Oral semaglutide tablets use the absorption enhancer SNAC, and semaglutide absorption occurs predominantly in the stomach.
+  status: supported
+  evidence:
+    - source_id: s_oral_semaglutide_pi
+      locator: Section 12.3, Absorption
+      note: Formulation-specific statement, not a rule for all swallowed peptides or tablets.
+    - source_id: s_buckley_2018
+      locator: Abstract; clinical and preclinical absorption findings
+      note: Study supports local gastric uptake with the coformulated enhancer. Experimental context includes human and dog studies.
+  context:
+    species: Homo sapiens; mechanistic evidence also includes dog studies
+    system: Oral semaglutide coformulated with SNAC
+    conditions: [Specific tablet formulation, Absorption barrier distinct from receptor pharmacology]
+- id: c_half_life
+  statement: Semaglutide's elimination half-life is approximately one week.
+  status: supported
+  evidence:
+    - source_id: s_ozempic_pi
+      locator: Section 12.3, Elimination
+      note: Used only to choose the illustrative seven-day elimination parameter.
+    - source_id: s_oral_semaglutide_pi
+      locator: Section 12.3, Elimination
+      note: Same active moiety; this does not imply equal absorbed amounts between formulations.
+  context:
+    species: Homo sapiens
+    system: Systemic semaglutide elimination
+    conditions: [Approximate population pharmacokinetic summary, Not an effect half-life or individual forecast]
+- id: c_downstream_outcomes
+  statement: Semaglutide also influences glucagon secretion and early postprandial gastric emptying; insulin secretion is only one part of its glucose-related effects.
+  status: supported
+  evidence:
+    - source_id: s_ozempic_pi
+      locator: Section 12.1, Mechanism of Action
+      note: Supports additional branches without specifying their full cellular wiring in this repo.
+  context:
+    species: Homo sapiens
+    system: Glucose-related pharmacology
+    conditions: [Multiple pathways, No equivalence between a local signaling arrow and a whole-body endpoint]
+- id: c_signal_detail_unknown
+  statement: Which detailed PKA effector steps explain secretion in a specified beta-cell state is not resolved by this seed's selected evidence. The cited pathway itself marks aspects of PKA action as incomplete.
+  status: open_question
+  evidence:
+    - source_id: s_reactome_glp1
+      locator: General description, PKA paragraph
+      note: This is an evidence-scoped question. Newer primary work must be checked before claiming the field lacks an answer.
+  context:
+    species: Homo sapiens
+    system: Detailed beta-cell PKA effector mechanisms
+    conditions: [Restricted evidence set, No numerical kinetics, Not a timeless claim about all available science]
+- id: c_appetite_observation
+  statement: In a small placebo-controlled crossover trial in adults with obesity, semaglutide treatment was associated with lower ad-libitum energy intake and altered appetite ratings.
+  status: supported
+  evidence:
+    - source_id: s_blundell_2017
+      locator: Abstract; Materials and methods; Results
+      note: Thirty participants and twelve-week treatment periods. The result does not identify a unique anatomical route or predict an individual's day-ten outcome.
+  context:
+    species: Homo sapiens
+    system: Clinical feeding and appetite measures
+    conditions: [Adults with obesity, Randomized double-blind crossover study, Twelve-week treatment periods, Group-level result]
+- id: c_kidney_mechanism_unresolved
+  statement: The May 2026 semaglutide injection label states that the mechanism responsible for kidney-related risk reduction has not been established.
+  status: open_question
+  evidence:
+    - source_id: s_ozempic_pi
+      locator: Section 12.1, final sentence
+      note: A precise source-scoped unresolved mechanism; an outcome claim must not be converted into an invented causal chain.
+  context:
+    species: Homo sapiens
+    system: Mechanism of kidney-related clinical risk reduction
+    conditions: [Statement scoped to the May 2026 label, Mechanistic uncertainty can coexist with outcome evidence]

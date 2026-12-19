@@ -1,0 +1,75 @@
+@layer reading {
+  .topbar { gap: 20px; }
+  .brand { min-width: 0; padding: 0; }
+  .reading-series { font: 10px var(--mono); letter-spacing: .13em; color: var(--muted); }
+  .reading-series span { padding: 0 3px; }
+  .topbar-actions { align-items: center; }
+  .mode-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line-bright); border-radius: 100px; min-height: 44px; padding: 6px 15px; font-size: 13px; font-weight: 650; }
+  .mode-toggle:hover { background: var(--panel-hover); }
+  .mode-toggle .icon { width: 15px; height: 15px; }
+
+  .is-reading {
+    --paper: #f6f2e8;
+    --page: #f6f2e8;
+    --ink: #243b31;
+    --muted: #546256;
+    --line: #d8d6c6;
+    --line-bright: #adb5a3;
+    --green: #255e4f;
+    --green-dim: #4d7160;
+    --blue: #936146;
+    --panel-hover: #e8e8da;
+    color-scheme: light;
+    background: var(--paper);
+    color: #243b31;
+    min-height: 100svh;
+  }
+  .is-reading .topbar { position: static; height: 66px; background: transparent; padding-inline: max(22px, calc((100vw - 1160px) / 2)); }
+  .is-reading .topbar .brand, .is-reading .mode-toggle { color: #243b31; }
+  .is-reading .topbar .quiet-button { min-height: 44px; }
+  .reading-route { max-width: 1240px; margin: 0 auto; padding: 41px 40px 14px; }
+  .chapter-kicker { color: #995334; font: 700 11px var(--mono); letter-spacing: .115em; }
+  .reading-foot { display: flex; justify-content: space-between; gap: 12px; padding-block: 17px; color: #4d5b50; font-size: 12px; }
+  .reading-foot a { color: inherit; text-underline-offset: .2em; }
+  .reading-foot span:first-child { font: 10px var(--mono); letter-spacing: .09em; }
+
+  #workspace { display: block; max-width: 1060px; }
+  #workspace .explorer { padding: 30px 24px 46px; }
+  .explorer-settings { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin-bottom: 20px; }
+  .explorer-settings > summary, .frontier-section > summary { cursor: pointer; padding: 12px 14px; font-size: 14px; }
+  #current-scenario { display: inline-block; padding: 0 8px; margin-left: 6px; border-radius: 4px; color: var(--green); background: var(--panel-hover); font-size: 12px; }
+  .settings-body { padding: 5px 14px 14px; }
+  .settings-body .scenario-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+  .settings-body .navigator-entities { margin-top: 12px; }
+  .settings-body .navigator-entities > summary { min-height: 44px; margin: 0; padding: 8px 4px; color: var(--green); }
+  #workspace .frontier-section { padding: 0; margin-top: 25px; }
+  #workspace .frontier-heading { padding-inline: 14px; }
+  #scene-stage { scroll-margin-top: 86px; }
+  #workspace .stage-footer { flex-wrap: wrap; }
+  #workspace .stage-footer .text-button { white-space: normal; min-height: 44px; font-size: 13px; }
+  #workspace .lens-tabs button, #workspace .scale-options button { min-height: 44px; }
+  #chapter-sources-dialog .claim-card > summary, .selection-dialog .claim-card > summary { font-size: 13px; min-height: 44px; }
+  #chapter-sources-dialog .source-card, .selection-dialog .source-card { font-size: 13px; }
+  #chapter-sources-dialog h2 { margin-bottom: 22px; }
+  .selection-dialog .inspector-heading { padding-top: 12px; }
+
+  @media (max-width: 780px) {
+    .reading-route { padding: 25px 19px 12px; }
+    .is-reading .topbar { padding-inline: 17px; }
+  }
+
+  @media (max-width: 510px) {
+    .reading-series { display: none; }
+    .topbar { gap: 8px; }
+    .topbar .brand { font-size: 19px; gap: 7px; }
+    .topbar .brand-symbol { font-size: 31px; width: 24px; }
+    .topbar .brand-symbol span { font-size: 28px; }
+    .topbar-actions { gap: 3px; }
+    .topbar-actions .quiet-button { padding-inline: 5px; }
+    .topbar-actions .quiet-button .icon { display: none; }
+    .mode-toggle { padding-inline: 9px; font-size: 12px; }
+    .reading-route { padding: 22px 12px 10px; }
+    #workspace .explorer { padding: 20px 12px 34px; }
+    #workspace .world-heading { flex-wrap: wrap; }
+  }
+}

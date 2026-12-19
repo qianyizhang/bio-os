@@ -1,0 +1,42 @@
+---
+import "../styles/world.css";
+import "../styles/reading-route.css";
+import "../styles/learning.css";
+import { ISO_CSS } from "../lib/explainer-art.mjs";
+interface Props { entry?: string }
+const { entry = "" } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f0e6" />
+    <meta name="description" content="Explore a growing model of biology through place, mechanism and time. An evidence-linked GLP-1 seed world for learning with Codex." />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+    <style is:inline set:html={`@layer instruments { ${ISO_CSS} }`}></style>
+    <title>Bio OS — A world you can understand</title>
+  </head>
+  <body data-learning-entry={entry}>
+    <a class="skip-link" href="#world-stage">Skip to the world</a>
+    <div id="app" aria-busy="true">
+      <div class="boot-screen">
+        <div class="brand-mark" aria-hidden="true">b<span>·</span></div>
+        <p class="eyebrow">BIO OS / SEED WORLD 01</p>
+        <h1>Opening the GLP-1 world.</h1>
+        <p>Loading the local model and its evidence.</p>
+        <noscript><p>Enable JavaScript to explore the diagrams. All source knowledge and model code are also readable in the repository.</p></noscript>
+      </div>
+    </div>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <dialog id="chapter-sources-dialog" class="wide-dialog" aria-labelledby="chapter-sources-title"></dialog>
+    <dialog id="inspector" class="wide-dialog selection-dialog" aria-labelledby="selection-title"></dialog>
+    <dialog id="guide-dialog" class="wide-dialog" aria-labelledby="guide-title"></dialog>
+    <dialog id="ask-dialog" aria-labelledby="ask-title"></dialog>
+    <dialog id="journal-dialog" class="wide-dialog" aria-labelledby="journal-title"></dialog>
+    <dialog id="boundaries-dialog" class="wide-dialog" aria-labelledby="boundaries-title"></dialog>
+    <script>
+      import "../scripts/world.ts";
+    </script>
+  </body>
+</html>

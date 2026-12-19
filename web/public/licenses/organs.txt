@@ -1,0 +1,28 @@
+Bio OS · 3D teaching surfaces via med-assets
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ (see CC-BY-4.0.txt)
+All surfaces independently centered, uniformly fitted, recolored and shaded.
+Static exterior triangles and normals only. No animations, physical scale,
+cross-atlas registration, microscopic detail, clinical use or endorsement.
+Pinned input paths, SHA-256 and conversion in scripts/extract_anatomy.py.
+
+Small intestine · teaching-economy-r01
+BodyParts3D, © The Database Center for Life Science licensed under CC
+Attribution 4.0 International. PARTOF 4.0. Historical OBJ headers refer to
+CC BY-SA 2.1 Japan. See https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/data-8.html
+Source adaptations include axis/unit conversion, smoothing, subdivision and
+an authored proximal bridge. Separate components do not establish a lumen.
+
+Pancreas · gross-locator-r05
+Kristen Browne and Heidi Schlehlein, HRA Female v1.10
+https://doi.org/10.48539/HBM637.DWBM.744
+Reconstructed gross envelope of five regions. Context meshes omitted.
+The beta cell is a separate schematic with no assigned coordinate.
+
+Stomach · teaching-economy-r02
+Jakob Wasserthal and the TotalSegmentator contributors, University Hospital
+Basel. TotalSegmentator v2.0.1 https://zenodo.org/records/10047263
+https://doi.org/10.1148/ryai.230024
+CC BY 4.0 data and Apache 2.0 label notice (TotalSegmentator-v2.0.1-LICENSE.txt).
+Smoothed, reduced, repaired and subdivided s1233 stomach mask surface.
+Texture and authored section omitted.

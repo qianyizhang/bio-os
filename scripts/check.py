@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Run the release gates, stopping immediately at the first failure."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+
+def main() -> int:
+    root = Path(__file__).resolve().parents[1]
+    npm = shutil.which("npm")
+    if npm is None:
+        print("npm is required for the web checks. Install Node.js 24, then run npm --prefix web ci.", file=sys.stderr)
+        return 1
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(root / "src") + os.pathsep + env.get("PYTHONPATH", "")
+    steps = [
+        ("Validate knowledge and world wiring", [sys.executable, "-m", "bio_os", "validate"]),
+        ("Test model invariants and semantic boundaries", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]),
+        ("Build world, schema, and types", [sys.executable, "-m", "bio_os", "build"]),
+        ("Check browser types and components", [npm, "--prefix", "web", "run", "check"]),
+        ("Test exploration imports and Codex handoffs", [npm, "--prefix", "web", "test"]),
+        ("Build static browser application", [npm, "--prefix", "web", "run", "build"]),
+    ]
+    for label, command in steps:
+        print(f"\n{label}", flush=True)
+        result = subprocess.run(command, cwd=root, env=env, check=False)
+        if result.returncode:
+            print(f"\nStopped: {label} failed.", file=sys.stderr)
+            return result.returncode
+    print("\nAll release gates passed. Browser interaction checks are described in docs/verification.md.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

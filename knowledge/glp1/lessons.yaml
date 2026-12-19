@@ -1,0 +1,38 @@
+- id: first_clearing
+  title: One signal, several ways to look
+  summary: Start anywhere. These three small investigations orient you; they are not a required sequence.
+  steps:
+    - title: Name the thing
+      body: Select native GLP-1. Compare its composition, roles, and aliases. Changing the question you ask about an object can change its label without changing its identity.
+      entity_ids: [native_glp1, glp1r, semaglutide]
+      claim_ids: [c_glp1_identity, c_semaglutide_identity]
+      question_id: q_identity
+    - title: Keep your place while changing scale
+      body: Find the pancreas, then the beta-cell context, then the receptor. Use the same selected participant to move between the place and mechanism views.
+      entity_ids: [pancreas, beta_cell, glp1r]
+      claim_ids: [c_selectivity]
+      question_id: q_scale
+    - title: Follow one conditional path
+      body: Trace the intracellular branch and inspect the glucose condition on its output. Open an evidence link on an arrow before treating the picture as a complete explanation.
+      entity_ids: [glp1r, camp, glucose, insulin]
+      claim_ids: [c_receptor_signaling, c_glucose_dependence]
+      question_id: q_signal
+- id: route_and_time
+  title: Change the entry, then ask about time
+  summary: Compare two routes without confusing formulation, active molecule, exposure, and effect.
+  steps:
+    - title: Take another entrance
+      body: Switch from injection to oral semaglutide. Notice which route steps change and which receptor branch is reused.
+      entity_ids: [subcutaneous_space, oral_semaglutide_snac, stomach, semaglutide]
+      claim_ids: [c_sc_absorption, c_oral_absorption]
+      question_id: q_route
+    - title: Ask what the clock measures
+      body: In the time view, separate ordered mechanism steps from elapsed days. The persistence curve has one explicit quantity and a limited domain.
+      entity_ids: [semaglutide, blood]
+      claim_ids: [c_half_life]
+      question_id: q_ten_days
+    - title: Walk to the boundary
+      body: Find an unresolved or unmodeled branch. Ask a concrete question, export its context, and let Codex extend the same world source.
+      entity_ids: [brain, human]
+      claim_ids: [c_appetite_observation, c_kidney_mechanism_unresolved]
+      question_id: q_frontier

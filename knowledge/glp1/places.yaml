@@ -1,0 +1,40 @@
+- id: body
+  label: Whole body
+  parent_id: null
+  entity_id: human
+  description: Organism-level context. This is a small learning map, not a complete anatomical atlas.
+- id: gut_site
+  label: Intestinal region
+  parent_id: body
+  entity_id: gut
+  description: Entry point for the native nutrient-associated GLP-1 story; individual L cells are not separate objects yet.
+- id: stomach_site
+  label: Stomach
+  parent_id: body
+  entity_id: stomach
+  description: Gastric absorption context for the specific oral semaglutide-plus-SNAC scenario.
+- id: blood_site
+  label: Circulation
+  parent_id: body
+  entity_id: blood
+  description: A coarse transport compartment. It does not represent vascular geometry or equal exposure in every tissue.
+- id: pancreas_site
+  label: Pancreas
+  parent_id: body
+  entity_id: pancreas
+  description: Organ context containing the selected beta-cell pathway; other pancreatic cell types are outside the current scene.
+- id: beta_cell_site
+  label: Pancreatic beta cell
+  parent_id: pancreas_site
+  entity_id: beta_cell
+  description: A representative cell context with membrane receptor and intracellular signaling, not an identified physical cell.
+- id: brain_site
+  label: Brain and appetite frontier
+  parent_id: body
+  entity_id: brain
+  description: A visible placeholder for a future neural-circuit account. Clinical appetite observations do not supply its missing wiring.
+- id: subcutaneous_site
+  label: Subcutaneous space
+  parent_id: body
+  entity_id: subcutaneous_space
+  description: Conceptual administration compartment for the injection scenario; not an anatomical recommendation.

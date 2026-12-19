@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bio-os"
+version = "0.1.0"
+description = "A source-backed, materialized biological learning world"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+  "pydantic==2.13.4",
+  "PyYAML==6.0.3",
+]
+
+[project.scripts]
+bio-os = "bio_os.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bio_os"]
+
+[tool.uv]
+package = true
+

@@ -1,0 +1,73 @@
+# Bibliographic pointers, not copies of source articles. Locators live on claims.
+- id: s_reactome_glp1
+  title: Glucagon-like Peptide-1 (GLP1) regulates insulin secretion
+  url: https://reactome.org/content/detail/R-HSA-381676
+  kind: curated_database
+  citation: Reactome, human pathway R-HSA-381676. Curated pathway and linked literature.
+  retrieved: '2026-11-05'
+- id: s_reactome_binding
+  title: GLP1R binds GLP1
+  url: https://reactome.org/content/detail/R-HSA-381612
+  kind: curated_database
+  citation: Reactome, human reaction R-HSA-381612. Reviewed 2024-01-29.
+  retrieved: '2026-11-05'
+- id: s_uniprot_proglucagon
+  title: Human proglucagon, UniProtKB P01275
+  url: https://rest.uniprot.org/uniprotkb/P01275.txt
+  kind: curated_database
+  citation: UniProtKB/Swiss-Prot P01275; entry version 242, 2026-11-04. This accession identifies the precursor and its annotated products.
+  retrieved: '2026-11-05'
+- id: s_uniprot_glp1r
+  title: Human GLP-1 receptor, UniProtKB P43220
+  url: https://rest.uniprot.org/uniprotkb/P43220.txt
+  kind: curated_database
+  citation: UniProtKB/Swiss-Prot P43220; entry version 222, 2026-11-04.
+  retrieved: '2026-11-05'
+- id: s_iuphar_glp1
+  title: Glucagon-like peptide 1-(7-36) amide
+  url: https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=1132
+  kind: curated_database
+  citation: IUPHAR/BPS Guide to PHARMACOLOGY, ligand 1132; endogenous peptide and precursor mapping.
+  retrieved: '2026-11-05'
+- id: s_ozempic_pi
+  title: Semaglutide injection prescribing information
+  url: https://www.novo-pi.com/ozempic.pdf
+  kind: regulatory_label
+  citation: Novo Nordisk, Ozempic US prescribing information, revised 05/2026; sections 11, 12.1, and 12.3.
+  retrieved: '2026-11-05'
+- id: s_oral_semaglutide_pi
+  title: Oral semaglutide prescribing information
+  url: https://www.novo-pi.com/rybelsus.pdf
+  kind: regulatory_label
+  citation: Novo Nordisk, combined Rybelsus and Ozempic tablets US prescribing information, revised 1/2026; sections 11 and 12. The legacy URL now serves the combined tablet label.
+  retrieved: '2026-11-05'
+- id: s_pyke_2014
+  title: GLP-1 receptor localization in monkey and human tissue
+  url: https://pubmed.ncbi.nlm.nih.gov/24467746/
+  kind: primary_research
+  citation: 'Pyke C et al. Endocrinology. 2014;155(4):1280-1290. doi:10.1210/en.2013-1934.'
+  retrieved: '2026-11-05'
+- id: s_buckley_2018
+  title: Transcellular stomach absorption of a derivatized GLP-1 receptor agonist
+  url: https://pubmed.ncbi.nlm.nih.gov/30429357/
+  kind: primary_research
+  citation: 'Buckley ST et al. Science Translational Medicine. 2018;10(467):eaar7047. doi:10.1126/scitranslmed.aar7047.'
+  retrieved: '2026-11-05'
+- id: s_deacon_1995
+  title: Human plasma degradation of GLP-1 and an endogenous truncated metabolite
+  url: https://pubmed.ncbi.nlm.nih.gov/7883856/
+  kind: primary_research
+  citation: 'Deacon CF, Johnsen AH, Holst JJ. Journal of Clinical Endocrinology & Metabolism. 1995;80(3):952-957. doi:10.1210/jcem.80.3.7883856.'
+  retrieved: '2026-11-05'
+- id: s_blundell_2017
+  title: Semaglutide, appetite, energy intake, and body weight in subjects with obesity
+  url: https://pubmed.ncbi.nlm.nih.gov/28266779/
+  kind: primary_research
+  citation: 'Blundell J et al. Diabetes, Obesity and Metabolism. 2017;19(9):1242-1251. doi:10.1111/dom.12932.'
+  retrieved: '2026-11-05'
+- id: s_nauck_1993
+  title: Fasting glucose and insulin responses during native GLP-1 infusion
+  url: https://pubmed.ncbi.nlm.nih.gov/8405741/
+  kind: primary_research
+  citation: 'Nauck MA et al. Diabetologia. 1993;36(8):741-744. doi:10.1007/BF00401145.'
+  retrieved: '2026-11-05'

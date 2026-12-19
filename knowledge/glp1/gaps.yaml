@@ -1,0 +1,42 @@
+- id: g_exposure
+  title: How much reaches each cell?
+  description: The map shows routes but has no vascular, interstitial, receptor-occupancy, or absorption-rate model. A connected edge does not imply equal exposure at every site.
+  kind: unmodeled
+  entity_ids: [blood, native_glp1, semaglutide, glp1r]
+  claim_ids: [c_selectivity, c_sc_absorption, c_oral_absorption]
+  next_step: Define one compartment question and measured quantities, collect matching exposure data, then add a separately bounded transport model.
+- id: g_neural_appetite
+  title: Build the appetite branch
+  description: Appetite observations are included, but a neural-circuit account is not. The brain marker is a place to investigate, not a completed causal claim.
+  kind: unmodeled
+  entity_ids: [brain, semaglutide, human]
+  claim_ids: [c_appetite_observation]
+  next_step: Choose a specific species, neural population, intervention, and readout; add direct evidence before wiring an explanatory circuit.
+- id: g_pka_details
+  title: Open the PKA / Epac abstraction
+  description: Several effectors share one teaching node. The selected pathway also identifies incomplete details. These are reasons to inspect evidence, not to invent a rate equation.
+  kind: unmodeled
+  entity_ids: [pka_epac, beta_cell, insulin]
+  claim_ids: [c_receptor_signaling, c_signal_detail_unknown]
+  next_step: Pick one effector route, check current primary evidence, and replace part of the grouped node with a scoped mechanism while preserving the high-level view.
+- id: g_kidney_mechanism
+  title: An outcome without a settled mechanism
+  description: The May 2026 injection label explicitly leaves the mechanism of kidney-related risk reduction unestablished. Keep competing explanations separate from the observed outcome and from one another.
+  kind: scientific_unknown
+  entity_ids: [semaglutide, human]
+  claim_ids: [c_kidney_mechanism_unresolved]
+  next_step: Review current mechanistic studies, record supported observations and rival hypotheses, and retain this source's dated scope when updating the question.
+- id: g_individual_trajectory
+  title: What happens to a person on day ten?
+  description: The elimination illustration cannot predict glucose, appetite, weight, adverse effects, or an individual's response. Repeated administration and feedback are outside this world.
+  kind: unmodeled
+  entity_ids: [human, semaglutide, glucose, insulin]
+  claim_ids: [c_half_life, c_appetite_observation]
+  next_step: Specify an outcome, population, schedule, and observation window. Start with a sourced study comparison; only add predictive dynamics with an appropriate validated model.
+- id: g_physical_scale
+  title: Replace conceptual zoom with measured geometry
+  description: The four zoom levels organize concepts. Their drawn sizes are not measurements, and the current seed has no validated physical-size atlas.
+  kind: unmodeled
+  entity_ids: [human, pancreas, beta_cell, native_glp1]
+  claim_ids: []
+  next_step: Add sourced dimension ranges with units, measurement context, and uncertainty. Keep organizational level distinct from physical length and from anatomical containment.

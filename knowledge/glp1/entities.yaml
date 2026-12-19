@@ -1,0 +1,209 @@
+- id: human
+  label: Human body
+  kind: organism_context
+  scale: body
+  description: The organism context joining the scenes. It is not a personalized patient model.
+  composition: [Organs, Tissues, Cells]
+  roles: [Whole-body context]
+  aliases: [Organism]
+  place_ids: [body]
+  claim_ids: [c_downstream_outcomes, c_kidney_mechanism_unresolved]
+  external_ids: {NCBI_Taxon: '9606'}
+- id: gut
+  label: Intestine
+  kind: organ_region
+  scale: organ
+  description: This scene anchors nutrient-associated GLP-1 release here. L cells remain a coarse-grained participant.
+  composition: [Tissues and cell populations]
+  roles: [Native release site]
+  aliases: [Intestinal region]
+  place_ids: [gut_site]
+  claim_ids: [c_native_release]
+  external_ids: {}
+- id: stomach
+  label: Stomach
+  kind: organ
+  scale: organ
+  description: The selected oral formulation has a gastric absorption pathway. That property belongs to the formulation and context.
+  composition: [Tissues and cell populations]
+  roles: [Oral formulation absorption site]
+  aliases: []
+  place_ids: [stomach_site]
+  claim_ids: [c_oral_absorption]
+  external_ids: {}
+- id: blood
+  label: Circulation
+  kind: model_compartment
+  scale: body
+  description: A shared transport compartment. Its concentration is not calculated by the qualitative route diagrams.
+  composition: [Plasma and circulating cells]
+  roles: [Transport context]
+  aliases: [Blood compartment]
+  place_ids: [blood_site]
+  claim_ids: [c_native_release, c_sc_absorption, c_half_life]
+  external_ids: {}
+- id: pancreas
+  label: Pancreas
+  kind: organ
+  scale: organ
+  description: An organ contains multiple cell types. Selecting it does not imply every cell has the same receptors or response.
+  composition: [Endocrine and exocrine cell populations]
+  roles: [Organ context for beta-cell signaling]
+  aliases: []
+  place_ids: [pancreas_site]
+  claim_ids: [c_selectivity]
+  external_ids: {}
+- id: beta_cell
+  label: Beta cell
+  kind: cell_type
+  scale: cell
+  description: A representative pancreatic beta-cell context in which the selected receptor pathway modulates secretion.
+  composition: [Membrane, Cytoplasm, Organelles]
+  roles: [Insulin-secreting cell context]
+  aliases: [Pancreatic beta cell, β cell]
+  place_ids: [beta_cell_site]
+  claim_ids: [c_selectivity, c_glucose_dependence]
+  external_ids: {}
+- id: brain
+  label: Brain / appetite
+  kind: organ_context
+  scale: organ
+  description: A frontier for future neural mechanisms. The current map carries an appetite observation, without assigning a direct causal brain pathway.
+  composition: [Neural tissues]
+  roles: [Unmodeled context]
+  aliases: [Appetite frontier]
+  place_ids: [brain_site]
+  claim_ids: [c_appetite_observation]
+  external_ids: {}
+- id: native_glp1
+  label: Native GLP-1
+  kind: peptide
+  scale: molecule
+  description: The scene uses active GLP-1(7-36)amide as a representative native form. It is distinct from its precursor and from semaglutide.
+  composition: [Peptide, Amino-acid residues]
+  roles: [Hormone, GLP-1R ligand]
+  aliases: [Glucagon-like peptide-1, GLP-1(7-36)amide]
+  place_ids: [gut_site, blood_site, beta_cell_site]
+  claim_ids: [c_glp1_identity, c_native_release, c_native_inactivation]
+  external_ids: {GtoPdb: '1132', UniProt_precursor: P01275}
+- id: semaglutide
+  label: Semaglutide
+  kind: modified_peptide
+  scale: molecule
+  description: The active moiety shared by the two drug scenarios. Reusing this identity does not equate the formulations' absorbed amounts.
+  composition: [Modified peptide]
+  roles: [GLP-1R agonist, Drug active moiety]
+  aliases: [Semaglutide active moiety]
+  place_ids: [blood_site, beta_cell_site, subcutaneous_site, stomach_site]
+  claim_ids: [c_semaglutide_identity, c_half_life]
+  external_ids: {}
+- id: oral_semaglutide_snac
+  label: Oral semaglutide + SNAC
+  kind: formulation
+  scale: molecule
+  description: A formulation concept, not a single molecule. This view focuses on its components; tablet dimensions are not modeled.
+  composition: [Semaglutide, SNAC absorption enhancer]
+  roles: [Oral delivery formulation]
+  aliases: [Semaglutide tablet formulation]
+  place_ids: [stomach_site]
+  claim_ids: [c_oral_absorption]
+  external_ids: {}
+- id: glp1r
+  label: GLP-1 receptor
+  kind: protein
+  scale: molecule
+  description: The receptor protein in the selected cell membrane. The GLP1R gene, its expression, and receptor occupancy are different objects.
+  composition: [Membrane protein]
+  roles: [Receptor, G-protein-coupled signal transducer]
+  aliases: [GLP1R, GLP-1R]
+  place_ids: [beta_cell_site]
+  claim_ids: [c_receptor_signaling, c_selectivity]
+  external_ids: {UniProt: P43220}
+- id: gs
+  label: Gs
+  kind: protein_complex_group
+  scale: molecule
+  description: A coarse representation of the Gs coupling step. Subunits and nucleotide states are not separate nodes yet.
+  composition: [G-protein subunits]
+  roles: [Signal transducer]
+  aliases: [Stimulatory G protein]
+  place_ids: [beta_cell_site]
+  claim_ids: [c_receptor_signaling]
+  external_ids: {}
+- id: adenylyl_cyclase
+  label: Adenylyl cyclase
+  kind: enzyme_group
+  scale: molecule
+  description: The cAMP-producing step in this branch. Isoform-specific behavior is outside the present model.
+  composition: [Protein]
+  roles: [Enzyme]
+  aliases: [Adenylate cyclase, AC]
+  place_ids: [beta_cell_site]
+  claim_ids: [c_receptor_signaling]
+  external_ids: {}
+- id: camp
+  label: cAMP
+  kind: small_molecule
+  scale: molecule
+  description: A signaling molecule used inside the selected cell. The diagram does not encode its concentration or spatial gradients.
+  composition: [Cyclic nucleotide]
+  roles: [Second messenger]
+  aliases: [Cyclic adenosine monophosphate]
+  place_ids: [beta_cell_site]
+  claim_ids: [c_receptor_signaling]
+  external_ids: {}
+- id: pka_epac
+  label: PKA / Epac pathways
+  kind: pedagogical_group
+  scale: molecule
+  description: Several distinct effectors share this teaching node. It is a deliberate abstraction, not one protein or one reaction.
+  composition: [Protein kinase A family, Epac exchange factors]
+  roles: [cAMP effectors]
+  aliases: [PKA and Epac]
+  place_ids: [beta_cell_site]
+  claim_ids: [c_receptor_signaling, c_signal_detail_unknown]
+  external_ids: {}
+- id: insulin
+  label: Insulin secretion
+  kind: observable
+  scale: cell
+  description: 'A qualitative output: modulation of beta-cell insulin release. Secreted insulin molecule identity and circulating concentration are not interchangeable with this output.'
+  composition: []
+  roles: [Secretory output]
+  aliases: [Beta-cell insulin release]
+  place_ids: [beta_cell_site, blood_site]
+  claim_ids: [c_glucose_dependence]
+  external_ids: {}
+- id: glucose
+  label: Glucose context
+  kind: contextual_input
+  scale: molecule
+  description: The glucose condition under which secretion is interpreted. It is not a blood-glucose forecast or a measured patient value.
+  composition: [Small molecule]
+  roles: [Metabolic context]
+  aliases: [Glucose condition]
+  place_ids: [blood_site, beta_cell_site]
+  claim_ids: [c_glucose_dependence]
+  external_ids: {}
+- id: dpp4
+  label: DPP-4
+  kind: protein
+  scale: molecule
+  description: An enzyme participant in the native-peptide inactivation branch. This scene does not model all clearance pathways.
+  composition: [Protein]
+  roles: [Peptidase]
+  aliases: [Dipeptidyl peptidase 4, DPP-IV]
+  place_ids: [blood_site]
+  claim_ids: [c_native_inactivation]
+  external_ids: {}
+- id: subcutaneous_space
+  label: Subcutaneous space
+  kind: model_compartment
+  scale: organ
+  description: The injection scenario's starting compartment. Transfer into circulation is shown without an absorption-rate fit.
+  composition: [Tissue compartment]
+  roles: [Administration context]
+  aliases: [Subcutaneous compartment]
+  place_ids: [subcutaneous_site]
+  claim_ids: [c_sc_absorption]
+  external_ids: {}

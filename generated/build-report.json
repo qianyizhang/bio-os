@@ -1,0 +1,64 @@
+{
+  "content_sha256": "37f29033b12e1ceed089525a79efbafbc6bc578ebeb19143c8307c2e291da491",
+  "counts": {
+    "claims": 14,
+    "entities": 19,
+    "gaps": 6,
+    "lessons": 2,
+    "links": 17,
+    "mechanisms": 9,
+    "observations": 3,
+    "places": 8,
+    "questions": 11,
+    "scenarios": 3,
+    "sources": 12
+  },
+  "inputs_sha256": {
+    "knowledge/glp1/claims.yaml": "a01bfe220160ea31cf2e2ff4ab389a9ba6e634705ab75b5f1ece689805e392db",
+    "knowledge/glp1/entities.yaml": "f48e9a1dfc6f9558c968cb7f14e747902d9469910658b8d07fa5a99ec74a2113",
+    "knowledge/glp1/gaps.yaml": "28eab8d61e29de6aee40d7478285e54e5321c48326b5ddc2191e3ce1186a6d12",
+    "knowledge/glp1/lessons.yaml": "c0cc2458e0447ee55acaba1eb732890451d0220970bd9ad6391f1c1d1edaecc9",
+    "knowledge/glp1/observations.yaml": "2c985de78fa3f2e6d0d232ed23fdef5cec1a1ef1b7581eee3187ef72aba05f07",
+    "knowledge/glp1/places.yaml": "2ab986603de8e4e7144a8eda2a8b858288bc88c6afc36596c87ae2e163c95d64",
+    "knowledge/glp1/questions.yaml": "f24aa595e7794e8a4adb9afe1dee17a3598c9296d0357004a10700bd24220e41",
+    "knowledge/glp1/sources.yaml": "609702b4d6b8882ad283bb4b4a3fa50447e8f7468dd08e86a3717f793056f0fa",
+    "pyproject.toml": "9fa84bb8308d5689fd904d97a16cf191a1eb806f40bc7d9573d5135472433253",
+    "src/bio_os/__init__.py": "1b563579cd29e96a2ef3456cbaf23b2f1174d3bb564ba130fedc041acc51c32c",
+    "src/bio_os/__main__.py": "eb5797eada17fdf19c19effc77286399bb24098ea33603edf663ae500d491687",
+    "src/bio_os/compiler.py": "aa93504690221e3158840e96b8afa04586c00a54092a74ba0fae0347d4df74f2",
+    "src/bio_os/numerics.py": "211bfacf430f1975d92a604e92c97a7d1ef8bc829af8cd6297770077a2025c1f",
+    "src/bio_os/schema.py": "f84f36e90c82ce7164d4452773ee163604fbbdb5354bfa4f9d7efaa4855dbbd6",
+    "src/bio_os/typegen.py": "63dd89557e1758e5e32dad8a72ec0480c26b664a2d84209b3c5044ed4ea184f0",
+    "src/bio_os/validation.py": "125cb3505474881528eb5ed81208ec0ade55c56d4939540e1d2b36873e52ef20",
+    "worlds/glp1/__init__.py": "f106f878b3838f438133b9c10897c0e24a2bff3a5c70bd830f824853791cd901",
+    "worlds/glp1/mechanisms/__init__.py": "735d4b35510faaaba0271b66e0930ca836f93d1f8dc3e264c0163170ae6e50e9",
+    "worlds/glp1/mechanisms/module.py": "e54f427b1a787fe744f328748a6c284c80bed8494215a9e88b75d2f2b82f14dc",
+    "worlds/glp1/mechanisms/persistence.py": "d3f15ce31eebc5d70f0aa6f6b1cb90d07b732af7fc9d4dca59be4b2463a5fba6",
+    "worlds/glp1/mechanisms/signaling.py": "fa4566724a6399f156c138f2996259eddb58207b42d1cf4bc6af9be2b9d4cc91",
+    "worlds/glp1/mechanisms/transport.py": "bf7dcb681d9b0878ec95ab89c4c4eb6e48e87aeed8352dd9e644477881db41a2",
+    "worlds/glp1/model.py": "fb4e5705542968955521ce21096058a04b050c0311f052ac3167adb5a874c4fe"
+  },
+  "schema_version": "1",
+  "validation": {
+    "checks": [
+      "Unique identities within each record collection",
+      "Every typed reference resolves",
+      "Anatomical containment is acyclic",
+      "Supported claims have source evidence and a locator",
+      "Causal diagram links use supported claims and declared participants",
+      "Unknown mechanisms cannot carry executable causal or transport links",
+      "Scenario steps refer only to the scenario's selected mechanisms",
+      "Numerical samples have finite values, explicit units and bounded normalized fractions",
+      "Scientific unknowns carry a qualified open or contested claim",
+      "Personal exploration state is excluded from the world schema"
+    ],
+    "limits": [
+      "Validation cannot establish scientific truth or transfer evidence between contexts.",
+      "Qualitative steps are explanation order, not elapsed time.",
+      "The numerical tail is illustrative, not a clinical prediction."
+    ],
+    "passed": true
+  },
+  "world_id": "glp1",
+  "world_revision": "37f29033b12e1cee"
+}

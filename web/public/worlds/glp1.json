@@ -1,0 +1,3348 @@
+{
+  "claims": [
+    {
+      "context": {
+        "conditions": [
+          "Mature active peptide forms",
+          "Distinct from the GCG gene and proglucagon precursor"
+        ],
+        "species": "Homo sapiens",
+        "system": "Native GLP-1 molecular identity"
+      },
+      "evidence": [
+        {
+          "locator": "Summary; compound class; gene/precursor table",
+          "note": "Identifies the amidated active form as an endogenous peptide and connects it to GCG/preproglucagon.",
+          "source_id": "s_iuphar_glp1"
+        },
+        {
+          "locator": "Protein names and processed peptide feature annotations",
+          "note": "The precursor accession is not an exact identifier for every mature peptide.",
+          "source_id": "s_uniprot_proglucagon"
+        },
+        {
+          "locator": "General description; mature GLP1 participant",
+          "note": "Includes both active forms and their receptor-ligand role.",
+          "source_id": "s_reactome_binding"
+        }
+      ],
+      "id": "c_glp1_identity",
+      "statement": "Active native GLP-1 includes GLP-1(7-36)amide and GLP-1(7-37), processed from proglucagon. Peptide describes composition; hormone and receptor ligand describe roles.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Nutrient-associated secretion",
+          "Qualitative route without concentration or transit-time parameters"
+        ],
+        "species": "Homo sapiens",
+        "system": "Intestinal endocrine signaling"
+      },
+      "evidence": [
+        {
+          "locator": "General description, first paragraph",
+          "note": "Supports the selected gut-to-pancreas endocrine route; it is not an exhaustive map of GLP-1 biology.",
+          "source_id": "s_reactome_glp1"
+        }
+      ],
+      "id": "c_native_release",
+      "statement": "Intestinal L cells release GLP-1 in response to nutrients; circulating peptide can reach pancreatic beta cells.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "In-vitro cleavage evidence with in-vivo metabolite observations",
+          "No fitted native-peptide clearance model"
+        ],
+        "species": "Homo sapiens",
+        "system": "Human plasma degradation and circulating GLP-1 metabolites"
+      },
+      "evidence": [
+        {
+          "locator": "Abstract; plasma degradation experiment and assay specificity",
+          "note": "Human plasma experiments identified GLP-1(9-36)amide; inhibitor results supported DPP-IV involvement. In-vitro rates are not used as an in-vivo half-life here.",
+          "source_id": "s_deacon_1995"
+        }
+      ],
+      "id": "c_native_inactivation",
+      "statement": "DPP-4 can cleave active GLP-1(7-36)amide to an N-terminally truncated form. Measuring intact active peptide is different from measuring intact peptide plus metabolites.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Selected Gs-cAMP branch",
+          "PKA and Epac represented as a pedagogical group"
+        ],
+        "species": "Homo sapiens",
+        "system": "Pancreatic beta-cell GLP-1R pathway"
+      },
+      "evidence": [
+        {
+          "locator": "General description, Gs/adenylyl cyclase/cAMP and PKA/Epac paragraphs",
+          "note": "A qualitative pathway, not a complete kinetic specification.",
+          "source_id": "s_reactome_glp1"
+        },
+        {
+          "locator": "Function and subcellular location annotations",
+          "note": "Human receptor identity and G-protein-coupled signaling context.",
+          "source_id": "s_uniprot_glp1r"
+        }
+      ],
+      "id": "c_receptor_signaling",
+      "statement": "In the selected beta-cell pathway, GLP-1R activation engages Gs and adenylyl cyclase, increases cAMP signaling, and recruits PKA and Epac pathways involved in secretion.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Native-peptide human infusion evidence and separate semaglutide pharmacology",
+          "Elevated glucose context",
+          "No assertion of a universal threshold or an all-or-nothing clinical safety rule"
+        ],
+        "species": "Homo sapiens",
+        "system": "Glucose-dependent beta-cell secretion"
+      },
+      "evidence": [
+        {
+          "locator": "Section 12.1, Mechanism of Action",
+          "note": "Describes insulin secretion in the setting of high blood glucose.",
+          "source_id": "s_ozempic_pi"
+        },
+        {
+          "locator": "Abstract; insulin response during continued GLP-1(7-36)amide infusion",
+          "note": "In ten adults with type 2 diabetes, insulin returned toward basal levels as glucose normalized despite ongoing native-peptide infusion. This supports glucose dependence without establishing a universal threshold.",
+          "source_id": "s_nauck_1993"
+        }
+      ],
+      "id": "c_glucose_dependence",
+      "statement": "Native GLP-1 and semaglutide have glucose-dependent insulin-secretory effects. Receptor activation alone is not a quantitative prediction of insulin output.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Cell-type-specific evidence",
+          "Not a complete organ whitelist",
+          "Detection is not a measurement of whole-organ effect"
+        ],
+        "species": "Homo sapiens and nonhuman primates",
+        "system": "Sampled tissue receptor localization"
+      },
+      "evidence": [
+        {
+          "locator": "Abstract; pancreatic localization and method description",
+          "note": "Immunohistochemistry with a validated antibody and ligand-binding confirmation; findings are scoped to sampled primate tissues and methods.",
+          "source_id": "s_pyke_2014"
+        }
+      ],
+      "id": "c_selectivity",
+      "statement": "Receptor localization differs between cell types within an organ. Pyke and colleagues detected pancreatic GLP-1R mainly in beta cells, with weaker signal in acinar cells.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Distinct from native GLP-1",
+          "Active moiety distinct from a finished tablet or injection product"
+        ],
+        "species": "Homo sapiens",
+        "system": "Semaglutide active moiety"
+      },
+      "evidence": [
+        {
+          "locator": "Sections 11 and 12.1",
+          "note": "Describes structural modifications and the basis for prolonged exposure.",
+          "source_id": "s_ozempic_pi"
+        }
+      ],
+      "id": "c_semaglutide_identity",
+      "statement": "Semaglutide is a modified GLP-1 analogue and GLP-1R agonist. Albumin binding and resistance to DPP-4 degradation help prolong its action.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Absorption phase separate from elimination",
+          "No administered dose encoded in the toy model"
+        ],
+        "species": "Homo sapiens",
+        "system": "Subcutaneous semaglutide formulation"
+      },
+      "evidence": [
+        {
+          "locator": "Section 12.3, Absorption",
+          "note": "This seed represents the route qualitatively and does not fit the reported concentration-time profile.",
+          "source_id": "s_ozempic_pi"
+        }
+      ],
+      "id": "c_sc_absorption",
+      "statement": "Subcutaneous semaglutide is absorbed into systemic circulation after administration; entry is not instantaneous.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Specific tablet formulation",
+          "Absorption barrier distinct from receptor pharmacology"
+        ],
+        "species": "Homo sapiens; mechanistic evidence also includes dog studies",
+        "system": "Oral semaglutide coformulated with SNAC"
+      },
+      "evidence": [
+        {
+          "locator": "Section 12.3, Absorption",
+          "note": "Formulation-specific statement, not a rule for all swallowed peptides or tablets.",
+          "source_id": "s_oral_semaglutide_pi"
+        },
+        {
+          "locator": "Abstract; clinical and preclinical absorption findings",
+          "note": "Study supports local gastric uptake with the coformulated enhancer. Experimental context includes human and dog studies.",
+          "source_id": "s_buckley_2018"
+        }
+      ],
+      "id": "c_oral_absorption",
+      "statement": "Oral semaglutide tablets use the absorption enhancer SNAC, and semaglutide absorption occurs predominantly in the stomach.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Approximate population pharmacokinetic summary",
+          "Not an effect half-life or individual forecast"
+        ],
+        "species": "Homo sapiens",
+        "system": "Systemic semaglutide elimination"
+      },
+      "evidence": [
+        {
+          "locator": "Section 12.3, Elimination",
+          "note": "Used only to choose the illustrative seven-day elimination parameter.",
+          "source_id": "s_ozempic_pi"
+        },
+        {
+          "locator": "Section 12.3, Elimination",
+          "note": "Same active moiety; this does not imply equal absorbed amounts between formulations.",
+          "source_id": "s_oral_semaglutide_pi"
+        }
+      ],
+      "id": "c_half_life",
+      "statement": "Semaglutide's elimination half-life is approximately one week.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Multiple pathways",
+          "No equivalence between a local signaling arrow and a whole-body endpoint"
+        ],
+        "species": "Homo sapiens",
+        "system": "Glucose-related pharmacology"
+      },
+      "evidence": [
+        {
+          "locator": "Section 12.1, Mechanism of Action",
+          "note": "Supports additional branches without specifying their full cellular wiring in this repo.",
+          "source_id": "s_ozempic_pi"
+        }
+      ],
+      "id": "c_downstream_outcomes",
+      "statement": "Semaglutide also influences glucagon secretion and early postprandial gastric emptying; insulin secretion is only one part of its glucose-related effects.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Restricted evidence set",
+          "No numerical kinetics",
+          "Not a timeless claim about all available science"
+        ],
+        "species": "Homo sapiens",
+        "system": "Detailed beta-cell PKA effector mechanisms"
+      },
+      "evidence": [
+        {
+          "locator": "General description, PKA paragraph",
+          "note": "This is an evidence-scoped question. Newer primary work must be checked before claiming the field lacks an answer.",
+          "source_id": "s_reactome_glp1"
+        }
+      ],
+      "id": "c_signal_detail_unknown",
+      "statement": "Which detailed PKA effector steps explain secretion in a specified beta-cell state is not resolved by this seed's selected evidence. The cited pathway itself marks aspects of PKA action as incomplete.",
+      "status": "open_question"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Adults with obesity",
+          "Randomized double-blind crossover study",
+          "Twelve-week treatment periods",
+          "Group-level result"
+        ],
+        "species": "Homo sapiens",
+        "system": "Clinical feeding and appetite measures"
+      },
+      "evidence": [
+        {
+          "locator": "Abstract; Materials and methods; Results",
+          "note": "Thirty participants and twelve-week treatment periods. The result does not identify a unique anatomical route or predict an individual's day-ten outcome.",
+          "source_id": "s_blundell_2017"
+        }
+      ],
+      "id": "c_appetite_observation",
+      "statement": "In a small placebo-controlled crossover trial in adults with obesity, semaglutide treatment was associated with lower ad-libitum energy intake and altered appetite ratings.",
+      "status": "supported"
+    },
+    {
+      "context": {
+        "conditions": [
+          "Statement scoped to the May 2026 label",
+          "Mechanistic uncertainty can coexist with outcome evidence"
+        ],
+        "species": "Homo sapiens",
+        "system": "Mechanism of kidney-related clinical risk reduction"
+      },
+      "evidence": [
+        {
+          "locator": "Section 12.1, final sentence",
+          "note": "A precise source-scoped unresolved mechanism; an outcome claim must not be converted into an invented causal chain.",
+          "source_id": "s_ozempic_pi"
+        }
+      ],
+      "id": "c_kidney_mechanism_unresolved",
+      "statement": "The May 2026 semaglutide injection label states that the mechanism responsible for kidney-related risk reduction has not been established.",
+      "status": "open_question"
+    }
+  ],
+  "entities": [
+    {
+      "aliases": [
+        "Organism"
+      ],
+      "claim_ids": [
+        "c_downstream_outcomes",
+        "c_kidney_mechanism_unresolved"
+      ],
+      "composition": [
+        "Organs",
+        "Tissues",
+        "Cells"
+      ],
+      "description": "The organism context joining the scenes. It is not a personalized patient model.",
+      "external_ids": {
+        "NCBI_Taxon": "9606"
+      },
+      "id": "human",
+      "kind": "organism_context",
+      "label": "Human body",
+      "place_ids": [
+        "body"
+      ],
+      "roles": [
+        "Whole-body context"
+      ],
+      "scale": "body",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Intestinal region"
+      ],
+      "claim_ids": [
+        "c_native_release"
+      ],
+      "composition": [
+        "Tissues and cell populations"
+      ],
+      "description": "This scene anchors nutrient-associated GLP-1 release here. L cells remain a coarse-grained participant.",
+      "external_ids": {},
+      "id": "gut",
+      "kind": "organ_region",
+      "label": "Intestine",
+      "place_ids": [
+        "gut_site"
+      ],
+      "roles": [
+        "Native release site"
+      ],
+      "scale": "organ",
+      "size": null
+    },
+    {
+      "aliases": [],
+      "claim_ids": [
+        "c_oral_absorption"
+      ],
+      "composition": [
+        "Tissues and cell populations"
+      ],
+      "description": "The selected oral formulation has a gastric absorption pathway. That property belongs to the formulation and context.",
+      "external_ids": {},
+      "id": "stomach",
+      "kind": "organ",
+      "label": "Stomach",
+      "place_ids": [
+        "stomach_site"
+      ],
+      "roles": [
+        "Oral formulation absorption site"
+      ],
+      "scale": "organ",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Blood compartment"
+      ],
+      "claim_ids": [
+        "c_native_release",
+        "c_sc_absorption",
+        "c_half_life"
+      ],
+      "composition": [
+        "Plasma and circulating cells"
+      ],
+      "description": "A shared transport compartment. Its concentration is not calculated by the qualitative route diagrams.",
+      "external_ids": {},
+      "id": "blood",
+      "kind": "model_compartment",
+      "label": "Circulation",
+      "place_ids": [
+        "blood_site"
+      ],
+      "roles": [
+        "Transport context"
+      ],
+      "scale": "body",
+      "size": null
+    },
+    {
+      "aliases": [],
+      "claim_ids": [
+        "c_selectivity"
+      ],
+      "composition": [
+        "Endocrine and exocrine cell populations"
+      ],
+      "description": "An organ contains multiple cell types. Selecting it does not imply every cell has the same receptors or response.",
+      "external_ids": {},
+      "id": "pancreas",
+      "kind": "organ",
+      "label": "Pancreas",
+      "place_ids": [
+        "pancreas_site"
+      ],
+      "roles": [
+        "Organ context for beta-cell signaling"
+      ],
+      "scale": "organ",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Pancreatic beta cell",
+        "β cell"
+      ],
+      "claim_ids": [
+        "c_selectivity",
+        "c_glucose_dependence"
+      ],
+      "composition": [
+        "Membrane",
+        "Cytoplasm",
+        "Organelles"
+      ],
+      "description": "A representative pancreatic beta-cell context in which the selected receptor pathway modulates secretion.",
+      "external_ids": {},
+      "id": "beta_cell",
+      "kind": "cell_type",
+      "label": "Beta cell",
+      "place_ids": [
+        "beta_cell_site"
+      ],
+      "roles": [
+        "Insulin-secreting cell context"
+      ],
+      "scale": "cell",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Appetite frontier"
+      ],
+      "claim_ids": [
+        "c_appetite_observation"
+      ],
+      "composition": [
+        "Neural tissues"
+      ],
+      "description": "A frontier for future neural mechanisms. The current map carries an appetite observation, without assigning a direct causal brain pathway.",
+      "external_ids": {},
+      "id": "brain",
+      "kind": "organ_context",
+      "label": "Brain / appetite",
+      "place_ids": [
+        "brain_site"
+      ],
+      "roles": [
+        "Unmodeled context"
+      ],
+      "scale": "organ",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Glucagon-like peptide-1",
+        "GLP-1(7-36)amide"
+      ],
+      "claim_ids": [
+        "c_glp1_identity",
+        "c_native_release",
+        "c_native_inactivation"
+      ],
+      "composition": [
+        "Peptide",
+        "Amino-acid residues"
+      ],
+      "description": "The scene uses active GLP-1(7-36)amide as a representative native form. It is distinct from its precursor and from semaglutide.",
+      "external_ids": {
+        "GtoPdb": "1132",
+        "UniProt_precursor": "P01275"
+      },
+      "id": "native_glp1",
+      "kind": "peptide",
+      "label": "Native GLP-1",
+      "place_ids": [
+        "gut_site",
+        "blood_site",
+        "beta_cell_site"
+      ],
+      "roles": [
+        "Hormone",
+        "GLP-1R ligand"
+      ],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Semaglutide active moiety"
+      ],
+      "claim_ids": [
+        "c_semaglutide_identity",
+        "c_half_life"
+      ],
+      "composition": [
+        "Modified peptide"
+      ],
+      "description": "The active moiety shared by the two drug scenarios. Reusing this identity does not equate the formulations' absorbed amounts.",
+      "external_ids": {},
+      "id": "semaglutide",
+      "kind": "modified_peptide",
+      "label": "Semaglutide",
+      "place_ids": [
+        "blood_site",
+        "beta_cell_site",
+        "subcutaneous_site",
+        "stomach_site"
+      ],
+      "roles": [
+        "GLP-1R agonist",
+        "Drug active moiety"
+      ],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Semaglutide tablet formulation"
+      ],
+      "claim_ids": [
+        "c_oral_absorption"
+      ],
+      "composition": [
+        "Semaglutide",
+        "SNAC absorption enhancer"
+      ],
+      "description": "A formulation concept, not a single molecule. This view focuses on its components; tablet dimensions are not modeled.",
+      "external_ids": {},
+      "id": "oral_semaglutide_snac",
+      "kind": "formulation",
+      "label": "Oral semaglutide + SNAC",
+      "place_ids": [
+        "stomach_site"
+      ],
+      "roles": [
+        "Oral delivery formulation"
+      ],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "GLP1R",
+        "GLP-1R"
+      ],
+      "claim_ids": [
+        "c_receptor_signaling",
+        "c_selectivity"
+      ],
+      "composition": [
+        "Membrane protein"
+      ],
+      "description": "The receptor protein in the selected cell membrane. The GLP1R gene, its expression, and receptor occupancy are different objects.",
+      "external_ids": {
+        "UniProt": "P43220"
+      },
+      "id": "glp1r",
+      "kind": "protein",
+      "label": "GLP-1 receptor",
+      "place_ids": [
+        "beta_cell_site"
+      ],
+      "roles": [
+        "Receptor",
+        "G-protein-coupled signal transducer"
+      ],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Stimulatory G protein"
+      ],
+      "claim_ids": [
+        "c_receptor_signaling"
+      ],
+      "composition": [
+        "G-protein subunits"
+      ],
+      "description": "A coarse representation of the Gs coupling step. Subunits and nucleotide states are not separate nodes yet.",
+      "external_ids": {},
+      "id": "gs",
+      "kind": "protein_complex_group",
+      "label": "Gs",
+      "place_ids": [
+        "beta_cell_site"
+      ],
+      "roles": [
+        "Signal transducer"
+      ],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Adenylate cyclase",
+        "AC"
+      ],
+      "claim_ids": [
+        "c_receptor_signaling"
+      ],
+      "composition": [
+        "Protein"
+      ],
+      "description": "The cAMP-producing step in this branch. Isoform-specific behavior is outside the present model.",
+      "external_ids": {},
+      "id": "adenylyl_cyclase",
+      "kind": "enzyme_group",
+      "label": "Adenylyl cyclase",
+      "place_ids": [
+        "beta_cell_site"
+      ],
+      "roles": [
+        "Enzyme"
+      ],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Cyclic adenosine monophosphate"
+      ],
+      "claim_ids": [
+        "c_receptor_signaling"
+      ],
+      "composition": [
+        "Cyclic nucleotide"
+      ],
+      "description": "A signaling molecule used inside the selected cell. The diagram does not encode its concentration or spatial gradients.",
+      "external_ids": {},
+      "id": "camp",
+      "kind": "small_molecule",
+      "label": "cAMP",
+      "place_ids": [
+        "beta_cell_site"
+      ],
+      "roles": [
+        "Second messenger"
+      ],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "PKA and Epac"
+      ],
+      "claim_ids": [
+        "c_receptor_signaling",
+        "c_signal_detail_unknown"
+      ],
+      "composition": [
+        "Protein kinase A family",
+        "Epac exchange factors"
+      ],
+      "description": "Several distinct effectors share this teaching node. It is a deliberate abstraction, not one protein or one reaction.",
+      "external_ids": {},
+      "id": "pka_epac",
+      "kind": "pedagogical_group",
+      "label": "PKA / Epac pathways",
+      "place_ids": [
+        "beta_cell_site"
+      ],
+      "roles": [
+        "cAMP effectors"
+      ],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Beta-cell insulin release"
+      ],
+      "claim_ids": [
+        "c_glucose_dependence"
+      ],
+      "composition": [],
+      "description": "A qualitative output: modulation of beta-cell insulin release. Secreted insulin molecule identity and circulating concentration are not interchangeable with this output.",
+      "external_ids": {},
+      "id": "insulin",
+      "kind": "observable",
+      "label": "Insulin secretion",
+      "place_ids": [
+        "beta_cell_site",
+        "blood_site"
+      ],
+      "roles": [
+        "Secretory output"
+      ],
+      "scale": "cell",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Glucose condition"
+      ],
+      "claim_ids": [
+        "c_glucose_dependence"
+      ],
+      "composition": [
+        "Small molecule"
+      ],
+      "description": "The glucose condition under which secretion is interpreted. It is not a blood-glucose forecast or a measured patient value.",
+      "external_ids": {},
+      "id": "glucose",
+      "kind": "contextual_input",
+      "label": "Glucose context",
+      "place_ids": [
+        "blood_site",
+        "beta_cell_site"
+      ],
+      "roles": [
+        "Metabolic context"
+      ],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Dipeptidyl peptidase 4",
+        "DPP-IV"
+      ],
+      "claim_ids": [
+        "c_native_inactivation"
+      ],
+      "composition": [
+        "Protein"
+      ],
+      "description": "An enzyme participant in the native-peptide inactivation branch. This scene does not model all clearance pathways.",
+      "external_ids": {},
+      "id": "dpp4",
+      "kind": "protein",
+      "label": "DPP-4",
+      "place_ids": [
+        "blood_site"
+      ],
+      "roles": [
+        "Peptidase"
+      ],
+      "scale": "molecule",
+      "size": null
+    },
+    {
+      "aliases": [
+        "Subcutaneous compartment"
+      ],
+      "claim_ids": [
+        "c_sc_absorption"
+      ],
+      "composition": [
+        "Tissue compartment"
+      ],
+      "description": "The injection scenario's starting compartment. Transfer into circulation is shown without an absorption-rate fit.",
+      "external_ids": {},
+      "id": "subcutaneous_space",
+      "kind": "model_compartment",
+      "label": "Subcutaneous space",
+      "place_ids": [
+        "subcutaneous_site"
+      ],
+      "roles": [
+        "Administration context"
+      ],
+      "scale": "organ",
+      "size": null
+    }
+  ],
+  "gaps": [
+    {
+      "claim_ids": [
+        "c_selectivity",
+        "c_sc_absorption",
+        "c_oral_absorption"
+      ],
+      "description": "The map shows routes but has no vascular, interstitial, receptor-occupancy, or absorption-rate model. A connected edge does not imply equal exposure at every site.",
+      "entity_ids": [
+        "blood",
+        "native_glp1",
+        "semaglutide",
+        "glp1r"
+      ],
+      "id": "g_exposure",
+      "kind": "unmodeled",
+      "next_step": "Define one compartment question and measured quantities, collect matching exposure data, then add a separately bounded transport model.",
+      "title": "How much reaches each cell?"
+    },
+    {
+      "claim_ids": [
+        "c_appetite_observation"
+      ],
+      "description": "Appetite observations are included, but a neural-circuit account is not. The brain marker is a place to investigate, not a completed causal claim.",
+      "entity_ids": [
+        "brain",
+        "semaglutide",
+        "human"
+      ],
+      "id": "g_neural_appetite",
+      "kind": "unmodeled",
+      "next_step": "Choose a specific species, neural population, intervention, and readout; add direct evidence before wiring an explanatory circuit.",
+      "title": "Build the appetite branch"
+    },
+    {
+      "claim_ids": [
+        "c_receptor_signaling",
+        "c_signal_detail_unknown"
+      ],
+      "description": "Several effectors share one teaching node. The selected pathway also identifies incomplete details. These are reasons to inspect evidence, not to invent a rate equation.",
+      "entity_ids": [
+        "pka_epac",
+        "beta_cell",
+        "insulin"
+      ],
+      "id": "g_pka_details",
+      "kind": "unmodeled",
+      "next_step": "Pick one effector route, check current primary evidence, and replace part of the grouped node with a scoped mechanism while preserving the high-level view.",
+      "title": "Open the PKA / Epac abstraction"
+    },
+    {
+      "claim_ids": [
+        "c_kidney_mechanism_unresolved"
+      ],
+      "description": "The May 2026 injection label explicitly leaves the mechanism of kidney-related risk reduction unestablished. Keep competing explanations separate from the observed outcome and from one another.",
+      "entity_ids": [
+        "semaglutide",
+        "human"
+      ],
+      "id": "g_kidney_mechanism",
+      "kind": "scientific_unknown",
+      "next_step": "Review current mechanistic studies, record supported observations and rival hypotheses, and retain this source's dated scope when updating the question.",
+      "title": "An outcome without a settled mechanism"
+    },
+    {
+      "claim_ids": [
+        "c_half_life",
+        "c_appetite_observation"
+      ],
+      "description": "The elimination illustration cannot predict glucose, appetite, weight, adverse effects, or an individual's response. Repeated administration and feedback are outside this world.",
+      "entity_ids": [
+        "human",
+        "semaglutide",
+        "glucose",
+        "insulin"
+      ],
+      "id": "g_individual_trajectory",
+      "kind": "unmodeled",
+      "next_step": "Specify an outcome, population, schedule, and observation window. Start with a sourced study comparison; only add predictive dynamics with an appropriate validated model.",
+      "title": "What happens to a person on day ten?"
+    },
+    {
+      "claim_ids": [],
+      "description": "The four zoom levels organize concepts. Their drawn sizes are not measurements, and the current seed has no validated physical-size atlas.",
+      "entity_ids": [
+        "human",
+        "pancreas",
+        "beta_cell",
+        "native_glp1"
+      ],
+      "id": "g_physical_scale",
+      "kind": "unmodeled",
+      "next_step": "Add sourced dimension ranges with units, measurement context, and uncertainty. Keep organizational level distinct from physical length and from anatomical containment.",
+      "title": "Replace conceptual zoom with measured geometry"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "first_clearing",
+      "steps": [
+        {
+          "body": "Select native GLP-1. Compare its composition, roles, and aliases. Changing the question you ask about an object can change its label without changing its identity.",
+          "claim_ids": [
+            "c_glp1_identity",
+            "c_semaglutide_identity"
+          ],
+          "entity_ids": [
+            "native_glp1",
+            "glp1r",
+            "semaglutide"
+          ],
+          "question_id": "q_identity",
+          "title": "Name the thing"
+        },
+        {
+          "body": "Find the pancreas, then the beta-cell context, then the receptor. Use the same selected participant to move between the place and mechanism views.",
+          "claim_ids": [
+            "c_selectivity"
+          ],
+          "entity_ids": [
+            "pancreas",
+            "beta_cell",
+            "glp1r"
+          ],
+          "question_id": "q_scale",
+          "title": "Keep your place while changing scale"
+        },
+        {
+          "body": "Trace the intracellular branch and inspect the glucose condition on its output. Open an evidence link on an arrow before treating the picture as a complete explanation.",
+          "claim_ids": [
+            "c_receptor_signaling",
+            "c_glucose_dependence"
+          ],
+          "entity_ids": [
+            "glp1r",
+            "camp",
+            "glucose",
+            "insulin"
+          ],
+          "question_id": "q_signal",
+          "title": "Follow one conditional path"
+        }
+      ],
+      "summary": "Start anywhere. These three small investigations orient you; they are not a required sequence.",
+      "title": "One signal, several ways to look"
+    },
+    {
+      "id": "route_and_time",
+      "steps": [
+        {
+          "body": "Switch from injection to oral semaglutide. Notice which route steps change and which receptor branch is reused.",
+          "claim_ids": [
+            "c_sc_absorption",
+            "c_oral_absorption"
+          ],
+          "entity_ids": [
+            "subcutaneous_space",
+            "oral_semaglutide_snac",
+            "stomach",
+            "semaglutide"
+          ],
+          "question_id": "q_route",
+          "title": "Take another entrance"
+        },
+        {
+          "body": "In the time view, separate ordered mechanism steps from elapsed days. The persistence curve has one explicit quantity and a limited domain.",
+          "claim_ids": [
+            "c_half_life"
+          ],
+          "entity_ids": [
+            "semaglutide",
+            "blood"
+          ],
+          "question_id": "q_ten_days",
+          "title": "Ask what the clock measures"
+        },
+        {
+          "body": "Find an unresolved or unmodeled branch. Ask a concrete question, export its context, and let Codex extend the same world source.",
+          "claim_ids": [
+            "c_appetite_observation",
+            "c_kidney_mechanism_unresolved"
+          ],
+          "entity_ids": [
+            "brain",
+            "human"
+          ],
+          "question_id": "q_frontier",
+          "title": "Walk to the boundary"
+        }
+      ],
+      "summary": "Compare two routes without confusing formulation, active molecule, exposure, and effect.",
+      "title": "Change the entry, then ask about time"
+    }
+  ],
+  "links": [
+    {
+      "claim_ids": [
+        "c_native_release"
+      ],
+      "from_id": "gut",
+      "id": "gut_releases_native",
+      "kind": "causal",
+      "label": "L-cell release",
+      "mechanism_id": "native_release",
+      "relation": "releases",
+      "to_id": "native_glp1"
+    },
+    {
+      "claim_ids": [
+        "c_native_release"
+      ],
+      "from_id": "native_glp1",
+      "id": "native_enters_blood",
+      "kind": "transport",
+      "label": "endocrine route",
+      "mechanism_id": "native_release",
+      "relation": "enters_compartment",
+      "to_id": "blood"
+    },
+    {
+      "claim_ids": [
+        "c_native_inactivation"
+      ],
+      "from_id": "dpp4",
+      "id": "dpp4_inactivates_native",
+      "kind": "causal",
+      "label": "cleaves active peptide",
+      "mechanism_id": "native_inactivation",
+      "relation": "inactivates_native_form",
+      "to_id": "native_glp1"
+    },
+    {
+      "claim_ids": [
+        "c_sc_absorption"
+      ],
+      "from_id": "subcutaneous_space",
+      "id": "subcutaneous_supplies_sema",
+      "kind": "transport",
+      "label": "subcutaneous route",
+      "mechanism_id": "injection_absorption",
+      "relation": "route_context",
+      "to_id": "semaglutide"
+    },
+    {
+      "claim_ids": [
+        "c_sc_absorption"
+      ],
+      "from_id": "semaglutide",
+      "id": "injected_sema_enters_blood",
+      "kind": "transport",
+      "label": "systemic absorption",
+      "mechanism_id": "injection_absorption",
+      "relation": "absorbed_into",
+      "to_id": "blood"
+    },
+    {
+      "claim_ids": [
+        "c_oral_absorption"
+      ],
+      "from_id": "oral_semaglutide_snac",
+      "id": "oral_formulation_at_stomach",
+      "kind": "transport",
+      "label": "local gastric formulation",
+      "mechanism_id": "oral_absorption",
+      "relation": "formulation_at_site",
+      "to_id": "stomach"
+    },
+    {
+      "claim_ids": [
+        "c_oral_absorption"
+      ],
+      "from_id": "stomach",
+      "id": "stomach_absorbs_sema",
+      "kind": "transport",
+      "label": "SNAC-enabled uptake",
+      "mechanism_id": "oral_absorption",
+      "relation": "absorption_site_for",
+      "to_id": "semaglutide"
+    },
+    {
+      "claim_ids": [
+        "c_oral_absorption"
+      ],
+      "from_id": "semaglutide",
+      "id": "oral_sema_enters_blood",
+      "kind": "transport",
+      "label": "systemic absorption",
+      "mechanism_id": "oral_absorption",
+      "relation": "absorbed_into",
+      "to_id": "blood"
+    },
+    {
+      "claim_ids": [
+        "c_native_release",
+        "c_selectivity"
+      ],
+      "from_id": "blood",
+      "id": "blood_exposure_at_beta_cell",
+      "kind": "transport",
+      "label": "selected cell exposure",
+      "mechanism_id": "circulation",
+      "relation": "provides_exposure_context",
+      "to_id": "beta_cell"
+    },
+    {
+      "claim_ids": [
+        "c_receptor_signaling"
+      ],
+      "from_id": "native_glp1",
+      "id": "native_activates_glp1r",
+      "kind": "causal",
+      "label": "receptor agonist",
+      "mechanism_id": "receptor_activation",
+      "relation": "agonist_of",
+      "to_id": "glp1r"
+    },
+    {
+      "claim_ids": [
+        "c_semaglutide_identity"
+      ],
+      "from_id": "semaglutide",
+      "id": "sema_activates_glp1r",
+      "kind": "causal",
+      "label": "receptor agonist",
+      "mechanism_id": "receptor_activation",
+      "relation": "agonist_of",
+      "to_id": "glp1r"
+    },
+    {
+      "claim_ids": [
+        "c_receptor_signaling"
+      ],
+      "from_id": "glp1r",
+      "id": "glp1r_engages_gs",
+      "kind": "causal",
+      "label": "Gs coupling",
+      "mechanism_id": "receptor_activation",
+      "relation": "engages",
+      "to_id": "gs"
+    },
+    {
+      "claim_ids": [
+        "c_receptor_signaling"
+      ],
+      "from_id": "gs",
+      "id": "gs_activates_ac",
+      "kind": "causal",
+      "label": "activates",
+      "mechanism_id": "camp_signaling",
+      "relation": "activates",
+      "to_id": "adenylyl_cyclase"
+    },
+    {
+      "claim_ids": [
+        "c_receptor_signaling"
+      ],
+      "from_id": "adenylyl_cyclase",
+      "id": "ac_produces_camp",
+      "kind": "causal",
+      "label": "cAMP production",
+      "mechanism_id": "camp_signaling",
+      "relation": "produces",
+      "to_id": "camp"
+    },
+    {
+      "claim_ids": [
+        "c_receptor_signaling"
+      ],
+      "from_id": "camp",
+      "id": "camp_engages_effectors",
+      "kind": "causal",
+      "label": "effector pathways",
+      "mechanism_id": "camp_signaling",
+      "relation": "engages_effectors",
+      "to_id": "pka_epac"
+    },
+    {
+      "claim_ids": [
+        "c_glucose_dependence",
+        "c_receptor_signaling"
+      ],
+      "from_id": "pka_epac",
+      "id": "effectors_potentiate_secretion",
+      "kind": "causal",
+      "label": "potentiates secretion",
+      "mechanism_id": "insulin_amplification",
+      "relation": "potentiates_under_context",
+      "to_id": "insulin"
+    },
+    {
+      "claim_ids": [
+        "c_glucose_dependence"
+      ],
+      "from_id": "glucose",
+      "id": "glucose_conditions_secretion",
+      "kind": "causal",
+      "label": "glucose-dependent context",
+      "mechanism_id": "insulin_amplification",
+      "relation": "conditions_response",
+      "to_id": "insulin"
+    }
+  ],
+  "mechanisms": [
+    {
+      "assumptions": [
+        "A nutrient-associated release event is the scenario's starting condition."
+      ],
+      "boundaries": [
+        "L cells are grouped within the intestinal site; release rates, precursor processing and neural routes are not modeled."
+      ],
+      "claim_ids": [
+        "c_native_release",
+        "c_glp1_identity"
+      ],
+      "description": "The selected endocrine route begins with intestinal L-cell release of active native GLP-1.",
+      "id": "native_release",
+      "input_ids": [
+        "gut"
+      ],
+      "label": "Nutrient-associated native release",
+      "mode": "qualitative",
+      "output_ids": [
+        "native_glp1",
+        "blood"
+      ],
+      "place_ids": [
+        "gut_site",
+        "blood_site"
+      ]
+    },
+    {
+      "assumptions": [
+        "The link acts on the active peptide category; it does not instantiate a measured pool."
+      ],
+      "boundaries": [
+        "Cleavage products and amounts are not represented. An empty output list does not mean products do not exist.",
+        "No native GLP-1 half-life is fitted. In-vitro cleavage evidence is not reused as an in-vivo clearance rate."
+      ],
+      "claim_ids": [
+        "c_native_inactivation"
+      ],
+      "description": "DPP-4 cleaves the active native form. This branch records inactivation without representing cleavage products or amounts, and can occur while other active peptide is being transported or signaling.",
+      "id": "native_inactivation",
+      "input_ids": [
+        "dpp4",
+        "native_glp1"
+      ],
+      "label": "Active native peptide is inactivated",
+      "mode": "qualitative",
+      "output_ids": [],
+      "place_ids": [
+        "blood_site"
+      ]
+    },
+    {
+      "assumptions": [
+        "A formulation has already been administered; no dose is specified."
+      ],
+      "boundaries": [
+        "Entry is not instantaneous. The seed does not calculate the absorption profile or a dose-to-concentration conversion."
+      ],
+      "claim_ids": [
+        "c_sc_absorption",
+        "c_semaglutide_identity"
+      ],
+      "description": "A subcutaneous formulation supplies semaglutide to systemic circulation through an absorption phase.",
+      "id": "injection_absorption",
+      "input_ids": [
+        "subcutaneous_space",
+        "semaglutide"
+      ],
+      "label": "Subcutaneous absorption",
+      "mode": "qualitative",
+      "output_ids": [
+        "blood"
+      ],
+      "place_ids": [
+        "subcutaneous_site",
+        "blood_site"
+      ]
+    },
+    {
+      "assumptions": [
+        "The oral route refers specifically to semaglutide coformulated with SNAC."
+      ],
+      "boundaries": [
+        "The formulation is not a single molecule. This is not a route shared by all peptides or a dose-conversion rule."
+      ],
+      "claim_ids": [
+        "c_oral_absorption",
+        "c_semaglutide_identity"
+      ],
+      "description": "In the selected semaglutide plus SNAC formulation, local gastric conditions support absorption of the active moiety.",
+      "id": "oral_absorption",
+      "input_ids": [
+        "oral_semaglutide_snac",
+        "stomach",
+        "semaglutide"
+      ],
+      "label": "Formulation-enabled gastric absorption",
+      "mode": "qualitative",
+      "output_ids": [
+        "blood"
+      ],
+      "place_ids": [
+        "stomach_site",
+        "blood_site"
+      ]
+    },
+    {
+      "assumptions": [
+        "An active agonist is available at the selected beta-cell receptor context."
+      ],
+      "boundaries": [
+        "Exposure at every organ, tissue penetration, free concentration and receptor occupancy are not calculated.",
+        "A highlighted cell is a selected example, not a list of all sites of action."
+      ],
+      "claim_ids": [
+        "c_native_release",
+        "c_sc_absorption",
+        "c_oral_absorption",
+        "c_selectivity"
+      ],
+      "description": "Reaching circulation is a different step from acting on a responsive cell. The chosen branch places available agonist at a pancreatic beta-cell surface.",
+      "id": "circulation",
+      "input_ids": [
+        "blood",
+        "native_glp1",
+        "semaglutide"
+      ],
+      "label": "Shared systemic exposure context",
+      "mode": "qualitative",
+      "output_ids": [
+        "beta_cell"
+      ],
+      "place_ids": [
+        "blood_site",
+        "pancreas_site",
+        "beta_cell_site"
+      ]
+    },
+    {
+      "assumptions": [
+        "Agonist exposure and a functional receptor branch are given for this selected cell."
+      ],
+      "boundaries": [
+        "Binding affinity, receptor occupancy, receptor numbers and response heterogeneity are not calculated."
+      ],
+      "claim_ids": [
+        "c_receptor_signaling",
+        "c_semaglutide_identity",
+        "c_selectivity"
+      ],
+      "description": "Native GLP-1 or semaglutide can engage GLP-1R. The scenario selects one agonist and a receptive beta-cell context.",
+      "id": "receptor_activation",
+      "input_ids": [
+        "native_glp1",
+        "semaglutide",
+        "glp1r",
+        "beta_cell"
+      ],
+      "label": "Agonist activates a receptor branch",
+      "mode": "qualitative",
+      "output_ids": [
+        "gs"
+      ],
+      "place_ids": [
+        "beta_cell_site"
+      ]
+    },
+    {
+      "assumptions": [
+        "PKA and Epac are grouped for navigation; they are distinct effector pathways."
+      ],
+      "boundaries": [
+        "No reaction rates or second-messenger concentration are specified.",
+        "The selected evidence does not settle every detailed PKA effector step; the grouped node is an explicit abstraction."
+      ],
+      "claim_ids": [
+        "c_receptor_signaling",
+        "c_signal_detail_unknown"
+      ],
+      "description": "The selected branch connects Gs, adenylyl cyclase, cAMP, and PKA/Epac effectors inside the cell.",
+      "id": "camp_signaling",
+      "input_ids": [
+        "gs"
+      ],
+      "label": "The Gs / cAMP branch",
+      "mode": "qualitative",
+      "output_ids": [
+        "adenylyl_cyclase",
+        "camp",
+        "pka_epac"
+      ],
+      "place_ids": [
+        "beta_cell_site"
+      ]
+    },
+    {
+      "assumptions": [
+        "Glucose is elevated and the relevant beta-cell secretory machinery is available."
+      ],
+      "boundaries": [
+        "No secretion rate, blood glucose change, feedback dynamics or clinical outcome is predicted.",
+        "An unspecified glucose context is 'not predicted', not 'no secretion'."
+      ],
+      "claim_ids": [
+        "c_glucose_dependence",
+        "c_receptor_signaling"
+      ],
+      "description": "The receptor branch modulates insulin secretion in the selected elevated-glucose context. Receptor activation alone is not an insulin quantity.",
+      "id": "insulin_amplification",
+      "input_ids": [
+        "pka_epac",
+        "glucose",
+        "beta_cell"
+      ],
+      "label": "Glucose-dependent secretion is potentiated",
+      "mode": "qualitative",
+      "output_ids": [
+        "insulin"
+      ],
+      "place_ids": [
+        "beta_cell_site"
+      ]
+    },
+    {
+      "assumptions": [],
+      "boundaries": [
+        "No executable links or predicted whole-body endpoints.",
+        "Known outcome observations do not identify a unique anatomical causal route.",
+        "The module is unmaterialized in this repo; that does not make all related science unknown."
+      ],
+      "claim_ids": [
+        "c_downstream_outcomes",
+        "c_appetite_observation"
+      ],
+      "description": "Glucagon, gastric emptying, neural signaling and measured appetite outcomes require separately qualified mechanisms. This slot records a frontier, without inventing causal wiring.",
+      "id": "indirect_effects",
+      "input_ids": [
+        "insulin",
+        "brain",
+        "stomach"
+      ],
+      "label": "Other organism-level branches remain open",
+      "mode": "unknown",
+      "output_ids": [
+        "human"
+      ],
+      "place_ids": [
+        "body",
+        "brain_site",
+        "stomach_site"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "context": {
+        "conditions": [
+          "Sampled tissues",
+          "Assay-dependent detection",
+          "Cross-sectional localization"
+        ],
+        "species": "Homo sapiens and nonhuman primates",
+        "system": "Tissue sections examined with validated antibody and ligand binding"
+      },
+      "description": "Pyke and colleagues reported cell-specific immunostaining and ligand-binding patterns, including a predominantly beta-cell pancreatic signal. This is localization evidence, not a whole-organ response map.",
+      "entity_ids": [
+        "glp1r",
+        "beta_cell",
+        "pancreas"
+      ],
+      "id": "o_receptor_localization",
+      "interpretation_claim_ids": [
+        "c_selectivity"
+      ],
+      "label": "Receptor localization in sampled primate tissues",
+      "source_ids": [
+        "s_pyke_2014"
+      ]
+    },
+    {
+      "context": {
+        "conditions": [
+          "Adults with obesity",
+          "Randomized double-blind placebo-controlled crossover",
+          "Group-level result after twelve-week treatment periods"
+        ],
+        "species": "Homo sapiens",
+        "system": "Clinical feeding and appetite measurements"
+      },
+      "description": "A randomized crossover study in thirty adults with obesity reported lower ad-libitum intake and changed appetite ratings after twelve-week semaglutide treatment periods compared with placebo. It did not measure every intermediate neural mechanism.",
+      "entity_ids": [
+        "semaglutide",
+        "human"
+      ],
+      "id": "o_appetite_trial",
+      "interpretation_claim_ids": [
+        "c_appetite_observation"
+      ],
+      "label": "Energy intake and appetite in a clinical trial",
+      "source_ids": [
+        "s_blundell_2017"
+      ]
+    },
+    {
+      "context": {
+        "conditions": [
+          "Separate experimental settings",
+          "No direct transfer of in-vitro rates to the whole-body scene"
+        ],
+        "species": "Homo sapiens",
+        "system": "In-vitro human plasma and human circulating peptide measurements"
+      },
+      "description": "Human plasma experiments produced an N-terminally shortened GLP-1 form; the study also detected that metabolite in circulation. Its assay discussion distinguishes intact peptide from peptide-plus-metabolite signals.",
+      "entity_ids": [
+        "native_glp1",
+        "dpp4",
+        "blood"
+      ],
+      "id": "o_native_metabolite",
+      "interpretation_claim_ids": [
+        "c_native_inactivation"
+      ],
+      "label": "A truncated GLP-1 metabolite",
+      "source_ids": [
+        "s_deacon_1995"
+      ]
+    }
+  ],
+  "places": [
+    {
+      "description": "Organism-level context. This is a small learning map, not a complete anatomical atlas.",
+      "entity_id": "human",
+      "id": "body",
+      "label": "Whole body",
+      "parent_id": null
+    },
+    {
+      "description": "Entry point for the native nutrient-associated GLP-1 story; individual L cells are not separate objects yet.",
+      "entity_id": "gut",
+      "id": "gut_site",
+      "label": "Intestinal region",
+      "parent_id": "body"
+    },
+    {
+      "description": "Gastric absorption context for the specific oral semaglutide-plus-SNAC scenario.",
+      "entity_id": "stomach",
+      "id": "stomach_site",
+      "label": "Stomach",
+      "parent_id": "body"
+    },
+    {
+      "description": "A coarse transport compartment. It does not represent vascular geometry or equal exposure in every tissue.",
+      "entity_id": "blood",
+      "id": "blood_site",
+      "label": "Circulation",
+      "parent_id": "body"
+    },
+    {
+      "description": "Organ context containing the selected beta-cell pathway; other pancreatic cell types are outside the current scene.",
+      "entity_id": "pancreas",
+      "id": "pancreas_site",
+      "label": "Pancreas",
+      "parent_id": "body"
+    },
+    {
+      "description": "A representative cell context with membrane receptor and intracellular signaling, not an identified physical cell.",
+      "entity_id": "beta_cell",
+      "id": "beta_cell_site",
+      "label": "Pancreatic beta cell",
+      "parent_id": "pancreas_site"
+    },
+    {
+      "description": "A visible placeholder for a future neural-circuit account. Clinical appetite observations do not supply its missing wiring.",
+      "entity_id": "brain",
+      "id": "brain_site",
+      "label": "Brain and appetite frontier",
+      "parent_id": "body"
+    },
+    {
+      "description": "Conceptual administration compartment for the injection scenario; not an anatomical recommendation.",
+      "entity_id": "subcutaneous_space",
+      "id": "subcutaneous_site",
+      "label": "Subcutaneous space",
+      "parent_id": "body"
+    }
+  ],
+  "questions": [
+    {
+      "answer": "These words answer different questions. Peptide describes what it is made of; hormone describes a signaling role. GLP-1R ligand describes a relationship. None is a synonym for the precursor, receptor, or drug analogue.",
+      "claim_ids": [
+        "c_glp1_identity"
+      ],
+      "gap_ids": [],
+      "id": "q_identity",
+      "kind": "explore",
+      "target": {
+        "entity_id": "native_glp1",
+        "lens": "mechanism",
+        "scale": "molecule",
+        "scenario_id": "native"
+      },
+      "text": "How can GLP-1 be both a peptide and a hormone?"
+    },
+    {
+      "answer": "Follow the selected receptor-to-cAMP branch. Each arrow names a different step. The final output is a qualitative change in secretory behavior under a glucose condition; the path does not supply reaction rates.",
+      "claim_ids": [
+        "c_receptor_signaling",
+        "c_glucose_dependence"
+      ],
+      "gap_ids": [
+        "g_pka_details"
+      ],
+      "id": "q_signal",
+      "kind": "explore",
+      "target": {
+        "entity_id": "glp1r",
+        "lens": "mechanism",
+        "scale": "cell",
+        "scenario_id": "native"
+      },
+      "text": "How can binding outside a cell change what happens inside?"
+    },
+    {
+      "answer": "An organ is not one uniform cell. Receptor-bearing cell types, access to the ligand, and downstream context matter. The localization observation supports the selected beta-cell scene; an unhighlighted organ is not evidence of no effect.",
+      "claim_ids": [
+        "c_selectivity",
+        "c_receptor_signaling"
+      ],
+      "gap_ids": [
+        "g_exposure"
+      ],
+      "id": "q_sites",
+      "kind": "explore",
+      "target": {
+        "entity_id": "pancreas",
+        "lens": "place",
+        "scale": "organ",
+        "scenario_id": "native"
+      },
+      "text": "Why do different sites respond differently?"
+    },
+    {
+      "answer": "The materialized mechanism is conditional on glucose context. It represents amplification of secretion, not a command to release a fixed amount or a patient-specific prediction. Inspect the condition before interpreting the arrow.",
+      "claim_ids": [
+        "c_glucose_dependence"
+      ],
+      "gap_ids": [
+        "g_individual_trajectory"
+      ],
+      "id": "q_glucose",
+      "kind": "explore",
+      "target": {
+        "entity_id": "glucose",
+        "lens": "mechanism",
+        "scale": "cell",
+        "scenario_id": "injection"
+      },
+      "text": "Does receptor activation always mean more insulin?"
+    },
+    {
+      "answer": "Switch between injection and oral scenarios. The entry compartment and formulation change; both reuse semaglutide's identity and downstream receptor branch. The oral scene includes SNAC-assisted gastric uptake. Shared identity does not imply equal absorption or interchangeable amounts.",
+      "claim_ids": [
+        "c_oral_absorption",
+        "c_sc_absorption",
+        "c_semaglutide_identity"
+      ],
+      "gap_ids": [
+        "g_exposure"
+      ],
+      "id": "q_route",
+      "kind": "compare",
+      "target": {
+        "entity_id": "stomach",
+        "lens": "place",
+        "scale": "organ",
+        "scenario_id": "oral"
+      },
+      "text": "What changes when the same drug is swallowed?"
+    },
+    {
+      "answer": "First name the molecule and the quantity. For semaglutide, the toy elimination tail leaves about 37% of a normalized systemic pool at day ten. Its clock starts after entry. This is model arithmetic, not a measured concentration, remaining effect, or result of a dosing schedule.",
+      "claim_ids": [
+        "c_half_life"
+      ],
+      "gap_ids": [
+        "g_individual_trajectory"
+      ],
+      "id": "q_ten_days",
+      "kind": "explore",
+      "target": {
+        "entity_id": "semaglutide",
+        "lens": "time",
+        "scale": "molecule",
+        "scenario_id": "injection"
+      },
+      "text": "What is left ten days later?"
+    },
+    {
+      "answer": "Native peptide and a modified analogue are distinct entities. Inactivation, binding, and persistence differ. This seed therefore has no numerical native-peptide curve; adding one requires a matching definition of intact peptide, experimental context, and clearance model.",
+      "claim_ids": [
+        "c_native_inactivation",
+        "c_semaglutide_identity"
+      ],
+      "gap_ids": [
+        "g_exposure"
+      ],
+      "id": "q_native_vs_drug",
+      "kind": "compare",
+      "target": {
+        "entity_id": "native_glp1",
+        "lens": "time",
+        "scale": "molecule",
+        "scenario_id": "native"
+      },
+      "text": "Why not use the drug's time curve for native GLP-1?"
+    },
+    {
+      "answer": "There is a clinical observation to inspect, and a neural branch to build. A measured change in eating does not identify a unique chain of receptors, neurons, and organs. Use the observation to frame a narrower next question.",
+      "claim_ids": [
+        "c_appetite_observation"
+      ],
+      "gap_ids": [
+        "g_neural_appetite"
+      ],
+      "id": "q_appetite",
+      "kind": "extend",
+      "target": {
+        "entity_id": "brain",
+        "lens": "place",
+        "scale": "organ",
+        "scenario_id": "injection"
+      },
+      "text": "Where does appetite fit into this world?"
+    },
+    {
+      "answer": "Yes. The selected current drug label identifies a kidney-related mechanism as unestablished. This is a different kind of fog from an unexplored card or an omitted model. A useful extension can collect observations and competing explanations without drawing a settled causal route.",
+      "claim_ids": [
+        "c_kidney_mechanism_unresolved"
+      ],
+      "gap_ids": [
+        "g_kidney_mechanism"
+      ],
+      "id": "q_frontier",
+      "kind": "extend",
+      "target": {
+        "entity_id": "human",
+        "lens": "mechanism",
+        "scale": "body",
+        "scenario_id": "injection"
+      },
+      "text": "Can an outcome be known while its mechanism is unclear?"
+    },
+    {
+      "answer": "Several distinct proteins and effector routes. This grouping makes the first path readable. To zoom deeper, choose one route and preserve the parent abstraction; do not turn the group's label into a fictional single protein.",
+      "claim_ids": [
+        "c_receptor_signaling",
+        "c_signal_detail_unknown"
+      ],
+      "gap_ids": [
+        "g_pka_details"
+      ],
+      "id": "q_pka",
+      "kind": "extend",
+      "target": {
+        "entity_id": "pka_epac",
+        "lens": "mechanism",
+        "scale": "molecule",
+        "scenario_id": "native"
+      },
+      "text": "What is hidden inside the PKA / Epac box?"
+    },
+    {
+      "answer": "No. Place chooses a location; scale changes the level of description. You can stay in the pancreatic context while moving from organ to cell to molecular participants. Drawn sizes are conceptual until a sourced geometry model is added.",
+      "claim_ids": [],
+      "gap_ids": [
+        "g_physical_scale"
+      ],
+      "id": "q_scale",
+      "kind": "explore",
+      "target": {
+        "entity_id": "beta_cell",
+        "lens": "place",
+        "scale": "cell",
+        "scenario_id": "native"
+      },
+      "text": "Is zooming in the same as going to another organ?"
+    }
+  ],
+  "scenarios": [
+    {
+      "agent_id": "native_glp1",
+      "assumptions": [
+        "This is a selected human beta-cell explanation with elevated glucose by default. The cell experiment can leave exposure, receptor availability or glucose unspecified.",
+        "Step indices order the explanation; they are not timestamps and do not exclude concurrent processes.",
+        "Highlighted sites are selected examples, not an exclusive organ map."
+      ],
+      "claim_ids": [
+        "c_glp1_identity",
+        "c_native_release",
+        "c_native_inactivation",
+        "c_receptor_signaling",
+        "c_glucose_dependence"
+      ],
+      "formulation": "Endogenous active native GLP-1; representative form GLP-1(7-36)amide",
+      "id": "native",
+      "label": "Native GLP-1",
+      "mechanism_ids": [
+        "native_release",
+        "native_inactivation",
+        "circulation",
+        "receptor_activation",
+        "camp_signaling",
+        "insulin_amplification"
+      ],
+      "persistence": null,
+      "route": "endogenous",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_native_release",
+            "c_glp1_identity"
+          ],
+          "description": "Nutrient-associated intestinal L-cell release supplies an active native GLP-1 form. Peptide is its composition; hormone is its signaling role.",
+          "entity_ids": [
+            "gut",
+            "native_glp1"
+          ],
+          "id": "native_release_event",
+          "label": "A native signal is released",
+          "mechanism_ids": [
+            "native_release"
+          ]
+        },
+        {
+          "claim_ids": [
+            "c_native_release",
+            "c_native_inactivation"
+          ],
+          "description": "This teaching path follows peptide into circulation. DPP-4 can also inactivate active peptide during exposure; inactivation does not wait until signaling has finished. No elapsed time or active concentration is calculated.",
+          "entity_ids": [
+            "native_glp1",
+            "blood",
+            "dpp4",
+            "beta_cell"
+          ],
+          "id": "native_exposure_event",
+          "label": "Transport and inactivation overlap",
+          "mechanism_ids": [
+            "circulation",
+            "native_inactivation"
+          ]
+        },
+        {
+          "claim_ids": [
+            "c_receptor_signaling",
+            "c_selectivity"
+          ],
+          "description": "At this selected beta-cell membrane, the agonist engages GLP-1R and the Gs branch. Exposure, receptor availability and downstream machinery all matter; an organ name alone is not enough.",
+          "entity_ids": [
+            "native_glp1",
+            "beta_cell",
+            "glp1r",
+            "gs"
+          ],
+          "id": "receptor_event",
+          "label": "A receptive cell supplies the context",
+          "mechanism_ids": [
+            "receptor_activation"
+          ]
+        },
+        {
+          "claim_ids": [
+            "c_receptor_signaling",
+            "c_signal_detail_unknown"
+          ],
+          "description": "Gs engages adenylyl cyclase; cAMP signaling recruits the PKA/Epac teaching group. The group is an abstraction over distinct pathways, not one protein or one reaction.",
+          "entity_ids": [
+            "gs",
+            "adenylyl_cyclase",
+            "camp",
+            "pka_epac"
+          ],
+          "id": "camp_event",
+          "label": "Follow the intracellular branch",
+          "mechanism_ids": [
+            "camp_signaling"
+          ]
+        },
+        {
+          "claim_ids": [
+            "c_glucose_dependence"
+          ],
+          "description": "With elevated glucose assumed, the selected pathway supports potentiation of insulin secretion. It gives no amount, glucose trajectory or personal outcome. With glucose unspecified, this model returns 'not predicted'.",
+          "entity_ids": [
+            "pka_epac",
+            "glucose",
+            "beta_cell",
+            "insulin"
+          ],
+          "id": "secretion_event",
+          "label": "Interpret a conditional output",
+          "mechanism_ids": [
+            "insulin_amplification"
+          ]
+        }
+      ],
+      "summary": "Follow nutrient-associated release, exposure, and a selected beta-cell response."
+    },
+    {
+      "agent_id": "semaglutide",
+      "assumptions": [
+        "This is a selected human beta-cell explanation with elevated glucose by default. The cell experiment can leave exposure, receptor availability or glucose unspecified.",
+        "Step indices order the explanation; they are not timestamps and do not exclude concurrent processes.",
+        "Highlighted sites are selected examples, not an exclusive organ map.",
+        "Absorption is qualitative. The numerical tail starts after systemic entry."
+      ],
+      "claim_ids": [
+        "c_semaglutide_identity",
+        "c_sc_absorption",
+        "c_receptor_signaling",
+        "c_glucose_dependence",
+        "c_half_life"
+      ],
+      "formulation": "Subcutaneous semaglutide formulation; no dose encoded",
+      "id": "injection",
+      "label": "Semaglutide · injection",
+      "mechanism_ids": [
+        "injection_absorption",
+        "circulation",
+        "receptor_activation",
+        "camp_signaling",
+        "insulin_amplification"
+      ],
+      "persistence": {
+        "assumptions": [
+          "One well-mixed pool with first-order elimination.",
+          "The approximate one-week half-life is represented as exactly seven days for illustration.",
+          "Initial systemic amount is normalized to 1; no administered dose or bioavailability is specified."
+        ],
+        "boundaries": [
+          "Domain: post-entry day 0 through day 28.",
+          "Absorption, repeated dosing, accumulation, interindividual variability and active receptor occupancy are excluded.",
+          "A remaining fraction is not a fraction of clinical effect. No insulin, glucose, appetite or weight outcome is calculated.",
+          "Shared tails do not imply equal absorbed amounts or interchangeable formulations."
+        ],
+        "claim_ids": [
+          "c_half_life"
+        ],
+        "description": "A single hypothetical systemic pool begins at 1 and decays with a seven-day half-life. Day zero is after systemic entry, not the time of swallowing or injection.",
+        "half_life_days": 7.0,
+        "kind": "toy_numeric",
+        "label": "A normalized post-entry elimination tail",
+        "model_id": "one_pool_elimination_v1",
+        "points": [
+          {
+            "day": 0.0,
+            "fraction": 1.0
+          },
+          {
+            "day": 0.25,
+            "fraction": 0.9755486420525732
+          },
+          {
+            "day": 0.5,
+            "fraction": 0.9516951530106196
+          },
+          {
+            "day": 0.75,
+            "fraction": 0.9284249141675258
+          },
+          {
+            "day": 1.0,
+            "fraction": 0.9057236642639067
+          },
+          {
+            "day": 1.25,
+            "fraction": 0.8835774907475349
+          },
+          {
+            "day": 1.5,
+            "fraction": 0.8619728212469777
+          },
+          {
+            "day": 1.75,
+            "fraction": 0.8408964152537145
+          },
+          {
+            "day": 2.0,
+            "fraction": 0.820335356007638
+          },
+          {
+            "day": 2.25,
+            "fraction": 0.8002770425809654
+          },
+          {
+            "day": 2.5,
+            "fraction": 0.7807091821557101
+          },
+          {
+            "day": 2.75,
+            "fraction": 0.761619782489978
+          },
+          {
+            "day": 3.0,
+            "fraction": 0.7429971445684742
+          },
+          {
+            "day": 3.25,
+            "fraction": 0.7248298554327144
+          },
+          {
+            "day": 3.5,
+            "fraction": 0.7071067811865476
+          },
+          {
+            "day": 3.75,
+            "fraction": 0.6898170601727025
+          },
+          {
+            "day": 4.0,
+            "fraction": 0.6729500963161781
+          },
+          {
+            "day": 4.25,
+            "fraction": 0.6564955526303958
+          },
+          {
+            "day": 4.5,
+            "fraction": 0.6404433448821363
+          },
+          {
+            "day": 4.75,
+            "fraction": 0.6247836354113758
+          },
+          {
+            "day": 5.0,
+            "fraction": 0.6095068271022377
+          },
+          {
+            "day": 5.25,
+            "fraction": 0.5946035575013605
+          },
+          {
+            "day": 5.5,
+            "fraction": 0.5800646930800814
+          },
+          {
+            "day": 5.75,
+            "fraction": 0.565881323636916
+          },
+          {
+            "day": 6.0,
+            "fraction": 0.5520447568369062
+          },
+          {
+            "day": 6.25,
+            "fraction": 0.5385465128844867
+          },
+          {
+            "day": 6.5,
+            "fraction": 0.5253783193266097
+          },
+          {
+            "day": 6.75,
+            "fraction": 0.5125321059829373
+          },
+          {
+            "day": 7.0,
+            "fraction": 0.5
+          },
+          {
+            "day": 7.25,
+            "fraction": 0.4877743210262866
+          },
+          {
+            "day": 7.5,
+            "fraction": 0.47584757650530984
+          },
+          {
+            "day": 7.75,
+            "fraction": 0.4642124570837629
+          },
+          {
+            "day": 8.0,
+            "fraction": 0.45286183213195336
+          },
+          {
+            "day": 8.25,
+            "fraction": 0.4417887453737675
+          },
+          {
+            "day": 8.5,
+            "fraction": 0.43098641062348886
+          },
+          {
+            "day": 8.75,
+            "fraction": 0.4204482076268573
+          },
+          {
+            "day": 9.0,
+            "fraction": 0.410167678003819
+          },
+          {
+            "day": 9.25,
+            "fraction": 0.4001385212904827
+          },
+          {
+            "day": 9.5,
+            "fraction": 0.3903545910778551
+          },
+          {
+            "day": 9.75,
+            "fraction": 0.38080989124498904
+          },
+          {
+            "day": 10.0,
+            "fraction": 0.3714985722842371
+          },
+          {
+            "day": 10.25,
+            "fraction": 0.3624149277163572
+          },
+          {
+            "day": 10.5,
+            "fraction": 0.3535533905932738
+          },
+          {
+            "day": 10.75,
+            "fraction": 0.34490853008635125
+          },
+          {
+            "day": 11.0,
+            "fraction": 0.336475048158089
+          },
+          {
+            "day": 11.25,
+            "fraction": 0.3282477763151979
+          },
+          {
+            "day": 11.5,
+            "fraction": 0.32022167244106814
+          },
+          {
+            "day": 11.75,
+            "fraction": 0.31239181770568786
+          },
+          {
+            "day": 12.0,
+            "fraction": 0.3047534135511189
+          },
+          {
+            "day": 12.25,
+            "fraction": 0.2973017787506803
+          },
+          {
+            "day": 12.5,
+            "fraction": 0.2900323465400407
+          },
+          {
+            "day": 12.75,
+            "fraction": 0.28294066181845806
+          },
+          {
+            "day": 13.0,
+            "fraction": 0.27602237841845306
+          },
+          {
+            "day": 13.25,
+            "fraction": 0.2692732564422434
+          },
+          {
+            "day": 13.5,
+            "fraction": 0.26268915966330486
+          },
+          {
+            "day": 13.75,
+            "fraction": 0.25626605299146865
+          },
+          {
+            "day": 14.0,
+            "fraction": 0.25
+          },
+          {
+            "day": 14.25,
+            "fraction": 0.2438871605131433
+          },
+          {
+            "day": 14.5,
+            "fraction": 0.23792378825265487
+          },
+          {
+            "day": 14.75,
+            "fraction": 0.2321062285418815
+          },
+          {
+            "day": 15.0,
+            "fraction": 0.22643091606597668
+          },
+          {
+            "day": 15.25,
+            "fraction": 0.22089437268688372
+          },
+          {
+            "day": 15.5,
+            "fraction": 0.2154932053117444
+          },
+          {
+            "day": 15.75,
+            "fraction": 0.21022410381342865
+          },
+          {
+            "day": 16.0,
+            "fraction": 0.20508383900190952
+          },
+          {
+            "day": 16.25,
+            "fraction": 0.20006926064524136
+          },
+          {
+            "day": 16.5,
+            "fraction": 0.19517729553892757
+          },
+          {
+            "day": 16.75,
+            "fraction": 0.19040494562249452
+          },
+          {
+            "day": 17.0,
+            "fraction": 0.18574928614211855
+          },
+          {
+            "day": 17.25,
+            "fraction": 0.1812074638581786
+          },
+          {
+            "day": 17.5,
+            "fraction": 0.17677669529663692
+          },
+          {
+            "day": 17.75,
+            "fraction": 0.17245426504317563
+          },
+          {
+            "day": 18.0,
+            "fraction": 0.16823752407904452
+          },
+          {
+            "day": 18.25,
+            "fraction": 0.16412388815759896
+          },
+          {
+            "day": 18.5,
+            "fraction": 0.16011083622053407
+          },
+          {
+            "day": 18.75,
+            "fraction": 0.15619590885284398
+          },
+          {
+            "day": 19.0,
+            "fraction": 0.15237670677555945
+          },
+          {
+            "day": 19.25,
+            "fraction": 0.14865088937534013
+          },
+          {
+            "day": 19.5,
+            "fraction": 0.14501617327002037
+          },
+          {
+            "day": 19.75,
+            "fraction": 0.14147033090922903
+          },
+          {
+            "day": 20.0,
+            "fraction": 0.13801118920922653
+          },
+          {
+            "day": 20.25,
+            "fraction": 0.13463662822112174
+          },
+          {
+            "day": 20.5,
+            "fraction": 0.13134457983165243
+          },
+          {
+            "day": 20.75,
+            "fraction": 0.12813302649573433
+          },
+          {
+            "day": 21.0,
+            "fraction": 0.12500000000000003
+          },
+          {
+            "day": 21.25,
+            "fraction": 0.12194358025657169
+          },
+          {
+            "day": 21.5,
+            "fraction": 0.11896189412632745
+          },
+          {
+            "day": 21.75,
+            "fraction": 0.11605311427094074
+          },
+          {
+            "day": 22.0,
+            "fraction": 0.11321545803298831
+          },
+          {
+            "day": 22.25,
+            "fraction": 0.1104471863434419
+          },
+          {
+            "day": 22.5,
+            "fraction": 0.10774660265587221
+          },
+          {
+            "day": 22.75,
+            "fraction": 0.10511205190671434
+          },
+          {
+            "day": 23.0,
+            "fraction": 0.10254191950095473
+          },
+          {
+            "day": 23.25,
+            "fraction": 0.10003463032262067
+          },
+          {
+            "day": 23.5,
+            "fraction": 0.09758864776946373
+          },
+          {
+            "day": 23.75,
+            "fraction": 0.09520247281124727
+          },
+          {
+            "day": 24.0,
+            "fraction": 0.0928746430710593
+          },
+          {
+            "day": 24.25,
+            "fraction": 0.09060373192908931
+          },
+          {
+            "day": 24.5,
+            "fraction": 0.08838834764831845
+          },
+          {
+            "day": 24.75,
+            "fraction": 0.08622713252158778
+          },
+          {
+            "day": 25.0,
+            "fraction": 0.08411876203952225
+          },
+          {
+            "day": 25.25,
+            "fraction": 0.08206194407879949
+          },
+          {
+            "day": 25.5,
+            "fraction": 0.08005541811026705
+          },
+          {
+            "day": 25.75,
+            "fraction": 0.078097954426422
+          },
+          {
+            "day": 26.0,
+            "fraction": 0.07618835338777971
+          },
+          {
+            "day": 26.25,
+            "fraction": 0.07432544468767008
+          },
+          {
+            "day": 26.5,
+            "fraction": 0.0725080866350102
+          },
+          {
+            "day": 26.75,
+            "fraction": 0.0707351654546145
+          },
+          {
+            "day": 27.0,
+            "fraction": 0.06900559460461328
+          },
+          {
+            "day": 27.25,
+            "fraction": 0.06731831411056083
+          },
+          {
+            "day": 27.5,
+            "fraction": 0.06567228991582623
+          },
+          {
+            "day": 27.75,
+            "fraction": 0.06406651324786719
+          },
+          {
+            "day": 28.0,
+            "fraction": 0.0625
+          }
+        ],
+        "quantity": "Normalized amount remaining in one hypothetical systemic pool",
+        "time_unit": "day",
+        "unit": "fraction"
+      },
+      "route": "subcutaneous",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_sc_absorption",
+            "c_semaglutide_identity"
+          ],
+          "description": "The formulation supplies semaglutide from a subcutaneous site. This is the modified active moiety, not native GLP-1.",
+          "entity_ids": [
+            "subcutaneous_space",
+            "semaglutide"
+          ],
+          "id": "injection_entry_event",
+          "label": "Begin in subcutaneous tissue",
+          "mechanism_ids": [
+            "injection_absorption"
+          ]
+        },
+        {
+          "claim_ids": [
+            "c_sc_absorption"
+          ],
+          "description": "Absorption takes time and produces systemic exposure. Here it is a qualitative boundary: no dose, peak concentration or exact entry time is predicted.",
+          "entity_ids": [
+            "semaglutide",
+            "blood",
+            "beta_cell"
+          ],
+          "id": "injection_exposure_event",
+          "label": "Absorption supplies circulation",
+          "mechanism_ids": [
+            "injection_absorption",
+            "circulation"
+          ]
+        },
+        {
+          "claim_ids": [
+            "c_receptor_signaling",
+            "c_selectivity"
+          ],
+          "description": "At this selected beta-cell membrane, the agonist engages GLP-1R and the Gs branch. Exposure, receptor availability and downstream machinery all matter; an organ name alone is not enough.",
+          "entity_ids": [
+            "semaglutide",
+            "beta_cell",
+            "glp1r",
+            "gs"
+          ],
+          "id": "receptor_event",
+          "label": "A receptive cell supplies the context",
+          "mechanism_ids": [
+            "receptor_activation"
+          ]
+        },
+        {
+          "claim_ids": [
+            "c_receptor_signaling",
+            "c_signal_detail_unknown"
+          ],
+          "description": "Gs engages adenylyl cyclase; cAMP signaling recruits the PKA/Epac teaching group. The group is an abstraction over distinct pathways, not one protein or one reaction.",
+          "entity_ids": [
+            "gs",
+            "adenylyl_cyclase",
+            "camp",
+            "pka_epac"
+          ],
+          "id": "camp_event",
+          "label": "Follow the intracellular branch",
+          "mechanism_ids": [
+            "camp_signaling"
+          ]
+        },
+        {
+          "claim_ids": [
+            "c_glucose_dependence"
+          ],
+          "description": "With elevated glucose assumed, the selected pathway supports potentiation of insulin secretion. It gives no amount, glucose trajectory or personal outcome. With glucose unspecified, this model returns 'not predicted'.",
+          "entity_ids": [
+            "pka_epac",
+            "glucose",
+            "beta_cell",
+            "insulin"
+          ],
+          "id": "secretion_event",
+          "label": "Interpret a conditional output",
+          "mechanism_ids": [
+            "insulin_amplification"
+          ]
+        }
+      ],
+      "summary": "Enter through subcutaneous absorption, then reuse the receptor branch."
+    },
+    {
+      "agent_id": "semaglutide",
+      "assumptions": [
+        "This is a selected human beta-cell explanation with elevated glucose by default. The cell experiment can leave exposure, receptor availability or glucose unspecified.",
+        "Step indices order the explanation; they are not timestamps and do not exclude concurrent processes.",
+        "Highlighted sites are selected examples, not an exclusive organ map.",
+        "Formulation-specific gastric uptake is represented qualitatively.",
+        "The shared elimination tail is normalized after entry; it is not an equivalence between oral and injected doses."
+      ],
+      "claim_ids": [
+        "c_semaglutide_identity",
+        "c_oral_absorption",
+        "c_receptor_signaling",
+        "c_glucose_dependence",
+        "c_half_life"
+      ],
+      "formulation": "Oral semaglutide coformulated with the absorption enhancer SNAC; no dose encoded",
+      "id": "oral",
+      "label": "Semaglutide · oral + SNAC",
+      "mechanism_ids": [
+        "oral_absorption",
+        "circulation",
+        "receptor_activation",
+        "camp_signaling",
+        "insulin_amplification"
+      ],
+      "persistence": {
+        "assumptions": [
+          "One well-mixed pool with first-order elimination.",
+          "The approximate one-week half-life is represented as exactly seven days for illustration.",
+          "Initial systemic amount is normalized to 1; no administered dose or bioavailability is specified."
+        ],
+        "boundaries": [
+          "Domain: post-entry day 0 through day 28.",
+          "Absorption, repeated dosing, accumulation, interindividual variability and active receptor occupancy are excluded.",
+          "A remaining fraction is not a fraction of clinical effect. No insulin, glucose, appetite or weight outcome is calculated.",
+          "Shared tails do not imply equal absorbed amounts or interchangeable formulations."
+        ],
+        "claim_ids": [
+          "c_half_life"
+        ],
+        "description": "A single hypothetical systemic pool begins at 1 and decays with a seven-day half-life. Day zero is after systemic entry, not the time of swallowing or injection.",
+        "half_life_days": 7.0,
+        "kind": "toy_numeric",
+        "label": "A normalized post-entry elimination tail",
+        "model_id": "one_pool_elimination_v1",
+        "points": [
+          {
+            "day": 0.0,
+            "fraction": 1.0
+          },
+          {
+            "day": 0.25,
+            "fraction": 0.9755486420525732
+          },
+          {
+            "day": 0.5,
+            "fraction": 0.9516951530106196
+          },
+          {
+            "day": 0.75,
+            "fraction": 0.9284249141675258
+          },
+          {
+            "day": 1.0,
+            "fraction": 0.9057236642639067
+          },
+          {
+            "day": 1.25,
+            "fraction": 0.8835774907475349
+          },
+          {
+            "day": 1.5,
+            "fraction": 0.8619728212469777
+          },
+          {
+            "day": 1.75,
+            "fraction": 0.8408964152537145
+          },
+          {
+            "day": 2.0,
+            "fraction": 0.820335356007638
+          },
+          {
+            "day": 2.25,
+            "fraction": 0.8002770425809654
+          },
+          {
+            "day": 2.5,
+            "fraction": 0.7807091821557101
+          },
+          {
+            "day": 2.75,
+            "fraction": 0.761619782489978
+          },
+          {
+            "day": 3.0,
+            "fraction": 0.7429971445684742
+          },
+          {
+            "day": 3.25,
+            "fraction": 0.7248298554327144
+          },
+          {
+            "day": 3.5,
+            "fraction": 0.7071067811865476
+          },
+          {
+            "day": 3.75,
+            "fraction": 0.6898170601727025
+          },
+          {
+            "day": 4.0,
+            "fraction": 0.6729500963161781
+          },
+          {
+            "day": 4.25,
+            "fraction": 0.6564955526303958
+          },
+          {
+            "day": 4.5,
+            "fraction": 0.6404433448821363
+          },
+          {
+            "day": 4.75,
+            "fraction": 0.6247836354113758
+          },
+          {
+            "day": 5.0,
+            "fraction": 0.6095068271022377
+          },
+          {
+            "day": 5.25,
+            "fraction": 0.5946035575013605
+          },
+          {
+            "day": 5.5,
+            "fraction": 0.5800646930800814
+          },
+          {
+            "day": 5.75,
+            "fraction": 0.565881323636916
+          },
+          {
+            "day": 6.0,
+            "fraction": 0.5520447568369062
+          },
+          {
+            "day": 6.25,
+            "fraction": 0.5385465128844867
+          },
+          {
+            "day": 6.5,
+            "fraction": 0.5253783193266097
+          },
+          {
+            "day": 6.75,
+            "fraction": 0.5125321059829373
+          },
+          {
+            "day": 7.0,
+            "fraction": 0.5
+          },
+          {
+            "day": 7.25,
+            "fraction": 0.4877743210262866
+          },
+          {
+            "day": 7.5,
+            "fraction": 0.47584757650530984
+          },
+          {
+            "day": 7.75,
+            "fraction": 0.4642124570837629
+          },
+          {
+            "day": 8.0,
+            "fraction": 0.45286183213195336
+          },
+          {
+            "day": 8.25,
+            "fraction": 0.4417887453737675
+          },
+          {
+            "day": 8.5,
+            "fraction": 0.43098641062348886
+          },
+          {
+            "day": 8.75,
+            "fraction": 0.4204482076268573
+          },
+          {
+            "day": 9.0,
+            "fraction": 0.410167678003819
+          },
+          {
+            "day": 9.25,
+            "fraction": 0.4001385212904827
+          },
+          {
+            "day": 9.5,
+            "fraction": 0.3903545910778551
+          },
+          {
+            "day": 9.75,
+            "fraction": 0.38080989124498904
+          },
+          {
+            "day": 10.0,
+            "fraction": 0.3714985722842371
+          },
+          {
+            "day": 10.25,
+            "fraction": 0.3624149277163572
+          },
+          {
+            "day": 10.5,
+            "fraction": 0.3535533905932738
+          },
+          {
+            "day": 10.75,
+            "fraction": 0.34490853008635125
+          },
+          {
+            "day": 11.0,
+            "fraction": 0.336475048158089
+          },
+          {
+            "day": 11.25,
+            "fraction": 0.3282477763151979
+          },
+          {
+            "day": 11.5,
+            "fraction": 0.32022167244106814
+          },
+          {
+            "day": 11.75,
+            "fraction": 0.31239181770568786
+          },
+          {
+            "day": 12.0,
+            "fraction": 0.3047534135511189
+          },
+          {
+            "day": 12.25,
+            "fraction": 0.2973017787506803
+          },
+          {
+            "day": 12.5,
+            "fraction": 0.2900323465400407
+          },
+          {
+            "day": 12.75,
+            "fraction": 0.28294066181845806
+          },
+          {
+            "day": 13.0,
+            "fraction": 0.27602237841845306
+          },
+          {
+            "day": 13.25,
+            "fraction": 0.2692732564422434
+          },
+          {
+            "day": 13.5,
+            "fraction": 0.26268915966330486
+          },
+          {
+            "day": 13.75,
+            "fraction": 0.25626605299146865
+          },
+          {
+            "day": 14.0,
+            "fraction": 0.25
+          },
+          {
+            "day": 14.25,
+            "fraction": 0.2438871605131433
+          },
+          {
+            "day": 14.5,
+            "fraction": 0.23792378825265487
+          },
+          {
+            "day": 14.75,
+            "fraction": 0.2321062285418815
+          },
+          {
+            "day": 15.0,
+            "fraction": 0.22643091606597668
+          },
+          {
+            "day": 15.25,
+            "fraction": 0.22089437268688372
+          },
+          {
+            "day": 15.5,
+            "fraction": 0.2154932053117444
+          },
+          {
+            "day": 15.75,
+            "fraction": 0.21022410381342865
+          },
+          {
+            "day": 16.0,
+            "fraction": 0.20508383900190952
+          },
+          {
+            "day": 16.25,
+            "fraction": 0.20006926064524136
+          },
+          {
+            "day": 16.5,
+            "fraction": 0.19517729553892757
+          },
+          {
+            "day": 16.75,
+            "fraction": 0.19040494562249452
+          },
+          {
+            "day": 17.0,
+            "fraction": 0.18574928614211855
+          },
+          {
+            "day": 17.25,
+            "fraction": 0.1812074638581786
+          },
+          {
+            "day": 17.5,
+            "fraction": 0.17677669529663692
+          },
+          {
+            "day": 17.75,
+            "fraction": 0.17245426504317563
+          },
+          {
+            "day": 18.0,
+            "fraction": 0.16823752407904452
+          },
+          {
+            "day": 18.25,
+            "fraction": 0.16412388815759896
+          },
+          {
+            "day": 18.5,
+            "fraction": 0.16011083622053407
+          },
+          {
+            "day": 18.75,
+            "fraction": 0.15619590885284398
+          },
+          {
+            "day": 19.0,
+            "fraction": 0.15237670677555945
+          },
+          {
+            "day": 19.25,
+            "fraction": 0.14865088937534013
+          },
+          {
+            "day": 19.5,
+            "fraction": 0.14501617327002037
+          },
+          {
+            "day": 19.75,
+            "fraction": 0.14147033090922903
+          },
+          {
+            "day": 20.0,
+            "fraction": 0.13801118920922653
+          },
+          {
+            "day": 20.25,
+            "fraction": 0.13463662822112174
+          },
+          {
+            "day": 20.5,
+            "fraction": 0.13134457983165243
+          },
+          {
+            "day": 20.75,
+            "fraction": 0.12813302649573433
+          },
+          {
+            "day": 21.0,
+            "fraction": 0.12500000000000003
+          },
+          {
+            "day": 21.25,
+            "fraction": 0.12194358025657169
+          },
+          {
+            "day": 21.5,
+            "fraction": 0.11896189412632745
+          },
+          {
+            "day": 21.75,
+            "fraction": 0.11605311427094074
+          },
+          {
+            "day": 22.0,
+            "fraction": 0.11321545803298831
+          },
+          {
+            "day": 22.25,
+            "fraction": 0.1104471863434419
+          },
+          {
+            "day": 22.5,
+            "fraction": 0.10774660265587221
+          },
+          {
+            "day": 22.75,
+            "fraction": 0.10511205190671434
+          },
+          {
+            "day": 23.0,
+            "fraction": 0.10254191950095473
+          },
+          {
+            "day": 23.25,
+            "fraction": 0.10003463032262067
+          },
+          {
+            "day": 23.5,
+            "fraction": 0.09758864776946373
+          },
+          {
+            "day": 23.75,
+            "fraction": 0.09520247281124727
+          },
+          {
+            "day": 24.0,
+            "fraction": 0.0928746430710593
+          },
+          {
+            "day": 24.25,
+            "fraction": 0.09060373192908931
+          },
+          {
+            "day": 24.5,
+            "fraction": 0.08838834764831845
+          },
+          {
+            "day": 24.75,
+            "fraction": 0.08622713252158778
+          },
+          {
+            "day": 25.0,
+            "fraction": 0.08411876203952225
+          },
+          {
+            "day": 25.25,
+            "fraction": 0.08206194407879949
+          },
+          {
+            "day": 25.5,
+            "fraction": 0.08005541811026705
+          },
+          {
+            "day": 25.75,
+            "fraction": 0.078097954426422
+          },
+          {
+            "day": 26.0,
+            "fraction": 0.07618835338777971
+          },
+          {
+            "day": 26.25,
+            "fraction": 0.07432544468767008
+          },
+          {
+            "day": 26.5,
+            "fraction": 0.0725080866350102
+          },
+          {
+            "day": 26.75,
+            "fraction": 0.0707351654546145
+          },
+          {
+            "day": 27.0,
+            "fraction": 0.06900559460461328
+          },
+          {
+            "day": 27.25,
+            "fraction": 0.06731831411056083
+          },
+          {
+            "day": 27.5,
+            "fraction": 0.06567228991582623
+          },
+          {
+            "day": 27.75,
+            "fraction": 0.06406651324786719
+          },
+          {
+            "day": 28.0,
+            "fraction": 0.0625
+          }
+        ],
+        "quantity": "Normalized amount remaining in one hypothetical systemic pool",
+        "time_unit": "day",
+        "unit": "fraction"
+      },
+      "route": "oral",
+      "steps": [
+        {
+          "claim_ids": [
+            "c_oral_absorption"
+          ],
+          "description": "Semaglutide is coformulated with the absorption enhancer SNAC. The formulation and stomach site matter before the shared receptor pathway can be reached.",
+          "entity_ids": [
+            "oral_semaglutide_snac",
+            "stomach",
+            "semaglutide"
+          ],
+          "id": "oral_formulation_event",
+          "label": "The formulation changes entry",
+          "mechanism_ids": [
+            "oral_absorption"
+          ]
+        },
+        {
+          "claim_ids": [
+            "c_oral_absorption",
+            "c_semaglutide_identity"
+          ],
+          "description": "Absorption is predominantly gastric for this formulation. The active moiety that reaches circulation is still semaglutide; this does not imply an absorbed amount equal to an injection.",
+          "entity_ids": [
+            "stomach",
+            "semaglutide",
+            "blood",
+            "beta_cell"
+          ],
+          "id": "oral_exposure_event",
+          "label": "Gastric uptake supplies circulation",
+          "mechanism_ids": [
+            "oral_absorption",
+            "circulation"
+          ]
+        },
+        {
+          "claim_ids": [
+            "c_receptor_signaling",
+            "c_selectivity"
+          ],
+          "description": "At this selected beta-cell membrane, the agonist engages GLP-1R and the Gs branch. Exposure, receptor availability and downstream machinery all matter; an organ name alone is not enough.",
+          "entity_ids": [
+            "semaglutide",
+            "beta_cell",
+            "glp1r",
+            "gs"
+          ],
+          "id": "receptor_event",
+          "label": "A receptive cell supplies the context",
+          "mechanism_ids": [
+            "receptor_activation"
+          ]
+        },
+        {
+          "claim_ids": [
+            "c_receptor_signaling",
+            "c_signal_detail_unknown"
+          ],
+          "description": "Gs engages adenylyl cyclase; cAMP signaling recruits the PKA/Epac teaching group. The group is an abstraction over distinct pathways, not one protein or one reaction.",
+          "entity_ids": [
+            "gs",
+            "adenylyl_cyclase",
+            "camp",
+            "pka_epac"
+          ],
+          "id": "camp_event",
+          "label": "Follow the intracellular branch",
+          "mechanism_ids": [
+            "camp_signaling"
+          ]
+        },
+        {
+          "claim_ids": [
+            "c_glucose_dependence"
+          ],
+          "description": "With elevated glucose assumed, the selected pathway supports potentiation of insulin secretion. It gives no amount, glucose trajectory or personal outcome. With glucose unspecified, this model returns 'not predicted'.",
+          "entity_ids": [
+            "pka_epac",
+            "glucose",
+            "beta_cell",
+            "insulin"
+          ],
+          "id": "secretion_event",
+          "label": "Interpret a conditional output",
+          "mechanism_ids": [
+            "insulin_amplification"
+          ]
+        }
+      ],
+      "summary": "Change the entry formulation and absorption site while keeping the active moiety."
+    }
+  ],
+  "schema_version": "1",
+  "signal_cases": [
+    {
+      "camp_supported": true,
+      "descriptions": {
+        "camp_event": "Gs engages adenylyl cyclase; cAMP signaling recruits the PKA/Epac teaching group. The group is an abstraction over distinct pathways, not one protein or one reaction.",
+        "receptor_event": "At this selected beta-cell membrane, the agonist engages GLP-1R and the Gs branch. Exposure, receptor availability and downstream machinery all matter; an organ name alone is not enough.",
+        "secretion_event": "With elevated glucose assumed, the selected pathway supports potentiation of insulin secretion. It gives no amount, glucose trajectory or personal outcome. With glucose unspecified, this model returns 'not predicted'."
+      },
+      "exposure": "available",
+      "glucose": "elevated",
+      "id": "available_available_elevated",
+      "receptor": "available",
+      "receptor_supported": true,
+      "secretion": "potentiation_supported"
+    },
+    {
+      "camp_supported": true,
+      "descriptions": {
+        "camp_event": "Gs engages adenylyl cyclase; cAMP signaling recruits the PKA/Epac teaching group. The group is an abstraction over distinct pathways, not one protein or one reaction.",
+        "receptor_event": "At this selected beta-cell membrane, the agonist engages GLP-1R and the Gs branch. Exposure, receptor availability and downstream machinery all matter; an organ name alone is not enough.",
+        "secretion_event": "This model returns 'not predicted': the required glucose or upstream signaling context is unspecified. It does not predict zero insulin secretion or the absence of a whole-body effect."
+      },
+      "exposure": "available",
+      "glucose": "unspecified",
+      "id": "available_available_unspecified",
+      "receptor": "available",
+      "receptor_supported": true,
+      "secretion": "not_predicted"
+    },
+    {
+      "camp_supported": false,
+      "descriptions": {
+        "camp_event": "The chosen upstream context does not support propagating this explanation into the cAMP branch. No concentration or zero-response claim follows.",
+        "receptor_event": "Exposure or receptor availability is unspecified. The model cannot activate this local receptor branch; that is a missing modeled context, not evidence that the biological process is absent.",
+        "secretion_event": "This model returns 'not predicted': the required glucose or upstream signaling context is unspecified. It does not predict zero insulin secretion or the absence of a whole-body effect."
+      },
+      "exposure": "available",
+      "glucose": "elevated",
+      "id": "available_unspecified_elevated",
+      "receptor": "unspecified",
+      "receptor_supported": false,
+      "secretion": "not_predicted"
+    },
+    {
+      "camp_supported": false,
+      "descriptions": {
+        "camp_event": "The chosen upstream context does not support propagating this explanation into the cAMP branch. No concentration or zero-response claim follows.",
+        "receptor_event": "Exposure or receptor availability is unspecified. The model cannot activate this local receptor branch; that is a missing modeled context, not evidence that the biological process is absent.",
+        "secretion_event": "This model returns 'not predicted': the required glucose or upstream signaling context is unspecified. It does not predict zero insulin secretion or the absence of a whole-body effect."
+      },
+      "exposure": "available",
+      "glucose": "unspecified",
+      "id": "available_unspecified_unspecified",
+      "receptor": "unspecified",
+      "receptor_supported": false,
+      "secretion": "not_predicted"
+    },
+    {
+      "camp_supported": false,
+      "descriptions": {
+        "camp_event": "The chosen upstream context does not support propagating this explanation into the cAMP branch. No concentration or zero-response claim follows.",
+        "receptor_event": "Exposure or receptor availability is unspecified. The model cannot activate this local receptor branch; that is a missing modeled context, not evidence that the biological process is absent.",
+        "secretion_event": "This model returns 'not predicted': the required glucose or upstream signaling context is unspecified. It does not predict zero insulin secretion or the absence of a whole-body effect."
+      },
+      "exposure": "unspecified",
+      "glucose": "elevated",
+      "id": "unspecified_available_elevated",
+      "receptor": "available",
+      "receptor_supported": false,
+      "secretion": "not_predicted"
+    },
+    {
+      "camp_supported": false,
+      "descriptions": {
+        "camp_event": "The chosen upstream context does not support propagating this explanation into the cAMP branch. No concentration or zero-response claim follows.",
+        "receptor_event": "Exposure or receptor availability is unspecified. The model cannot activate this local receptor branch; that is a missing modeled context, not evidence that the biological process is absent.",
+        "secretion_event": "This model returns 'not predicted': the required glucose or upstream signaling context is unspecified. It does not predict zero insulin secretion or the absence of a whole-body effect."
+      },
+      "exposure": "unspecified",
+      "glucose": "unspecified",
+      "id": "unspecified_available_unspecified",
+      "receptor": "available",
+      "receptor_supported": false,
+      "secretion": "not_predicted"
+    },
+    {
+      "camp_supported": false,
+      "descriptions": {
+        "camp_event": "The chosen upstream context does not support propagating this explanation into the cAMP branch. No concentration or zero-response claim follows.",
+        "receptor_event": "Exposure or receptor availability is unspecified. The model cannot activate this local receptor branch; that is a missing modeled context, not evidence that the biological process is absent.",
+        "secretion_event": "This model returns 'not predicted': the required glucose or upstream signaling context is unspecified. It does not predict zero insulin secretion or the absence of a whole-body effect."
+      },
+      "exposure": "unspecified",
+      "glucose": "elevated",
+      "id": "unspecified_unspecified_elevated",
+      "receptor": "unspecified",
+      "receptor_supported": false,
+      "secretion": "not_predicted"
+    },
+    {
+      "camp_supported": false,
+      "descriptions": {
+        "camp_event": "The chosen upstream context does not support propagating this explanation into the cAMP branch. No concentration or zero-response claim follows.",
+        "receptor_event": "Exposure or receptor availability is unspecified. The model cannot activate this local receptor branch; that is a missing modeled context, not evidence that the biological process is absent.",
+        "secretion_event": "This model returns 'not predicted': the required glucose or upstream signaling context is unspecified. It does not predict zero insulin secretion or the absence of a whole-body effect."
+      },
+      "exposure": "unspecified",
+      "glucose": "unspecified",
+      "id": "unspecified_unspecified_unspecified",
+      "receptor": "unspecified",
+      "receptor_supported": false,
+      "secretion": "not_predicted"
+    }
+  ],
+  "sources": [
+    {
+      "citation": "Reactome, human pathway R-HSA-381676. Curated pathway and linked literature.",
+      "id": "s_reactome_glp1",
+      "kind": "curated_database",
+      "retrieved": "2026-11-05",
+      "title": "Glucagon-like Peptide-1 (GLP1) regulates insulin secretion",
+      "url": "https://reactome.org/content/detail/R-HSA-381676"
+    },
+    {
+      "citation": "Reactome, human reaction R-HSA-381612. Reviewed 2024-01-29.",
+      "id": "s_reactome_binding",
+      "kind": "curated_database",
+      "retrieved": "2026-11-05",
+      "title": "GLP1R binds GLP1",
+      "url": "https://reactome.org/content/detail/R-HSA-381612"
+    },
+    {
+      "citation": "UniProtKB/Swiss-Prot P01275; entry version 242, 2026-11-04. This accession identifies the precursor and its annotated products.",
+      "id": "s_uniprot_proglucagon",
+      "kind": "curated_database",
+      "retrieved": "2026-11-05",
+      "title": "Human proglucagon, UniProtKB P01275",
+      "url": "https://rest.uniprot.org/uniprotkb/P01275.txt"
+    },
+    {
+      "citation": "UniProtKB/Swiss-Prot P43220; entry version 222, 2026-11-04.",
+      "id": "s_uniprot_glp1r",
+      "kind": "curated_database",
+      "retrieved": "2026-11-05",
+      "title": "Human GLP-1 receptor, UniProtKB P43220",
+      "url": "https://rest.uniprot.org/uniprotkb/P43220.txt"
+    },
+    {
+      "citation": "IUPHAR/BPS Guide to PHARMACOLOGY, ligand 1132; endogenous peptide and precursor mapping.",
+      "id": "s_iuphar_glp1",
+      "kind": "curated_database",
+      "retrieved": "2026-11-05",
+      "title": "Glucagon-like peptide 1-(7-36) amide",
+      "url": "https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=1132"
+    },
+    {
+      "citation": "Novo Nordisk, Ozempic US prescribing information, revised 05/2026; sections 11, 12.1, and 12.3.",
+      "id": "s_ozempic_pi",
+      "kind": "regulatory_label",
+      "retrieved": "2026-11-05",
+      "title": "Semaglutide injection prescribing information",
+      "url": "https://www.novo-pi.com/ozempic.pdf"
+    },
+    {
+      "citation": "Novo Nordisk, combined Rybelsus and Ozempic tablets US prescribing information, revised 1/2026; sections 11 and 12. The legacy URL now serves the combined tablet label.",
+      "id": "s_oral_semaglutide_pi",
+      "kind": "regulatory_label",
+      "retrieved": "2026-11-05",
+      "title": "Oral semaglutide prescribing information",
+      "url": "https://www.novo-pi.com/rybelsus.pdf"
+    },
+    {
+      "citation": "Pyke C et al. Endocrinology. 2014;155(4):1280-1290. doi:10.1210/en.2013-1934.",
+      "id": "s_pyke_2014",
+      "kind": "primary_research",
+      "retrieved": "2026-11-05",
+      "title": "GLP-1 receptor localization in monkey and human tissue",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24467746/"
+    },
+    {
+      "citation": "Buckley ST et al. Science Translational Medicine. 2018;10(467):eaar7047. doi:10.1126/scitranslmed.aar7047.",
+      "id": "s_buckley_2018",
+      "kind": "primary_research",
+      "retrieved": "2026-11-05",
+      "title": "Transcellular stomach absorption of a derivatized GLP-1 receptor agonist",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30429357/"
+    },
+    {
+      "citation": "Deacon CF, Johnsen AH, Holst JJ. Journal of Clinical Endocrinology & Metabolism. 1995;80(3):952-957. doi:10.1210/jcem.80.3.7883856.",
+      "id": "s_deacon_1995",
+      "kind": "primary_research",
+      "retrieved": "2026-11-05",
+      "title": "Human plasma degradation of GLP-1 and an endogenous truncated metabolite",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/7883856/"
+    },
+    {
+      "citation": "Blundell J et al. Diabetes, Obesity and Metabolism. 2017;19(9):1242-1251. doi:10.1111/dom.12932.",
+      "id": "s_blundell_2017",
+      "kind": "primary_research",
+      "retrieved": "2026-11-05",
+      "title": "Semaglutide, appetite, energy intake, and body weight in subjects with obesity",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28266779/"
+    },
+    {
+      "citation": "Nauck MA et al. Diabetologia. 1993;36(8):741-744. doi:10.1007/BF00401145.",
+      "id": "s_nauck_1993",
+      "kind": "primary_research",
+      "retrieved": "2026-11-05",
+      "title": "Fasting glucose and insulin responses during native GLP-1 infusion",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/8405741/"
+    }
+  ],
+  "world": {
+    "default_scenario_id": "native",
+    "description": "An expandable learning world connecting route, place, receptor signaling and time. Shared evidence and explicit boundaries let questions grow the same model.",
+    "entry_entity_id": "native_glp1",
+    "excludes": [
+      "A full human simulator",
+      "Drug recommendations or dose conversion",
+      "Patient-specific glucose, appetite or weight predictions",
+      "Unrepresented organs interpreted as unaffected",
+      "Automatically inferred mechanisms or kinetics"
+    ],
+    "id": "glp1",
+    "revision": "37f29033b12e1cee",
+    "subtitle": "The GLP-1 world",
+    "supports": [
+      "Identity versus composition and biological role",
+      "Three route scenarios with a shared beta-cell pathway",
+      "Claim-level sources and scoped gaps",
+      "Qualitative mechanism walkthroughs",
+      "One normalized, bounded semaglutide elimination illustration"
+    ],
+    "title": "A signal, many scales"
+  }
+}

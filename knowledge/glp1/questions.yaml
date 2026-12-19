@@ -1,0 +1,77 @@
+- id: q_identity
+  text: How can GLP-1 be both a peptide and a hormone?
+  answer: These words answer different questions. Peptide describes what it is made of; hormone describes a signaling role. GLP-1R ligand describes a relationship. None is a synonym for the precursor, receptor, or drug analogue.
+  kind: explore
+  target: {lens: mechanism, scale: molecule, entity_id: native_glp1, scenario_id: native}
+  claim_ids: [c_glp1_identity]
+  gap_ids: []
+- id: q_signal
+  text: How can binding outside a cell change what happens inside?
+  answer: Follow the selected receptor-to-cAMP branch. Each arrow names a different step. The final output is a qualitative change in secretory behavior under a glucose condition; the path does not supply reaction rates.
+  kind: explore
+  target: {lens: mechanism, scale: cell, entity_id: glp1r, scenario_id: native}
+  claim_ids: [c_receptor_signaling, c_glucose_dependence]
+  gap_ids: [g_pka_details]
+- id: q_sites
+  text: Why do different sites respond differently?
+  answer: An organ is not one uniform cell. Receptor-bearing cell types, access to the ligand, and downstream context matter. The localization observation supports the selected beta-cell scene; an unhighlighted organ is not evidence of no effect.
+  kind: explore
+  target: {lens: place, scale: organ, entity_id: pancreas, scenario_id: native}
+  claim_ids: [c_selectivity, c_receptor_signaling]
+  gap_ids: [g_exposure]
+- id: q_glucose
+  text: Does receptor activation always mean more insulin?
+  answer: The materialized mechanism is conditional on glucose context. It represents amplification of secretion, not a command to release a fixed amount or a patient-specific prediction. Inspect the condition before interpreting the arrow.
+  kind: explore
+  target: {lens: mechanism, scale: cell, entity_id: glucose, scenario_id: injection}
+  claim_ids: [c_glucose_dependence]
+  gap_ids: [g_individual_trajectory]
+- id: q_route
+  text: What changes when the same drug is swallowed?
+  answer: Switch between injection and oral scenarios. The entry compartment and formulation change; both reuse semaglutide's identity and downstream receptor branch. The oral scene includes SNAC-assisted gastric uptake. Shared identity does not imply equal absorption or interchangeable amounts.
+  kind: compare
+  target: {lens: place, scale: organ, entity_id: stomach, scenario_id: oral}
+  claim_ids: [c_oral_absorption, c_sc_absorption, c_semaglutide_identity]
+  gap_ids: [g_exposure]
+- id: q_ten_days
+  text: What is left ten days later?
+  answer: First name the molecule and the quantity. For semaglutide, the toy elimination tail leaves about 37% of a normalized systemic pool at day ten. Its clock starts after entry. This is model arithmetic, not a measured concentration, remaining effect, or result of a dosing schedule.
+  kind: explore
+  target: {lens: time, scale: molecule, entity_id: semaglutide, scenario_id: injection}
+  claim_ids: [c_half_life]
+  gap_ids: [g_individual_trajectory]
+- id: q_native_vs_drug
+  text: Why not use the drug's time curve for native GLP-1?
+  answer: Native peptide and a modified analogue are distinct entities. Inactivation, binding, and persistence differ. This seed therefore has no numerical native-peptide curve; adding one requires a matching definition of intact peptide, experimental context, and clearance model.
+  kind: compare
+  target: {lens: time, scale: molecule, entity_id: native_glp1, scenario_id: native}
+  claim_ids: [c_native_inactivation, c_semaglutide_identity]
+  gap_ids: [g_exposure]
+- id: q_appetite
+  text: Where does appetite fit into this world?
+  answer: There is a clinical observation to inspect, and a neural branch to build. A measured change in eating does not identify a unique chain of receptors, neurons, and organs. Use the observation to frame a narrower next question.
+  kind: extend
+  target: {lens: place, scale: organ, entity_id: brain, scenario_id: injection}
+  claim_ids: [c_appetite_observation]
+  gap_ids: [g_neural_appetite]
+- id: q_frontier
+  text: Can an outcome be known while its mechanism is unclear?
+  answer: Yes. The selected current drug label identifies a kidney-related mechanism as unestablished. This is a different kind of fog from an unexplored card or an omitted model. A useful extension can collect observations and competing explanations without drawing a settled causal route.
+  kind: extend
+  target: {lens: mechanism, scale: body, entity_id: human, scenario_id: injection}
+  claim_ids: [c_kidney_mechanism_unresolved]
+  gap_ids: [g_kidney_mechanism]
+- id: q_pka
+  text: What is hidden inside the PKA / Epac box?
+  answer: Several distinct proteins and effector routes. This grouping makes the first path readable. To zoom deeper, choose one route and preserve the parent abstraction; do not turn the group's label into a fictional single protein.
+  kind: extend
+  target: {lens: mechanism, scale: molecule, entity_id: pka_epac, scenario_id: native}
+  claim_ids: [c_receptor_signaling, c_signal_detail_unknown]
+  gap_ids: [g_pka_details]
+- id: q_scale
+  text: Is zooming in the same as going to another organ?
+  answer: No. Place chooses a location; scale changes the level of description. You can stay in the pancreatic context while moving from organ to cell to molecular participants. Drawn sizes are conceptual until a sourced geometry model is added.
+  kind: explore
+  target: {lens: place, scale: cell, entity_id: beta_cell, scenario_id: native}
+  claim_ids: []
+  gap_ids: [g_physical_scale]
