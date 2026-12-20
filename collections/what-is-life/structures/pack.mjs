@@ -6,6 +6,7 @@ import { gunzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 const checks = {
+  '3J9M': '67b0d336a366625d5cccaaf05472671b2c6779784e62bdbd151a4e9ac978bba9',
   '3JBT': '1de465fa9c87c75987a50593b431436414875d9c37bbd950fc0088104f3eb575',
   '6ZPO': '43dfcc64dcdeeb82aede5356fd1cd0222f1090bf3b561bd1e2d5ee5db3b734e7',
   '6FKF': 'b089bf214306302121a58a1a47b77bb53d961eca613f1e6c62f2a8258ba25c7a',
@@ -42,7 +43,9 @@ for (const id of ids.length ? ids : Object.keys(checks)) {
       ['FE', 'CHA', 'CHB', 'CHC', 'CHD'].includes(fields[3])
     )
       heme.push([fields[3], ...point])
-    if (fields[3] !== 'CA' || fields[2] !== 'C') continue
+    const rna = id === '3J9M' && ['1', '2', '55'].includes(fields[7])
+    if (rna ? fields[3] !== 'P' || fields[2] !== 'P' : fields[3] !== 'CA' || fields[2] !== 'C')
+      continue
     const [chain, entity, seq] = fields.slice(6, 9)
     if (!chains.has(chain)) chains.set(chain, { entity: +entity, runs: [], last: -1 })
     const record = chains.get(chain)
@@ -60,6 +63,17 @@ for (const id of ids.length ? ids : Object.keys(checks)) {
       traces.map(([id]) => id),
       Array.from({ length: 14 }, (_, i) => 1 + (i % 2)),
     )
+  if (id === '3J9M') {
+    assert.equal(chains.size, 84)
+    for (const [entity, n] of [
+      [1, 1472],
+      [2, 56],
+      [55, 923],
+    ]) {
+      const rna = [...chains.values()].find((c) => c.entity === entity)
+      assert.equal(rna.runs.flat().length, n)
+    }
+  }
   assert(traces.length)
   writeFileSync(new URL(id + '.json', import.meta.url), JSON.stringify({ traces, heme }) + '\n')
   console.log(id, traces.length, 'chains')

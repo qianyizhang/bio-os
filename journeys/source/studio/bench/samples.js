@@ -52,6 +52,15 @@ import { runner } from '../../../../collections/what-is-life/chase/animals.js'
 import { chase as run, bend } from '../../../../collections/what-is-life/chase/plain.js'
 import { limits as bill, worlds } from '../../../../collections/what-is-life/chase/cone.js'
 import { ecology } from '../shots.ts'
+import { volvox } from '../../../../collections/what-is-life/art/alga.js'
+import { labor, inversion } from '../../../../collections/what-is-life/partners/algae.js'
+import {
+  mitoribosome,
+  translate,
+  traces,
+} from '../../../../collections/what-is-life/partners/organelles.js'
+import { unit } from '../../../../collections/what-is-life/partners/scenes.js'
+import { partnerships } from '../shots.ts'
 import { films } from '../../shared/films.ts'
 
 function organelle(root) {
@@ -100,6 +109,7 @@ const subjects = [
     uses: [
       { ...beta.sensing, actor: sensing, layer: 'ATP pool' },
       { ...identity.change, actor: turnover },
+      { ...partnerships.traces, actor: traces },
     ],
   },
   {
@@ -480,6 +490,54 @@ const subjects = [
     note: 'Follow the lower tip under the gold scale. During closure it should still touch the scale, with the seed visible in the gap.',
     credit: 'Schematic feeding stroke. The cone is enlarged.',
     reference: 'https://www.allaboutbirds.org/guide/Red_Crossbill/overview',
+  },
+  {
+    id: 'mitoribosome',
+    name: 'Mitoribosome',
+    type: 'Molecular assembly',
+    source: 'structures/3J9M.json',
+    layer: 'Protein',
+    length: 16,
+    at: 6,
+    fit: 1,
+    inspect(root) {
+      const model = mitoribosome(root)
+      return (t, { settings }) => {
+        model.pose(t, settings.anatomy)
+        return { ...shoot(V(), 9.94, 0.11, 0.23), marks: {}, tint: '#132b46' }
+      }
+    },
+    uses: [{ ...partnerships.protein, actor: translate }],
+    note: 'Switch off the protein backbones and inspect the intertwined RNA. Rotate the two subunits as one assembly.',
+    credit: 'PDB 3J9M · Human mitochondrial ribosome. Cα and RNA phosphorus traces. A single pose.',
+    reference: 'https://www.rcsb.org/structure/3J9M',
+  },
+  {
+    id: 'volvox',
+    name: 'Volvox carteri',
+    type: 'Multicellular alga',
+    source: 'art/alga.js',
+    layer: 'Front section',
+    length: 16,
+    at: 8,
+    fit: 1.03,
+    inspect(root) {
+      const m = volvox(root)
+      return (t, { settings }) => {
+        m.g.rotation.set(-0.31, 0.27 * t, 0.22)
+        m.pose(t, { activity: settings.activity, section: settings.anatomy ? ease(t, 2, 8) : 0 })
+        return { ...shoot(V(), 8.47, 0.09, 0.17), marks: {}, tint: '#0c3c3e' }
+      }
+    },
+    uses: [
+      { ...partnerships.mature, actor: labor },
+      { ...partnerships.turn, actor: inversion },
+      { ...partnerships.next, actor: unit },
+    ],
+    note: 'Watch pairs of flagella with the surface intact. Open the front to check the large cells. During inversion keep track of the gold face.',
+    credit:
+      'Schematic Volvox carteri. A coordinated wave, an optical cutaway and a separate illustrative fold.',
+    reference: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5101179/',
   },
 ]
 

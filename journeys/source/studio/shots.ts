@@ -122,3 +122,12 @@ export const ecology = {
   species: moment(chase, 'worlds', 20, 20, 'With squirrels', 'Branch'),
 }
 shots.j09 = Object.values(ecology)
+import { story as partners } from '../../../collections/what-is-life/partners/story.ts'
+export const partnerships = {
+  traces: moment(partners, 'traces', 14, 15, 'Genome in the matrix', 'Cristae'),
+  protein: moment(partners, 'traces', 54, 20, 'RNA and proteins', 'Protein'),
+  mature: moment(partners, 'labor', 16, 26, 'Division of labor', 'Outer shell'),
+  turn: moment(partners, 'labor', 44, 22, 'Four lips turn', 'Front cutaway'),
+  next: moment(partners, 'unit', 24, 30, 'Two generations', 'Outer shell'),
+}
+shots.j10 = Object.values(partnerships)
