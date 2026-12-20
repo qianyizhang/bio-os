@@ -23,7 +23,9 @@ The test suite launches installed Google Chrome headlessly with an isolated, off
 | [forms.js](../shared/forms.js) | Continuous strands, beveled base plates, folded ribbons, local separation and reduced background surfaces |
 | [erythroblast.js](../shared/erythroblast.js) and [shapes.js](../shared/shapes.js) | Shared cutaway cell, chromatin, organelles, geometry and materials |
 | [pore.js](pore.js) | Joined nuclear membranes, pore scaffold, basket and export coat |
-| [message.js](message.js) and [surroundings.js](surroundings.js) | Shared RNA path, transfer sites, neighboring chromatin, ribosomes and globins |
+| [message.js](message.js) | Paired DNA bases, reading sites and the shared RNA path |
+| [processing.js](processing.js) | Attached introns, branch points, exon joins, cap and growing tail |
+| [surroundings.js](surroundings.js) | Neighboring chromatin, ribosomes and hemoglobin |
 | [scale.js](scale.js) | Compartment map, reference dimensions, projection of local rulers |
 | [explore.js](../shared/explore.js) | Glossary, location navigation and layer state |
 | [page.html](../shared/page.html) and [ui.css](../shared/ui.css) | Player markup, styles and reflow |
@@ -33,7 +35,9 @@ Each chapter uses `start` for the cue track and `motion` for the movement track.
 
 ## Molecular inputs
 
-DNA and RNA follow schematic paths. The sequence strips carry the code. At the ribosome, the film enlarges individual nucleosides from 1EHZ around the active triplet. It shows the start excerpt and the final stop separately, leaving the intervening sequence out. The folded globins use the alpha-carbon traces and the helix ranges in Protein Data Bank (PDB) entry 2HHB. The two-residue annotation on the alpha chain is drawn as a turn. The ribbon widens over helical regions. Heme appears in its deposited pocket. The intervening motion illustrates folding and does not reconstruct kinetics.
+The DNA close-up uses bases 132–184 of [V00499.1](https://www.ebi.ac.uk/ena/browser/view/V00499.1). The first coding triplet starts at 154. Follow the paired bases, then look for ATG and its RNA counterpart AUG in the strip. The amber strand changes scale during processing. Eight bases stand for each exon, sampled from positions 104, 376 and 1449. The short [lariat sequence](https://www.ncbi.nlm.nih.gov/books/NBK9864/) illustrates the branch and release shown in figure 6.42. The film omits the spliceosome and stages two separations in sequence for clarity.
+
+At the ribosome, the film enlarges individual nucleosides from 1EHZ around the active triplet. It shows the start excerpt and the final stop separately, leaving the intervening sequence out. The folded globins use the alpha-carbon traces and the helix ranges in Protein Data Bank (PDB) entry 2HHB. The two-residue annotation on the alpha chain is drawn as a turn. The ribbon widens over helical regions. Heme appears in its deposited pocket. The intervening motion illustrates folding and does not reconstruct kinetics.
 
 The ordinary build uses [machines](models.json), [shared globins](../assets/2hhb.json), their [surface envelopes](../assets/globin-shells.json) and the [reduced anatomy](../assets/overview.json), [precursor landmarks](../assets/precursor.json) and [nucleosome paths](../assets/nucleosome.json). See the [shared build guide](../README.md) for preparation order. To regenerate the machine and globin coordinates, verify [structures.sha256](structures.sha256), then run [models.py](models.py) from this directory. The verified extraction environment used Python 3.12, gemmi 0.7.5, NumPy 2.5.5, SciPy 1.18.1 and scikit-image 0.26.0.
 
@@ -44,7 +48,8 @@ The ordinary build uses [machines](models.json), [shared globins](../assets/2hhb
 | [1EHZ](https://www.rcsb.org/structure/1EHZ) | Yeast phenylalanine tRNA as a representative shape, residues 1–76. Separate ribose and base surfaces use the first unmodified A, C, G and U. |
 | [7TBJ](https://www.rcsb.org/structure/7TBJ) | One smoothed sector of the symmetric human nuclear pore core. The eight assembly rotations repeat around its axis. This larger surface is packed in nanometers. The membrane, basket and path of export are illustrative. |
 | [1DT9](https://www.rcsb.org/structure/1DT9) | Human release factor eRF1, chain A. The isolated protein is oriented for the open view at the stop codon. |
-| [2CV5](https://www.rcsb.org/structure/2CV5) | Reduced histone paths and the winding of the neighboring DNA, shared with [Cell division](../cycle/README.md). |
+| [2CV5](https://www.rcsb.org/structure/2CV5) | Bases and pairing sites from residues 71 and 72 of chain I and 222 and 221 of J. Fitted to a schematic backbone. The histone surface shares a frame with the DNA traces from [Cell division](../cycle/README.md). |
+| [1N52](https://www.rcsb.org/structure/1N52) | Only the GTG ligand from the human cap-binding complex. This enlarged cap analogue illustrates the 5′ end. |
 | [2HHB](https://www.rcsb.org/structure/2HHB) | Human deoxyhemoglobin, α chains A/C and β chains B/D, backbone traces and heme coordinates |
 
 The coordinate deposits are [wwPDB data under CC0](https://www.rcsb.org/pages/usage-policy). Three.js is MIT licensed and its notice travels inside the HTML. The published structures support shapes and local dimensions. The animated polymerase and ribosomal subunits sit behind the strands in an opened explanatory view. The folded ribbon uses local spacing corrections for intermediate shapes. These checks cover selected separations and do not establish collision-free molecular dynamics. The film stages interactions and compresses distances. Its folding path, cutaways, background counts and camera travel are illustrative. The sequence strip uses [V00499.1](https://www.ebi.ac.uk/ena/browser/view/V00499.1) and the mature chain follows [P68871](https://www.uniprot.org/uniprotkb/P68871/entry).

@@ -83,7 +83,7 @@ def pore_and_release():
     middle = g.Position(*sector.mean(0))
     center = np.mean([list(op.transform.apply(middle)) for op in targets], 0)
     surface("spoke", sector - center, 12.5, 13.8, 0.006, unit=10)
-    surface("pore",sector-center,22,24,.0045,unit=10)
+    surface("pore", sector - center, 22, 24, 0.0045, unit=10)
 
     # Orient the isolated factor between the codon and peptide ends.
     # This only establishes a local frame for the open display.
@@ -111,7 +111,77 @@ def nucleotides(tr):
         surface("base" + base, (xyz - anchor) @ basis, 0.81, 0.87, 0.026)
 
 
+def nucleosome():
+    # Use a G–C and an A–T pair in the nucleosome, expressed in a
+    # common frame. The sequence in the film comes from V00499.1.
+    core = g.read_structure("../assets/2CV5.pdb.gz")[0]
+    left, right = (core[key].get_polymer() for key in "IJ")
+    assert len(left) == len(right) == 146
+    # Reuse the center of the traces in pack-core.mjs so the DNA wraps
+    # around the low-resolution histone surface in the same frame.
+    histones = [core[key].get_polymer() for key in "ABCDEFGH"]
+    trace = [pos(r["CA"][0]) for chain in histones for r in chain]
+    trace.extend(pos(r["C1'"][0]) for chain in (left, right) for r in chain)
+    body = np.concatenate([atoms(chain) for chain in histones])
+    surface("octamer", body - np.mean(trace, 0), 3.4, 4.1, 0.012)
+
+    def center(i):
+        return (pos(left[i]["C1'"][0]) + pos(right[145 - i]["C1'"][0])) / 2
+
+    # Preserve the paired atoms in the same frame as their surfaces.
+    contacts = {
+        "G": ["O6", "N1", "N2"],
+        "C": ["N4", "N3", "O2"],
+        "A": ["N6", "N1"],
+        "T": ["O4", "N3"],
+    }
+
+    def sites(residue):
+        return np.array([pos(residue[key][0]) for key in contacts[residue.name[1]]])
+
+    data["contacts"] = {}
+    for i, pair in [(70, "GC"), (71, "AT")]:
+        a, b = left[i], right[145 - i]
+        distances = np.linalg.norm(sites(a) - sites(b), axis=1)
+        assert np.all((2.6 < distances) & (distances < 3.2))
+        across = pos(b["C1'"][0]) - pos(a["C1'"][0])
+        along = center(i + 1) - center(i - 1)
+        # Opposite strands run in opposite directions. Keep handedness
+        # by reversing the pairing axis and the helix axis together.
+        basis = axes(across, np.cross(across, along))
+        for j, residue in enumerate((a, b)):
+            assert residue.name == "D" + pair[j]
+            # The continuous backbone already represents the sugars.
+            xyz = np.array(
+                [
+                    pos(t)
+                    for t in residue
+                    if "'" not in t.name and t.name not in {"P", "OP1", "OP2", "OP3"}
+                ]
+            )
+            frame = basis.copy()
+            if j:
+                frame[:, 1:] *= -1
+            origin = pos(residue["C1'"][0])
+            data["contacts"][pair[j]] = np.round(
+                (sites(residue) - origin) @ frame, 2
+            ).tolist()
+            surface(residue.name, (xyz - origin) @ frame, 0.42, 0.68, 0.068)
+
+
+def cap_analog():
+    # Only the ligand from the human cap-binding complex. Point the
+    # unmodified end toward the RNA. The first base is illustrative.
+    cap = next(r for r in read("1N52")["B"] if r.name == "GTG")
+    end = pos(cap["O3E"][0])
+    xyz = np.array([pos(a) for a in cap])
+    frame = axes(pos(cap["O6A"][0]) - end, pos(cap["PB"][0]) - end)
+    surface("cap", (xyz - end) @ frame, 0.64, 0.87, 0.035)
+
+
 def main():
+    nucleosome()
+    cap_analog()
     pore_and_release()
     rib = read("6QZP")
     L, S = [
@@ -125,14 +195,14 @@ def main():
     x = cen - atoms(rib["S6"]).mean(0)
     rot = axes(y, x)
     for k, a in zip(["large", "small"], [L, S]):
-        local=(a-cen)@rot
-        surface(k,local,3.75,3.55,.013)
-        surface(k+"Cell",local,11,11,.010)
+        local = (a - cen) @ rot
+        surface(k, local, 3.75, 3.55, 0.013)
+        surface(k + "Cell", local, 11, 11, 0.010)
     # Same landmarks at the overview scale, without loading the close-up
     # meshes (or their per-vertex occlusion) in the lifecycle film.
-    reduced={key:data.pop(key)[:2] for key in ["pore","largeCell","smallCell"]}
-    with open("../assets/precursor.json","w") as f:
-        json.dump(reduced,f,separators=(",",":"))
+    reduced = {key: data.pop(key)[:2] for key in ["pore", "largeCell", "smallCell"]}
+    with open("../assets/precursor.json", "w") as f:
+        json.dump(reduced, f, separators=(",", ":"))
     p = read("8XRJ")
     pol = np.concatenate([atoms(p[n]) for n in "ABCDEFGHIJKL"])
     r = atoms(p["P"])

@@ -1,29 +1,22 @@
 import { surfaceGeometry } from '../shared/density.js'
 import shells from '../assets/globin-shells.json'
-import { T, merge, V, group, sin, cos, PI, seed } from '../metabolism/art.js'
+import { T, V, group, sin, cos, PI, seed } from '../metabolism/art.js'
 import { batch, tube, mat } from '../shared/shapes.js'
 import { distantSurface, staticBand, band, blade, basePlate } from '../shared/forms.js'
 import { messageAt, anticodonY, peptideY } from './message.js'
 import core from '../assets/nucleosome.json'
 // Soft context around the focused actors. These repeat representative shapes, never a population estimate.
-// Only the coarse histone and sugar paths survive at this distance.
-// Keep the ends from the same 2CV5 instance when joining adjacent cores.
-function chromatin(parent) {
+// The DNA and the coarse histone envelope share the same 2CV5 center.
+function chromatin(parent, surface) {
   const unit = new T.Group()
   const point = (p) => V(...p).multiplyScalar(0.021)
   const strand = core.I.map((p, i) => point(p).lerp(point(core.J[145 - i]), 0.5))
-  const folds = []
-  for (const [chain, coords] of Object.entries(core)) {
-    if (chain === 'I' || chain === 'J') continue
-    const guide = coords.filter((_, i) => i % 4 === 0).map(point)
-    folds.push(new T.TubeGeometry(new T.CatmullRomCurve3(guide), 42, 0.113, 5))
-  }
-  merge(unit, mat('#8f80cf', 0.35), folds)
+  surface(unit, 'octamer', '#8f80cf', 0.021, 0.58)
   const ink = mat('#70b8e6', 0.64)
   staticBand(unit, ink, strand, 0.108, 0.082, 153, 0.054)
   const link = mat('#79a6db', 0.47)
   for (const s of [-1, 1]) {
-    let tail = V(-18, 5 * s, -8)
+    let tail = V(-34, 4.4 * s, -9)
     for (let j = 0; j < 4; j++) {
       const bobbin = unit.clone()
       const a = 4.1 * j + 2 * s
@@ -52,7 +45,7 @@ function chromatin(parent) {
     staticBand(
       parent,
       link,
-      [tail, tail.clone().add(V(2, -s * 0.94, 0)), V(18, s * 5, -7)],
+      [tail, tail.clone().add(V(2, -s * 0.94, 0)), V(29, s * 5, -9)],
       0.091,
       0.068,
       33,
@@ -67,7 +60,7 @@ export function surroundings({ stage, surface, smooth, amber, coral }) {
     cyto = group(environment)
   const readers = group(stage),
     contents = group(stage)
-  chromatin(nucleus)
+  chromatin(nucleus, surface)
   const track = (x, s) => V(x, s * (3.72 + 0.67 * sin(x * 0.61 + s)), -6.19 + 0.75 * cos(x * 0.48 + s))
   const otherPol = [-1, 1].map((s) => {
     const path = Array.from({ length: 110 }, (_, i) => track((i - 55) * 0.32, s))
@@ -199,6 +192,7 @@ export function surroundings({ stage, surface, smooth, amber, coral }) {
       m.onBeforeCompile = old.onBeforeCompile
       m.customProgramCacheKey = old.customProgramCacheKey
       m.transparent = true
+      // These faint layers cannot own the depth of the pore membrane.
       m.depthWrite = false
       envMats.set(old, { m, opacity: old.opacity })
     }

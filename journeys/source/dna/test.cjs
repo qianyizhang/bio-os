@@ -85,6 +85,23 @@ async function test() {
       await click('#close')
       assert.deepEqual(errors, [])
     }
+    // Exercise both ends of the growing RNA as they reach the edge of
+    // the translation model. Each seek must leave the film responsive.
+    for (const t of [206.29, 206.31, 209, 210, 211.1, 211.2, 206.28]) {
+      await seekFilm(t)
+      assert.deepEqual(errors, [])
+      assert.equal(await text('#time'), '3:' + (Math.floor(t) - 180))
+    }
+    // A named triplet stays highlighted for its whole caption, including
+    // both lines when the coding strand is compared with the RNA.
+    for (const at of [40.1, 44.9, 58.1, 63.9, 142.1, 161.1, 168.9, 220.1]) {
+      await seek(at)
+      const names = (await text('#copy')).match(/\b[ACGTU]{3}\b/g)
+      assert(names?.length, 'Expected a named triplet at ' + at)
+      const shown = await text('#strip .on')
+      for (const triplet of names)
+        assert(shown.includes(triplet), 'Expected ' + triplet + ' in ' + shown + ' at ' + at)
+    }
     for (const t of [188, 374]) await checkReveal(p, seekFilm, t)
     for (const t of [252, 259, 260]) {
       await seek(t)

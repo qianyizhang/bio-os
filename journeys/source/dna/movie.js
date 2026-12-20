@@ -13,17 +13,25 @@ let position = timeline.sample(0)
 import { connect } from '../shared/connect.js'
 import { sphere, low, cyl, mat, mesh, batch, heme } from '../shared/shapes.js'
 import { erythroblast } from '../shared/erythroblast.js'
-import { band, staticBand, blade, basePlate, globinRibbon, clearLoops } from '../shared/forms.js'
+import { band, globinRibbon, clearLoops } from '../shared/forms.js'
 import { beats, terms, refs, mechanism } from './story.ts'
 import { exploration } from '../shared/explore.js'
-import { messageAt, anticodonY, linkLength, peptideY, residue } from './message.js'
+import {
+  messageAt,
+  anticodonY,
+  linkLength,
+  peptideY,
+  residue,
+  codingStart as seq,
+  duplex,
+} from './message.js'
+import { processing, precursorPoint, bases as rnaBases } from './processing.js'
 import { nuclearPore, exportCoat } from './pore.js'
 import { surroundings } from './surroundings.js'
 import { measurements } from './scale.js'
 import * as T from 'three'
 import machines from './models.json'
 import globins from '../assets/2hhb.json'
-const baseGeometry = basePlate()
 const data = { ...machines, ...globins }
 const $ = (id) => document.getElementById(id),
   film = $('film'),
@@ -47,7 +55,6 @@ function rnd() {
   return seed / 4294967296
 }
 const range = (n) => Array.from({ length: n }, (_, i) => i),
-  seq = 'ATGGTGCACCTGACTCCTGAGGAGAAG',
   codons = seq.replaceAll('T', 'U').match(/.../g),
   aa = 'Met Val His Leu Thr Pro Glu Glu Lys'.split(' ')
 const cyan = '#44d6eb',
@@ -341,22 +348,21 @@ function cell() {
 }
 function helix(trans) {
   let h = group(root),
-    strands = [group(h), group(h)],
-    batches = strands.map((s, i) => [
-      band(s, mat(i ? blue : cyan), 208),
-      batch(s, 54, baseGeometry),
-      band(s, mat(i ? '#a0c4ff' : '#b1faff'), 208),
-      batch(s, 54, residue),
+    dna = group(h),
+    pairs = duplex(dna, data),
+    batches = range(2).map((i) => [
+      band(dna, mat(i ? blue : cyan), 208),
+      band(dna, mat(i ? '#a0c4ff' : '#b1faff'), 208),
     ]),
     machine = group(h),
     rna = group(h)
-  const dots = batch(rna, 80, baseGeometry),
-    thread = band(rna, mat(amber), 72)
+  const copied = trans && rnaBases(rna, data, codons.join(''))
+  const thread = band(rna, mat(amber), 72)
   const step = 0.385,
     rad = 1.04
+  const scaffold = range(209).map((i) => 0.158 + 0.011 * cos(i * PI * 0.5))
   h.rotation.z = 0.24
   if (!trans) cast.helix = h
-  const colors = [cyan, blue]
   if (trans) {
     let pol = keep('pol', surface(machine, 'pol', lilac, 0.033))
     pol.rotation.y = 0.45
@@ -426,18 +432,27 @@ function helix(trans) {
     machine.scale.setScalar(0.002 + 0.998 * smooth(cursor, 18, 20))
     machine.position.x = x
     h.rotation.y = 0.16 * sin((cursor - 9) * 0.27)
-    const spin = 2.5 * sin((clamp((cursor - 9) / 9) * PI) / 2) - 0.14 * smooth(cursor, 18, 31)
+    // Turn the named pair toward the camera. Keep all three rungs in
+    // view for the start triplet and carry that pose into transcription.
+    const spin =
+      2.62 -
+      1.41 * smooth(cursor, 9, 12.83) +
+      0.59 * smooth(cursor, 13.24, 16.42) -
+      0.14 * smooth(cursor, 18, 31)
     h.rotation.z = 0.32 - 0.2 * smooth(cursor, 15, 22)
-    for (let m of [...strands, machine]) {
+    for (let m of [dna, machine]) {
       m.position.y = -14 * release + (m === machine ? 4 * (1 - engagement) : 0)
       m.position.z = -7 * release - (m === machine ? 9 * (1 - engagement) : 0)
     }
+    const compare = smooth(sec, 28.8, 29.45)
+    const triplet = smooth(sec, 39.6, 40.45)
+    const emphasis = smooth(sec, 23, 23.6) * (1 - smooth(sec, 45, 47))
+    pairs.start()
     for (let j = 0; j < 2; j++) {
-      const [rail, plates, rim, joints] = batches[j],
+      const [rail, rim] = batches[j],
         pts = [],
         guides = [],
         edge = []
-      joints.count = plates.count = 0
       for (let n = 0; n <= 208; n++) {
         let i = n / 4 - 26,
           xx = i * step,
@@ -455,139 +470,79 @@ function helix(trans) {
         const a = turn + j * PI + (j ? 0.11 : -0.11) * (1 - open)
         const radial = V(0, cos(a), sin(a))
         let center = V(xx, 0.16 * sin(xx * 0.71), 0),
-          p = center.clone().addScaledVector(radial, rad + 0.18 * open)
+          p = center.clone().addScaledVector(radial, rad + 0.51 * open)
         pts.push(p)
-        guides.push(V(1, 0, 0))
-        edge.push(p.clone().addScaledVector(radial, 0.086))
+        guides.push(radial)
+        edge.push(p.clone().addScaledVector(radial, 0.12))
         if (n % 4) continue
-        joints.put(p, j ? '#96bcff' : '#89eadf', 0.124, 0.135, 0.135)
-        const start = p.clone().addScaledVector(radial, -0.035)
-        const end = center.clone().addScaledVector(radial, 0.012 + 0.68 * open)
-        const base = [ice, '#9ae6cd', '#c3bbfd', '#8fbcf5'][
-          (i * i + 3 * i + 53 + j * 2 + Math.floor(i / 3)) % 4
-        ]
-        blade(plates, start, end, 0.247, 0.168, base)
-        if (!j && i === 4) h.coding = p
+        // A–T, then G–C, then the full ATG at the coding start.
+        const accent = i === -4 ? 1 - compare : i === -2 ? compare : 0
+        const light = i >= -4 && i <= -2 ? mix(accent, 1, triplet) * emphasis : 0
+        pairs.place(i + 26, p, turn, open, j === 1, light)
+        if (!j && i === 7) h.coding = p
         if (j && i === -4) h.template = p
-        if (i === 1) h.pair = center
+        if (!trans && j && i === -4) h.pair = pairs.mid.clone()
+        if (!trans && j && i === -2) h.pair.lerp(pairs.mid, compare)
       }
-      rail.trace(pts, 0.165, 0.089, guides)
-      rim.trace(edge, 0.036, 0.016, guides)
-      plates.update()
-      joints.update()
+      // Follow the radial face through the open section, where the rail
+      // runs parallel to the helix axis and an axial guide would collapse.
+      const tangent = V()
+      for (let k = 0; k < pts.length; k++) {
+        tangent.subVectors(pts[Math.min(k + 1, pts.length - 1)], pts[Math.max(k - 1, 0)])
+        guides[k].cross(tangent).normalize()
+      }
+      rail.trace(pts, scaffold, 0.121, guides)
+      rim.trace(edge, 0.029, 0.031, guides)
     }
+    pairs.update()
     if (trans) {
-      dots.count = 0
       const path = []
+      const unfurl = smooth(cursor, 28.15, 30.82)
       let last
-      const count = 1 + Math.floor(72 * smooth(cursor, 19.25, 28))
+      const fraction = smooth(cursor, 19.25, 28)
+      const toHelix = h.quaternion.clone().invert()
+      const pose = new T.Euler(0, 0.32, 0.16)
+      const normal = V(0, 0, 1).applyEuler(pose).applyQuaternion(toHelix)
       rna.scale.setScalar(0.001 + 0.999 * smooth(cursor, 19, 20))
-      for (let i = 0; i < count; i++) {
-        let t = i * 0.105,
+      for (let i = 0; i <= 72; i++) {
+        let t = fraction * i * 0.105,
           p = V(x - t * 0.8, 0.74 * t + 0.26 * sin(2 * t) - 1.06, 1.76 + 0.12 * sin(2.6 * t))
-        if (i > 16) p.y -= 0.09 * (t - 1.73) ** 2
-        const unfurl = smooth(cursor, 28.15, 31)
-        let f = 1 - i / 72,
-          ex = Math.min(2, Math.floor(f * 3)),
-          local = f * 3 - ex
-        let dest = V((ex - 1) * 2.32 + 2 * local - 1, 0.13 * (1 - (local * 2 - 1) ** 2), 0)
-        dest
-          .applyEuler(new T.Euler(0, 0.32, 0.16))
+        p.y -= 0.09 * Math.max(0, t - 1.73) ** 2
+        const f = 1 - i / 72
+        const dest = precursorPoint(f)
+          .applyEuler(pose)
           .add(V(0, -0.3, 0))
-          .applyQuaternion(h.quaternion.clone().invert())
+          .applyQuaternion(toHelix)
         p.lerp(dest, unfurl)
         p.y += 0.75 * sin(PI * unfurl) * sin(f * PI)
         path.push(p)
-        if (i % 3 === 0) {
-          const end = p.clone().add(V(0.13 * (1 - unfurl), mix(0.235, -0.28, unfurl), 0.045))
-          blade(dots, p, end, 0.102, 0.08, '#ffdd8a')
-        }
         last = p
       }
       rna.point = last
-      rna.visible = path.length >= 2 && cursor < 30.82
-      if (rna.visible) thread.trace(path, 0.085, 0.057, null, 0.012)
-      dots.update()
+      rna.visible = fraction > 0.0001 && cursor < 30.82
+      if (rna.visible) {
+        thread.trace(
+          path,
+          0.089,
+          0.061,
+          path.map(() => normal),
+        )
+        const curve = new T.CatmullRomCurve3(path)
+        copied((f) => curve.getPoint(1 - Math.min(1, f / fraction)), 1 - unfurl, fraction)
+      }
     }
-    strip(trans ? 'copy' : 'dna', Math.min(4, Math.floor(u * 5)))
+    // Hold the start triplet through the ATG → AUG comparison.
+    strip(trans ? 'copy' : 'dna', trans ? Math.floor(4 * smooth(sec, 61, 73)) : 0)
   }
 }
 function splice() {
-  const g = keep('message', group(root)),
-    exons = [],
-    markings = [],
-    loops = [],
-    tail = group(g),
-    cap = group(g)
-  g.rotation.z = 0.16
-  g.position.y = -0.3
-  for (let j = 0; j < 3; j++) {
-    const p = group(g)
-    exons.push(p)
-    const pts = range(33).map((i) => {
-      let x = i / 16 - 1
-      return V(x, 0.13 * (1 - x * x), 0)
-    })
-    const strand = band(p, mat(amber), 32)
-    strand.trace(
-      pts,
-      0.093,
-      0.052,
-      pts.map(() => V(0, 0, 1)),
-    )
-    const bases = batch(p, 12, baseGeometry)
-    bases.material = mat('#ffffff', 0.99).clone()
-    markings.push(bases)
-    for (let i = 0; i < 12; i++) {
-      let x = (i + 0.5) / 6 - 1,
-        y = 0.13 * (1 - x * x)
-      blade(
-        bases,
-        V(x, y - 0.03, 0),
-        V(x + 0.015 * sin(i), y - 0.19 - 0.052 * sin(1.58 * i + j), 0.138 * cos(i * 0.71 + j)),
-        0.095,
-        0.059,
-        i % 3 ? '#ffcf71' : '#ffe0a6',
-        V(0, 0, 1),
-      )
-    }
-  }
-  for (let j = 0; j < 2; j++) {
-    let p = group(g)
-    loops.push(p)
-    const pts = range(46).map((i) => {
-      let t = i / 45
-      return V(-0.16 + 0.32 * t - 0.68 * sin(t * tau), 2.04 * sin(t * PI), 0.33 * sin(t * tau))
-    })
-    staticBand(p, mat(lilac), pts, 0.089, 0.047, 64, 0.027)
-    const trim = batch(p, 22, baseGeometry)
-    for (let i = 2; i < 44; i += 2) {
-      blade(trim, pts[i], pts[i].clone().add(V(0, 0, 0.15)), 0.064, 0.054, '#d7b6ff')
-    }
-  }
-  const capBody = mesh(cap, baseGeometry, cyan)
-  capBody.scale.set(0.29, 0.39, 0.18)
-  capBody.rotation.z = 1.96
-  const tailPts = range(24).map((i) =>
-    V(i * 0.081, -i * 0.021 + 0.14 * sin(i * 0.22), 0.16 * sin(i * 0.36)),
-  )
-  staticBand(tail, mat('#ffd575'), tailPts, 0.084, 0.043, 48, 0.015)
-  const adenines = batch(tail, 12, baseGeometry)
-  for (let i = 1; i < 24; i += 2)
-    blade(
-      adenines,
-      tailPts[i],
-      tailPts[i].clone().add(V(0, -0.21, 0)),
-      0.118,
-      0.086,
-      '#ffe3a3',
-      V(0, 0, 1),
-    )
+  const g = keep('message', group(root))
+  const { cap, tail, loops, middle, draw } = processing(g, data, surface)
   label(
     'Intron',
     lilac,
-    loops[0],
-    V(-0.46, 1.84, 0),
+    loops[0].g,
+    loops[0].marker,
     0.41,
     0.22,
     'The spliceosome cuts out this intervening RNA. Released introns form lariats and are usually degraded. The machinery is omitted.',
@@ -595,8 +550,8 @@ function splice() {
   label(
     'Exon',
     amber,
-    exons[1],
-    V(),
+    middle,
+    V(0, 0.07, 0),
     0.46,
     0.65,
     'These portions remain in mature mRNA. Some exon sequence lies outside the protein code.',
@@ -605,7 +560,7 @@ function splice() {
     '5′ cap',
     cyan,
     cap,
-    V(),
+    V(-0.16, 0.16, 0),
     0.35,
     0.42,
     'A modified nucleotide is attached early in transcription. The cap helps protect the RNA and recruit the translation machinery.',
@@ -614,33 +569,15 @@ function splice() {
     'Poly(A) tail',
     amber,
     tail,
-    V(0.4, 0, 0),
+    tail.tip,
     0.84,
     0.63,
     'Cleavage creates a new 3′ end. An enzyme adds many adenosines here. The tail is shortened for display.',
   )
   return (u) => {
-    let t = smooth(u, 0.25, 0.66)
-    for (const marks of markings) marks.material.opacity = 1 - smooth(cursor, 51, 54.77)
-    cap.scale.setScalar(0.01 + 0.99 * smooth(cursor, 31, 31.9))
-    exons.forEach((p, i) => {
-      p.position.x = (i - 1) * (2 + 0.32 * (1 - t))
-      // Swap representations on the matched backbone, never draw two messages at once.
-      p.visible = cursor >= 30.82
-    })
-    loops.forEach((p, i) => {
-      let d = smooth(u, 0.18 + i * 0.08, 0.9)
-      p.position.set((2 * i - 1) * (1.16 + d * 1.08), d * 2.6, -d * 1.45)
-      p.scale.setScalar(
-        (0.01 + 0.99 * smooth(cursor, 31, 32.7)) * (1 - 0.77 * d) * (1 - smooth(cursor, 40, 42.1)),
-      )
-      p.rotation.y = d * 1.26
-    })
-    cap.position.x = exons[0].position.x - 1.15
-    tail.position.x = exons[2].position.x + 1
-    tail.scale.setScalar(0.01 + smooth(u, 0.59, 0.92))
+    draw(cursor)
     const align = smooth(cursor, 40, 47),
-      exit = smooth(cursor, 51, 54.9)
+      exit = smooth(cursor, 51, 54.8)
     // The longitudinal direction of the pore is its local Z axis. Stage
     // the strand parallel to that line with a small residual angle to read its length.
     const through = gateAngle(cursor) + PI / 2 + 0.115
@@ -654,9 +591,7 @@ function splice() {
     )
     g.rotation.x = PI * smooth(cursor, 51.1, 54.25)
     g.position.set(-0.15 * exit, mix(-0.3, 0, align) - 0.94 * exit, 1.18 * exit)
-    g.visible = cursor < 54.8
-    tail.scale.multiplyScalar(1 - smooth(cursor, 52.9, 54.75))
-    cap.scale.multiplyScalar(1 - smooth(cursor, 52, 54.6))
+    g.visible = cursor >= 30.82 && cursor < 54.8
   }
 }
 function gateAngle(t) {
@@ -744,6 +679,11 @@ function messageTrack(parent, wide, stop = false) {
     Array.from('ACGU', (letter) => [letter, batch(parent, 27, surfaceGeometry(data['base' + letter]))]),
   )
   const transcript = codons.join('')
+  const landing = (x, align) => {
+    let local = (x + 0.15) / 2.16
+    local -= 2 * Math.round(local / 2)
+    return V(x, -0.94 - 0.117 * (1 - local * local), 1.18).lerp(messageAt(x), align)
+  }
   const rot = new T.Quaternion(),
     tilt = new T.Euler()
   return function draw(shift, highlight, align = 1) {
@@ -752,9 +692,7 @@ function messageTrack(parent, wide, stop = false) {
     for (let j = 0; j < n; j++) {
       let i = j - 29,
         x = (i - 1) * 0.36 - 0.53 + shift
-      let local = (x + 0.15) / 2.16
-      local -= 2 * Math.round(local / 2)
-      const p = V(x, -0.94 - 0.117 * (1 - local * local), 1.18).lerp(messageAt(x), align)
+      const p = landing(x, align)
       points.push(p)
       // Resolve only the annotated sequence near a decoding site. Do
       // not fill the skipped sequence between the excerpt and the stop.
@@ -777,11 +715,22 @@ function messageTrack(parent, wide, stop = false) {
         rot,
       )
     }
+    // Start at the two ends of the exported strand. Reveal the
+    // flanking message beyond them as the ribosome comes into view.
+    let visible = points
+    if (align < 1) {
+      const extent = 3 * 2.16 + 14 * align
+      const left = Math.max(points[0].x, -0.15 - extent)
+      const right = Math.min(points.at(-1).x, -0.15 + extent)
+      visible = points.filter((p) => p.x > left && p.x < right)
+      visible.unshift(landing(left, align))
+      visible.push(landing(right, align))
+    }
     rail.trace(
-      points,
-      points.map(({ x }, i) => 0.087 + 0.012 * cos(1.7 * i + x * 0.43)),
+      visible,
+      visible.map(({ x }) => 0.087 + 0.012 * cos(x * 5.15)),
       0.061,
-      points.map(({ x }) => V(0, 0.32 * sin(x * 2.9), 1)),
+      visible.map(({ x }) => V(0, 0.32 * sin(x * 2.9), 1)),
     )
     for (const bases of Object.values(strands)) bases.update()
     return points[30]
@@ -886,9 +835,12 @@ function translate(start) {
       'The first adenine–uracil–guanine (AUG) of the coding region pairs with the initiator tRNA, setting the frame for reading the next triplets.',
     )
   return (u) => {
-    let t = start ? 0 : Math.min(5.99999, u * 6),
+    // Spend longer on the first transfer so the valine cue follows GUG.
+    // The same triplet drives the strip and the enlarged reading site.
+    const t = start ? 0 : Math.min(5.99999, u * 6 - 0.55 * sin(PI * u)),
       k = Math.floor(t),
       v = t - k,
+      triplet = k + (v > 0.22 ? 1 : 0),
       join = smooth(v, 0.34, 0.56),
       advance = smooth(v, 0.64, 0.93)
     upper.position.y = start ? mix(3, 0.53, smooth(u, 0.48, 0.92)) : 0.53
@@ -899,11 +851,7 @@ function translate(start) {
     rib.scale.setScalar(0.001 + 0.999 * smooth(cursor, 49.5, 52.4))
     cargo.position.y = 5 * (1 - dock)
     msg.visible = cursor >= 54.8
-    msg.at = track(
-      -1.08 * (k + advance) + scan,
-      3 * (k + (v > 0.22 ? 1 : 0)),
-      smooth(cursor, 54.8, 56.2),
-    )
+    msg.at = track(-1.08 * (k + advance) + scan, 3 * triplet, smooth(cursor, 54.8, 56.2))
     trnas.forEach((m, i) => {
       let current = k % 3 === i,
         next = (k + 1) % 3 === i,
@@ -951,7 +899,7 @@ function translate(start) {
       synthesize(points)
       peptide.end = points[0]
     }
-    strip('read', start ? 0 : k + (v > 0.2 ? 1 : 0))
+    strip('read', triplet)
   }
 }
 let skinEnabled = true
@@ -1392,9 +1340,9 @@ const path = [
   [0, 0, 0, 0, 20.5, -0.25, 0.18, -0.065],
   [4, -0.11, 0.25, 0.3, 16, -0.09, 0.04, -0.03],
   [7, 0, 0, 0, 14, 0.04, -0.02, 0.01],
-  [10, 0, 0, 0, 13.4, 0.19, -0.12, 0.04],
-  [14, 1.12, 0, 0, 11.9, 0.37, 0.12, 0.13],
-  [18, -0.26, 0, 0, 15.4, 0.17, 0.18, 0.09],
+  [10, -0.91, 0.08, 0, 13, 0.17, -0.12, 0.04],
+  [14, -0.35, -0.07, 0, 12.7, 0.34, 0.11, 0.13],
+  [18, -0.55, 0, 0, 15, 0.08, 0.08, 0.09],
   [21, -0.7, 0, 0, 17.3, -0.04, 0.11, 0.02],
   [25, 0, 0.12, 0.64, 14.1, -0.26, -0.025, -0.08],
   [28, 0.3, 0.55, 1.2, 13.2, -0.32, -0.11, -0.12],
@@ -1487,7 +1435,11 @@ function compose() {
     // Carry the assembled molecule into a clear patch of cytoplasm.
     // The label stays on this same tetramer as the remaining copies resolve.
     const arc = sin(PI * u)
-    protein.position.set(2.037 * u + 2.37 * arc, 0.142 * u + (1.67 - 0.53 * u) * arc, 1.07 * u + 2.01 * arc)
+    protein.position.set(
+      2.037 * u + 2.37 * arc,
+      0.142 * u + (1.67 - 0.53 * u) * arc,
+      1.07 * u + 2.01 * arc,
+    )
     protein.scale.setScalar(0.072 ** u)
     return
   }
@@ -1702,7 +1654,7 @@ function showSources() {
       .map((k) => sourceLink(refs[k]))
       .join('') +
     '<details><summary>Models and credits</summary><p>Surfaces derived from smoothed atomic densities. Subunits and strands are independently positioned for visibility. No molecular dynamics or verified docking is implied.</p><p>' +
-    ['8XRJ', '6QZP', '1EHZ', '2HHB', '7TBJ', '1DT9', '2CV5']
+    ['8XRJ', '6QZP', '1EHZ', '2HHB', '7TBJ', '1DT9', '2CV5', '1N52']
       .map((k) => '<a href="' + refs[k].url + '" target="_blank" rel="noopener">' + k + '</a>')
       .join(' · ') +
     ' via the Protein Data Bank · <a href="https://www.rcsb.org/pages/usage-policy" target="_blank" rel="noopener">Worldwide Protein Data Bank public domain dedication</a>. Three.js release 180. License included in this file.</p></details><p>Space plays or pauses. M switches camera flight on or off. C cycles guided, captioned and clean views. G opens the glossary. D opens layers. L toggles labels. F toggles full screen. Home rewinds. Escape returns to the guided view.</p>'

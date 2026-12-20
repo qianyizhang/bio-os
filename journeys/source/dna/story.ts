@@ -82,7 +82,7 @@ export const beats = [
     ],
     fact: '50–100 bases / s',
     detail: 'Human reporter study',
-    sources: 'names rna pol 8XRJ gene',
+    sources: 'names rna pol 8XRJ gene 2CV5 1EHZ',
     vocab: 'rna transcription polymerase template coding letters',
   },
   {
@@ -106,7 +106,7 @@ export const beats = [
     ],
     fact: '20–30 s per intron',
     detail: 'Copying + removal · human reporter',
-    sources: 'rna gene pol',
+    sources: 'rna branch gene pol 1N52 1EHZ',
     vocab: 'precursor cap exon intron splice tail mrna rna',
   },
   {
@@ -127,7 +127,7 @@ export const beats = [
     ],
     fact: '~180 ms for export',
     detail: 'Mouse β-actin · includes docking',
-    sources: 'pore export rna 7TBJ',
+    sources: 'pore export rna 7TBJ 1N52 1EHZ',
     vocab: 'envelope pore mrna cytoplasm nucleus',
   },
   {
@@ -346,7 +346,7 @@ export const refs = {
   gene: {
     title: 'Hemoglobin subunit beta (HBB) · European Nucleotide Archive V00499.1',
     url: 'https://www.ebi.ac.uk/ena/browser/view/V00499.1',
-    note: 'Human β-globin genomic sequence. The strip uses the first coding bases and the final stop. Selected triplets are aligned for reading. Helix colors and RNA markers do not encode the full sequence.',
+    note: 'The helix uses bases 132–184. Coding begins at 154. The strip shows the first 27 coding bases and separately the stop. Each shortened exon samples eight bases starting at 104, 376 or 1449.',
   },
   dna: {
     title: 'B-DNA geometry',
@@ -373,10 +373,20 @@ export const refs = {
     url: 'https://www.rcsb.org/structure/1DT9',
     note: 'Human translation release factor 1, chain A. The isolated structure is placed between the message and the peptide as a teaching pose. The film does not reconstruct its bound conformation.',
   },
+  branch: {
+    title: 'RNA splicing and the branch point',
+    url: 'https://www.ncbi.nlm.nih.gov/books/NBK9864/',
+    note: 'Cooper, The Cell, figure 6.42. The upstream end of the intron joins the branch point before the exons join and the lariat leaves. The film omits the spliceosome. Loop shapes, spacing and release order are illustrative.',
+  },
+  '1N52': {
+    title: 'Cap analogue · Protein Data Bank 1N52',
+    url: 'https://www.rcsb.org/structure/1N52',
+    note: 'Calero et al. The isolated GTG ligand from the human cap-binding complex supplies a representative cap shape. The film enlarges the analogue and places it at the beginning of the RNA.',
+  },
   '2CV5': {
     title: 'Human nucleosome · Protein Data Bank 2CV5',
     url: 'https://www.rcsb.org/structure/2CV5',
-    note: 'The background uses reduced histone and DNA paths from this representative nucleosome. The arrangement of neighboring nucleosomes and the open gene is illustrative.',
+    note: 'A G–C and an A–T pair supply the base shapes in the close-up. The backbone and opening motion are schematic. The background uses the histone surface and DNA path of this nucleosome.',
   },
   pore: {
     title: 'Pore diameter and symmetry',
@@ -421,7 +431,7 @@ export const refs = {
   '1EHZ': {
     title: 'tRNA · Protein Data Bank 1EHZ',
     url: 'https://www.rcsb.org/structure/1EHZ',
-    note: 'Shi and Moore. Yeast phenylalanine tRNA, chain A. Its fold represents transfer RNAs. Four individual nucleosides supply enlarged shapes at the reading site. The β-globin sequence comes from the gene. About 7 nm from the anticodon center to the 3′ oxygen in this deposit.',
+    note: 'Shi and Moore. Yeast phenylalanine tRNA, chain A. Its fold represents transfer RNAs. Four individual nucleosides supply representative RNA shapes from transcription to the reading site. The β-globin sequence comes from the gene. About 7 nm from the anticodon center to the 3′ oxygen in this deposit.',
   },
   '2HHB': {
     title: 'Deoxyhemoglobin · Protein Data Bank 2HHB',
@@ -555,8 +565,7 @@ export const terms = {
   coding: {
     name: 'Coding strand',
     color: 'b',
-    description:
-      'The opposite DNA strand. Its coding sequence matches the RNA, with T in place of U.',
+    description: 'The opposite DNA strand. Its coding sequence matches the RNA, with T in place of U.',
     labels: ['Coding strand'],
     ref: 'gene',
   },
@@ -591,8 +600,7 @@ export const terms = {
   exon: {
     name: 'Exon',
     color: 'a',
-    description:
-      'Part of the RNA retained after splicing. Some exons include untranslated sequence.',
+    description: 'Part of the RNA retained after splicing. Some exons include untranslated sequence.',
     labels: ['Exon'],
     ref: 'rna',
   },
@@ -648,8 +656,7 @@ export const terms = {
   codon: {
     name: 'Codon',
     color: 'a',
-    description:
-      'Three bases read as a unit. Adenine, uracil and guanine (AUG) mark the start here.',
+    description: 'Three bases read as a unit. Adenine, uracil and guanine (AUG) mark the start here.',
     labels: ['Start codon', 'Stop codon'],
     ref: 'read',
   },
@@ -761,9 +768,5 @@ export const mechanism = [
   ['Release factor', 'UAA at the decoding site', 'A released chain'],
   ['β-globin + heme', 'Amino acid chain and cofactor', 'A folded, heme-bearing subunit'],
   ['Four globin chains', 'Two α and two β subunits with heme', 'Hemoglobin A'],
-  [
-    'Many copies of the machinery',
-    'Messages read repeatedly',
-    'Hemoglobin accumulates in the cell',
-  ],
+  ['Many copies of the machinery', 'Messages read repeatedly', 'Hemoglobin accumulates in the cell'],
 ]
