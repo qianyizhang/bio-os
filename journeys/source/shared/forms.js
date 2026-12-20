@@ -7,13 +7,42 @@ const clamp = (t) => Math.max(0, Math.min(1, t))
 const ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t))
 export const tile = new RoundedBoxGeometry(1, 1, 1, 2, 0.15)
 export const residue = new RoundedBoxGeometry(1, 1, 1, 2, 0.28)
+// A flattened base has a small neck at the backbone and a broader
+// pairing edge. Its local y endpoints stay at -1/2 and +1/2.
+export function basePlate() {
+  const shape = new T.Shape()
+  shape.moveTo(-0.16, -0.46)
+  for (const [x, y] of [
+    [0.16, -0.46],
+    [0.18, -0.27],
+    [0.46, -0.13],
+    [0.46, 0.27],
+    [0.21, 0.46],
+    [-0.24, 0.46],
+    [-0.46, 0.26],
+    [-0.46, -0.1],
+    [-0.18, -0.28],
+  ])
+    shape.lineTo(x, y)
+  shape.closePath()
+  return new T.ExtrudeGeometry(shape, {
+    depth: 0.9,
+    bevelSize: 0.04,
+    bevelThickness: 0.05,
+    bevelSegments: 2,
+  }).center()
+}
 export function blade(batch, a, b, w, depth, color, normal = V(1, 0, 0)) {
   const axis = b.clone().sub(a),
     len = axis.length()
   if (len < 1e-5 || w < 1e-5) return
   axis.normalize()
-  const side = normal.clone().cross(axis).normalize()
-  const face = axis.clone().cross(side)
+  // A reflection passed to setFromRotationMatrix shortens the base as
+  // the helix turns. Keep a right-handed frame, even at a parallel guide.
+  const side = axis.clone().cross(normal)
+  if (side.lengthSq() < 1e-9) side.crossVectors(axis, Math.abs(axis.y) < 0.9 ? V(0, 1, 0) : V(0, 0, 1))
+  side.normalize()
+  const face = side.clone().cross(axis)
   batch.put(
     a.clone().lerp(b, 0.5),
     color,

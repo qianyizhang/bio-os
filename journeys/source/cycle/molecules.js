@@ -1,13 +1,15 @@
 import * as T from 'three'
 import { V, group, ease, span, mix, TAU } from '../shared/geometry.js'
-import { mesh, mat, tor, tube, batch } from '../shared/shapes.js'
-import { staticBand, band, lobe, tile, blade } from '../shared/forms.js'
+import { mesh, mat, tube, batch } from '../shared/shapes.js'
+import { staticBand, band, basePlate, blade } from '../shared/forms.js'
 import { grid, tissue } from '../metabolism/art.js'
 import { surfaceGeometry } from '../shared/density.js'
 import motorData from '../assets/motor.json'
+import enzyme from '../assets/fork.json'
 import core from '../assets/nucleosome.json'
 const { sin, cos, PI } = Math,
   seq = (n, f) => Array.from({ length: n }, (_, i) => f(i))
+const base = basePlate()
 const mint = '#68ebc5',
   blue = '#65bafb',
   pink = '#ff799b'
@@ -27,7 +29,7 @@ export function nucleosome(parent) {
       0.045,
     )
   }
-  const bars = batch(g, 292, tile)
+  const bars = batch(g, 292, base)
   for (const id of ['I', 'J']) tube(g, id === 'I' ? blue : '#8ed8ff', core[id].map(convert), 0.087, 410)
   for (let i = 0; i < 146; i++) {
     const a = convert(core.I[i]),
@@ -39,22 +41,31 @@ export function nucleosome(parent) {
   bars.update()
   return { g, markers: { histone: V(0.42, 0.61, 0.4), nucleosome: V(), dna: convert(core.I[45]) } }
 }
-// A lobed molecular envelope with a raised peptide trace. The fork enzymes
-// are role diagrams, separate from the deposited nucleosome geometry.
-function domain(p, c, x, y, z, s, turn) {
-  const o = group(p, x, y, z)
-  o.rotation.set(turn, 0.28, turn * 0.45)
-  const m = mesh(o, lobe, c)
-  m.scale.set(0.81, 1, 0.72)
-  const pts = seq(48, (j) => {
-    const u = j / 47,
-      a = 10 * u + turn,
-      r = 0.76 * sin(PI * u)
-    return V(r * cos(a), 1.03 * cos(PI * u), 0.88 * r * sin(a))
-  })
-  staticBand(o, mat('#ffead9', 0.33), pts, 0.062, 0.033, 72)
-  o.scale.setScalar(s)
-  return o
+// Individual, sectioned structural examples arranged on a schematic fork.
+// The DNA path is enlarged. Open the inner surface around the strand so
+// the viewer can follow a moving primer under the polymerase and clamp.
+function enzymeCutaway(parent, packed, color, scale, clearance) {
+  const shell = surfaceGeometry(packed).clone()
+  const { position: p } = shell.attributes
+  const tint = new T.BufferAttribute(new Float32Array(p.count * 3), 3)
+  const tone = new T.Color(color)
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) * scale,
+      y = p.getY(i) * scale,
+      z = p.getZ(i) * scale
+    const r = Math.hypot(y, z)
+    const k = 1 + (clearance * Math.exp(-r / (clearance + 0.02))) / Math.max(0.01, r)
+    p.setXYZ(i, x, k * y, k * z)
+    const stain = (0.6 + 0.49 * ease(r, 0, 0.45)) * (0.94 + 0.08 * sin(12 * y - 9 * z) * cos(16 * x))
+    tint.setXYZ(i, tone.r * stain, tone.g * stain, tone.b * stain)
+  }
+  shell.setAttribute('color', tint)
+  shell.computeVertexNormals()
+  return mesh(
+    parent,
+    shell,
+    tissue('#ffffff', { vertexColors: true, rim: 0.33, shine: 21, texture: 8 }),
+  )
 }
 // Local display units. Twelve base positions represent a much longer
 // fragment. Its primer, bases and eventual join all move with the template.
@@ -84,37 +95,32 @@ export function fragmentAt(t) {
 }
 export function replication(parent) {
   const g = group(parent)
-  const helicase = group(g, 0.95, 0, 0),
+  const helicase = group(g, -0.28, 0.4, 0),
     machines = group(g)
-  for (let i = 0; i < 6; i++) {
-    const a = (TAU * i) / 6
-    domain(helicase, i % 2 ? '#ed9258' : '#ffbe6e', 0, 0.74 * cos(a), 0.74 * sin(a), 0.38, a)
-  }
-  const polymerases = [1, -1].map((sign) => {
+  helicase.rotation.z = -0.63
+  enzyme.ring.forEach((unit, i) =>
+    enzymeCutaway(
+      helicase,
+      unit,
+      ['#e26937', '#ffad52', '#eb7745', '#ffb95c', '#fb8f42', '#cf6945'][i],
+      0.0096,
+      0.08,
+    ),
+  )
+  const polymerases = [enzyme.leading, enzyme.lagging].map((data, i) => {
     const o = group(machines)
-    for (let j = 0; j < 5; j++) {
-      const a = ((j + 1) * TAU) / 6
-      domain(
-        o,
-        j % 2 ? '#986ce1' : '#b8a3ff',
-        0.09 * sin(2 * a),
-        0.62 * cos(a),
-        0.62 * sin(a),
-        0.32 + 0.083 * sin(a),
-        a,
-      )
-    }
-    const clamp = tor(o, '#8deae4', 0.47, 0.075, -sign * 0.46, 0, 0)
-    clamp.rotation.y = PI / 2
+    if (i) o.rotation.z = PI
+    enzymeCutaway(o, data.core, i ? '#ad81ef' : '#b499ff', 0.013, 0.27)
+    enzymeCutaway(o, data.clamp, '#54c7c5', 0.013, 0.27)
     return o
   })
   const rails = seq(3, (j) => band(g, mat(j < 2 ? blue : mint), 264, 8))
   const resolution = [96, 12, 40, 12]
   const fragments = [mint, pink, mint, pink].map((c, i) => band(g, mat(c), resolution[i], 10))
-  const bases = batch(g, 404, tile)
+  const bases = batch(g, 404, base)
   const ligase = group(g)
-  domain(ligase, '#f9be7c', 0, 0, 0, 0.28, 0.19)
-  domain(ligase, '#ec7a48', -0.22, 0.25, 0, 0.19, 1)
+  enzymeCutaway(ligase, enzyme.ligase, '#ff9654', 0.011, 0.24)
+  ligase.rotation.z = PI
   const marks = {
     helicase: helicase.position,
     leading: polymerases[0].position,
@@ -127,7 +133,7 @@ export function replication(parent) {
   // A co-moving frame. Parent duplex arrives from the right. Templates
   // diverge at the junction and each retains its own newly paired strand.
   const path = (x, sign, newStrand, scroll) => {
-    const fork = ease(-x, -0.88, 1.63)
+    const fork = sign > 0 ? ease(-x, -0.53, 1.63) : ease(-x, -0.9, 0.73)
     const turn = ((x + scroll) * TAU) / 1.33
     const r = 0.34 * (1 - 0.84 * span(x, -1.97, -1.06, 0.37, 1.1))
     const y = 1.22 * fork
@@ -136,7 +142,8 @@ export function replication(parent) {
   }
   function animate(t, detail) {
     const { phase, scroll, start, join, front, sections } = fragmentAt(t)
-    helicase.rotation.x = 0.68 * sin(t * 0.63)
+    helicase.rotation.order = 'ZXY'
+    helicase.rotation.x = 0.13 * sin(t * 0.5)
     // After extension the polymerase lifts off and returns to the fork.
     const transit = ease(phase, 0.6, 0.96)
     polymerases[0].position.set(-1.7, 1.22, 0)
@@ -145,7 +152,10 @@ export function replication(parent) {
       -1.22 - 0.85 * sin(PI * transit),
       -0.48 * sin(PI * transit),
     )
-    polymerases.forEach((p, i) => (p.rotation.x = (i ? -1 : 1) * (0.4 + 0.22 * sin(t * 0.81))))
+    polymerases.forEach((p, i) => {
+      p.rotation.order = 'ZXY'
+      p.rotation.x = -0.14 + 0.09 * sin(t * 0.68 + i)
+    })
     for (const [i, { left, right }] of sections.entries()) {
       const segment = fragments[i]
       segment.visible = right - left > 0.0001
@@ -158,14 +168,13 @@ export function replication(parent) {
     marks.lagging.copy(path(join - 0.68, -1, true, scroll))
     const primer = phase < 0.065 ? sections[1] : sections[3]
     marks.primer.copy(path((primer.left + primer.right) / 2, -1, true, scroll))
-    // The two lobes straddle the nick. After sealing they lift away and
-    // return upstream, so the next fragment starts without undoing a bond.
+    // Ligase cradles the nick, then lifts off before returning upstream.
     const recycle = ease(phase, 0.91, 1)
     const contact = span(phase, 0.69, 0.78, 0.89, 0.99)
-    const seat = path(join + 0.065, -1, true, scroll)
-    const waiting = V(join + pitch * recycle, -1.92, 0.46)
-    ligase.position.copy(waiting).lerp(seat.add(V(0.064, -0.116, 0.13)), contact)
-    ligase.scale.setScalar(0.62 + 0.17 * contact)
+    const seat = V(join + 0.065, -1.22, 0)
+    const waiting = V(join - 0.44 + pitch * recycle, -2.3, 0.34)
+    ligase.position.copy(waiting).lerp(seat, contact)
+    ligase.scale.setScalar(0.59 + 0.38 * contact)
     bases.count = 0
     for (const [i, rail] of rails.entries()) {
       const end = i === 2 ? -1.62 : 6.864

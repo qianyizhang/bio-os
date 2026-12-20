@@ -40,7 +40,7 @@ A full build writes [the collection](../index.html) from [its template](collecti
 - [Player](shared/player.ts), [timeline](shared/timeline.ts), [detail choices](shared/detail.ts) and [story records](shared/story.ts) use strict TypeScript. The scene renderers remain JavaScript. The red cell stage still uses its original motion coordinates, including the historical opening offset. Change pacing in the timeline. Update local cue keys if changing the internal action.
 - The [template](shared/page.html) has named slots for brand, map and film controls. [Explore](shared/explore.js) uses the same target for a glossary button’s text and its action. Use `labels` for selectable components and `termTarget` for a timed insert. [Connect](shared/connect.js) accepts only registered sibling files and restores the prior view on return.
 - [Visibility](shared/reveal.js) owns the positive layer defaults and depth test for thin foreground structures. Anchor each passage to its local anatomy, then project it after the camera moves. The torso overview can follow a short route segment. The [heart section](rbc/section.js) opens whole compartments in their resting frame and deforms them with the muscle.
-- [Geography](shared/geography.js), [body cutaway](shared/anatomy.js), [erythroblast](shared/erythroblast.js), [ribbons](shared/forms.js) and [density surfaces](shared/density.js) are shared. The same landmark can survive different camera paths and triangle counts.
+- [Geography](shared/geography.js), [body cutaway](shared/anatomy.js), [marrow](shared/marrow.js), [erythroblast](shared/erythroblast.js), [ribbons](shared/forms.js) and [density surfaces](shared/density.js) are shared. The same landmark can survive different camera paths and triangle counts.
 - [Red cell](rbc/README.md), [gene expression](dna/README.md) and [division](cycle/README.md) retain their own direction, evidence and glossary associations. Each export contains only its required mesh sets.
 
 ## Rebuilding the checked-in geometry
@@ -60,6 +60,8 @@ PYTHON=python node assets/pack-volume.mjs
 python rbc/check_torso.py
 (cd dna && shasum -a 256 -c structures.sha256 && python models.py)
 python assets/prepare_surfaces.py
+python assets/prepare_fork.py
+python assets/prepare_motor.py
 python rbc/prepare.py
 ```
 

@@ -17,7 +17,7 @@ import {
   band,
   staticBand,
   blade,
-  tile,
+  basePlate,
   residue,
   lobe,
   chip,
@@ -31,6 +31,7 @@ import { measurements } from './scale.js'
 import * as T from 'three'
 import machines from './models.json'
 import globins from '../assets/2hhb.json'
+const baseGeometry = basePlate()
 const data = { ...machines, ...globins }
 const $ = (id) => document.getElementById(id),
   film = $('film'),
@@ -341,13 +342,13 @@ function helix(trans) {
     strands = [group(h), group(h)],
     batches = strands.map((s, i) => [
       band(s, mat(i ? blue : cyan), 208),
-      batch(s, 54, tile),
+      batch(s, 54, baseGeometry),
       band(s, mat(i ? '#a0c4ff' : '#b1faff'), 208),
       batch(s, 54, residue),
     ]),
     machine = group(h),
     rna = group(h)
-  const dots = batch(rna, 80, tile),
+  const dots = batch(rna, 80, baseGeometry),
     thread = band(rna, mat(amber), 72)
   const step = 0.385,
     rad = 1.04
@@ -531,7 +532,7 @@ function splice() {
       0.052,
       pts.map(() => V(0, 0, 1)),
     )
-    const bases = batch(p, 12, tile)
+    const bases = batch(p, 12, baseGeometry)
     for (let i = 0; i < 12; i++) {
       let x = (i + 0.5) / 6 - 1,
         y = 0.13 * (1 - x * x)
@@ -554,7 +555,7 @@ function splice() {
       return V(-0.16 + 0.32 * t - 0.68 * sin(t * tau), 2.04 * sin(t * PI), 0.33 * sin(t * tau))
     })
     staticBand(p, mat(lilac), pts, 0.089, 0.047, 64, 0.027)
-    const trim = batch(p, 22, tile)
+    const trim = batch(p, 22, baseGeometry)
     for (let i = 2; i < 44; i += 2) {
       blade(trim, pts[i], pts[i].clone().add(V(0, 0, 0.15)), 0.064, 0.054, '#d7b6ff')
     }
@@ -565,7 +566,7 @@ function splice() {
     V(i * 0.081, -i * 0.021 + 0.14 * sin(i * 0.22), 0.16 * sin(i * 0.36)),
   )
   staticBand(tail, mat('#ffd575'), tailPts, 0.084, 0.043, 48, 0.015)
-  const adenines = batch(tail, 12, tile)
+  const adenines = batch(tail, 12, baseGeometry)
   for (let i = 1; i < 24; i += 2)
     blade(
       adenines,
@@ -791,7 +792,7 @@ function pore() {
 function messageTrack(parent, wide) {
   const n = wide ? 151 : 75
   const rail = band(parent, mat(amber), n - 1, 10)
-  const bases = batch(parent, n, tile)
+  const bases = batch(parent, n, baseGeometry)
   return function draw(shift, highlight, align = 1) {
     bases.count = 0
     const points = []

@@ -2,6 +2,30 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { division } from '../shared/division.js'
 import { counts } from './lab.js'
+import { blade, basePlate } from '../shared/forms.js'
+import { batch } from '../shared/shapes.js'
+
+const base = batch(new T.Group(), 1, basePlate())
+base.geometry.computeBoundingBox()
+for (const b of [
+  [0, 1, 0],
+  [0.13, 0.45, -0.5],
+  [0.42, 0, 0],
+  [0, 0, -0.8],
+]) {
+  const a = new T.Vector3(0.2, 0.35, 0.5),
+    end = a.clone().add(new T.Vector3(...b))
+  base.count = 0
+  blade(base, a, end, 0.12, 0.09, '#ffffff')
+  const matrix = new T.Matrix4()
+  base.getMatrixAt(0, matrix)
+  const { min, max } = base.geometry.boundingBox
+  for (const [y, point] of [
+    [min.y, a],
+    [max.y, end],
+  ])
+    assert(new T.Vector3(0, y, 0).applyMatrix4(matrix).distanceTo(point) < 0.001, 'Detached DNA base')
+}
 for (const lite of [true, false]) {
   const m = division(new T.Group(), lite)
   assert.equal(m.pairs.length, 46)

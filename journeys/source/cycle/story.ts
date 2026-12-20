@@ -32,6 +32,26 @@ export const refs = {
     url: 'https://www.ncbi.nlm.nih.gov/books/NBK26850/',
     note: 'Replication fork and discontinuous synthesis. Distances, fragment lengths, primers, enzyme shapes and individual steps are simplified. No replication origin is assigned to the marked gene.',
   },
+  unwinding: {
+    title: 'Human replisome · PDB 7PFO',
+    url: 'https://www.rcsb.org/structure/7PFO',
+    note: 'The cutaway shows the six MCM subunits of the helicase, author chains 2–7. The model leaves out the other parts of the replisome and opens the near side to expose the strand.',
+  },
+  leading: {
+    title: 'Human polymerase ε · PDB 9B8T',
+    url: 'https://www.rcsb.org/structure/9B8T',
+    note: 'The upper machine uses the catalytic subunit (A) and PCNA clamp (B–D). The enzyme and DNA are scaled separately so the strand can be seen through the cutaway.',
+  },
+  lagging: {
+    title: 'Human polymerase δ · PDB 6TNY',
+    url: 'https://www.rcsb.org/structure/6TNY',
+    note: 'The lower machine uses author chain A and the PCNA clamp (E–G). The moving cutaway shows the direction of synthesis. Accessory subunits and detailed recycling steps are omitted.',
+  },
+  joining: {
+    title: 'Human DNA ligase I · PDB 1X9N',
+    url: 'https://www.rcsb.org/structure/1X9N',
+    note: 'A section of author chain A shows how the enzyme surrounds the nick. These structures come from separate experiments. Their positions and motion on one fork are illustrative.',
+  },
   speed: {
     title: 'Human replication kinetics',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3248390/',
@@ -568,7 +588,7 @@ const scenes = [
     place: 'Nucleus · Synthesis',
     fact: '700 base pairs / min',
     detail: 'Mean fork rate · cultured HeLa cells',
-    sources: 'fork speed dna',
+    sources: 'fork speed dna unwinding leading lagging joining',
     vocab: 's fork helicase polymerase leading lagging primer ligase',
     mechanism: ['Parental DNA', 'Free building blocks', 'Two double helices'],
     cues: [
