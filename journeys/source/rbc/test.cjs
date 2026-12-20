@@ -238,8 +238,12 @@ async function test() {
     await click('#oxygen')
     assert.equal(await el('#pressure').inputValue(), '40')
     await p.keyboard.press('Escape')
-    await seek(377.19)
-    await click('#compare')
+    const openBundles = async (t) => {
+      await seekFilm(t)
+      await click('#compare')
+      await el('#lowOxygen').press('End')
+    }
+    await checkReveal(p, openBundles, blood.at(377.19))
     assert((await text('#variant')).includes('sickle hemoglobin (HbS)'))
     await el('#lowOxygen').press('Home')
     assert((await text('#variantText')).includes('more oxygen'))

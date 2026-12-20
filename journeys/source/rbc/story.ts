@@ -146,6 +146,11 @@ export const refs = {
     url: 'https://www.ncbi.nlm.nih.gov/books/NBK620341/',
     note: 'Genetic basis and pathophysiology. Valine replaces glutamate at position six of the mature beta chain. Deoxygenated sickle hemoglobin can polymerize. Deformation depends on concentration, oxygenation and time. The example is schematic.',
   },
+  bundles: {
+    title: 'Sickle hemoglobin fibers in bundles',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/3351930/',
+    note: 'Electron microscopy of sectioned fiber bundles, abstract. The comparison enlarges a few fibers to make them visible inside one example cell. The slider stages their growth and the bend in the membrane.',
+  },
   anatomy: sharedRefs.anatomy,
   organs: sharedRefs.organs,
 } satisfies Record<string, Source>
@@ -454,7 +459,7 @@ const shots = [
     life: 'One capillary passage',
     fact: '5 µm opening',
     detail: 'Illustrative constriction',
-    sources: 'pass shape',
+    sources: 'pass shape sickle bundles',
     cues: [
       {
         at: 0,

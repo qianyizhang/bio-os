@@ -2,7 +2,7 @@
 
 Open [the offline film](../../RBC-lifecycle.html) and follow the gold signal to the left thighbone. At 0:43, pause and orbit the cutaway. The pale supports are trabeculae. At 0:51, the camera approaches one gap. The enlarged cell cluster and its featured precursor are anchored there. The opening lasts 63 seconds. The gold signal and the responding precursor have separate identities.
 
-Choose **Squeeze** to revisit the cell in circulation. The ruler spans 5,000 nanometers at the center of the narrow passage. Drag to see the back wall. Choose **Compare sickling** to explore one way the red cell can lose flexibility. Inspect a glossary term during the comparison. **Back** restores the selected deoxygenation level. **Back to film** then restores the original position and playback state.
+Choose **Squeeze** to revisit the cell in circulation. The ruler spans 5,000 nanometers at the center of the narrow passage. Drag to see the back wall. Choose **Compare sickling** to explore one way the red cell can lose flexibility. Drag the slider and orbit the crescent. **See through obstructions** opens a view into the [fiber bundles](https://pubmed.ncbi.nlm.nih.gov/3351930/). The membrane and the enlarged fibers share one deformation. Their number, shape and order of appearance are illustrative. Inspect a glossary term during the comparison. **Back** restores the selected deoxygenation level. **Back to film** then restores the original position and playback state.
 
 ![A human red cell passing a constriction. The highlighted section of the body map shows an example peripheral vessel.](passage.webp)
 

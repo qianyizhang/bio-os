@@ -17,6 +17,7 @@ import {
   group,
   seed,
   disc,
+  sickling,
   dividingPair,
   hemoglobin,
   channel,
@@ -25,7 +26,7 @@ import {
   gold,
   mint,
 } from './geometry.js'
-import { mesh, ball, tube, batch } from '../shared/shapes.js'
+import { mesh, ball, batch } from '../shared/shapes.js'
 import { bodyMap, marrow } from './torso.js'
 import { circuit } from './circuit.js'
 import { openingEnd } from './route.js'
@@ -113,17 +114,8 @@ export function stage(canvas, earlierWall) {
       ball(gas, mint, 0.085, V(sign * 0.065, 0, 0)).material.emissive.setHex(0x3d8a72)
     return gas
   })
-  const compare = group(root),
-    normal = disc(compare),
-    variant = disc(compare),
-    fibers = group(compare)
-
-  const fiberMeshes = []
-  for (let j = -3; j <= 3; j++) {
-    const pts = Array.from({ length: 36 }, (_, i) => V((i / 35 - 0.5) * 1.62, j * 0.052, 0))
-    fiberMeshes.push([j, tube(fibers, j % 2 ? '#ffb383' : '#fce4ab', pts, 0.014, 36)])
-  }
-  let lastFiber = -1
+  const compare = group(root)
+  const inspectFibers = sickling(compare)
   const dust = batch(world, 730, chip),
     rng = seed(262)
   for (let i = 0; i < 730; i++) {
@@ -594,43 +586,6 @@ export function stage(canvas, earlierWall) {
     if (sickle !== null) {
       for (const item of root.children) item.visible = false
       show(compare)
-      normal.deform()
-      normal.scale.setScalar(1.7)
-      normal.rotation.x = 0.55
-      normal.position.x = -2.32
-      variant.deform(0, 0, sickle)
-      variant.scale.setScalar(1.62)
-      variant.rotation.x = 0.55
-      variant.position.x = 2.08
-      variant.material.transparent = true
-      variant.material.depthWrite = false
-      variant.material.opacity = 0.58 - 0.32 * sickle
-      variant.material.side = T.FrontSide
-      fibers.visible = sickle > 0.05
-      if (lastFiber !== sickle) {
-        for (const [j, m] of fiberMeshes) {
-          const pts = Array.from({ length: 37 }, (_, i) => {
-            const x = (i / 36 - 0.5) * 1.68 * ease(sickle, 0.05, 0.69),
-              y = j * 0.066
-            return V(
-              x * (1 + 0.36 * sickle),
-              y * (1 - 0.53 * sickle) + sickle * (0.83 * x * x - 0.37),
-              0.018 * cos(x * 15 + j),
-            )
-          })
-          m.geometry.dispose()
-          m.geometry = new T.TubeGeometry(
-            new T.CatmullRomCurve3(pts),
-            42,
-            0.012 * ease(sickle, 0.04, 0.42),
-            9,
-          )
-        }
-        lastFiber = sickle
-      }
-      fibers.scale.copy(variant.scale)
-      fibers.position.copy(variant.position)
-      fibers.rotation.copy(variant.rotation)
       focus.set(0, 0, 0)
       pan = tilt = roll = 0
       d = 18.4
@@ -670,6 +625,7 @@ export function stage(canvas, earlierWall) {
       .set(0, 0, -d - 5.4)
       .applyQuaternion(camera.quaternion)
       .add(camera.position)
+    if (sickle !== null) inspectFibers(camera, sickle, settings.reveal)
     membrane.clear()
     wallWindow.clear()
     cupWindow.clear()

@@ -4,7 +4,7 @@ import { revealPath } from '../shared/reveal.js'
 import { globinSkin } from '../shared/density.js'
 import * as T from 'three'
 import { mesh, mat, ball, tor, batch } from '../shared/shapes.js'
-import { chip, globinRibbon } from '../shared/forms.js'
+import { chip, globinRibbon, band } from '../shared/forms.js'
 import atlas from './atlas.json'
 import models from '../assets/2hhb.json'
 import { V, clamp, mix, ease, span, group, seed, sin, cos, PI, TAU } from '../shared/geometry.js'
@@ -82,6 +82,21 @@ function bloodMaterial(tint) {
   }
   return m
 }
+// Map the membrane and everything inside it through one bend. A little
+// torsion keeps the two tips distinct when the viewer orbits the section.
+function crescent(out, x, y, z, amount) {
+  const twist = amount * (0.39 * x + 0.12 * sin(4 * x))
+  const w = (1 - 0.59 * amount) * (1 - 0.26 * amount * x * x)
+  const side = y * w * (1 + 0.06 * amount * sin(5.3 * x + y * 1.8))
+  const depth = z * (1 - amount * (0.17 + 0.47 * x * x))
+  const bend = amount * (0.752 * x * x - 0.277 + 0.081 * x - 0.024 * sin(x * 4.9))
+  return out.set(
+    x * (1 + amount * (0.341 + 0.049 * x)),
+    bend + cos(twist) * side - sin(twist) * depth,
+    sin(twist) * side + cos(twist) * depth + 0.09 * amount * sin(3.72 * x),
+  )
+}
+
 export function disc(parent, tint = '#d12e39', res = 56) {
   let geo = discSurface(res, Math.floor(res * 1.5)),
     m = mesh(parent, geo, bloodMaterial(tint))
@@ -90,13 +105,14 @@ export function disc(parent, tint = '#d12e39', res = 56) {
     let key = [round, pinch, sickle, retained].join()
     if (key === last) return
     last = key
-    m.material.userData.dimple.value = (1 - round) * (1 - 0.36 * pinch)
+    m.material.userData.dimple.value = (1 - round) * (1 - 0.36 * pinch) * (1 - 0.69 * sickle)
     geo.reshape((a, b, v) => {
       const r = sin(a),
         c = cos(a),
         x = r * cos(b),
         y = r * sin(b)
       const z = c * mix(0.15 + 0.62 * r * r - 0.28 * r ** 4, 0.96, round)
+      if (sickle) return crescent(v, x, y, z, sickle)
       if (retained) {
         // Only a short tongue of the flexible rim enters the splenic slit.
         const leading = ease(x, 0.32, 0.845) * retained
@@ -107,14 +123,86 @@ export function disc(parent, tint = '#d12e39', res = 56) {
       // the resting and comparison profiles and the passage clearance.
       const u = (1 - 0.52 * pinch) * (1 - 0.12 * pinch * x)
       v.set(
-        x * (1 + 0.19 * pinch + 0.36 * sickle) - pinch * (0.16 * y * y + 0.33 * z * z - 0.037),
-        y * u * (1 - 0.53 * sickle) + sickle * (0.83 * x * x - 0.37) + 0.11 * pinch * (x * x - 0.41),
-        z * (1 + 0.09 * pinch - 0.32 * sickle) + 0.018 * pinch * y,
+        x * (1 + 0.19 * pinch) - pinch * (0.16 * y * y + 0.33 * z * z - 0.037),
+        y * u + 0.11 * pinch * (x * x - 0.41),
+        z * (1 + 0.09 * pinch) + 0.018 * pinch * y,
       )
     })
   }
   m.deform()
   return m
+}
+// Representative HbS bundles. The fibers are enlarged and their growth
+// is staged by the slider. Neither the fiber count nor the curve is a fit.
+export function sickling(parent) {
+  const normal = disc(parent),
+    variant = disc(parent)
+  for (const cell of [normal, variant]) {
+    cell.rotation.x = 0.55
+    cell.scale.setScalar(1.66)
+  }
+  normal.position.x = -2.32
+  variant.position.x = 2.08
+  variant.rotation.z = 0.751
+  const sections = 6
+  const reveal = revealPath(sections)
+  reveal.soften(variant.material, 0.9)
+  const strands = [
+    [-0.91, 0.84, -0.036, 0.011, 0.0],
+    [-0.84, 0.89, 0.048, -0.032, 0.08],
+    [-0.76, 0.79, -0.082, -0.043, 0.18],
+    [-0.92, 0.57, 0.177, 0.049, 0.21],
+    [-0.78, 0.38, 0.232, 0.036, 0.29],
+    [-0.45, 0.81, -0.201, 0.055, 0.26],
+    [-0.3, 0.73, -0.263, 0.045, 0.36],
+  ].map(([from, to, y, z, delay], i) => {
+    const ribbon = band(variant, mat(['#ffd07c', '#ef8c52', '#ffb774'][i % 3]), 64, 9)
+    return (value, bend) => {
+      const length = ease(value, 0.05 + delay, 0.69 + 0.76 * delay)
+      ribbon.visible = length > 0.003
+      if (!ribbon.visible) return
+      const points = [],
+        guides = [],
+        widths = []
+      const size = 0.0165 * ease(length, 0, 0.36)
+      for (let k = 0; k <= 64; k++) {
+        const s = k / 64
+        const x = mix((from + to) * 0.48, mix(from, to, s), length)
+        const turn = 12 * x + 1.3 * i
+        const spread = y * (1 - 0.48 * x * x) + 0.026 * sin(3.6 * x + i)
+        points.push(crescent(V(), x, spread, z + 0.012 * cos(turn), bend))
+        widths.push(size * (0.27 + 0.84 * span(s, 0, 0.105, 0.91, 1)))
+        guides.push(V(0, cos(turn), sin(turn)))
+      }
+      ribbon.trace(points, widths, 0.58 * size, guides)
+    }
+  })
+  const route = Array.from({ length: sections + 1 }, () => V())
+  let last = -1
+  return (camera, value, open) => {
+    if (value !== last) {
+      const bend = ease(value, 0.11, 1)
+      variant.deform(0, 0, bend)
+      variant.rotation.x = 0.55 - 0.35 * bend
+      variant.position.y = -0.175 * bend
+      for (const draw of strands) draw(value, bend)
+      const extent = 0.843 * ease(value, 0.04, 0.68)
+      route.forEach((p, i) => crescent(p, extent * ((2 * i) / sections - 1), 0, 0, bend))
+      last = value
+    }
+    reveal.clear()
+    if (open && value > 0.05)
+      for (let k = 0; k < sections; k++)
+        reveal.follow(
+          camera,
+          variant,
+          route[k],
+          route[k + 1],
+          0.39 - 0.074 * value,
+          ease(value, 0.05, 0.32),
+          k,
+        )
+  }
 }
 export { bloodDivision as dividingPair } from '../shared/division.js'
 // One ribbon per chain. Only the common residues appear in both structures.

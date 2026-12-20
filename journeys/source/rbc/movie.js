@@ -181,7 +181,7 @@ const route = {
     return ['right', 'left'].includes(position.id)
   },
   get canReveal() {
-    return position.insert || [0, 3, 6, 8].includes(index)
+    return sickle !== null || position.insert || [0, 3, 6, 8].includes(index)
   },
   get surface() {
     return !position.insert && [2, 6, 8].includes(index)
@@ -355,7 +355,6 @@ function sources() {
   const keys = chapters[index].sources.split(' ')
   if (choice) keys.unshift(choice.ref)
   if (position.insert) keys.unshift('heart', 'cardiac')
-  if (index === 7) keys.unshift('sickle')
   const link = (k) => sourceLink(refs[k])
   $('notes').innerHTML =
     '<small>' +
