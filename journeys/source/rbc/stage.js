@@ -1,6 +1,6 @@
 import { screenPoint } from '../shared/camera/orbit.ts'
 import { revealPath } from '../shared/reveal.js'
-import { sinus, transferrin } from './recycling.js'
+import { sinus, phagocyte, exitCoat, transferrin } from './recycling.js'
 import {
   T,
   V,
@@ -15,11 +15,9 @@ import {
   occupancy,
   passageAt,
   group,
-  part,
   seed,
   disc,
   dividingPair,
-  phagocyte,
   hemoglobin,
   channel,
   airSac,
@@ -27,7 +25,7 @@ import {
   gold,
   mint,
 } from './geometry.js'
-import { mesh, mat, ball, tor, tube, batch } from '../shared/shapes.js'
+import { mesh, ball, tube, batch } from '../shared/shapes.js'
 import { bodyMap, marrow } from './torso.js'
 import { circuit } from './circuit.js'
 import { openingEnd } from './route.js'
@@ -69,8 +67,7 @@ export function stage(canvas, earlierWall) {
   const early = group(root),
     cell = erythroblast(early, group, (_, m) => m, seed(1832))
   cell.spot.scale.setScalar(0.13)
-  const packet = ball(cell.nuc, '#b692e1', 2.16, V(), 0.27)
-  const collar = tor(early, '#ffa08c', 1, 0.071, 0, 0, 0)
+  const bud = exitCoat(cell.body, cell.nuc)
   const hb = hemoglobin(root)
   const born = disc(root),
     throat = channel(root)
@@ -100,25 +97,11 @@ export function stage(canvas, earlierWall) {
   const heartScene = circuit(root, body, born, body.reveal, earlierWall)
   const lung = airSac(root),
     tissue = muscle(root)
-  const remains = group(root)
-  for (let i = 0; i < 14; i++) {
-    let a = (i * TAU) / 14
-    const r = 1.06 + 0.64 * sin(7.9 * i + 1)
-    const m = part(
-      remains,
-      i % 3 ? '#947bd8' : '#ffb378',
-      cos(a) * r,
-      sin(a) * r,
-      1.02 + 0.29 * cos(i),
-      0.095,
-      i % 3 ? 0.14 : 0.275,
-      0.11,
-    )
-    m.rotation.z = a
-  }
   const tf = transferrin(root),
     recycle = tf.g
   const iron = ball(root, gold, 0.17)
+  const cupWindow = revealPath()
+  cupWindow.soften(helper.cell.material, 0.94)
   const slit = sinus(root)
   const oxygenated = new T.Color('#f44736')
   const background = group(root)
@@ -235,7 +218,7 @@ export function stage(canvas, earlierWall) {
     ],
     [
       anchor('Reticulocyte', born, V(), 0.8, 0.23, 2.2, (t) => t < 200),
-      anchor('Remnants', remains, V(-1, 0.45, 1), 0.41, 0.36, 1.9, (t) => t < 206),
+      anchor('Remnants', cell.cluster, V(), 0.41, 0.36, 1.9, (t) => t < 206),
       anchor('Red cell', born, V(), 0.8, 0.55, 2.2, (t) => t >= 199),
     ],
     [
@@ -282,11 +265,20 @@ export function stage(canvas, earlierWall) {
     born.material.depthWrite = true
     born.renderOrder = 0
     born.material.side = T.DoubleSide
+    const recovery = settings.reveal ? span(t, 484, 486, 487, 490) : 0
+    if (helper.cell.material.transparent !== recovery > 0) helper.cell.material.needsUpdate = true
+    helper.cell.material.transparent = recovery > 0
+    helper.cell.material.depthWrite = !recovery
+    helper.cell.renderOrder = 3
+    const closeCell = ease(t, 177, 187)
     const extrusion = settings.reveal ? span(t, 143, 151, 168, 176) : 0
+    const openShell = extrusion > 0 || closeCell > 0
     for (const m of boundary) {
-      if (m.material.transparent !== extrusion > 0) m.material.needsUpdate = true
-      m.material.transparent = extrusion > 0
-      m.material.depthWrite = extrusion <= 0
+      if (m.material.transparent !== openShell) m.material.needsUpdate = true
+      m.material.transparent = openShell
+      m.material.depthWrite = !openShell
+      m.material.opacity = 1 - closeCell
+      m.visible = closeCell < 1
     }
     const oxygenSpan = span(t, 264, 268, 278, 282) + span(t, 423, 428, 434, 439)
     const exchange = Boolean(settings.reveal && oxygenSpan > 0 && !frame.trip)
@@ -333,7 +325,7 @@ export function stage(canvas, earlierWall) {
       roll *= 1 - weight
       if (frame.arriving) pan = tilt = roll = 0
     }
-    if ((sec >= 36 && t < 187) || t >= 516) {
+    if ((sec >= 36 && t < 210) || t >= 516) {
       const open = t > 516 ? ease(t, 516, 528) : entry * (1 - ease(t, 173, 187))
       show(
         niche,
@@ -356,9 +348,20 @@ export function stage(canvas, earlierWall) {
           helper.hand(0)
         }
       }
-      if (t >= 94 && t < 187) {
-        const cellSize = (0.51 + 0.3 * ease(t, 90, 99)) * (1 - ease(t, 174, 187))
-        show(early, cellSize, 1.24 * exit, 0, -21 * protein)
+      if (t >= 94 && t < 210) {
+        // Close the cut on the same cell. The residual machinery stays
+        // inside the reticulocyte and fades as it matures.
+        const cellSize = (0.51 + 0.3 * ease(t, 90, 99)) * (1 - 0.18 * closeCell - 0.2 * mature)
+        show(
+          early,
+          cellSize,
+          1.24 * exit * (1 - closeCell),
+          -0.38 * closeCell * (1 - mature),
+          -21 * protein,
+        )
+        cell.shell.traverse((o) => {
+          if (o !== cell.boundary) dissolve(o, 1 - ease(t, 193, 210))
+        })
         cell.body.rotation.y = -0.17 + 0.14 * sin(still * 0.13)
         cell.nuc.scale.setScalar(1 - 0.57 * ease(t, 132, 151))
         cell.nuc.position.set(
@@ -368,12 +371,8 @@ export function stage(canvas, earlierWall) {
         )
         cell.spot.visible = t < 140
         cell.portal.visible = t < 138
-        packet.visible = t > 146
-        collar.visible = t > 151 && t < 160
-        collar.position.set(-2.88 - 0.28 * exit, -0.02, 1.67)
-        collar.rotation.y = 1.1
-        collar.scale.setScalar(0.93 * (1 - ease(t, 155, 160)))
-        if (t > 147) cell.body.rotation.y = 0.05
+        bud(t)
+        cell.body.rotation.y = mix(cell.body.rotation.y, 0.05, ease(t, 141, 149))
         if (t >= 138 && t < 181) d += span(t, 145, 154, 169, 181) * 3.4
         if (t >= 153) {
           const grab = ease(t, 166, 178)
@@ -382,20 +381,20 @@ export function stage(canvas, earlierWall) {
             1.07 * span(t, 153, 162, 175, 184),
             -4.16,
             -0.26,
-            -4.4 + 3.15 * grab - 18 * (1 - span(t, 153, 163, 175, 186)),
+            -4.4 + 3.35 * ease(t, 160, 171) - 18 * (1 - span(t, 153, 163, 175, 186)),
           )
           macro.rotation.set(0, 0.27, 0)
           helper.hand(grab)
-          cell.nuc.visible = t < 176
-          if (grab > 0.6) cell.nuc.scale.multiplyScalar(1 - ease(grab, 0.6, 0.99))
+          cell.nuc.visible = t < 178
+          if (grab > 0.82) cell.nuc.scale.multiplyScalar(1 - ease(grab, 0.82, 1))
         } else cell.nuc.visible = true
       }
     }
-    if (t >= 174 && t < 445 && !frame.arriving) {
+    if (t >= 177 && t < 445 && !frame.arriving) {
       const passage = passageAt(t),
         { rx, pinch } = passage
-      const main = span(t, 174, 187, 435, 445)
-      let x = 1.24 * (1 - ease(t, 174, 187)) + passage.x
+      const main = 1 - ease(t, 435, 445)
+      const x = 1.24 * (1 - closeCell) + passage.x
       const edge = span(t, 226, 235, 240, 249)
       const turn = span(t, 217, 228, 247, 258)
       const r = mix(2.48, 1.98, mature) + turn * 0.88
@@ -404,7 +403,7 @@ export function stage(canvas, earlierWall) {
       // the cell while a giant molecule flies toward it.
       const entry = reduce ? Math.round(inside) : inside
       const approach = ease(entry, 0, 0.87)
-      show(born, r * main * (1 + 3.4 * approach), x, -0.38 * exit * (1 - mature), 0)
+      show(born, r * main * (1 + 3.4 * approach), x, -0.38 * closeCell * (1 - mature), 0)
       if (entry >= 0.9) born.visible = false
       born.deform(1 - mature, pinch, 0)
       born.rotation.set(
@@ -417,8 +416,8 @@ export function stage(canvas, earlierWall) {
         born.material.side = T.FrontSide
         born.material.depthWrite = false
         born.renderOrder = 9
-      } else born.renderOrder = 0
-      born.material.opacity = (0.52 + 0.48 * mature) * (1 - ease(entry, 0.23, 0.9))
+      } else born.renderOrder = mature < 0.95 ? 8 : 0
+      born.material.opacity = closeCell * (0.43 + 0.57 * mature) * (1 - ease(entry, 0.23, 0.9))
       if (born.visible && (exchange || entry > 0)) {
         farWall.visible = true
         farWall.position.copy(born.position)
@@ -427,12 +426,7 @@ export function stage(canvas, earlierWall) {
         farWall.material.opacity = 0.98 * (1 - ease(entry, 0.34, 0.87))
       }
       born.material.color.set('#ab273b').lerp(oxygenated, span(t, 292, 312, 402, 426))
-      if (t < 210) {
-        let k = span(t, 177, 188, 194, 210)
-        show(remains, k, x, born.position.y, 0)
-        remains.rotation.z = still * 0.03
-      }
-      focus.x = x * 0.68
+      focus.x = x * 0.68 * closeCell
       const inLung = span(t, 249, 261, 335, 350),
         inTissue = span(t, 381, 396, 431, 444)
       if (t < 228 || t >= 246) {
@@ -541,27 +535,32 @@ export function stage(canvas, earlierWall) {
       slit.visible = enter > 0.01 && t < 484 && settings.anatomy
       slit.traverse((o) => dissolve(o, enter * (1 - eat)))
       slit.position.x = 6 * (1 - enter + eat)
-      const x = mix(-3.1, -0.32, near) - 0.52 * span(t, 465, 470, 496, 497) - eat * 0.55
-      show(born, 1.52 * enter * (1 - ease(t, 477, 486)), x, 0, 0.22)
+      const x = mix(-3.1, -0.32, near) - 0.52 * ease(t, 465, 470) + 0.84 * eat
+      const dissolveCell = ease(t, 485, 490)
+      show(born, 1.52 * enter * (1 - 0.49 * dissolveCell), x, 0, 0.22)
+      if (dissolveCell >= 1) born.visible = false
       born.deform(0, 0, 0, near * (1 - ease(t, 466, 471)))
-      born.material.transparent = false
-      born.material.opacity = 1
+      born.material.transparent = dissolveCell > 0
+      born.material.depthWrite = true
+      born.renderOrder = -2
+      born.material.opacity = 1 - dissolveCell
       born.material.color.set('#ab3246')
       born.rotation.set(0.52 * (1 - near), 0.13 * (1 - near), 0)
       show(
         macro,
         1.36 * span(t, 461, 471, 491, 502),
-        -2.17 * (1 - eat),
+        x - 0.2,
         0,
-        -2.26 - 16 * (1 - ease(t, 463, 475)) - 18 * ease(t, 491, 502),
+        -1.64 - 16 * (1 - ease(t, 463, 473)) - 18 * ease(t, 491, 502),
       )
       macro.rotation.set(0, 0.13, 0)
       helper.hand(eat)
     }
     if (t >= 480) {
       const carry = span(t, 499, 511, 519, 526)
-      const k = span(t, 480, 490, 529, 535)
-      show(iron, 0.156 * k, 0, 0, 2.51)
+      const k = span(t, 485, 489, 529, 535)
+      const next = ease(t, 492, 499)
+      show(iron, 0.156 * k, -0.12 * next, 1.3 * next, 0.77 + 1.74 * ease(t, 487, 490) - 1.13 * next)
       if (t >= 499) tf.update(iron, t, carry, reduce)
       d = mix(d, 13.5, carry)
     }
@@ -673,6 +672,9 @@ export function stage(canvas, earlierWall) {
       .add(camera.position)
     membrane.clear()
     wallWindow.clear()
+    cupWindow.clear()
+    if (recovery)
+      cupWindow.follow(camera, root, V(-0.32, 0.14, 0.25), V(0.3, -0.05, 0.57), 1.34, recovery)
     exitWindow.clear()
     if (extrusion > 0) {
       // Open along the neck of the precursor, then let the packet leave it.

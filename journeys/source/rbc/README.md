@@ -36,10 +36,10 @@ npm test
 | [circuit.js](circuit.js) | Three-dimensional cell path, framing and route cues |
 | [heart.js](heart.js) | Tissue shading, contraction, fitted leaflets and moving cords |
 | [boot.js](boot.js), [section.js](section.js) and [section.glsl](section.glsl) | Decode the embedded volume, schedule chamber openings and render tissue at the cut face |
-| [recycling.js](recycling.js) | Splenic slit and transferrin close-up |
+| [recycling.js](recycling.js) | Expelled nucleus, macrophage cup, splenic slit and transferrin close-up |
 | [prepare-torso.mjs](prepare-torso.mjs) | Reduce the source surfaces, fit the organ group and pack [torso.json](torso.json) |
 | [Shared division model](../shared/division.js) | Reduced detail for the chromosome, spindle, membrane and right daughter shared with the cell cycle film |
-| [geometry.js](geometry.js) | Membrane shapes, proteins, binding sites and vessels |
+| [geometry.js](geometry.js) | Red cell, proteins, binding sites, capillary, air spaces and the shared [muscle bundle](../shared/fascicle.js) |
 | [movie.js](movie.js) | Playback, local ruler, clock and optional comparisons |
 | [prepare.py](prepare.py) | Build [atlas.json](atlas.json) from source coordinates and tabulate the oxygen curve |
 | [Shared components](../shared/) | Erythroblast, ribbons, primitives, glossary, view controls and return links |
@@ -61,7 +61,7 @@ Run `python rbc/prepare.py` for the oxygen reference and binding sites. Regenera
 
 **Layers.** At 4:50, switch **See through obstructions** off to see how the moving leaflet hides the cell. At 7:25, try the same control where the blue vessel crosses the aorta. **Interior detail** adds tissue shading and cords. **Open ahead** keeps the next chamber visible before the crossing. All three start on. The [motion comparison](../../prototypes/heart/README.md) isolates each effect.
 
-**Red cell.** The disc adapts the authored generating profile from `med-assets/models/blood_cell_study`. The [diameter reference](https://pmc.ncbi.nlm.nih.gov/articles/PMC5395917/) is independent. The 5 micrometer passage is an illustrative choice informed by [confined flow experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC9253111/). The visual deformations, including the sickle comparison, do not compute stress, flow or a patient-specific outcome. The cell division sequence compresses several generations. A retained cell in the spleen illustrates one route to clearance.
+**Red cell.** The disc adapts the authored generating profile from `med-assets/models/blood_cell_study`. The [diameter reference](https://pmc.ncbi.nlm.nih.gov/articles/PMC5395917/) is independent. The 5 micrometer passage is an illustrative choice informed by [confined flow experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC9253111/). The visual deformations, including the sickle comparison, do not compute stress, flow or a patient-specific outcome. The cell division sequence compresses several generations. A retained cell in the spleen illustrates one route to clearance. The two engulfment scenes use a continuous membrane folded around the cargo. A brief viewing window reveals the recovered iron. As in the air sac and muscle views, surrounding tissue and molecular markers are drawn for visibility at independent scales.
 
 **Protein.** The [Protein Data Bank](https://www.rcsb.org/pages/usage-policy) supplies [2HHB](https://www.rcsb.org/structure/2HHB) and [2DN1](https://www.rcsb.org/structure/2DN1). The latter uses the second symmetry operation in REMARK 350 to complete biological assembly 1. Its two deposited chains lack the first valine. Alignment uses 570 shared alpha-carbon positions, with root mean square displacement about 2.43 angstroms. The ribbon interpolates between endpoints. The cutaway, enlarged markers, occupancy sequence, oxygen paths and timing are authored. The transferrin envelope and both iron sites derive from the [3V83 variant](https://www.rcsb.org/structure/3V83). The motion of the recovered iron is illustrative.
 

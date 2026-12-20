@@ -3,12 +3,12 @@ import { fascicle } from '../shared/fascicle.js'
 import { revealPath } from '../shared/reveal.js'
 import { globinSkin } from '../shared/density.js'
 import * as T from 'three'
-import { mesh, mat, tube, ball, tor, batch } from '../shared/shapes.js'
-import { lobe, chip, band, globinRibbon } from '../shared/forms.js'
+import { mesh, mat, ball, tor, batch } from '../shared/shapes.js'
+import { chip, globinRibbon } from '../shared/forms.js'
 import atlas from './atlas.json'
 import models from '../assets/2hhb.json'
-import { V, clamp, mix, ease, span, group, seed, part, sin, cos, PI, TAU } from '../shared/geometry.js'
-export { V, clamp, mix, ease, span, group, seed, part, sin, cos, PI, TAU }
+import { V, clamp, mix, ease, span, group, seed, sin, cos, PI, TAU } from '../shared/geometry.js'
+export { V, clamp, mix, ease, span, group, seed, sin, cos, PI, TAU }
 export const red = '#ff775f',
   gold = '#ffca64',
   cyan = '#71e5eb',
@@ -94,8 +94,9 @@ export function disc(parent, tint = '#d12e39', res = 56) {
         y = r * sin(b)
       const z = c * mix(0.15 + 0.62 * r * r - 0.28 * r ** 4, 0.96, round)
       if (retained) {
-        const leading = ease(x, 0.46, 0.91) * retained
-        v.set(x + 0.42 * leading, y * (1 - 0.93 * leading), z * (1 + 0.38 * leading))
+        // Only a short tongue of the flexible rim enters the splenic slit.
+        const leading = ease(x, 0.32, 0.845) * retained
+        v.set(x + 0.506 * leading, y * (1 - 0.817 * leading), z * (1 + 0.42 * leading))
         return
       }
       // The trailing rim bows back and the leading side narrows. Keep
@@ -112,36 +113,6 @@ export function disc(parent, tint = '#d12e39', res = 56) {
   return m
 }
 export { bloodDivision as dividingPair } from '../shared/division.js'
-export function phagocyte(parent) {
-  const g = group(parent),
-    arms = []
-  part(g, '#715da8', 0, 0, -0.4, 1.94, 1.76, 1.45)
-  part(g, '#4d377e', -0.42, 0.09, 0.83, 0.83, 0.54, 0.45)
-  for (let i = 0; i < 12; i++) arms.push(band(g, mat(i % 2 ? '#9382c9' : '#9f8adc'), 28, 10))
-  const hand = (f = 0) => {
-    arms.forEach((arm, i) => {
-      const a = (i * TAU) / 12,
-        pts = [],
-        width = []
-      for (let k = 0; k <= 28; k++) {
-        const q = k / 28,
-          b = a + 0.23 * sin(PI * q + i * 0.8) * (1 - f)
-        const theta = mix(0.65, 1.55 + f * 1.44 + 0.19 * cos(3 * i) * (1 - f), q)
-        const r = (1.65 + 0.12 * cos(5 * b)) * sin(theta) + 0.22 * (1 - f) * q
-        pts.push(V(r * cos(b), r * sin(b), 0.63 - 1.56 * cos(theta) + q * f))
-        width.push((0.52 * sin(theta) + 0.055) * (1 - 0.92 * ease(q, 0.81, 1)))
-      }
-      arm.trace(
-        pts,
-        width,
-        0.129,
-        pts.map((p, j) => V(-sin(a), cos(a), 0)),
-      )
-    })
-  }
-  hand()
-  return { g, hand }
-}
 // One ribbon per chain. Only the common residues appear in both structures.
 export function hemoglobin(parent) {
   const reveal = revealPath(4)
