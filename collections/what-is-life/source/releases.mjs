@@ -1,5 +1,6 @@
 // A chapter is linkable only after the whole journey is registered.
 export const releases = {
+  '05': 'lineage',
   '02': 'sunlight',
   '01': 'crystal',
   11: 'inheritance',

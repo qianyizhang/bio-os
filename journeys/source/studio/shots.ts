@@ -33,13 +33,18 @@ export function moment(
     !chapter ||
     offset < length / 2 ||
     offset + length / 2 > chapter.seconds ||
-    chapter.takes?.some((t) => t.at <= offset + length / 2)
+    !Number.isFinite(offset + length) ||
+    length <= 0 ||
+    chapter.takes?.some((t) => t.at > offset - length / 2 && t.at <= offset + length / 2)
   )
     throw Error('Review sample crosses a cut in ' + film.id + ' ' + key)
   const at = chapter.start + offset
+  // Isolate a single take. The stage needs its original starting offset,
+  // while the bench supplies its own scene name and its own clock.
+  const take = chapter.takes?.findLast((t) => t.at <= offset)
   return {
     film,
-    chapter,
+    chapter: { ...chapter, ...take, takes: undefined, takeAt: take?.at ?? 0 },
     at,
     length,
     label,
@@ -73,7 +78,10 @@ shots.j11 = [
   moment(inheritance, 'breath', 31, 14, 'Air to blood', 'Background alveoli'),
 ]
 import { story as crystal } from '../../../collections/what-is-life/crystal/story.ts'
-export const heredity = { letters: moment(crystal, 'letters', 13, 18, 'Base pairs', 'Bonds') }
+export const heredity = {
+  translation: moment(crystal, 'message', 34, 18, 'Peptide transfer', 'Ribosome'),
+  letters: moment(crystal, 'letters', 13, 18, 'Base pairs', 'Bonds'),
+}
 shots.j01 = Object.values(heredity)
 import { story as sunlight } from '../../../collections/what-is-life/sunlight/story.ts'
 export const sunlightShots = {
@@ -83,3 +91,11 @@ export const sunlightShots = {
   budget: moment(sunlight, 'planet', 35, 22, 'Radiation budget', 'Atmosphere'),
 }
 shots.j02 = Object.values(sunlightShots)
+import { story as lineage } from '../../../collections/what-is-life/lineage/story.ts'
+export const origins = {
+  elephant: moment(lineage, 'elephant', 13, 20, 'A trunk in motion', 'Landscape'),
+  egg: moment(lineage, 'egg', 22, 20, 'Stored material', 'Coat and cytoplasm'),
+  division: moment(lineage, 'beginning', 45, 26, 'Two spindles', 'Egg coat'),
+  section: moment(lineage, 'building', 50, 22, 'Section', 'Egg coat'),
+}
+shots.j05 = Object.values(origins)

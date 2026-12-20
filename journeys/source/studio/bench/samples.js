@@ -31,6 +31,10 @@ import { isolation } from '../../../../collections/what-is-life/sunlight/chamber
 import { planet as budget, photon } from '../../../../collections/what-is-life/sunlight/sky.js'
 import { carbon } from '../../../../collections/what-is-life/sunlight/carbon.js'
 import { sunlightShots } from '../shots.ts'
+import { elephant, opening } from '../../../../collections/what-is-life/lineage/elephant.js'
+import { eggScene, building, spindle } from '../../../../collections/what-is-life/lineage/first.js'
+import { translation } from '../../../../collections/what-is-life/crystal/scenes.js'
+import { origins } from '../shots.ts'
 import { films } from '../../shared/films.ts'
 
 function organelle(root) {
@@ -262,6 +266,67 @@ const subjects = [
     note: 'Play through the opening, then watch the active return. A marker should never pass through the partition beside the opening.',
     credit:
       'A neutral solute in two chambers. Markers show the direction of exchange. Rates are illustrative.',
+  },
+  {
+    id: 'ribosome',
+    name: 'Ribosome',
+    type: 'Molecular assembly',
+    source: 'crystal/scenes.js',
+    layer: 'Ribosome',
+    length: 33,
+    at: 11,
+    fit: 1.08,
+    inspect: translation,
+    uses: [{ ...heredity.translation, actor: translation }],
+    note: 'Hide the subunits and watch the peptide move to the arriving carrier before the RNA advances.',
+    credit:
+      'PDB 6QZP and 1EHZ · Human ribosome, representative yeast transfer RNA. Decoding shown outside the opened surface.',
+    reference: 'https://www.rcsb.org/structure/6QZP',
+  },
+  {
+    id: 'elephant',
+    name: 'Elephant',
+    type: 'Animal',
+    source: 'lineage/elephant.js',
+    layer: 'Ears',
+    length: 12,
+    at: 4,
+    fit: 1.07,
+    inspect(root) {
+      const m = elephant(root)
+      return (t, { settings }) => {
+        m.pose(t)
+        m.ears.visible = settings.anatomy
+        return {
+          ...shoot(V(0.51, 2.1, 0), 8.97, 0.54 + 0.22 * t, 0.16),
+          tint: '#6c4841',
+          marks: {},
+        }
+      }
+    },
+    uses: [{ ...origins.elephant, actor: opening }],
+    note: 'Inspect the taper, the hinge behind the eye and clearance between the trunk and tusks through a full curl.',
+    credit: 'An original study of an African elephant. Proportions and motion are illustrative.',
+  },
+  {
+    id: 'egg',
+    name: 'Egg and embryo',
+    type: 'Cell',
+    source: 'art/embryo.js',
+    layer: 'Coat and cytoplasm',
+    length: 54,
+    at: 14,
+    fit: 1.12,
+    inspect: eggScene,
+    uses: [
+      { ...origins.egg, actor: eggScene },
+      { ...origins.division, actor: spindle },
+      { ...origins.section, actor: building },
+    ],
+    note: 'Trace the two chromosome sets. Follow both spindles through alignment and separation. Check where the outer cells open to reveal the inner group.',
+    credit:
+      'Schematic mouse stages. First cleavage after Reichmann et al. The two sets are colored by parent.',
+    reference: 'https://pubmed.ncbi.nlm.nih.gov/30002254/',
   },
 ]
 
