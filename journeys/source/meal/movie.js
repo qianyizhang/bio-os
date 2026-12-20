@@ -7,16 +7,20 @@ import { starch, brush, cross } from './digestion.js'
 import { villi } from '../metabolism/villus.js'
 import { lobule, store } from '../metabolism/liver.js'
 import { fibers, delivery } from '../metabolism/muscle.js'
-movie(story, {
-  rice,
-  swallow,
-  portal,
-  starch,
-  brush,
-  cross,
-  villi,
-  lobule,
-  store,
-  muscle: fibers,
-  delivery,
-})
+movie(
+  story,
+  {
+    rice,
+    swallow,
+    portal,
+    starch,
+    brush,
+    cross,
+    villi,
+    lobule,
+    store,
+    muscle: fibers,
+    delivery,
+  },
+  ['villi', 'lobule'],
+)

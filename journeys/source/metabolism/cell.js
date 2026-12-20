@@ -4,6 +4,7 @@ import {
   group,
   mesh,
   grid,
+  merge,
   instances,
   bead,
   tissue,
@@ -28,8 +29,17 @@ import { drift } from './molecules.js'
 
 // An open volume with two envelopes. The folded inner membrane is a continuous
 // surface, visible both in the cell and at higher magnification.
+let mitochondrionModel
 export function mitochondrion(parent) {
-  const g = group(parent)
+  // Only the pose changes between copies and between magnifications.
+  mitochondrionModel ??= foldedMitochondrion()
+  const g = mitochondrionModel.clone()
+  parent.add(g)
+  return { g }
+}
+
+function foldedMitochondrion() {
+  const g = new T.Group()
   const x0 = (u) => 3.1 * (2 * u - 1)
   const curveY = (x) => 0.055 * x * x - 0.18 + 0.116 * sin(x * 2)
   const radius = (x) => Math.sqrt(Math.max(0, 1 - (x / 3.106) ** 4)) * (1 + 0.055 * sin(x * 3.1))
@@ -48,15 +58,16 @@ export function mitochondrion(parent) {
   }
   mesh(g, envelope(1.13), tissue('#d16a57', { side: T.DoubleSide, texture: 2 }))
   mesh(g, envelope(0.96), tissue('#992d4b', { side: T.DoubleSide, texture: 3 }))
-  const edge = tissue('#ffb578', { shine: 44 })
+  const edges = [],
+    pleats = [],
+    rims = []
   for (const s of [-1, 1]) {
     const line = Array.from({ length: 50 }, (_, i) => {
       const x = 3.09 * (i / 24.5 - 1)
       return [x, s * 1.107 * radius(x) + curveY(x), 0.11 * radius(x)]
     })
-    tube(g, edge, line, 0.067, 96)
+    edges.push(new T.TubeGeometry(curve(...line), 96, 0.067, 10))
   }
-  const folds = tissue('#e9624a', { side: T.DoubleSide, texture: 4 })
   for (let j = 0; j < 13; j++) {
     const mid = -2.59 + j * 0.427,
       side = j % 2 ? -1 : 1
@@ -69,14 +80,17 @@ export function mitochondrion(parent) {
       const z = 0.1 * cos(a * 2) - v * 0.71 * Math.sqrt(Math.max(0.1, 1 - h * h))
       return V(x, y, z)
     }
-    mesh(g, grid(22, 10, shape), folds)
+    pleats.push(grid(22, 10, shape))
     for (let k = 0; k < 18; k++) {
       const p = shape(k / 17, 0)
       lip.push(p)
     }
-    tube(g, '#ff9461', lip, 0.041, 48, 7)
+    rims.push(new T.TubeGeometry(curve(...lip), 48, 0.041, 7))
   }
-  return { g }
+  merge(g, tissue('#ffb578', { shine: 44 }), edges)
+  merge(g, tissue('#e9624a', { side: T.DoubleSide, texture: 4 }), pleats)
+  merge(g, '#ff9461', rims)
+  return g
 }
 
 // Keep the same landmarks on both sides of the islet-to-cell zoom.

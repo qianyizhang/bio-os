@@ -44,7 +44,7 @@ export function landscape(parent) {
   const random = seed(712)
   const shade = new T.Color('#602636')
   const ground = stain(
-    grid(186, 144, (u, v) => {
+    grid(113, 87, (u, v) => {
       const x = (u - 0.5) * 48,
         z = 16 - 44 * v
       return [x, bed(x, z), z]
@@ -82,14 +82,21 @@ export function landscape(parent) {
       )
       const blush = new T.Color('#a8454e').lerp(new T.Color('#d9755d'), random() * 0.83)
       const distance = 0.78 - 0.53 * ease(-z, 0, 9) - 0.24 * ease(z, 1, 5)
-      const g = grid(j < -2 ? 28 : 52, j < -2 ? 22 : 36, (u, v) => curl(u * tau + PI, v))
+      // Spend faces near the selected fold. The rest stays outside
+      // the focal plane, including during the magnified approach.
+      const d = Math.hypot(x, z)
+      const [around, rows] = d < 4 ? [44, 30] : d < 8 ? [27, 20] : [16, 12]
+      const g = grid(around, rows, (u, v) => curl(u * tau + PI, v))
+      const tone = new T.Color()
       folds.push(
-        stain(g, (u, v) =>
-          shade
-            .clone()
-            .lerp(blush, ease(v, 0.03, 0.88))
-            .multiplyScalar(mix(0.54, distance * (0.61 + 0.58 * ease(v, 0.46, 1)), ease(v, 0, 0.21))),
-        ),
+        stain(g, (u, v) => {
+          if (u === 0)
+            tone
+              .copy(shade)
+              .lerp(blush, ease(v, 0.03, 0.88))
+              .multiplyScalar(mix(0.54, distance * (0.61 + 0.58 * ease(v, 0.46, 1)), ease(v, 0, 0.21)))
+          return tone
+        }),
       )
     }
   }

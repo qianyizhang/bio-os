@@ -106,13 +106,16 @@ export function organ(root) {
 
 // Shape one piece of exocrine tissue around the islet. The low ridges
 // converge on the branching ducts. No markers cover the individual acini.
-function acinarField(parent) {
+function acinarField() {
+  const parent = new T.Group()
   const random = seed(891)
-  const centers = []
-  for (let i = -9; i <= 9; i++)
-    for (let j = -8; j <= 8; j++) {
-      centers.push([1.52 * (i + 0.74 * random()), 1.47 * (j + 0.77 * random()), random() * tau])
-    }
+  const centers = Array.from({ length: 19 }, (_, i) =>
+    Array.from({ length: 17 }, (_, j) => [
+      1.52 * (i - 9 + 0.74 * random()),
+      1.47 * (j - 8 + 0.77 * random()),
+      random() * tau,
+    ]),
+  )
   const sample = (x, y) => {
     const px = Math.max(-11.8, Math.min(12.2, x + 0.15 * sin(2 * y + 0.49 * x))),
       py = Math.max(-10.8, Math.min(11.1, y + 0.135 * cos(2.4 * x + 0.36 * y)))
@@ -120,16 +123,23 @@ function acinarField(parent) {
       second = Infinity,
       phase = 0,
       angle = 0
-    for (const [ox, oy, seed] of centers) {
-      const a = px - ox,
-        b = py - oy,
-        d = a * a + b * b
-      if (d < best) {
-        second = best
-        best = d
-        phase = seed
-        angle = Math.atan2(b, a)
-      } else if (d < second) second = d
+    // Jitter stays within one grid square. Two rings contain both
+    // nearest sites, even at the edge of the sampled tissue.
+    const ix = Math.floor(px / 1.52) + 9,
+      iy = Math.floor(py / 1.47) + 8
+    for (let i = Math.max(0, ix - 2); i <= Math.min(18, ix + 2); i++) {
+      for (let j = Math.max(0, iy - 2); j <= Math.min(16, iy + 2); j++) {
+        const [ox, oy, seed] = centers[i][j]
+        const a = px - ox,
+          b = py - oy,
+          d = a * a + b * b
+        if (d < best) {
+          second = best
+          best = d
+          phase = seed
+          angle = Math.atan2(b, a)
+        } else if (d < second) second = d
+      }
     }
     const lobe = ease(second - best, 0, 0.71)
     const crest =
@@ -229,14 +239,22 @@ function acinarField(parent) {
     ],
     0.053,
   )
+  return parent
 }
+
+// Prepare the static outer tissue once before playback. Each scene
+// keeps its own visibility and pose while sharing the buffers.
+let acinarModel
 
 // The same cell layout and blood paths persist through the approach,
 // glucose response and loss of beta cells.
 export function isletModel(parent, inset = false) {
   const random = seed(342)
   const around = group(parent)
-  if (!inset) acinarField(around)
+  if (!inset) {
+    acinarModel ??= acinarField()
+    around.add(acinarModel.clone())
+  }
   const bloodPaths = [
     curve(
       inset ? [-7.11, -0.48, -5.26] : [-9.61, -1.76, -2.39],

@@ -24,10 +24,13 @@ export function packedCell(
   // A section near the viewer flattens the exposed face.
   if (front !== undefined && front > p.z) stops.push(V(0, 0, r / (front - p.z)))
   for (const other of cells) {
-    const d = V().subVectors(other.p, p)
-    const len = d.length()
-    if (len < 0.0001 || len > (r + other.r) * fullness) continue
-    stops.push(d.multiplyScalar((r + other.r) / (len * len)))
+    const len2 = other.p.distanceToSquared(p)
+    if (len2 < 1e-8 || len2 > ((r + other.r) * fullness) ** 2) continue
+    stops.push(
+      V()
+        .subVectors(other.p, p)
+        .multiplyScalar((r + other.r) / len2),
+    )
   }
   for (const { points, radius } of clearance) {
     let nearest
@@ -46,10 +49,10 @@ export function packedCell(
           .multiplyScalar(r / (distance * Math.max(distance - radius, 0.42 * r))),
       )
   }
-  const d = V()
   const phase = p.x * 6 + p.y * 2 + p.z * 7
-  for (let i = 0; i < position.count; i++) {
-    d.fromBufferAttribute(position, i)
+  // Evaluate this same profile for features fitted to the unscaled cell.
+  // This avoids casting a ray through every triangle for every sample.
+  geo.radiusAt = (d) => {
     const skin =
       fullness *
       (1 +
@@ -63,12 +66,19 @@ export function packedCell(
         bias += c * c * c * c
       }
     }
-    const size = bias ** (-1 / 12)
+    return r * bias ** (-1 / 12)
+  }
+  const d = V()
+  for (let i = 0; i < position.count; i++) {
+    d.fromBufferAttribute(position, i)
+    const size = geo.radiusAt(d)
     const edge =
-      front === undefined ? 0.64 + 0.36 * ease(size, 0.8, fullness) : 0.72 + 0.28 * ease(d.z, -0.12, 1)
+      front === undefined
+        ? 0.64 + 0.36 * ease(size / r, 0.8, fullness)
+        : 0.72 + 0.28 * ease(d.z, -0.12, 1)
     const shade = edge * (0.94 + 0.052 * sin(5 * d.z + 4 * d.x + phase) + 0.034 * cos(7 * d.y - phase))
     tint.setXYZ(i, color.r * shade, color.g * shade, color.b * shade)
-    d.multiplyScalar(size * r)
+    d.multiplyScalar(size)
     position.setXYZ(i, d.x, d.y, d.z)
   }
   geo.setAttribute('color', tint)

@@ -225,27 +225,36 @@ export function instances(parent, geometry, n, material = '#ffffff') {
 }
 // Sweep arbitrary cross sections and keep vertex identity through a deformation.
 export function grid(cols, rows, fn, reverse = false) {
-  const g = new T.BufferGeometry(),
-    idx = [],
-    stride = cols + 1
-  const p = new T.Float32BufferAttribute(new Float32Array(3 * stride * (rows + 1)), 3)
-  const uv = new T.Float32BufferAttribute(new Float32Array(2 * stride * (rows + 1)), 2)
+  const g = new T.BufferGeometry()
+  const stride = cols + 1,
+    count = stride * (rows + 1)
+  const Index = count > 65535 ? Uint32Array : Uint16Array
+  const idx = new Index(6 * cols * rows)
+  const p = new T.BufferAttribute(new Float32Array(3 * count), 3)
+  const uv = new T.BufferAttribute(new Float32Array(2 * count), 2)
+  let next = 0
   for (let j = 0; j <= rows; j++)
     for (let i = 0; i <= cols; i++) {
       const a = i + j * stride,
         b = a + stride
       uv.setXY(a, i / cols, j / rows)
-      if (i < cols && j < rows) idx.push(a, a + 1, b, b, a + 1, b + 1)
+      if (i === cols || j === rows) continue
+      idx[next++] = a
+      idx[next++] = a + 1
+      idx[next++] = b
+      idx[next++] = b
+      idx[next++] = a + 1
+      idx[next++] = b + 1
     }
   g.setAttribute('position', p)
   g.setAttribute('uv', uv)
-  g.setIndex(reverse ? idx.reverse() : idx)
+  g.setIndex(new T.BufferAttribute(reverse ? idx.reverse() : idx, 1))
   g.reshape = (surface) => {
     for (let j = 0; j <= rows; j++)
       for (let i = 0; i <= cols; i++) {
         const v = surface(i / cols, j / rows, i, j)
         if (v.isVector3) p.setXYZ(i + j * stride, v.x, v.y, v.z)
-        else p.setXYZ(i + j * stride, ...v)
+        else p.setXYZ(i + j * stride, v[0], v[1], v[2])
       }
     p.needsUpdate = true
     g.computeVertexNormals()
@@ -258,7 +267,7 @@ export function grid(cols, rows, fn, reverse = false) {
 // so a moving section carries its shading with it.
 export function stain(geometry, paint) {
   const { uv } = geometry.attributes
-  const color = new T.Float32BufferAttribute(new Float32Array(3 * uv.count), 3)
+  const color = new T.BufferAttribute(new Float32Array(3 * uv.count), 3)
   for (let i = 0; i < uv.count; i++) {
     const c = paint(uv.getX(i), uv.getY(i))
     color.setXYZ(i, c.r, c.g, c.b)

@@ -1,4 +1,4 @@
-import { T, V, mesh, merge, grid, group, stain, tissue, ease, sin, cos, mix } from './art.js'
+import { T, V, merge, grid, group, stain, tissue, ease, sin, cos, mix } from './art.js'
 
 // The same cyan outer and lavender inner leaflets continue around a fusion
 // pore. Along the exposed section, resolve the paired tails only when large

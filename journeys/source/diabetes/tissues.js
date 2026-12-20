@@ -329,16 +329,13 @@ export function adipose(root) {
   )
   drop.scale.set(0.908, 0.879, 0.915)
   // The flattened nucleus follows the narrow crescent outside the droplet.
-  const ray = new T.Raycaster()
   const nucleus = grid(22, 28, (u, v) => {
     const a = u * tau,
       q = 1.958 + 0.656 * v
     const thickness = sin(v * Math.PI),
       elevation = 0.379 + 0.116 * thickness * sin(a)
     const normal = V(cos(q) * cos(elevation), sin(q) * cos(elevation), sin(elevation))
-    ray.set(normal.clone().multiplyScalar(3), normal.clone().negate())
-    const edge = ray.intersectObject(shell)[0]
-    return normal.multiplyScalar(edge.point.length() - 0.127 + 0.081 * thickness * cos(a))
+    return normal.multiplyScalar(outline.radiusAt(normal) - 0.127 + 0.081 * thickness * cos(a))
   })
   mesh(root, nucleus, tissue('#904c7c', { texture: 4, soft: true, side: T.DoubleSide }))
   const path = curve(

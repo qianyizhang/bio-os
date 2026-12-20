@@ -12,7 +12,6 @@ import {
   shot,
   seed,
   sky,
-  blue,
   gold,
   PI,
   tau,

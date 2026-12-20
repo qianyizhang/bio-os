@@ -29,6 +29,8 @@ Start with [one story](meal/story.ts). Give a chapter a duration, location, mech
 
 A scene takes a Three.js group and returns a function of local seconds and the selected view. Return a camera pose, named marks and a short action caption. Use `takes` to change fields at a cue boundary. For an optional comparison, choose a chapter time, give each choice a result and make the same change visible in the scene. [Muscle](diabetes/response.js) replays the same receptor encounter and changes the intracellular response.
 
+The stage normally builds a scene on its first visit. If that stalls a dissolve, the optional last argument to [movie](meal/movie.js) lists the scenes to prepare before playback. Check both the first play and the opening time when changing it.
+
 A full build writes [the collection](../index.html) from [its template](collection.html) and [moment choices](collection.mjs). A comparison link uses the chapter’s authored time. Other moment links specify playback seconds. Sample the poster in clean cinema mode and save it as `previews/<film id>.webp`. Rebuild all films when changing the registry or shared controls. Individual builds leave the collection alone.
 
 ## Shared responsibilities

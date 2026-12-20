@@ -61,7 +61,7 @@ function fascicle(front, back) {
     const { y, z, phase, k, central } = site
     const surfaces = k ? far : near
     const stops = sites.filter((q) => q !== site && Math.hypot(q.y - y, q.z - z) < 2.24)
-    const count = 52
+    const count = k ? 28 : central ? 52 : 42
     const radius = Array.from({ length: count + 1 }, (_, i) => {
       const a = (i * tau) / count
       let r = (0.917 + 0.043 * cos(3 * a + phase) + 0.027 * sin(6 * a + phase)) ** -12
@@ -90,7 +90,8 @@ function fascicle(front, back) {
       ]
     }
     const base = new T.Color(central ? '#ee755d' : '#c65650').multiplyScalar(1 - 0.143 * k)
-    const fibers = grid(count, k ? 145 : 302, (u, v, i) => sweep(i, v))
+    const fibers = grid(count, k ? 63 : central ? 221 : 154, (u, v, i) => sweep(i, v))
+    const tint = base.clone()
     surfaces.push(
       stain(fibers, (u, v) => {
         const a = u * tau
@@ -98,21 +99,21 @@ function fascicle(front, back) {
         const band = 0.5 + 0.5 * cos(phaseShift + v * tau * (k ? 18 : 35) + phase)
         const fine = 0.071 * cos(17 * a + 3 * v) + 0.054 * cos(22 * a + 6 * v + phase)
         const light = 0.59 + 0.32 * cos(a * 0.5 - 0.86) ** 2 + 0.267 * band - 0.047 * band ** 6 + fine
-        return base
-          .clone()
+        return tint
+          .copy(base)
           .multiplyScalar(light)
           .lerp(pearl, (0.13 + 0.12 * cos(a)) * ease(v, 0.99, 1))
       }),
     )
     for (const side of [0, 1]) {
-      const end = grid(count, 22, (u, v, i) => sweep(i, side, v), Boolean(side))
+      const end = grid(count, k ? 11 : 17, (u, v, i) => sweep(i, side, v), Boolean(side))
       surfaces.push(
         stain(end, (u, v) => {
           const y = v * cos(tau * u),
             z = v * sin(tau * u)
           const grain = 0.094 * sin(11 * y + 1.1 * sin(13 * z)) + 0.062 * cos(17 * z + 11 * y + phase)
-          return base
-            .clone()
+          return tint
+            .copy(base)
             .lerp(pearl, 0.29 + grain + 0.51 * ease(v, 0.856, 1))
             .multiplyScalar(0.91 - 0.115 * ease(v, 0.67, 0.84))
         }),

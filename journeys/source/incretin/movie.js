@@ -95,4 +95,5 @@ movie(
     emptying,
     table,
   },
+  ['locate', 'reach'],
 )

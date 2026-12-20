@@ -41,12 +41,12 @@ function button(id, label, path, action, caption = '') {
   b.onclick = action
 }
 
-export function movie(filmData, builders) {
+export function movie(filmData, builders, prepare) {
   const { id, beats, terms, targets, refs, duration, scope } = filmData
   const film = $('film')
   let view
   try {
-    view = stage($('world'), builders)
+    view = stage($('world'), builders, prepare)
   } catch (e) {
     $('error').hidden = false
     throw e

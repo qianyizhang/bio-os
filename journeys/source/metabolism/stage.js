@@ -3,7 +3,7 @@ import { screenPoint } from '../shared/camera/orbit.ts'
 
 // One perspective lens across the series. A field sets its own unit, landmarks
 // and path. A short optical dissolve connects different scales or specimens.
-export function stage(canvas, builders) {
+export function stage(canvas, builders, prepare = []) {
   const gpu = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -70,6 +70,9 @@ export function stage(canvas, builders) {
     }
     return sets.get(id)
   }
+  // Only the costliest tissue meshes need to be assembled before the
+  // first frame. They use the usual cache and stay hidden until their shot.
+  for (const id of prepare) field(id)
   let width = 1,
     height = 1
   const targets = [0, 1].map(() => new T.WebGLRenderTarget(1, 1, { samples: 2 }))
