@@ -12,9 +12,11 @@ npm run build
 npm test
 ```
 
-Use `node build.mjs` followed by a [film ID](shared/films.ts) for one export, such as `node build.mjs dna` or `node build.mjs incretin`. Each film runs offline. Keep the seven HTML files together for **Journeys**. **From start** plays another film. A related time opens a paused scene and offers a return. The collection page also needs the [previews](../previews/) folder. The red cell film uses the browser’s built-in gzip decoder. Run `node ../prototypes/heart/build.mjs` to refresh the [offline comparison](../prototypes/heart/README.md) after changes to the heart. The [design standard](../design.md) describes shot selection and visual review.
+Use `node build.mjs` followed by a [film ID](shared/films.ts) for one export, such as `node build.mjs dna` or `node build.mjs incretin`. Each film runs offline. Keep the seven Human Biology HTML files together for **Journeys**. **From start** plays another film. A related time opens a paused scene and offers a return. The collection page also needs the [previews](../previews/) folder. The red cell film uses the browser’s built-in gzip decoder. Run `node ../prototypes/heart/build.mjs` to refresh the [offline comparison](../prototypes/heart/README.md) after changes to the heart. The [design standard](../design.md) describes shot selection and visual review.
 
 To make a film available in the free explorer, follow [Extend the atlas](../../docs/extending-worlds.md#extend-the-atlas). Check the [film directory](../../knowledge/atlas/films.yaml) and [investigation offsets](../../knowledge/atlas/investigations.yaml) after retiming. Rebuild the atlas data and web app to refresh the embedded copies.
+
+The independent [What Is Life?](../../collections/what-is-life/README.md) build uses [the directed player](shared/directed.js) with its own destinations, titles and credits. It has a separate film register and directory. Its numbers are local to the collection.
 
 ## Direct a shot
 
@@ -93,4 +95,4 @@ Run these from `journeys/source`. Captures require FFmpeg with libx264. The ordi
 
 The studio replaces its working samples on each run. Clips sample deterministic seeks at 12 frames per second. Use actual playback to judge pacing and performance. From the repository root, `uv run python scripts/check.py --journeys` checks both products without recording clips.
 
-The offline suite checks [both series and preview playback](studio/collection.test.mjs) and [arrival and return from either lineage companion](shared/connect.test.cjs). It checks detours, timing, cue visibility, narrow-screen control collisions and marrow sightlines and chromosome inheritance. Compare paired motion at the same event in successive builds. Check near geometry during travel, orbit and backward seeks. A central sightline test leaves side views and transient occlusion for visual review. These are teaching models with authored motion.
+The offline suite checks [the two Human Biology series and preview playback](studio/collection.test.mjs) and [arrival and return from either lineage companion](shared/connect.test.cjs). It checks detours, timing, cue visibility, narrow-screen control collisions and marrow sightlines and chromosome inheritance. Compare paired motion at the same event in successive builds. Check near geometry during travel, orbit and backward seeks. A central sightline test leaves side views and transient occlusion for visual review. These are teaching models with authored motion.

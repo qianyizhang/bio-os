@@ -1,0 +1,36 @@
+// Cross-page returns contain only local ids and editorial offsets. Construct
+// the destination from a published chapter link. Never redirect to a supplied URL.
+const outline = document.querySelector('#outline details')
+const narrow = matchMedia('(max-width: 900px)')
+const sections = Array.from(document.querySelectorAll('#reader section'))
+function dock() {
+  outline.open = !narrow.matches
+}
+dock()
+narrow.addEventListener('change', dock)
+function track() {
+  const section =
+    sections.findLast((s) => s.getBoundingClientRect().top < innerHeight * 0.35) || sections[0]
+  for (const a of outline.querySelectorAll('a')) {
+    if (a.hash === '#' + section.id) a.setAttribute('aria-current', 'location')
+    else a.removeAttribute('aria-current')
+  }
+}
+addEventListener('scroll', track, { passive: true })
+track()
+outline.addEventListener('click', (e) => {
+  if (narrow.matches && e.target.closest('a')) outline.open = false
+})
+const query = new URLSearchParams(location.search)
+const chapter = query.get('back')
+const jump = Array.from(document.querySelectorAll('.jump')).find((a) => {
+  const page = a.getAttribute('href').split('&')[0]
+  return page === chapter
+})
+if (jump) {
+  const offset = Number(query.get('offset'))
+  const back = document.getElementById('return')
+  back.textContent = '← 返回影片'
+  back.href = chapter + (Number.isFinite(offset) && offset > 0 ? '&offset=' + offset : '')
+  back.hidden = false
+}

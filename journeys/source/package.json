@@ -8,10 +8,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs && node studio/bench/build.mjs",
+    "build": "node build.mjs && npm run life && node studio/bench/build.mjs",
+    "life": "node ../../collections/what-is-life/build.mjs",
+    "test:life": "node ../../collections/what-is-life/test.mjs",
     "studio": "node studio/bench/build.mjs",
     "affected": "node studio/affected.mjs",
-    "test": "npm run check && node studio/contracts.test.mjs && node studio/test.mjs && node studio/bench/test.mjs",
+    "test": "npm run check && node studio/contracts.test.mjs && node studio/test.mjs && node studio/bench/test.mjs && npm run test:life",
     "check": "tsc -p tsconfig.json",
     "review": "node studio/review.mjs",
     "rehearse": "node studio/contracts.test.mjs --world && node build.mjs glp1 && node studio/rehearsal/test.cjs"

@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "../../collections/what-is-life/**/*.ts"]
 }

@@ -7,7 +7,10 @@ import { mitochondrion } from '../../shared/mitochondrion.js'
 import { nucleosome } from '../../cycle/molecules.js'
 import { sensing } from '../../beta/sense.js'
 import { release } from '../../metabolism/release.js'
-import { samples as beta, shots } from '../shots.ts'
+import { genome, hepatocyte } from '../../../../collections/what-is-life/river/cells.js'
+import { turnover } from '../../../../collections/what-is-life/river/scenes.js'
+import { chromatin } from '../../../../collections/what-is-life/river/reading.js'
+import { samples as beta, shots, identity } from '../shots.ts'
 import { films } from '../../shared/films.ts'
 
 function organelle(root) {
@@ -53,7 +56,10 @@ const subjects = [
     fit: 1.62,
     note: 'Orbit the opening. Follow the warm rim around the cut and check the gap between the two membranes.',
     credit: 'Schematic section. The number and spacing of folds are illustrative.',
-    uses: [{ ...beta.sensing, actor: sensing, layer: 'ATP pool' }],
+    uses: [
+      { ...beta.sensing, actor: sensing, layer: 'ATP pool' },
+      { ...identity.change, actor: turnover },
+    ],
   },
   {
     id: 'fusion',
@@ -85,7 +91,28 @@ const subjects = [
     links: [
       ['One cell becomes two · 2:16', films.cycle.name + '.html#journey=1&at=' + shots.cycle[0].at],
     ],
-    uses: [],
+    uses: [{ ...identity.package, actor: chromatin }],
+  },
+  {
+    id: 'hepatocyte',
+    name: 'Hepatocyte',
+    type: 'Cell',
+    source: 'river/cells.js',
+    layer: 'Open section',
+    length: 8,
+    at: 6,
+    fit: 1.08,
+    inspect(root) {
+      const model = hepatocyte(root)
+      return (t, { settings }) => {
+        model.section(settings.anatomy ? ease(t, 0, 6) : 0)
+        return { ...shoot(V(), 6.51, (t - 5) * 0.096, 0.16), tint: '#0f4143', marks: {} }
+      }
+    },
+    note: 'Watch the green rim uncover the nucleus. Rotate the cell. The opening should stay attached to the envelope.',
+    credit:
+      'A schematic liver cell. This opening is a viewing aid. The arrangement of organelles is illustrative.',
+    uses: [{ ...identity.window, actor: genome }],
   },
 ]
 

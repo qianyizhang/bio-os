@@ -6,6 +6,10 @@ Start anywhere in the **Body**, **Bloodstream** or **Desk**. Rotate the anatomy,
 
 The atlas is an educational prototype. It uses a small GLP-1 model, a broader catalog of source-backed investigations and fictional teaching inputs. It offers no personal diagnosis or treatment prediction.
 
+## What Is Life?
+
+[Explore the independent collection](collections/what-is-life/site/index.html) or [read the Chinese companion](collections/what-is-life/site/essay.html). Download the whole [site folder](collections/what-is-life/site/) for offline viewing. The [production guide](collections/what-is-life/README.md) covers the local reading edition and review. [Film Studio](journeys/studio.html) opens a live comparison of shared subjects. These collection and studio files live in the full checkout, outside the atlas starter ZIP.
+
 ## Offline films in the repository
 
 The atlas opens local films at related moments. **Explore** starts paused. **Cinema** plays quietly. Close the film to resume the atlas with the same settings. You can also open individual HTML files in `journeys/` directly. Keep the siblings together for the film navigator. See `journeys/source/README.md` for production and review.

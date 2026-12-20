@@ -1,4 +1,14 @@
-import { releases } from '../shared/films.ts'
+import { releases as original } from '../shared/films.ts'
+import { releases as life } from '../../../collections/what-is-life/source/releases.mjs'
+import { plan } from '../../../collections/what-is-life/source/plan.mjs'
+const releases = [
+  ...original,
+  ...Object.keys(life).map((id) => ({
+    id: 'j' + id,
+    title: plan.find((j) => j.id === id).title,
+    review: shots['j' + id]?.[0]?.at ?? 0,
+  })),
+]
 import { shots } from './shots.ts'
 import { affected } from './impact.mjs'
 

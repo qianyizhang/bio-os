@@ -17,3 +17,40 @@ export const shots: Record<string, { label: string; at: number }[]> = {
   beta: Object.values(samples),
   cycle: [{ label: 'DNA around histones', at: 136 }],
 }
+
+import { story as river } from '../../../collections/what-is-life/river/story.ts'
+
+export function moment(
+  film: typeof river,
+  key: string,
+  offset: number,
+  length: number,
+  label: string,
+  layer: string,
+) {
+  const chapter = film.beats.find((b) => b.key === key)
+  if (
+    !chapter ||
+    offset < length / 2 ||
+    offset + length / 2 > chapter.seconds ||
+    chapter.takes?.some((t) => t.at <= offset + length / 2)
+  )
+    throw Error('Review sample crosses a cut in ' + film.id + ' ' + key)
+  const at = chapter.start + offset
+  return {
+    film,
+    chapter,
+    at,
+    length,
+    label,
+    layer,
+    href:
+      '../collections/what-is-life/site/' + film.id + '.html#chapter=' + key + '&offset=' + offset,
+  }
+}
+export const identity = {
+  window: moment(river, 'genome', 4, 8, 'Opening the cell', 'Cell envelope'),
+  change: moment(river, 'turnover', 23, 20, 'Protein renewal', 'Cristae'),
+  package: moment(river, 'chromatin', 17, 16, 'DNA packaging', 'Histone core'),
+}
+shots.j04 = Object.values(identity)

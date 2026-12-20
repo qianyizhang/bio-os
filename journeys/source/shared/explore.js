@@ -318,7 +318,7 @@ export function exploration({
         trna: 'reader',
         heme: 'protein',
       }[key]
-      if (subject) {
+      if (subject && route.levels !== false) {
         const levels = document.createElement('p')
         levels.className = 'depth'
         levels.textContent = ['context', 'teaching', 'close']
@@ -342,7 +342,7 @@ export function exploration({
         : []),
       ...(route.extraLayers ?? []),
       ['anatomy', 'Surrounding anatomy'],
-      ['opacity', 'Environment'],
+      ...(route.environment === false ? [] : [['opacity', 'Environment']]),
       ['activity', 'Background activity'],
       ['map', route?.locator || 'Cell locator'],
       ['scale', 'Scale and dimensions'],

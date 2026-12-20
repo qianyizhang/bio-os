@@ -206,7 +206,7 @@ The reader follows Wang's order. Explore takes a second route through the argume
 | lineage | Billions of years | 04.lineage 10.continuity | Recall the continuity of cellular life. |
 | choices | Remember, change, forget | 09.choices | Compare the fates of different traces of the past. |
 | flows | Two flows | 10.flows 02.radiation | Put energy through space beside information through time. |
-| life | What is life? | 10.continuity 01.dublin | Revisit Schrödinger's question without assuming a single universal mechanism. |
+| life | What is life? | 10.again 10.continuity 01.dublin | Revisit Schrödinger's question without assuming a single universal mechanism. |
 
 ## Epilogue · Life asks itself
 

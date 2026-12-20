@@ -1,0 +1,80 @@
+:root {
+  --a: #a2ead7;
+}
+.brand {
+  color: inherit;
+  text-decoration: none;
+}
+.brand:hover {
+  color: var(--a);
+}
+#film .brand svg {
+  width: 20px;
+}
+#film #map svg {
+  width: 110px;
+}
+#film #map {
+  top: 13%;
+  right: 3.4%;
+}
+#film #story h1 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.027em;
+  text-wrap: balance;
+}
+#film #copy {
+  text-wrap: pretty;
+}
+#film #chapters button {
+  white-space: nowrap;
+}
+#stale {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 90%;
+  z-index: 8;
+  background: #06151e;
+  border: 1px solid #789c9e;
+  padding: 20px;
+  border-radius: 12px;
+}
+#stale a {
+  color: var(--a);
+}
+#notes a {
+  margin-right: 7px;
+}
+@media (max-width: 1150px) {
+  #film .brand span {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  #film #map {
+    top: 66%;
+    right: auto;
+    left: 4%;
+  }
+  #film #map svg {
+    width: 82px;
+  }
+  #film #map span {
+    max-width: 126px;
+    text-wrap: wrap;
+  }
+  #film .brand {
+    font-size: 13px;
+  }
+  #film .brand svg {
+    display: block;
+    width: 14px;
+    margin-right: 3px;
+  }
+  #film #chapters button {
+    white-space: normal;
+  }
+}

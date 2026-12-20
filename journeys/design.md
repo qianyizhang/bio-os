@@ -2,7 +2,9 @@
 
 [Open the collection](index.html) · [The red cell in 72 seconds](previews/The-red-cell.mp4) · [Metabolism in 52 seconds](previews/Metabolism.mp4)
 
-The collection has two mini-series. **The red cell** follows a human lineage through gene expression, circulation and cell division. **Metabolism** returns to one meal from four perspectives. A viewer can start with any question. Each film carries the definitions, evidence and limits needed for its own story.
+The Human Biology collection has two mini-series. **The red cell** follows a human lineage through gene expression, circulation and cell division. **Metabolism** returns to one meal from four perspectives. A viewer can start with any question. Each film carries the definitions, evidence and limits needed for its own story.
+
+The separate [What Is Life? collection](../collections/what-is-life/README.md) shares our filmmaking tools. See [Film Studio](studio.html) for asset comparisons.
 
 ## The red cell
 

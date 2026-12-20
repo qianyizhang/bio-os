@@ -7,10 +7,10 @@ const assert = require('node:assert/strict')
 const layout = require('../shared/layout.cjs')
 const { films, destinations } = require('../shared/films.ts')
 
-async function check(story, extra) {
+async function check(story, extra, edition) {
   const { id, beats, terms, duration } = story
-  const film = films[id]
-  const url = pathToFileURL(resolve(__dirname, '../../' + film.name + '.html')).href
+  const film = edition ?? films[id]
+  const url = edition?.url ?? pathToFileURL(resolve(__dirname, '../../' + film.name + '.html')).href
   const browser = await chromium.launch({ channel: 'chrome', headless: true })
   const faults = []
   try {
@@ -29,7 +29,9 @@ async function check(story, extra) {
       if (!r.url().startsWith('file:')) faults.push(r.url().slice(0, 120))
     })
     const wait = () =>
-      p.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+      p.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      )
     const click = async (s) => {
       await p.locator(s).first().click()
       await wait()
@@ -43,7 +45,7 @@ async function check(story, extra) {
       await wait()
     }
     const still = () => p.locator('#world').screenshot({ animations: 'disabled' })
-    await p.goto(url + '#journey=1&at=0')
+    await p.goto(url + (edition ? '#chapter=' + beats[0].key : '#journey=1&at=0'))
     await p.waitForSelector('#heading:not(:empty)')
     assert.equal(await p.locator('#chapters button').count(), beats.length)
     assert.equal(await p.locator('#scrub').getAttribute('max'), String(duration))
@@ -52,7 +54,13 @@ async function check(story, extra) {
       assert.equal(await time(), b.start)
       await click('#sources')
       assert(await p.locator('#notes a[href^="https://"]').count())
-      assert.equal(await p.locator('#notes a:not([href^="https://"])').count(), 0)
+      const internal = await p
+        .locator('#notes a:not([href^="https://"])')
+        .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+      if (edition) {
+        assert(internal.length)
+        assert(internal.every((href) => href.startsWith('essay.html?') && href.includes('#')))
+      } else assert.deepEqual(internal, [])
       await click('#close')
       await click('#glossary')
       assert.equal(await p.locator('.def button').count(), b.vocab.split(' ').length)
@@ -141,7 +149,7 @@ async function check(story, extra) {
     await wait()
     assert((await still()).equals(initial), 'A backward seek changed the pose')
     if (extra) await extra({ p, seek, click, time, wait, still })
-    for (const route of destinations(id)) {
+    for (const route of edition ? [] : destinations(id)) {
       await seek(film.review)
       await click('#companion')
       await click('[data-to="' + route.id + '"]')
@@ -181,3 +189,5 @@ module.exports = (story, extra) =>
     console.error(e)
     process.exitCode = 1
   })
+
+module.exports.check = check

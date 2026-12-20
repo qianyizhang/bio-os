@@ -33,7 +33,7 @@ try {
   await p.click('#reset')
   assert((await snap('#left canvas')).equals(a))
   assert((await snap()).equals(b))
-  await p.click('#views button:last-child')
+  await p.click('#views button:nth-child(2)')
   assert.match(p.url(), /#mitochondrion-beta-sensing$/)
   await p.click('#uses a:first-child')
   await p.waitForSelector('#heading:not(:empty)')
