@@ -24,13 +24,14 @@ outline.addEventListener('click', (e) => {
 const query = new URLSearchParams(location.search)
 const chapter = query.get('back')
 const jump = Array.from(document.querySelectorAll('.jump')).find((a) => {
-  const page = a.getAttribute('href').split('&')[0]
-  return page === chapter
+  const href = a.getAttribute('href')
+  return href === chapter + '&read=' + location.hash.slice(1)
 })
 if (jump) {
   const offset = Number(query.get('offset'))
   const back = document.getElementById('return')
   back.textContent = '← 返回影片'
-  back.href = chapter + (Number.isFinite(offset) && offset > 0 ? '&offset=' + offset : '')
+  back.href =
+    jump.getAttribute('href') + (Number.isFinite(offset) && offset > 0 ? '&offset=' + offset : '')
   back.hidden = false
 }

@@ -60,6 +60,7 @@ async function check(story, extra, edition) {
       if (edition) {
         assert(internal.length)
         assert(internal.every((href) => href.startsWith('essay.html?') && href.includes('#')))
+        edition.checkNotes?.(b, internal)
       } else assert.deepEqual(internal, [])
       await click('#close')
       await click('#glossary')

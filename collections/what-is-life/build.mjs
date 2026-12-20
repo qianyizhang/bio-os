@@ -1,20 +1,24 @@
 import { createRequire } from 'node:module'
+import { execFileSync } from 'node:child_process'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { record } from '../../journeys/source/studio/impact.mjs'
-import { plan } from './source/plan.mjs'
 import { sections, passages } from './source/passages.mjs'
 import { explore, reader } from './source/pages.mjs'
-import { releases } from './source/releases.mjs'
+import { clips, signature } from './source/preview.mjs'
+import { catalogue, siteFiles } from './source/releases.mjs'
 
 const home = dirname(fileURLToPath(import.meta.url))
 const studio = resolve(home, '../../journeys/source')
 const require = createRequire(resolve(studio, 'package.json'))
 const { build, transform } = require('esbuild')
-const local = process.argv.includes('--local')
+const flags = process.argv.slice(2)
+for (const flag of flags)
+  if (!['--local', '--zip'].includes(flag)) throw Error('Unknown collection option ' + flag)
+const local = flags.includes('--local')
 const personal = resolve(home, '../../personal/what-is-life')
 const output = resolve(local ? personal : home, 'site')
 const read = (name) => readFileSync(resolve(home, name), 'utf8')
@@ -34,35 +38,50 @@ const body = () => {
 const essay = local ? body() : undefined
 const labels = Object.fromEntries(
   sections.flatMap((s) =>
-    s.passages.map((p) => [p.id, (s.id === 'intro' ? '' : '§' + s.id + ' ') + s.title]),
+    s.passages.map((p) => [p.id, (s.id === 'intro' ? 'Intro' : '§' + s.id) + ' · ' + p.topic]),
   ),
 )
 assert.equal(Object.keys(labels).length, passages.length)
+assert(passages.every((p) => p.topic?.length))
+assert.equal(new Set(Object.values(labels)).size, passages.length)
 for (const p of passages) {
-  if (!plan.some((j) => j.chapters.some((c) => c.refs.includes(p.id))))
+  if (!catalogue.some((j) => j.chapters.some((c) => c.refs.includes(p.id))))
     throw Error('Unreachable passage ' + p.id)
 }
-mkdirSync(output, { recursive: true })
-const write = (name, data) => writeFileSync(resolve(output, name), data.replace(/[ \t]+$/gm, ''))
+// Complete and validate the collection before replacing any playable page.
+const pages = new Map()
+const inputs = new Map()
 const style = async (s) => (await transform(s, { loader: 'css', minify: true })).code
 const filmCss = await style(
   shared('shared/ui.css') + shared('metabolism/style.css') + read('source/film.css'),
 )
 const template = shared('shared/page.html')
-for (const [id, folder] of Object.entries(releases)) {
-  const j = plan.find((x) => x.id === id)
+for (const [index, j] of catalogue.entries()) {
+  const { id, folder } = j
+  const next = catalogue[index + 1]
   const { story } = await import('./' + folder + '/story.ts')
-  assert.equal(story.id, 'j' + id)
+  assert.equal(story.id, j.stem)
   assert.equal(j.title, story.title)
   assert.deepEqual(
     story.beats.map((b) => b.key || b.scene),
     j.chapters.map((c) => c.key),
   )
+  for (const clip of clips.filter((c) => c.stem === story.id)) {
+    const beat = story.beats.find((b) => b.key === clip.chapter)
+    assert(
+      beat &&
+        clip.to <= beat.seconds &&
+        !beat.takes?.some((t) => t.at > clip.from && t.at < clip.to),
+      'Retimed preview cut in ' + story.title,
+    )
+  }
   const editorial = {
-    id,
-    series: j.series,
-    chapters: j.chapters.map(({ key, refs, title }) => ({ key, refs, title })),
-    passageLabels: labels,
+    series: j.series ?? id,
+    next: next && { stem: next.stem, title: next.title, id: next.id },
+    chapters: j.chapters.map(({ key, refs, title, extra }) => ({ key, refs, title, extra })),
+    passageLabels: Object.fromEntries(
+      j.chapters.flatMap((c) => c.refs.map((id) => [id, labels[id]])),
+    ),
   }
   const { outputFiles, metafile } = await build({
     stdin: {
@@ -87,12 +106,12 @@ for (const [id, folder] of Object.entries(releases)) {
   const parts = {
     TITLE: story.title + ' · What Is Life?',
     ID: story.id,
-    BRAND: `<a class="brand" href="index.html#j${id}" aria-label="Back to all journeys"><svg viewBox="0 0 24 24"><path d="M16 4 8 12l8 8" stroke-width="2"/></svg>What Is Life?<span>${id} · ${story.title}</span></a>`,
+    BRAND: `<a class="brand" href="index.html#${story.id}" aria-label="Back to all journeys"><svg viewBox="0 0 24 24"><path d="M16 4 8 12l8 8" stroke-width="2"/></svg>What Is Life?<span>${id} · ${story.title}</span></a>`,
     MAP: `<button id="map" aria-label="Chapter map"><svg viewBox="0 0 ${8 + 10 * story.beats.length} 20" aria-hidden="true">${dots}<g id="where"><circle id="spot" r="4" fill="#acebda"/></g></svg><span id="place"></span></button>`,
     EXTRA:
       shared('metabolism/panels.html') +
-      '<div role="status" id="stale" hidden>That chapter is unavailable. <a href="index.html#j' +
-      id +
+      '<div role="status" id="stale" hidden>That chapter is unavailable. <a href="index.html#' +
+      story.id +
       '">Choose a chapter</a></div>',
   }
   const html = template
@@ -102,26 +121,53 @@ for (const [id, folder] of Object.entries(releases)) {
     .replace('/*APP*/', () =>
       outputFiles[0].text.replaceAll('</script', '<\\/script').replace(/[ \t]+$/gm, ''),
     )
-  assert(!html.includes('mp.weixin.qq.com'), 'Link to essay.html for the essay')
-  write(story.id + '.html', html)
-  record(story.id, metafile, [
-    resolve(home, 'plan.md'),
-    resolve(home, 'source/film.css'),
-    resolve(studio, 'shared/ui.css'),
-    resolve(studio, 'metabolism/style.css'),
-    resolve(studio, 'shared/page.html'),
-    resolve(studio, 'metabolism/panels.html'),
+  pages.set(story.id + '.html', html)
+  inputs.set(story.id, [
+    metafile,
+    [
+      resolve(home, 'plan.md'),
+      resolve(home, 'source/releases.mjs'),
+      resolve(home, 'source/passages.mjs'),
+      resolve(home, 'source/film.css'),
+      resolve(studio, 'shared/ui.css'),
+      resolve(studio, 'metabolism/style.css'),
+      resolve(studio, 'shared/page.html'),
+      resolve(studio, 'metabolism/panels.html'),
+    ],
   ])
   films.set(id, story)
   console.log(story.id, story.title, story.duration + ' s')
 }
 const css = await style(read('source/style.css'))
-write('essay.html', reader(films, css, read('source/reader.js'), essay))
-write('index.html', explore(films, css))
-for (const name of [...films.values()]
-  .map((f) => f.id + '.webp')
-  .concat(films.has('04') ? ['cover.webp'] : [])) {
-  const file = resolve(home, 'site', name)
-  if (local && existsSync(file)) copyFileSync(file, resolve(output, name))
+pages.set('essay.html', reader(css, read('source/reader.js'), essay))
+pages.set('index.html', explore(films, css, local, read('source/watch.js')))
+const assets = siteFiles.filter((name) => !name.endsWith('.html'))
+assert(
+  readFileSync(resolve(home, 'site/preview.mp4')).includes(signature),
+  'Preview cut list changed. Render the movie again.',
+)
+assert.deepEqual([...pages.keys(), ...assets].sort(), siteFiles.toSorted())
+for (const name of assets) {
+  if (!existsSync(resolve(home, 'site', name))) {
+    if (local || flags.includes('--zip')) throw Error('Missing poster ' + name)
+    console.warn('Capture the new poster with posters.mjs before packaging:', name)
+  }
 }
+for (const [name, html] of pages) {
+  assert.equal(html.split('mp.weixin.qq.com').length - 1, name === 'essay.html' ? 1 : 0)
+  assert(!html.includes('file:///') && !html.includes(home), 'Nonportable address in ' + name)
+}
+mkdirSync(output, { recursive: true })
+for (const [name, html] of pages)
+  writeFileSync(resolve(output, name), html.replace(/[ \t]+$/gm, ''))
+for (const [id, [metafile, extras]] of inputs) record(id, metafile, extras)
+if (local)
+  for (const name of assets) copyFileSync(resolve(home, 'site', name), resolve(output, name))
 console.log(local ? 'Private reading copy' : 'Reading guide', output)
+if (flags.includes('--zip')) {
+  execFileSync(
+    'python3',
+    [resolve(home, 'archive.py'), ...(local ? ['--local'] : []), ...siteFiles],
+    { stdio: 'inherit' },
+  )
+}

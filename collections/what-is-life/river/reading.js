@@ -24,10 +24,13 @@ import {
 import { nucleosome } from '../../../journeys/source/cycle/molecules.js'
 import { strand, factor } from '../art/strand.js'
 
-// Tangled fibers outside the focal plane give a stable depth reference
-// during an orbit. Keep the foreground free for the active polymerase.
+// The fibers occupy a fixed region behind the specimen. Fade this context
+// at a grazing view so the camera can continue around the nucleosome without
+// looking through an unrelated bundle on the way back.
 function neighbors(root) {
-  const g = group(root)
+  const backdrop = group(root)
+  const view = V()
+  const tints = ['#29486f', '#462d67'].map((c) => tissue(c, { opacity: 0.89 }))
   for (let j = 0; j < 9; j++) {
     const f = j * 2.81
     const strand = Array.from({ length: 40 }, (_, i) => {
@@ -38,9 +41,15 @@ function neighbors(root) {
         -3 - j * 0.67 + 0.88 * sin(x * 0.83 + f),
       ]
     })
-    tube(g, j % 2 ? '#462d67' : '#29486f', strand, 0.112, 132, 7)
+    tube(backdrop, tints[j % 2], strand, 0.112, 132, 7)
   }
-  return g
+  return {
+    backdrop,
+    beforeDraw(camera) {
+      const facing = -camera.getWorldDirection(view).z
+      for (const mat of tints) mat.opacity = 0.89 * ease(facing, 0.13, 0.73)
+    },
+  }
 }
 
 export function expression(root) {
@@ -68,7 +77,7 @@ export function expression(root) {
     engine.rotation.x = 0.11 * sin(x * 4)
     appear(engine, experiment ? 0 : span(t, 5, 10, 30, 34))
     dna.update(x, engaged)
-    behind.visible = settings.anatomy
+    behind.backdrop.visible = settings.anatomy
     thread.count = 0
     const size = ease(t, 11, 29)
     const part = experiment && variant === 0 ? 0 : size
@@ -107,7 +116,7 @@ export function expression(root) {
       ...view,
       tint: '#25224d',
       marks: { message: pointer, gene: dna.path(1, -1.86), enzyme: engine },
-      backdrop: behind,
+      ...behind,
       strip: experiment
         ? ''
         : t < 10
@@ -141,7 +150,7 @@ export function feedback(root) {
   })
   return (t, { settings, reduce }) => {
     const active = settings.activity && !reduce ? t : 0
-    behind.visible = settings.anatomy
+    behind.backdrop.visible = settings.anatomy
     for (const [i, o] of tracks.entries()) {
       const u = ease(t, 9 + i * 9, 16 + i * 9)
       o.dots.count = Math.floor(41 * u)
@@ -161,7 +170,7 @@ export function feedback(root) {
         [43, [0, 0, 0.18], 10.4, -0.23, -0.08],
         [52, [-1.2, 1.2, 0.26], 6.78, 0.16, 0.07],
       ]),
-      backdrop: behind,
+      ...behind,
       marks: { promoter: tracks[0].marker, hnf1: tracks[0].protein, hnf4: tracks[1].protein },
       strip:
         t < 8
@@ -178,7 +187,7 @@ export function chromatin(root) {
   const spool = nucleosome(root)
   const behind = neighbors(root)
   return (t, { settings }) => {
-    behind.visible = settings.anatomy
+    behind.backdrop.visible = settings.anatomy
     spool.histones.visible = settings.anatomy
     return {
       ...shot(t, [
@@ -188,7 +197,7 @@ export function chromatin(root) {
         [28, [0, 0.2, 0], 8.36, 3.52, 0.76],
         [37, [0, 0.3, 0], 7.5, 4.3, 0.3],
       ]),
-      backdrop: behind,
+      ...behind,
       marks: { wrap: spool.markers.dna, histones: spool.markers.histone, spool: spool.g },
       tint: '#372457',
       strip: 'Human nucleosome · PDB 2CV5',
@@ -231,7 +240,7 @@ export function daughters(root) {
   const peripheral = [-1, 1].map((sign) => factor(root, '#42aa95', sign + 6))
   return (t, { settings, reduce, experiment, variant }) => {
     const u = experiment ? variant : span(t, 11, 21, 36, 48)
-    behind.visible = settings.anatomy
+    behind.backdrop.visible = settings.anatomy
     const time = settings.activity && !reduce ? t : 0
     for (const { dna, protein, j } of sites) {
       dna.g.position.set(j * 0.56, j * (2.16 - 0.88 * u), -Math.abs(j) * 0.54)
@@ -256,7 +265,7 @@ export function daughters(root) {
         [43, [0, 0, 0], 9.56, 0.14, 0.07],
         [55, [0, 0, 0], 11.19, -0.14, 0.06],
       ]),
-      backdrop: behind,
+      ...behind,
       marks: { fox: sites[1].protein, site: sites[1].offset },
       tint: '#27214e',
       strip: 'Human HUH7 cells · illustrative contacts',

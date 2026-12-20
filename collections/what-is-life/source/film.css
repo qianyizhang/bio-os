@@ -30,6 +30,22 @@
 #film #chapters button {
   white-space: nowrap;
 }
+#onward {
+  display: inline-block;
+  pointer-events: auto;
+  margin-top: 16px;
+  color: var(--a);
+  font-size: 15px;
+  text-decoration: none;
+  font-weight: 600;
+}
+#onward:hover {
+  text-decoration: underline;
+}
+#onward[hidden],
+.detail #onward {
+  display: none;
+}
 #stale {
   position: absolute;
   top: 50%;
@@ -45,6 +61,15 @@
 #stale a {
   color: var(--a);
 }
+.passage-links {
+  padding: 0.68em 0;
+  border-block: 1px solid #314a56;
+}
+.passage-links a {
+  display: block;
+  margin-top: 0.3em;
+  width: fit-content;
+}
 #notes a {
   margin-right: 7px;
 }
@@ -54,6 +79,10 @@
   }
 }
 @media (max-width: 720px) {
+  #onward {
+    font-size: 13px;
+    margin-top: 6px;
+  }
   #film #map {
     top: 66%;
     right: auto;
@@ -76,5 +105,303 @@
   }
   #film #chapters button {
     white-space: normal;
+  }
+}
+/* Keep the time controls reachable on shorter phones. Reserve the same space
+   for a long inspection card even while the viewer changes the camera. */
+@media (max-width: 720px) and (max-height: 819px) and (orientation: portrait) {
+  #film:not(.clean) {
+    min-height: 568px;
+    height: 100svh;
+  }
+  #film #story {
+    top: 42px;
+    max-height: max(150px, calc(26% - 42px));
+    overflow: auto;
+    pointer-events: auto;
+  }
+  #film #story h1 {
+    font-size: clamp(18px, 5.7vw, 23px);
+    margin: 4px 0 6px;
+  }
+  #film #story #copy {
+    font-size: 13px;
+    line-height: 1.29;
+  }
+  #film:not(.clean) #scene {
+    top: max(192px, 26%);
+    bottom: 37%;
+  }
+  #film #strip {
+    bottom: 37%;
+    max-width: 91vw;
+    font-size: 10px;
+  }
+  #film #map {
+    top: 63.5%;
+    left: 3%;
+  }
+  #film #map span {
+    font-size: 10px;
+  }
+  #film #tools {
+    bottom: calc(37% - 55px);
+  }
+  #film[data-activity='experiment'] #tools,
+  #film #trial b {
+    display: none;
+  }
+  #film #trial {
+    bottom: 37%;
+    padding: 3px;
+  }
+  #film #facts {
+    bottom: max(95px, calc(15% + 8px));
+  }
+  #film #facts #scaleCaption {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+  #film #facts #rate.gated {
+    padding: 6px 8px;
+  }
+  #film #chapters {
+    row-gap: 3px;
+  }
+  #film #chapters button {
+    min-height: 23px;
+    font-size: 10.5px;
+  }
+  #film footer {
+    min-height: 94px;
+  }
+  #film.cinema:not(.clean) #scene {
+    bottom: 12%;
+  }
+  #film.cinema #strip {
+    bottom: 12%;
+  }
+  #film.cinema #facts {
+    bottom: 3%;
+  }
+}
+@media (max-height: 599px) and (orientation: landscape) {
+  #film:not(.clean) {
+    height: 100svh;
+    min-height: 320px;
+  }
+  #film header {
+    left: 2%;
+    right: 2%;
+    top: 3px;
+  }
+  #film header .tools button {
+    padding: 5px;
+  }
+  #film header .tools span,
+  #film .brand span {
+    display: none;
+  }
+  #film #story {
+    width: 37%;
+    left: 2.5%;
+    top: 39px;
+    max-height: calc(100% - 152px);
+    pointer-events: auto;
+    overflow: auto;
+  }
+  #film #story h1 {
+    font-size: clamp(18px, 2.9vw, 25px);
+    margin: 5px 0;
+  }
+  #film #story #copy {
+    font-size: clamp(12px, 1.64vw, 15px);
+    line-height: 1.29;
+  }
+  #film #story #eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+  }
+  #film #story #termKey,
+  #film #tip {
+    display: none;
+  }
+  #film #story #back,
+  #film #story #resume {
+    font-size: 12px;
+    margin-top: 6px;
+    padding: 4px 6px;
+  }
+  #film #onward {
+    font-size: 12px;
+    margin-top: 5px;
+  }
+  #film:not(.clean) #scene {
+    inset: 37px 1% 109px 40%;
+  }
+  #film:not(.clean) #scene:after {
+    background:
+      linear-gradient(90deg, #06101e, transparent 7%, transparent 95%, #06101e),
+      linear-gradient(#06101e, transparent 7%, transparent 94%, #06101e);
+  }
+  #film #map {
+    left: 34%;
+    top: 3px;
+    right: auto;
+    padding: 3px;
+  }
+  #film #map svg {
+    width: 72px;
+  }
+  #film #map span {
+    display: none;
+  }
+  #film #facts {
+    left: 2.5%;
+    width: 36%;
+    bottom: 78px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+  }
+  #film #facts #scale {
+    width: auto;
+    line-height: 1.12;
+    flex-shrink: 1;
+  }
+  #film #facts .measure b {
+    font-size: 12px;
+  }
+  #film #facts #scaleCaption {
+    display: none;
+  }
+  #film #facts #rate {
+    padding: 3px;
+    line-height: 1.12;
+    max-width: 100%;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  #film #facts svg {
+    width: 15px;
+    height: 15px;
+  }
+  #film #tools {
+    right: 2.5%;
+    bottom: 78px;
+  }
+  #film #tools button {
+    padding: 4px;
+  }
+  #film #strip {
+    left: 40%;
+    bottom: 78px;
+    transform: none;
+    font-size: 10px;
+    padding: 4px 7px;
+    max-width: calc(58% - 174px);
+    white-space: normal;
+  }
+  #film #trial {
+    left: 68%;
+    bottom: 77px;
+    max-width: 60%;
+    padding: 3px;
+  }
+  #film #trial b {
+    display: none;
+  }
+  #film #choices button {
+    font-size: 12px;
+    white-space: normal;
+    padding: 5px;
+  }
+  #film[data-activity='experiment'] #tools {
+    display: none;
+  }
+  #film footer {
+    height: 74px;
+    min-height: 0;
+    left: 2%;
+    right: 2%;
+  }
+  #film #chapters {
+    display: flex;
+    gap: 2px;
+  }
+  #film #chapters button {
+    font-size: 10.5px;
+    min-height: 25px;
+    padding: 3px 0;
+    white-space: normal;
+    line-height: 1.08;
+    justify-content: center;
+  }
+  #film #chapters b {
+    display: none;
+  }
+  #film #controls button {
+    padding: 4px;
+  }
+  #film #controls {
+    gap: 4px;
+  }
+  #film #play {
+    width: 34px;
+    height: 34px;
+  }
+  #film.cinema:not(.clean) #scene {
+    inset: 2% 0 8% 37%;
+  }
+  #film.cinema #facts,
+  #film.cinema #strip {
+    bottom: 3%;
+  }
+  #film.cinema #story {
+    top: 10%;
+    max-height: 65%;
+  }
+}
+@media (max-width: 389px), (max-height: 599px) and (orientation: landscape) {
+  #film #tools button span {
+    display: none;
+  }
+  #film #tools button {
+    padding: 4px;
+  }
+}
+@media (max-width: 389px) {
+  #film #map {
+    left: 2%;
+    max-width: calc(94vw - 171px);
+  }
+  #film #map span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  #film #map svg {
+    max-width: 100%;
+    height: 14px;
+  }
+  #film #strip {
+    white-space: normal;
+    max-width: 90%;
+  }
+  #film #choices {
+    white-space: normal;
+  }
+  #film #trial {
+    max-width: 96%;
+  }
+  #film #choices button {
+    padding: 6px 4px;
+  }
+  #film #chapters button {
+    overflow-wrap: anywhere;
+  }
+  #film #controls {
+    gap: 2px;
   }
 }

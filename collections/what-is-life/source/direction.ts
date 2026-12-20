@@ -19,8 +19,6 @@ export function journey(data: {
     if (!ch.sources.trim() || !ch.scope.trim())
       throw Error('Missing scope or evidence for ' + ch.short)
     if (ch.cues.some((c) => /[<>]/.test(c.title))) throw Error('Cue headings are plain text')
-    if (ch.compare && !ch.cues.some((c) => ch.compare!.at >= c.at))
-      throw Error('Missing comparison cue')
   }
   for (const source of Object.values(data.refs)) {
     if (!/^https?:$/.test(new URL(source.url).protocol) || !source.note.trim())

@@ -13,12 +13,19 @@ export function play(story, builders, plan) {
   const beats = story.beats.map((b, i) => ({ ...b, ...plan.chapters[i] }))
   function essay(b, sec, anchor) {
     const query = new URLSearchParams({
-      back: 'j' + plan.id + '.html#chapter=' + b.key,
+      back: story.id + '.html#chapter=' + b.key,
       offset: String(Math.max(0, sec - b.start)),
     })
     return 'essay.html?' + query + '#' + anchor
   }
   const cover = document.querySelector('.brand')
+  const onward = document.createElement('a')
+  onward.id = 'onward'
+  onward.href = plan.next ? plan.next.stem + '.html' : 'essay.html#10.ai'
+  onward.textContent = plan.next
+    ? plan.next.id + ' · ' + plan.next.title + ' →'
+    : 'Return to the closing passage →'
+  document.getElementById('story').append(onward)
   function connect({ seek, state, play }) {
     title.onclick = () => {
       play(false)
@@ -26,7 +33,7 @@ export function play(story, builders, plan) {
       const to = chapter.refs.includes(back) ? back : chapter.refs[0]
       location.assign(essay(chapter, sec, to))
     }
-    cover.onclick = () => play(false)
+    cover.onclick = onward.onclick = () => play(false)
     if (!params.has('chapter')) return false
     const beat = beats.find((b) => b.key === params.get('chapter'))
     if (!beat) {
@@ -34,9 +41,8 @@ export function play(story, builders, plan) {
       return true
     }
     const offset = Number(params.get('offset'))
-    seek(
-      beat.start + (Number.isFinite(offset) && offset >= 0 && offset < beat.seconds ? offset : 0),
-    )
+    const atEnd = beat === beats.at(-1) && offset === beat.seconds
+    seek(beat.start + (offset >= 0 && (offset < beat.seconds || atEnd) ? offset : 0))
     return true
   }
   const credits =
@@ -53,8 +59,11 @@ export function play(story, builders, plan) {
     scaleNote:
       'The views change scale. Colors, counts and layout are schematic unless a measurement is identified. ',
     pin: (b) => [9 + 10 * b.index, 10],
-    onCue(b) {
-      title.title = 'Read the essay · ' + (b.refs.includes(back) ? back : b.refs[0])
+    onCue(b, c) {
+      onward.hidden = b !== beats.at(-1) || c !== b.cues.at(-1)
+      const destination = b.refs.includes(back) ? back : b.refs[0]
+      title.title = 'Read · ' + plan.passageLabels[destination]
+      title.setAttribute('aria-label', title.title)
       document
         .getElementById('map')
         .setAttribute(
@@ -64,14 +73,17 @@ export function play(story, builders, plan) {
     },
     onNotes(notes, b, sec) {
       const box = document.createElement('p')
-      box.append('In the essay · ')
+      box.className = 'passage-links'
+      const label = document.createElement('small')
+      label.textContent = b.extra ? 'Beyond the essay · starting point' : 'Related reading'
+      box.append(label)
       for (const id of b.refs) {
         const a = document.createElement('a')
         a.href = essay(b, sec, id)
         a.textContent = plan.passageLabels[id]
-        box.append(a, '  ')
+        box.append(a)
       }
-      notes.querySelector('details').before(box)
+      notes.querySelector('p').after(box)
     },
   })
 }

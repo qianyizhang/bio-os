@@ -135,26 +135,28 @@ export function nested(root) {
 
 export function traces(root) {
   const m = mitochondrion(root)
-  const loop = group(m.g, 1.36, 0.09, 0.097)
+  // Keep the illustrative circle in the open matrix above the lower
+  // fold at this location. A full spin would carry it through the crista.
+  const loop = group(m.g, 1.207, 0.572, -0.062)
   const par = Array.from({ length: 93 }, (_, i) => {
     const a = (tau * i) / 92
     return [
-      0.221 * cos(a) + 0.097 * sin(3 * a),
-      0.12 * cos(2 * a) + 0.296 * sin(a),
-      0.087 * cos(4 * a),
+      0.158 * cos(a) + 0.025 * sin(3 * a),
+      0.025 * cos(2 * a) + 0.147 * sin(a),
+      0.036 * cos(4 * a),
     ]
   })
-  tube(loop, '#efc567', par, 0.021, 152, 6)
+  tube(loop, tissue('#ffcc64', { glow: 0.37 }), par, 0.014, 152, 7)
   light(loop, gold, 1.18, V(), 0.48)
   m.g.rotation.z = 0.13
   return (t, { settings }) => {
-    m.rim.visible = settings.anatomy
-    loop.rotation.y = t * 0.31
+    m.folds.visible = m.rim.visible = settings.anatomy
+    loop.rotation.set(0.08 * sin(0.4 * t), 0.31 * sin(0.278 * t), 0.13 * cos(0.385 * t))
     const pose = shot(t, [
       [0, [0, 0, 0], 9.11, -0.31, 0.26],
       [9, [0.41, 0.17, 0.11], 7.46, 0.12, 0.18],
-      [17, [1.33, 0.33, 0.03], 2.33, 0.03, 0.14],
-      [23, [1.33, 0.33, 0.14], 1.82, -0.19, 0.17],
+      [17, [1.16, 0.64, -0.04], 1.53, 0.03, 0.14],
+      [23, [1.16, 0.64, -0.04], 1.18, -0.19, 0.17],
     ])
     pose.target.lerp(world(loop), ease(t, 8, 17))
     return {

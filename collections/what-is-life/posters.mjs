@@ -3,12 +3,14 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { releases } from './source/releases.mjs'
+import { catalogue } from './source/releases.mjs'
 const { chromium } = createRequire(new URL('../../journeys/source/package.json', import.meta.url))(
   'playwright',
 )
 
 const times = {
+  Prologue: ['dublin', 15],
+  Epilogue: ['next', 26],
   12: ['moment', 4],
   10: ['individual', 32],
   '09': ['chase', 20],
@@ -22,13 +24,13 @@ const times = {
   '04': ['genome', 45],
   '08': ['tube', 38],
 }
-const ids = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(releases)
+const ids = process.argv.length > 2 ? process.argv.slice(2) : catalogue.map((f) => f.id)
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 try {
   const p = await browser.newPage({ offline: true, reducedMotion: 'no-preference' })
   p.setDefaultTimeout(8000)
-  async function capture(id, name, [chapter, offset], width, height) {
-    const url = new URL('site/j' + id + '.html', import.meta.url)
+  async function capture(stem, name, [chapter, offset], width, height) {
+    const url = new URL('site/' + stem + '.html', import.meta.url)
     await p.setViewportSize({ width, height })
     await p.goto('about:blank')
     await p.goto(url.href + '#chapter=' + chapter + '&offset=' + offset)
@@ -59,9 +61,10 @@ try {
     )
   }
   for (const id of ids) {
-    assert(Object.hasOwn(releases, id))
-    await capture(id, 'j' + id, times[id], 960, 600)
-    if (id === '04') await capture(id, 'cover', ['river', 6], 1650, 1100)
+    const film = catalogue.find((j) => j.id === id)
+    assert(film, 'Unknown film ' + id)
+    await capture(film.stem, film.stem, times[id], 960, 600)
+    if (id === '04') await capture(film.stem, 'cover', ['river', 6], 1650, 1100)
   }
 } finally {
   await browser.close()

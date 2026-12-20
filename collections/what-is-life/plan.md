@@ -2,7 +2,11 @@
 
 [Direction and scope](design.md) · [Terms](../../GLOSSARY.md)
 
-The reader follows Wang's order. Explore takes a second route through the argument. The third column names passages on the standalone essay page by section and subject. The first destination is the default return. A plus marks an extension proposed by Bio OS. All chapter descriptions are plans for inquiry. Films need their own evidence before release.
+The reader follows Wang’s order. Explore takes a second route through the argument. Twelve journeys contain 102 chapters. The prologue and epilogue add five each. Every row below has a destination in the [collection](site/index.html).
+
+The third column names passages on the [standalone essay page](site/essay.html) by section and subject. The first is the default reading destination. A reader arriving from another related passage can return to that passage. A plus marks an extension by Bio OS. Each film carries separate scientific evidence and limitations.
+
+The [build](build.mjs) reads these tables. Preserve existing keys when changing the wording or timing of a chapter.
 
 ## Prologue · The art of asking
 
