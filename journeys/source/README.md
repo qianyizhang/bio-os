@@ -1,6 +1,6 @@
 # Authoring offline journeys
 
-[Open the collection](../index.html). **The red cell** contains journeys 01–03. **Metabolism** contains [the meal](meal/README.md), [insulin](beta/README.md), [diabetes](diabetes/README.md) and [GLP-1](incretin/README.md). The [preview](../previews/Metabolism.mp4) is a silent montage of accelerated passages. Use the interactive films to judge timing.
+[Open the collection](../index.html). **The red cell** contains journeys 01–03. **Metabolism** contains [the meal](meal/README.md), [insulin](beta/README.md), [diabetes](diabetes/README.md) and [GLP-1](incretin/README.md). The previews of [The red cell](../previews/The-red-cell.mp4) and [Metabolism](../previews/Metabolism.mp4) are silent montages of accelerated passages. Use the interactive films to judge timing.
 
 To change the time spent watching a valve, edit its shot duration in [the timeline](shared/timeline.ts), rebuild, then inspect the chamber, locator and caption together. In the first two films, playback seconds are derived from cumulative shot durations. The division film uses one 810-second clock for its stage and cues. The reduced division scene maps the same poses onto a shorter interval. Experimental rates remain separate.
 

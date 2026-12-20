@@ -1,6 +1,6 @@
 # Biological journeys
 
-[Open the collection](index.html) · [Watch the 52-second Metabolism preview](previews/Metabolism.mp4)
+[Open the collection](index.html) · [The red cell in 72 seconds](previews/The-red-cell.mp4) · [Metabolism in 52 seconds](previews/Metabolism.mp4)
 
 The collection has two mini-series. **The red cell** follows a human lineage through gene expression, circulation and cell division. **Metabolism** returns to one meal from four perspectives. A viewer can start with any question. Each film carries the definitions, evidence and limits needed for its own story.
 
@@ -96,6 +96,8 @@ At **4:50** in the [red cell film](RBC-lifecycle.html), the cell passes behind a
 Use credited anatomy first. Preserve shared coordinates where available. Record fits between different sources, authored structures and display simplification. Keep an organ recognizable in silhouette from the guided camera and the sides. Highlight the active object without losing the material cues that distinguish it from its surroundings.
 
 **Model the surface at the scale of the shot.** Follow [one villus](A-message-from-the-gut.html#journey=1&at=62) into its lining. Give the folds shared roots, varied profiles and a continuous surface. Let cell boundaries resolve near the selected cell. Save the [individual microvilli](The-fate-of-a-meal.html#journey=1&at=197) for the close-up. Avoid rows of raised ovals, pits or beads as surface texture. Where a packet, ion or residue matters, leave enough space to follow it through the action.
+
+**Check both ends of a change in scale.** In [the pore](DNA-to-protein.html#journey=1&at=179), follow the message through the eight structural sectors. On the [return to the cell](DNA-to-protein.html#journey=1&at=434), look for the smaller version of that opening and keep the label on the assembled hemoglobin. In [the narrow vessel](RBC-lifecycle.html#journey=1&at=486), watch the rim bend against a fixed wall. In [the motor view](Cell-division.html#journey=1&at=515), look along the hollow track, then follow one planted head. A repeating structure earns detail when the viewer can see what it does.
 
 | Check | Acceptance criterion |
 | --- | --- |
