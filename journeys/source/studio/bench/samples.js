@@ -27,6 +27,10 @@ import {
   timing,
   earlyEarth,
 } from '../shots.ts'
+import { isolation } from '../../../../collections/what-is-life/sunlight/chambers.js'
+import { planet as budget, photon } from '../../../../collections/what-is-life/sunlight/sky.js'
+import { carbon } from '../../../../collections/what-is-life/sunlight/carbon.js'
+import { sunlightShots } from '../shots.ts'
 import { films } from '../../shared/films.ts'
 
 function organelle(root) {
@@ -201,6 +205,8 @@ const subjects = [
     reference: 'https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/',
     uses: [
       { ...timing.globe, actor: planet },
+      { ...sunlightShots.budget, actor: budget },
+      { ...sunlightShots.light, actor: photon },
       { ...earlyEarth, actor: skyView(true, true) },
     ],
   },
@@ -226,6 +232,36 @@ const subjects = [
       'PDB 1BNA · A short DNA crystal structure. Solvent omitted. Neighbors joined for clarity.',
     reference: 'https://www.rcsb.org/structure/1BNA',
     uses: [{ ...heredity.letters, actor: lettersScene }],
+  },
+  {
+    id: 'stoma',
+    name: 'Leaf pore',
+    type: 'Boundary',
+    source: 'sunlight/carbon.js',
+    layer: 'Guard cell walls',
+    length: 22,
+    at: 12,
+    fit: 1.08,
+    inspect: carbon,
+    uses: [{ ...sunlightShots.pore, actor: carbon }],
+    note: 'Look through the pore between guard cells. Track the carbon atom on arrival. The camera stays above the pore as the molecule passes through.',
+    credit:
+      'Illustrative guard cells with CO₂ enlarged. The path depicts a single inward crossing.',
+  },
+  {
+    id: 'solute',
+    name: 'Passive exchange',
+    type: 'Study',
+    source: 'sunlight/chambers.js',
+    layer: 'Box walls',
+    length: 53,
+    at: 33,
+    fit: 1,
+    inspect: isolation,
+    uses: [{ ...sunlightShots.pump, actor: isolation }],
+    note: 'Play through the opening, then watch the active return. A marker should never pass through the partition beside the opening.',
+    credit:
+      'A neutral solute in two chambers. Markers show the direction of exchange. Rates are illustrative.',
   },
 ]
 

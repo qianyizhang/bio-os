@@ -75,3 +75,11 @@ shots.j11 = [
 import { story as crystal } from '../../../collections/what-is-life/crystal/story.ts'
 export const heredity = { letters: moment(crystal, 'letters', 13, 18, 'Base pairs', 'Bonds') }
 shots.j01 = Object.values(heredity)
+import { story as sunlight } from '../../../collections/what-is-life/sunlight/story.ts'
+export const sunlightShots = {
+  light: moment(sunlight, 'photon', 8, 12, 'From the Sun', 'Atmosphere'),
+  pore: moment(sunlight, 'carbon', 16, 17, 'Carbon entry', 'Guard cell walls'),
+  pump: moment(sunlight, 'isolation', 33, 26, 'A powered return', 'Box walls'),
+  budget: moment(sunlight, 'planet', 35, 22, 'Radiation budget', 'Atmosphere'),
+}
+shots.j02 = Object.values(sunlightShots)

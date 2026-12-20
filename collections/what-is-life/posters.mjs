@@ -9,6 +9,7 @@ const { chromium } = createRequire(new URL('../../journeys/source/package.json',
 )
 
 const times = {
+  '02': ['photon', 25],
   '01': ['letters', 8],
   11: ['earth', 15],
   '03': ['turn', 16],
