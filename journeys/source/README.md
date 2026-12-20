@@ -20,7 +20,7 @@ The independent [What Is Life?](../../collections/what-is-life/README.md) build 
 
 ## Direct a shot
 
-1. Choose the film in [the registry](shared/films.ts). Each release has a folder, a browser test and a review time in film seconds. Add reciprocal related moments only where a viewer can follow a real connection. A standalone film can use an empty `related` object.
+1. For Human Biology, choose the film in [the registry](shared/films.ts). For What Is Life?, use its [chapter register and authoring guide](../../collections/what-is-life/README.md#change-a-scene). Each release has a folder, a browser test and a review time in film seconds. Add reciprocal related moments only where a viewer can follow a real connection. A standalone film can use an empty `related` object.
 2. For a timed close-up, follow the right-heart insert in [the timeline](shared/timeline.ts). The surrounding motion holds at coordinate 263 for 52 playback seconds. The `inspection` record sets `closer` to `valves` and `at.valves` to 18 seconds inside the shot. Moving an earlier cut moves the glossary destination with it. The [circulation renderer](rbc/circuit.js) samples the local clock. Keep the camera and mechanism choreography in the film.
 3. Connect a term to a visible actor with `labels` or to an insert with `timeline.target`. Choose a film-local source or reuse [shared references](shared/refs.ts). Keys like `precursor` are local to a story.
 4. For a world-backed shot, follow [the rehearsal](studio/rehearsal/build.mjs). Its first shot selects `glp1r`, `receptor_activation` and `c_receptor_signaling`. The [resolver](shared/world.ts) checks participation and citations. Use compiled cases for alternative outcomes. From the repo root, run `uv run bio-os build` after world edits, then `npm --prefix journeys/source run rehearse`. Open `.artifacts/journeys/GLP1-rehearsal.html` and switch glucose to **Unspecified**. The receptor remains available and insulin output reads **not predicted**.
@@ -89,10 +89,14 @@ Run these from `journeys/source`. Captures require FFmpeg with libx264. The ordi
 | --- | --- |
 | `npm run review -- cycle` | Build and test division, then open `../../.artifacts/journeys/cycle/index.html` for chapters, orbit, phone and a two-second motion sample. |
 | `npm run review -- incretin` | Check both glucose cases, the remaining fractions, controls, links and the receptor close-up. |
-| `npm run review` | Check and capture every registered entry, including the development rehearsal. |
+| `npm run review -- j04` | Build the companion collection, test Journey 04, and capture its chapters, named events and motion. Use `prologue` or `epilogue` for a framing film. |
+| `npm run review -- what-is-life --capture-only` | Make review sheets for the entire standalone collection from the existing exports. |
+| `npm run review` | Check and capture both collections and the development rehearsal. |
 | `npm run review -- rbc --before=/path/to/old-exports` | Compare both exports at matched chapter entries and playback times. The directory holds the original HTML files. |
 | `npm run review -- dna --capture-only` | Sample the existing HTML without rebuilding or rerunning the interaction suite. |
 
 The studio replaces its working samples on each run. Clips sample deterministic seeks at 12 frames per second. Use actual playback to judge pacing and performance. From the repository root, `uv run python scripts/check.py --journeys` checks both products without recording clips.
+
+The [What Is Life? suite](../../collections/what-is-life/test.mjs) checks the film and reader destinations, the preview clock, repeated detours and the two reading editions. Only the shareable edition is required for an ordinary checkout.
 
 The offline suite checks [the two Human Biology series and preview playback](studio/collection.test.mjs) and [arrival and return from either lineage companion](shared/connect.test.cjs). It checks detours, timing, cue visibility, narrow-screen control collisions and marrow sightlines and chromosome inheritance. Compare paired motion at the same event in successive builds. Check near geometry during travel, orbit and backward seeks. A central sightline test leaves side views and transient occlusion for visual review. These are teaching models with authored motion.

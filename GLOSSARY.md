@@ -45,7 +45,7 @@ A named step in a journey's argument. It is a destination a reader can return to
 
 **Scene**
 
-A continuous biological situation in one setting. A chapter can visit several scenes.
+A continuous situation in one setting, such as the inside of a mitochondrion or a lecture theatre. A chapter can visit several scenes.
 
 **Shot**
 

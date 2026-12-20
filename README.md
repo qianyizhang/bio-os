@@ -8,7 +8,9 @@ The atlas is an educational prototype. It uses a small GLP-1 model, a broader ca
 
 ## What Is Life?
 
-[Explore the independent collection](collections/what-is-life/site/index.html) or [read the Chinese companion](collections/what-is-life/site/essay.html). Download the whole [site folder](collections/what-is-life/site/) for offline viewing. The [production guide](collections/what-is-life/README.md) covers the local reading edition and review. [Film Studio](journeys/studio.html) opens a live comparison of shared subjects. These collection and studio files live in the full checkout, outside the atlas starter ZIP.
+[Open What Is Life?](collections/what-is-life/site/index.html) and try the [72-second bilingual preview](collections/what-is-life/site/preview.mp4). Twelve interactive journeys and two short films connect to a [Chinese reading guide](collections/what-is-life/site/essay.html). Copy the [site folder](collections/what-is-life/site/) to read and watch offline.
+
+The [production guide](collections/what-is-life/README.md) covers the private reading copy and standalone ZIP. [Film Studio](journeys/studio.html) compares shared subjects. Both belong to the full checkout, outside the atlas starter ZIP.
 
 ## Offline films in the repository
 
@@ -71,7 +73,7 @@ To check and rebuild the world and explorer:
 uv run python scripts/check.py
 ```
 
-With the journey dependencies and Google Chrome installed, add `--journeys` to check the films and the development rehearsal too.
+With the journey dependencies and Google Chrome installed, add `--journeys` to check both film collections, Film Studio and the development rehearsal too.
 
 To rebuild only the static preview:
 
@@ -100,6 +102,8 @@ No API key or agent server is bundled. Embedded questions have authored answers;
 
 | Location | Responsibility |
 | --- | --- |
+| `collections/what-is-life/` | Reading and film sources, editorial plan and independently portable site |
+| `journeys/` | Human Biology films, shared production tools and visual review |
 | `knowledge/atlas/` | Investigations, landmarks, film directory, evidence and links to shared subjects |
 | `worlds/atlas/` | Compiled oxygen transport examples and a short fictional translation comparison |
 | `web/src/atlas/` | Free exploration, interactive diagrams, films, notebook, recall and Codex export |

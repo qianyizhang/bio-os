@@ -24,14 +24,18 @@ Film sources support the actual case shown. Link claims to the relevant experime
 
 Give the reader quiet print typography with generous Chinese line spacing. Pair it with a dark, full-bleed film stage, crisp sans-serif controls, restrained color and a single subject large enough to inspect. Use stills from the actual film. Keep scientific limitations beside comparisons. Retain keyboard, steady-camera and narrow-window access. Favor silent, captioned motion with an inspection pause.
 
-## Production order
+## Production order for the first edition
 
 1. Establish the shared review workbench and the smallest portable collection build.
 2. Direct **04 · The river that remembers** as the benchmark. Follow a liver cell, its changing constituents and two daughters. Test what a viewer can still identify without labels. Check the return to the reader.
 3. Stretch the same tools with **03** for molecular machinery, **08** for a cell-free clock and **11** for planetary time.
 4. Fill in the remaining journeys. Finish with **12** and the closing question. Revisit early work when late discoveries improve a shared asset.
 
-The chapter list records intent. Only playable entries count as films. The original planning estimate of 8–15 minutes per journey is a guide to pacing. Give a subject time to move, show the consequence and let the viewer inspect it. Avoid padding an early cut to an arbitrary length.
+The original estimate of 8–15 minutes per journey guided pacing. The completed cuts range from 7:28 to 10:26. Give a subject time to move, show the consequence and let the viewer inspect it. Avoid padding a cut to an arbitrary length.
+
+**Entry and exit.** The prologue presents two possible traces for a daily rhythm. Journey 08 supplies the cell-free clock evidence. The epilogue returns to a flat trace and asks what a population average might conceal. Its closing dialogue is scripted. The bilingual preview uses accelerated takes from the collection and a separate editing clock. Selecting a moment resolves that clock back to a chapter in its own film.
+
+**Reading and attribution.** Mark extensions in both paths. Keep the author’s prose separate from the questions, chapter titles, film captions and scientific notes written by Bio OS. The private copy preserves the supplied text. The shareable guide poses one original question or prompt per passage. Both editions use identical film files.
 
 ## Refinement
 

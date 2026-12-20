@@ -2,6 +2,17 @@
 
 Check the source contracts, then exercise the built browser. Dated sections below describe the builds tested at that time.
 
+## Standalone collections
+
+Run `uv run python scripts/check.py --journeys` in the full checkout for both collections, Film Studio and the GLP-1 rehearsal alongside the world and web checks. The [film production guide](../journeys/source/README.md#review) covers motion samples. The [independent collection](../collections/what-is-life/README.md#build-and-check) has a separate offline directory and ZIP.
+
+- Open a chapter from the Chinese reader at a secondary passage. Scrub, open **Essay**, and return twice. The passage, chapter and playback position should agree. Try the last frame and the link to the next film. A missing chapter should offer a local recovery link.
+- In the preview, pause and seek between cuts. The link to the interactive scene must use that chapter’s clock. Try the transcript, the expanded view and Escape. Check a short portrait phone and a landscape phone, including a comparison with a long scope note.
+- Run the [reader and film suite](../collections/what-is-life/test.mjs) against the extracted viewing folder with Chrome offline. The ordinary checkout uses original Chinese prompts. The private check compares every body paragraph to the verified local transcription. Never package the private input, Studio or review captures with the shareable edition.
+- In [Film Studio](../journeys/source/studio/bench/README.md), orbit a model, compare the same time with a layer hidden and restore the view from its link. Use the pinned comparison test after changing a shared effect. Check the transition in each affected film as well as the isolated pose.
+
+Automated coverage checks links, timing and rendered interaction. Review the underlying science, readability and learning value separately. A comparison of selected frames cannot rule out brief occlusions between samples.
+
 ## Atlas browser check
 
 Run `uv run python scripts/check.py` from the repository root. In the full checkout with Chrome and the Journey test dependencies installed, serve the generated preview in one terminal and exercise it from another.

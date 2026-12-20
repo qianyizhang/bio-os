@@ -1,31 +1,51 @@
 # What Is Life? · 生命是什么？
 
-[Open the collection](site/index.html) · [Read](site/essay.html) · [Direction](design.md) · [Chapter plan](plan.md) · [Film Studio](../../journeys/studio.html)
+[Open the collection](site/index.html) · [Read](site/essay.html) · [72-second preview](site/preview.mp4) · [Design](design.md) · [Chapter plan](plan.md) · [Film Studio](../../journeys/studio.html)
 
-Start with [The river that remembers](site/j04.html). Follow a liver cell through replacement and division. Try [comparing two protein cohorts](site/j04.html#chapter=turnover&offset=32&compare=1), then choose **Essay** and return to the same moment. The full film, controls, evidence notes and reader are static. Opening a publication link is optional and requires a connection.
+How does life keep going when its parts keep changing? Enter through Wang Xiaodong’s questions in Chinese or through three series of silent, interactive films in English. The [prologue](site/prologue.html) and [epilogue](site/epilogue.html) frame twelve journeys. The films run **1 hour 46 minutes** together.
 
-## Copy or serve
+| Try this | What to look for |
+| --- | --- |
+| Play **Preview** on the home page. Pick a Chinese or English line in the transcript. | **Explore this moment** opens the full 3D scene at the matching point, even after a seek. |
+| Open [The river that remembers](site/j04.html). Pause when the cell opens. | Drag to orbit, select a label, then choose **Back to film**. [Compare two cohorts of proteins](site/j04.html#chapter=turnover&offset=32&compare=1). |
+| Start at [a passage on gene regulation](site/essay.html#03.regulation). Enter a chapter, move ahead a few seconds and choose **Essay**. | **返回影片** returns to the same point. **Sources** shows all the passages related to the chapter and the evidence for the scientific case. |
+| Compare the two individual traces in [Life asks itself](site/epilogue.html#chapter=answer&compare=1). | Their mean stays level in both cases. The comparison is an illustration. The evidence panel describes the measurements in cultured cells. |
 
-Copy the whole `site/` directory. Open its `index.html` directly in a WebGL 2 browser, or serve that directory at any path. Keep the filenames together. The separate reader is the only page with a link to the original article. The tracked edition contains Bio OS reading questions in Chinese. It does not redistribute the article.
+Space plays or pauses. G opens the glossary. D opens the layers. M switches to a steady camera. C cycles through the cinema views. Escape steps back. The last cue offers a link to the next film. Nothing advances to another film on its own.
 
-For the owner's local reading copy, open `personal/what-is-life/site/index.html` from the repository root. The same build uses an ignored, verified paragraph transcription at `personal/what-is-life/essay.json`. The original paste included no figure files. The transcription excludes the discussion, interface strings and detached figure captions. Keep this edition private. Its files are unnecessary for building and testing the shareable collection.
+## One folder per edition
 
-## Author and check
+Copy the entire `site/` directory. Open `index.html` directly in a WebGL 2 browser, or serve that directory at any path. The films, preview, reading, controls, credits and evidence notes work offline. The optional links to research and to the original publication need a connection. Only `essay.html` links directly to the publication.
 
-Use the existing [studio toolchain](../../journeys/source/README.md). From the repository root with its locked dependencies installed, run
+| Edition | Viewing folder from the repository root | Contents |
+| --- | --- | --- |
+| Shareable | `collections/what-is-life/site/` | Original Bio OS reading questions in Wang’s order, with links to the relevant chapters. |
+| Private | `personal/what-is-life/site/` | The full supplied essay body and section headings, with the same links. The source note retains the image credits. The supplied text contained no images. Discussion and platform controls are excluded. |
+
+Keep the private edition and its ZIP local pending clearance to redistribute the text. Its input is a verified transcription in the ignored file `personal/what-is-life/essay.json`. The standard build has no dependency on that file. A missing or changed transcription stops the private build so a different paragraph order cannot inherit the old passage links unnoticed.
+
+## Build and check
+
+Install the [film toolchain](../../journeys/source/README.md) once. From the repository root run
 
 ```sh
 npm --prefix journeys/source run life
 npm --prefix journeys/source run test:life
 ```
 
-For the local copy on the owner's Mac, add `-- --local` to each command. For a single film use `npm --prefix journeys/source run test:life -- 04`. The ordinary film build and `uv run python scripts/check.py --journeys` include the shareable edition. Browser checks use a disposable Chrome profile.
+- Add `-- --local` to either command for the private copy. Use `npm --prefix journeys/source run test:life -- 04` to check one journey or use `Prologue` or `Epilogue` as its name.
+- Use `npm --prefix journeys/source run life -- --zip` for `releases/what-is-life.zip`. Add `--local` after `--zip` for `personal/what-is-life/what-is-life-private.zip`. Packaging uses Python 3’s standard library, the [explicit viewing file list](source/releases.mjs) and stable ZIP timestamps. A SHA-256 file is written beside each archive.
+- Extract a ZIP and pass the absolute folder containing its index to `npm --prefix journeys/source run test:life -- --site=/path/to/what-is-life`. For a private copy include `--local`. Use `--pages` to check the reading, preview and navigation without playing the full film suite.
+- The standard film build and `uv run python scripts/check.py --journeys` include the shareable edition. [Verification](../../docs/verification.md#standalone-collections) describes the checks and their limits.
 
-- The [plan](plan.md) supplies stable chapter names, order and links. The [passage index](source/passages.mjs) ties the two reading editions together. Retiming a chapter keeps its address. An unknown chapter offers a way back to the collection.
-- Each film directory owns its story, scoped sources and scenes. [Register](source/releases.mjs) a completed film only after its chapter keys match the plan. The [player](source/player.js) uses the shared stage, glossary, captions, detour history and evidence controls. The series can be published independently of the original films.
-- Use [Film Studio](../../journeys/source/studio/bench/README.md) to check assets and named events in context. To replace a poster, choose an actual event in [posters.mjs](posters.mjs), then run `node collections/what-is-life/posters.mjs 04` after building. This captures clean frames in Chrome. Leave temporary captures in `.artifacts/`.
-- Only the [build](build.mjs) writes the pages. Keep prepared inputs credited beside the source. Check the scientific interpretation separately from whether every link opens.
+## Change a scene
 
-## Scientific limits
+1. Look up the subject and its related paragraph in the [plan](plan.md). Keep the chapter key when adjusting its timing. A plus in the plan appears as **Extension** or **延伸** in the collection. The [passage index](source/passages.mjs) owns the reader’s address, Chinese question and English topic.
+2. Follow the [register](source/releases.mjs) to the film’s `story.ts` for the question, scope, cues and references. Its `scenes.js` connects scenes to the [directed player](../../journeys/source/shared/directed.js). Edit the source and rebuild. The generated pages are outputs.
+3. Check a shared change in [Film Studio](../../journeys/source/studio/bench/README.md) and in the affected films. Inspect the motion, the return from an evidence detour and the narrow view. Review [structural inputs](structures/README.md), [DNA](crystal/README.md), [KaiC](clock/README.md) and [geography](art/planet/README.md) with their credits and limits.
+4. To update a still, select a clean camera moment in [posters.mjs](posters.mjs) and run `node collections/what-is-life/posters.mjs 04` after building. Omit the selection to update all posters. A new poster is needed before packaging.
+5. When one of the [preview shots](source/preview.mjs) changes, run `node collections/what-is-life/render-preview.mjs --stills` to review the composition. Omit `--stills` to render all frames with Chrome, FFmpeg and FFprobe. The 1080p master and working frames stay in `.artifacts/life/preview/`. The smaller 720p copy ships in the collection. Rebuild the pages after changing the cut list.
 
-These are directed illustrations. A structure is a reference pose. Motion and pacing are authored unless explicitly identified as measurements. A comparison can change what evidence is visible without changing any biological process. Each chapter identifies its case, limits and specific references under **Sources**. The article is a starting point for questions. Personal text, captions and the order of events in a film cannot supply experimental evidence.
+## Scope
+
+The films extend questions in the essay with separately sourced examples. All narrative, including the closing AI dialogue, is authored. A structural reference gives a pose. Motion, scale transitions and timing are illustrative unless a measurement is identified. Each chapter explains its case and limits under **Sources**. A visual match cannot establish a biological mechanism.
