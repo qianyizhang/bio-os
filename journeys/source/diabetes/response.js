@@ -8,13 +8,11 @@ import {
   instances,
   ell,
   bead,
-  rod,
   light,
   tube,
   point,
   curve,
   shot,
-  seed,
   loop,
   ease,
   span,
@@ -31,7 +29,6 @@ import { hex } from '../metabolism/molecules.js'
 import { delivery } from '../metabolism/muscle.js'
 import { isletModel } from '../metabolism/pancreas.js'
 import { abdomen, isletSite } from '../metabolism/abdomen.js'
-import {} from '../metabolism/blood.js'
 
 // A second take has the same receptor, same ligand and same lens. The relay
 // changes, one recruited vesicle stays inside and a surface carrier remains.
@@ -60,8 +57,8 @@ export function secretion(root, islet) {
   })
   return (time, rate, demand) => {
     sugars.count = messages.count = 0
-    for (let j = 0; j < 39; j++) {
-      const u = loop(time * 0.122 + j / 39)
+    for (let j = 0; j < 25; j++) {
+      const u = loop(time * 0.122 + j / 25)
       const k =
         j % 4 === 0 ? Math.min(1, rate * 3) : ease(rate, (j % 13) * 0.066, 0.19 + (j % 13) * 0.063)
       const r = 0.059 * k * span(u, 0, 0.048, 0.86, 1)
@@ -77,8 +74,8 @@ export function secretion(root, islet) {
     corona.material.opacity = 0.55 * rate
     for (const [j, p] of tracers.entries())
       p.material.opacity = 0.23 * rate * (1 + 0.71 * sin(time * 3.5 - j * 7.3))
-    for (let j = 0; j < 51; j++) {
-      const u = loop(time * 0.093 + j / 51)
+    for (let j = 0; j < 36; j++) {
+      const u = loop(time * 0.093 + j / 36)
       const r =
         0.051 * ease(demand, (j % 11) * 0.083, 0.17 + (j % 11) * 0.077) * span(u, 0, 0.04, 0.94, 1)
       const p = point(islet.vessels[0], u).add(V(0.043 * sin(j), 0.11 * sin(j + 8 * u), 0.136))
@@ -133,6 +130,7 @@ export function compensate(root) {
             ? 'More insulin · compensation'
             : 'Same demand · falling short',
       tint: '#133945',
+      backdrop: islet.around,
     }
   }
 }
@@ -199,27 +197,16 @@ function lymphocyte(parent) {
     const r =
       0.53 +
       0.02 * sin(4 * b) +
-      0.016 * sin(17 * b + 5 * cos(a * 7)) * sin(b) +
-      0.024 * cos(a * 21 + 8 * sin(b * 3)) * sin(b)
-    return V(r * sin(b) * cos(a), r * cos(b), r * sin(b) * sin(a))
+      0.064 * sin(6 * b + 1.8 * sin(4 * a)) * sin(b) +
+      0.022 * cos(11 * a + 3 * sin(6 * b)) * sin(b)
+    return V(r * sin(b) * cos(a) + 0.071 * sin(3 * b), r * cos(b) * 1.1, r * sin(b) * sin(a))
   }
   mesh(
     g,
     grid(98, 67, coord),
-    tissue('#a181e2', { texture: 5, opacity: 0.65, rim: 0.69, side: T.DoubleSide }),
+    tissue('#a181e2', { texture: 4.6, soft: true, opacity: 0.79, rim: 0.69, side: T.DoubleSide }),
   )
   ell(g, tissue('#6252b4', { texture: 3 }), [-0.03, 0.03, -0.04], 0.391, 0.42, 0.39)
-  const fringe = instances(g, rod, 540)
-  const rand = seed(56)
-  for (let i = 0; i < 493; i++) {
-    const p = coord(i * 0.61803, Math.acos((2 * (i + 0.5)) / 493 - 1) / PI)
-    const q = p
-      .clone()
-      .multiplyScalar(1.04 + rand() * 0.11)
-      .add(V(0.027 * sin(i), 0.031 * cos(6 * i), 0.019 * cos(i)))
-    fringe.stick(p, q, 0.011 + rand() * 0.009, i % 3 ? '#bf9bea' : '#ebbec3')
-  }
-  fringe.flush()
   return g
 }
 
@@ -269,6 +256,7 @@ export function autoimmune(root) {
         insulin: point(islet.insulinPath, 0.28),
       },
       tint: '#262745',
+      backdrop: islet.around,
       strip:
         t < 12
           ? 'Another cause · type 1'

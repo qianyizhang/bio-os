@@ -8,6 +8,8 @@ Run `node assets/metabolism/pack-body.mjs` from `journeys/source` to reduce the 
 
 For `abdomen.json`, run `python prepare.py --med-assets /path/to/med-assets` here. The stomach, gallbladder, spleen and aorta come from Anatomy Workshop R1. The liver, pancreas and combined portal and splenic vein use their s1233 r02 meshes. The source affine takes voxel indices to right, anterior, superior millimetres. The resulting shared organ frame is centered at (0, 175, 335) with the subject's left on screen right, up superior, positive depth anterior. Triangles are quantized to hundredths of a millimetre. This precision describes storage only. The body shell, thorax and bowel are separate display fits. No coordinates locate a specific islet or villus.
 
+The [display mesh](../../metabolism/abdomen.js) smooths slice steps on the pancreas. At [0:46 in the insulin film](../../../The-sugar-thermostat.html#journey=1&at=46), a local section opens in the organ frame. Its depth and the enlarged islet are authored teaching geometry. The prepared coordinates stay unchanged.
+
 Jakob Wasserthal and contributors, University Hospital Basel, [TotalSegmentator v2.0.1](https://zenodo.org/records/10047263). BodyParts3D © The Database Center for Life Science, version 4.0. Selected, simplified, fitted, recolored and sectioned for teaching. [Attribution and licenses](../../rbc/organ-notices.txt) travel with the films.
 
 ## Proteins

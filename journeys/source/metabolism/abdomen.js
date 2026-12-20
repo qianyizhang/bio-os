@@ -33,6 +33,29 @@ import {
   loop,
 } from './art.js'
 
+// Soften slice terraces on the pancreatic display mesh before the macro
+// approach. Alternating steps limit shrinkage and keep the organ in its frame.
+function softenSteps(points, triangles) {
+  const ring = Array.from({ length: points.length / 3 }, () => new Set())
+  for (let i = 0; i < triangles.length; i += 3)
+    for (let j = 0; j < 3; j++) {
+      const a = triangles[i + j],
+        b = triangles[i + ((j + 1) % 3)]
+      ring[a].add(b)
+      ring[b].add(a)
+    }
+  const prior = points.slice()
+  for (let step = 0; step < 15; step++) {
+    prior.set(points)
+    const weight = step % 2 ? -0.51 : 0.54
+    for (const [i, neighbors] of ring.entries())
+      for (let k = 0; k < 3; k++) {
+        let delta = 0
+        for (const j of neighbors) delta += prior[3 * j + k] - prior[3 * i + k]
+        if (neighbors.size) points[3 * i + k] += (weight * delta) / neighbors.size
+      }
+  }
+}
 const geometry = new Map()
 function part(key) {
   if (geometry.has(key)) return geometry.get(key)
@@ -48,8 +71,9 @@ function part(key) {
       pos[i + 2] = (pos[i + 2] - 21) / 0.742
     }
   }
+  if (key === 'pancreas') softenSteps(pos, idx)
   if (key !== 'spine') [pos, idx] = refine(pos, idx, key === 'intestine' ? 0.58 : 0.78)
-  if (['stomach', 'gallbladder', 'heart'].includes(key)) [pos, idx] = refine(pos, idx, 0.83)
+  if (['stomach', 'gallbladder', 'heart', 'pancreas'].includes(key)) [pos, idx] = refine(pos, idx, 0.83)
   out.setAttribute('position', new T.BufferAttribute(pos, 3))
   out.setIndex(idx)
   out.computeVertexNormals()
@@ -175,6 +199,7 @@ export function abdomen(root) {
       part(k),
       tissue(color, {
         texture: k === 'pancreas' ? 0.29 : 0.065,
+        soft: k === 'pancreas',
         opacity: 0.9,
         shine: bone ? 18 : 32,
         rim: k === 'skin' ? 1.3 : 0.41,

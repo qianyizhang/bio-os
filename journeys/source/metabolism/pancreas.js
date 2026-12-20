@@ -5,15 +5,16 @@ import {
   light,
   tissue,
   shot,
-  ell,
   curve,
   tube,
   tracer,
   point,
   instances,
-  rod,
+  grid,
+  stain,
+  mesh,
+  tau,
   bead,
-  dot,
   seed,
   mint,
   coral,
@@ -25,6 +26,8 @@ import {
   loop,
   appear,
 } from './art.js'
+import { envelope } from '../shared/forms.js'
+import { packedCell } from './packing.js'
 import { abdomen, isletSite } from './abdomen.js'
 import { flow } from './blood.js'
 import { hex, drift } from './molecules.js'
@@ -32,21 +35,28 @@ import { hex, drift } from './molecules.js'
 export function organ(root) {
   const body = abdomen(root)
   const beacon = light(root, mint, 34, isletSite)
-  const face = ell(root, tissue(mint, { glow: 0.18 }), isletSite, 1.22)
   const enzymes = tracer(root, '#ffd987', 1.63)
   const site = group(root, ...isletSite.toArray())
-  const cells = instances(site, bead, 84, tissue('#effff8', { rim: 0.5 }))
-  const r = seed(371)
-  for (let i = 0; i < 84; i++) {
-    const a = 2.4 * i,
-      q = (i / 84) * 2 - 1
-    cells.addAt(
-      [1.22 * Math.sqrt(1 - q * q) * cos(a), q, 1.19 * Math.sqrt(1 - q * q) * sin(a)],
-      i % 5 ? mint : coral,
-      0.225 + r() * 0.11,
-    )
+  const miniature = isletModel(site, true)
+  // Recess the display surface in the organ's own frame. The chamber
+  // stays behind the cluster and the two vessel ends dive back into tissue.
+  const outer = body.pieces.pancreas
+  const intact = outer.geometry.clone()
+  outer.geometry = intact
+  const recess = intact.clone()
+  const pos = recess.attributes.position
+  const tint = new T.BufferAttribute(new Float32Array(pos.count * 3).fill(1), 3)
+  intact.setAttribute('color', tint.clone())
+  for (let i = 0; i < pos.count; i++) {
+    const offset = V().fromBufferAttribute(pos, i).sub(isletSite)
+    const cover = ease(offset.z, -7, -3) * (1 - ease(Math.hypot(offset.x, offset.y), 1.48, 4.16))
+    pos.setZ(i, pos.getZ(i) - cover * (3.47 + offset.z * 0.42))
+    tint.setXYZ(i, 1 - 0.71 * cover, 1 - 0.88 * cover, 1 - 0.53 * cover)
   }
-  cells.flush()
+  recess.computeVertexNormals()
+  intact.morphAttributes = { position: [pos], normal: [recess.attributes.normal], color: [tint] }
+  outer.material.vertexColors = true
+  outer.updateMorphTargets()
   return (t, { settings }) => {
     const open = ease(t, 7, 21)
     const approach = ease(t, 32, 50)
@@ -67,8 +77,9 @@ export function organ(root) {
     const h = span(t, 15, 22, 29, 33)
     beacon.material.opacity = 0.62 * ease(t, 28, 35) * (1 - approach)
     beacon.scale.setScalar(34 - 28 * approach)
-    appear(face, ease(t, 27, 34), 1.14)
-    appear(site, ease(t, 33, 44))
+    outer.morphTargetInfluences[0] = ease(t, 32, 43)
+    appear(site, ease(t, 34, 44), 0.785)
+    if (site.visible) miniature.animate(t - 52, settings)
     const view = shot(t, [
       [0, [5, 64, 31], 592, 0.27, 0.1],
       [8, [6, 35, 34], 326, 0.45, 0.16],
@@ -77,7 +88,7 @@ export function organ(root) {
       [32, [-7, 1, 31], 191, 0.23, 0.13, -0.28],
       [38, [9, 18, 31], 105, 0.21, 0.17, -0.07],
       [44, [14, 24, 40], 39, -0.19, 0.1],
-      [52, isletSite, 4.52, -0.12, 0.16],
+      [52, isletSite.clone().add(V(0, 0.039, 0.094)), 4.44, -0.12, 0.16],
     ])
     return {
       ...view,
@@ -93,55 +104,151 @@ export function organ(root) {
   }
 }
 
-// The featured endocrine cells carry fixed positions relative to a winding
-// capillary. Surrounding acini are radial clusters, with tiny apical granules.
-export function isletModel(parent) {
+// Shape one piece of exocrine tissue around the islet. The low ridges
+// converge on the branching ducts. No markers cover the individual acini.
+function acinarField(parent) {
+  const random = seed(891)
+  const centers = []
+  for (let i = -9; i <= 9; i++)
+    for (let j = -8; j <= 8; j++) {
+      centers.push([1.52 * (i + 0.74 * random()), 1.47 * (j + 0.77 * random()), random() * tau])
+    }
+  const sample = (x, y) => {
+    const px = Math.max(-11.8, Math.min(12.2, x + 0.15 * sin(2 * y + 0.49 * x))),
+      py = Math.max(-10.8, Math.min(11.1, y + 0.135 * cos(2.4 * x + 0.36 * y)))
+    let best = Infinity,
+      second = Infinity,
+      phase = 0,
+      angle = 0
+    for (const [ox, oy, seed] of centers) {
+      const a = px - ox,
+        b = py - oy,
+        d = a * a + b * b
+      if (d < best) {
+        second = best
+        best = d
+        phase = seed
+        angle = Math.atan2(b, a)
+      } else if (d < second) second = d
+    }
+    const lobe = ease(second - best, 0, 0.71)
+    const crest =
+      (0.055 * cos(angle * 5 + phase) + 0.031 * sin(3 * angle - phase)) * ease(best, 0.018, 0.28)
+    const dist = Math.hypot(x, y * 1.12) + 0.18 * sin(2 * x + y) + 0.19 * sin(x - 2 * y)
+    const shelf = ease(dist, 1.68, 3.94)
+    const z =
+      -3.42 +
+      3.19 * shelf +
+      0.26 * sin(0.77 * x + 1.16 * y) +
+      0.21 * cos(0.89 * y - 0.33 * x) -
+      0.16 * best +
+      0.26 * lobe +
+      crest +
+      0.043 * cos(7 * x - 4 * y + phase) * lobe
+    const value =
+      (0.1 + 0.51 * shelf) * (0.76 + 0.18 * lobe + crest - 0.084 * best + 0.064 * sin(phase))
+    return { z, value }
+  }
+  const shade = new T.Color('#a5493e')
+  const colors = []
+  const g = grid(280, 104, (u, v) => {
+    const r = 21 * (0.38 * v + 0.62 * v * v)
+    const x = r * cos(tau * u),
+      y = r * sin(tau * u)
+    const { z, value } = sample(x, y)
+    colors.push(value)
+    return [x, y, z]
+  })
+  let i = 0
+  stain(g, () => shade.clone().multiplyScalar(Math.max(0.055, colors[i++])))
+  mesh(
+    parent,
+    g,
+    tissue('#ffffff', {
+      soft: true,
+      vertexColors: true,
+      texture: 3.14,
+      shine: 27,
+      rim: 0.17,
+      side: T.DoubleSide,
+    }),
+  )
+  const wall = tissue('#d08e64', { texture: 2.4, soft: true, rim: 0.28 })
+  const duct = (knots, r) => {
+    const line = curve(...knots.map(([x, y]) => [x, y, 0]))
+    const points = line.getSpacedPoints(48)
+    for (const p of points) p.z = sample(p.x, p.y).z + 0.105
+    for (let i = 1; i < points.length - 1; i++)
+      points[i].z = (points[i - 1].z + 2 * points[i].z + points[i + 1].z) * 0.25
+    tube(parent, wall, points, r, 96, 12)
+  }
+  duct(
+    [
+      [-11, 3.63],
+      [-7, 2.84],
+      [-5.62, 2.64],
+      [-4.38, 2.98],
+      [-3.66, 2.69],
+    ],
+    0.089,
+  )
+  duct(
+    [
+      [-5.62, 2.64],
+      [-5.34, 3.43],
+      [-4.52, 3.91],
+      [-3.94, 5.23],
+    ],
+    0.061,
+  )
+  duct(
+    [
+      [-5.62, 2.64],
+      [-6.27, 1.76],
+      [-6.07, 1.58],
+      [-5.24, 1.53],
+    ],
+    0.052,
+  )
+  duct(
+    [
+      [9, -4.1],
+      [6.17, -3.91],
+      [5.29, -2.72],
+      [4.31, -1.37],
+      [4.06, -0.66],
+    ],
+    0.086,
+  )
+  duct(
+    [
+      [5.29, -2.72],
+      [4.76, -2.93],
+      [3.6, -2.64],
+    ],
+    0.053,
+  )
+}
+
+// The same cell layout and blood paths persist through the approach,
+// glucose response and loss of beta cells.
+export function isletModel(parent, inset = false) {
   const random = seed(342)
   const around = group(parent)
-  const acini = instances(around, bead, 1700, tissue('#e3a881', { texture: 4, shine: 36 }))
-  const nuclei = instances(around, dot, 1700, tissue('#9f4462'))
-  const ducts = instances(around, rod, 240)
-  const sites = []
-  for (let i = -5; i <= 5; i++)
-    for (let j = -4; j <= 4; j++) {
-      const x = i * 1.32 + random() * 0.34,
-        y = j * 1.36 + random() * 0.44,
-        z = -1.22 + random() * 0.78
-      if (Math.hypot(x, y) < 3.48) continue
-      const center = V(x, y, z)
-      sites.push(center)
-      const hue = new T.Color('#ef9973').multiplyScalar(0.5 + 0.27 * random())
-      for (let k = 0; k < 13; k++) {
-        const a = k * 2.4,
-          v = ((k + 1) / 14) * 2 - 1
-        const d = V(Math.sqrt(1 - v * v) * cos(a), Math.sqrt(1 - v * v) * sin(a), v)
-        const cell = center.clone().addScaledVector(d, 0.48)
-        acini.addAt(
-          cell,
-          hue,
-          0.283,
-          0.262,
-          0.359,
-          new T.Quaternion().setFromUnitVectors(V(0, 0, 1), d),
-        )
-        nuclei.addAt(cell.clone().addScaledVector(d, 0.26), '#b5858b', 0.112)
-      }
-      ducts.stick(center, center.clone().add(V(0.37, -0.58, -0.66)), 0.14, '#d0a065')
-    }
-  acini.flush()
-  nuclei.flush()
-  ducts.flush()
+  if (!inset) acinarField(around)
   const bloodPaths = [
     curve(
-      [-7, 2.2, 0.1],
+      [-7.11, -0.48, -5.26],
+      [-4.92, 0.35, inset ? -2.65 : 0.18],
       [-3.11, 1, 1.03],
       [-2.02, 0.1, 1.55],
       [-1.17, -0.42, 2.09],
       [0, -0.24, 2.13],
       [1.33, -0.51, 1.84],
       [2.64, 0.38, 1.09],
-      [3.45, 1.61, 0.03],
-      [6, 1.3, -0.47],
+      [3.45, 1.33, 0.48],
+      [5.09, 1.88, inset ? -2.39 : 0.5],
+      [6.86, 2.92, -4.81],
     ),
     curve(
       [-3.11, 1, 1.03],
@@ -172,15 +279,26 @@ export function isletModel(parent) {
       [-0.86, -1.56, 1.21],
     ),
   ]
+  const clearance = bloodPaths.map((path, i) => ({
+    points: path.getSpacedPoints(76),
+    radius: i === 0 ? 0.19 : i < 3 ? 0.128 : 0.09,
+  }))
   const red = bloodPaths.map((path, i) => {
-    const r = i === 0 ? 0.19 : i < 3 ? 0.128 : 0.09
-    const tubeWall = tube(parent, tissue('#ff6071', { opacity: 0.38, rim: 0.47 }), path, r, 69, 16)
+    const r = clearance[i].radius
+    const tubeWall = tube(
+      parent,
+      tissue('#fc4b67', { opacity: 0.51, rim: 0.68, shine: 45 }),
+      path,
+      r,
+      69,
+      16,
+    )
     tubeWall.renderOrder = 6
     return flow(
       parent,
       path,
       r * 0.794,
-      Math.ceil(path.getLength() / (r * 4.1)),
+      Math.ceil(path.getLength() / (r * 6.14)),
       path.getLength() * 1.43,
     )
   })
@@ -192,85 +310,100 @@ export function isletModel(parent) {
     { p: pink, r: 0.46, kind: 'alpha' },
     { p: delta, r: 0.376, kind: 'delta' },
   ]
-  const vesselPoints = bloodPaths.flatMap((p) => p.getSpacedPoints(57))
   for (let i = 0; i < 2900; i++) {
-    const r = 0.317 + random() * 0.185
+    const r = 0.327 + random() * 0.201
     const v = V(random() * 2 - 1, random() * 2 - 1, random() * 2 - 1)
     if (v.length() > 1) continue
-    v.multiplyScalar(2.34)
+    v.multiply(V(2.36, 2.07, 2.01))
     if (
-      vesselPoints.some((p) => p.distanceTo(v) < r + 0.096) ||
-      cells.some((b) => b.p.distanceTo(v) < (r + b.r) * 0.91)
+      clearance.some(({ points, radius }) => points.some((p) => p.distanceTo(v) < r * 0.92 + radius)) ||
+      cells.some((b) => b.p.distanceTo(v) < (r + b.r) * 0.94)
     )
       continue
     const kind = random() < 0.56 ? 'beta' : random() < 0.72 ? 'alpha' : 'delta'
     cells.push({ p: v, r, kind })
   }
-  const shades = { beta: '#44cbb2', alpha: '#e56866', delta: '#c790db' }
-  const env = instances(
-    parent,
-    new T.IcosahedronGeometry(1, 2),
-    cells.length,
-    tissue('#ffffff', { opacity: 0.63, shine: 32, texture: 4 }),
-  )
-  env.renderOrder = 2
-  const dots = instances(parent, bead, cells.length)
-  const inner = instances(parent, dot, cells.length * 36, tissue('#ffffff', { glow: 0.12 }))
-  for (const cell of cells) {
-    cell.granules = Array.from({ length: 36 }, (_, i) => {
-      const v = (2 * (i + 0.5)) / 36 - 1,
-        a = i * 2.39996
-      return V(cos(a) * Math.sqrt(1 - v * v), sin(a) * Math.sqrt(1 - v * v), v).multiplyScalar(
-        0.53 + 0.32 * random(),
-      )
+  const shades = { beta: '#32b4a4', alpha: '#df6961', delta: '#aa80d3' }
+  const material = tissue('#ffffff', {
+    soft: true,
+    texture: 4.3,
+    vertexColors: true,
+    shine: 33,
+    rim: 0.26,
+  })
+  const lead = tissue('#ffffff', {
+    soft: true,
+    texture: 3.7,
+    vertexColors: true,
+    shine: 39,
+    rim: 0.74,
+    opacity: 0.7,
+  })
+  const bodies = cells.map((cell, i) => {
+    const { p, kind } = cell
+    const tone = new T.Color(shades[kind])
+    tone.multiplyScalar(
+      i < 3 ? 1.14 : (0.61 + 0.21 * random()) * (0.44 + 0.55 * ease(p.z, -1.76, 1.66)),
+    )
+    const geometry = packedCell(cell, cells, tone, {
+      clearance,
+      detail: inset ? 4 : i < 3 ? 13 : 7,
+      fullness: 1.42,
     })
-  }
-  const rim = light(parent, mint, 2.62, main)
-  const hero = ell(parent, tissue('#66edec', { opacity: 0.22, rim: 1.32 }), main, 0.58)
-  const alphaRim = light(parent, coral, 2.02, pink)
+    const body = mesh(parent, geometry, i === 0 ? lead : material, p)
+    if (i === 0 && !inset) {
+      // An opaque back wall keeps the adjacent cells outside this section.
+      mesh(body, geometry, tissue('#397e88', { side: T.BackSide, texture: 3, soft: true }))
+      const nucleus = mesh(
+        body,
+        envelope(0.5),
+        tissue('#5d589d', { texture: 5, soft: true }),
+        [-0.162, 0.027, 0.004],
+      )
+      nucleus.scale.set(0.287, 0.249, 0.262)
+      for (let j = 0; j < 3; j++) {
+        const line = Array.from({ length: 14 }, (_, k) => {
+          const a = 1.43 + k * 0.153,
+            r = 0.272 + 0.031 * j
+          return [-0.162 + r * cos(a), 0.027 + r * sin(a), 0.065 + 0.016 * cos(5 * a)]
+        })
+        tube(body, '#7e96c8', line, 0.014, 28, 8)
+      }
+      for (const [x, y, z, angle] of [
+        [0.23, 0.19, 0.056, -0.63],
+        [-0.17, -0.264, 0.16, 0.35],
+      ]) {
+        const organelle = mesh(body, envelope(x * 5), tissue('#cf7254', { soft: true }), [x, y, z])
+        organelle.scale.set(0.183, 0.076, 0.072)
+        organelle.rotation.z = angle
+      }
+      for (let j = 0; j < 4; j++) {
+        const line = Array.from({ length: 11 }, (_, k) => [
+          0.076 + 0.024 * k,
+          -0.197 + 0.024 * j + 0.036 * cos(k * 0.49),
+          0.19,
+        ])
+        tube(body, '#d678a6', line, 0.012, 22, 8)
+      }
+    }
+    return body
+  })
+  const rim = light(parent, mint, 1.82, main.clone().add(V(0, 0, 0.36)))
+  const alphaRim = light(parent, coral, 1.76, pink.clone().add(V(0, 0, 0.43)))
   const free = instances(parent, hex, 42, tissue('#fff2db', { glow: 0.6 }))
   const specks = drift(parent, 129, 13)
-  const insulinPath = curve(
-    main,
-    [-0.26, 0.07, 1.97],
-    [0, -0.24, 2.13],
-    ...bloodPaths[0].getSpacedPoints(40).slice(21),
-  )
-  const entryPath = curve(
-    ...bloodPaths[0].getSpacedPoints(40).slice(7, 20),
-    [-0.37, -0.15, 2.13],
-    [-0.26, 0.16, 2.06],
-    main,
-  )
+  // Sample the exposed reach by its authored branch points. A longer
+  // buried vessel end should never move a hormone or its label.
+  const conduit = bloodPaths[0].points
+  const insulinPath = curve(main, [-0.26, 0.07, 1.97], [0, -0.24, 2.13], ...conduit.slice(6, 9))
+  const entryPath = curve(...conduit.slice(2, 5), [-0.37, -0.15, 2.13], [-0.26, 0.16, 2.06], main)
   const insulin = tracer(parent, mint, 0.102)
   const sugar = tracer(parent, gold, 0.085, hex)
-  let last = -1
-  function build(fraction) {
-    if (last === fraction) return
-    last = fraction
-    env.count = dots.count = inner.count = 0
-    for (const [i, { kind, p, r, granules }] of cells.entries()) {
-      const size =
-        r * (kind === 'beta' ? 1 - ease(fraction, (i % 13) * 0.041, 0.63 + (i % 13) * 0.03) : 1)
-      if (size < 0.008) continue
-      const color = shades[kind]
-      env.addAt(p, color, size, size * 1.04, size * 0.99)
-      dots.addAt(
-        p.clone().addScaledVector(V(-0.14, 0.17, -0.22), size),
-        kind === 'beta' ? '#34638d' : '#824478',
-        size * 0.44,
-        size * 0.38,
-        size * 0.464,
-      )
-      for (const q of granules) inner.addAt(p.clone().addScaledVector(q, size), color, size * 0.08)
-    }
-    for (const batch of [env, dots, inner]) batch.flush()
-  }
   return {
     main,
+    around,
     alpha: pink,
     delta,
-    cells,
     vessels: bloodPaths,
     insulinPath,
     entryPath,
@@ -280,16 +413,20 @@ export function isletModel(parent) {
       { focus = 0, hormone = 0, arrival = 0, amount = 0, release = 0, loss = 0 } = {},
     ) {
       const time = settings.activity ? t : 0
-      build(loss)
+      for (const [i, body] of bodies.entries()) {
+        if (cells[i].kind !== 'beta') continue
+        const size = 1 - ease(loss, (i % 13) * 0.041, 0.63 + (i % 13) * 0.03)
+        body.visible = size > 0.012
+        body.scale.setScalar(size)
+      }
       specks(time)
       for (const step of red) step(time)
       around.visible = settings.anatomy
-      hero.visible = loss < 0.3
-      hero.material.opacity = focus * 0.28
-      rim.material.opacity = focus * 0.56 * (1 - loss)
+      lead.opacity = 0.92 - 0.54 * focus
+      rim.material.opacity = focus * 0.33 * (1 - loss)
       alphaRim.material.opacity = hormone * 0.52
       free.count = 0
-      for (let i = 0; i < 38; i++) {
+      for (let i = 0; i < 16; i++) {
         const path = bloodPaths[i % 3]
         const u = loop(i * 0.239 + time * 0.045)
         free.addAt(point(path, u).add(V(0.09, 0, 0.105)), i % 3 ? gold : '#ffcf72', 0.035, 0.037, 0.037)
@@ -314,7 +451,7 @@ export function island(root) {
     })
     const view = shot(t, [
       [0, [0, 0.05, 0.12], 5.66, -0.12, 0.16],
-      [9, [0, 0, 0], 13.96, 0.39, 0.16],
+      [9, [0, 0, 0], 11.08, 0.39, 0.16],
       [15, [-2.12, 0.6, 0.66], 10.23, 0.27, 0.35],
       [20, [-0.18, 0.11, 1.1], 8.23, 0.2, 0.12],
       [29, [-0.24, 0.32, 1.53], 6.53, -0.29, 0.03],
@@ -325,6 +462,7 @@ export function island(root) {
     return {
       ...view,
       tint: '#103741',
+      backdrop: island.around,
       marks: {
         islet: [-0.35, 1.12, 1.15],
         acini: [-3.7, 1.37, -0.21],
@@ -410,7 +548,7 @@ export function balance(root) {
     [0, -0.24, 2.13],
     [1.33, -0.51, 1.84],
     [2.64, 0.38, 1.09],
-    [3.45, 1.61, 0.03],
+    [3.45, 1.33, 0.48],
   )
   const other = instances(root, bead, 22, tissue('#ffffff', { glow: 0.29 }))
   return (t, { settings, experiment, variant }) => {
@@ -452,6 +590,7 @@ export function balance(root) {
         vessel: [0, -0.24, 2.13],
       },
       tint: '#193b48',
+      backdrop: islet.around,
       strip: low > 0.52 ? 'Glucagon · liver release' : 'Insulin · uptake and storage',
     }
   }

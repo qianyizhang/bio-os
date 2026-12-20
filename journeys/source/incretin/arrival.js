@@ -623,6 +623,7 @@ export function reach(root) {
     view.target.lerp(marker.position, 0.27)
     return {
       ...view,
+      backdrop: island.around,
       marks: { islet: island.main, glp1: marker, beta: island.main },
       site: 'pancreas',
       tint: '#192f49',
