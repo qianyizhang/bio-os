@@ -7,12 +7,12 @@ import {
   ell,
   instances,
   grid,
+  stain,
   curve,
   tube,
   bar,
   ring,
   bead,
-  cube,
   light,
   span,
   shot,
@@ -32,6 +32,7 @@ import {
   cos,
   PI,
 } from '../metabolism/art.js'
+import { skinSection } from '../metabolism/subcutis.js'
 import { disc, flow } from '../metabolism/blood.js'
 import { hex, sugar, drift } from '../metabolism/molecules.js'
 
@@ -40,46 +41,66 @@ import { hex, sugar, drift } from '../metabolism/molecules.js'
 export function drop(root) {
   const rand = seed(781)
   const field = group(root)
-  const height = (x, z) => -0.074 * x * x - 0.096 * z * z - 0.83
-  for (let j = -19; j <= 19; j++) {
-    const ridge = []
-    for (let i = 0; i <= 44; i++) {
-      const x = (i - 22) * 0.22
-      const z = j * 0.247 + sin(1.19 * x + 0.068 * j) * 0.41 + 0.23 * cos(0.29 * x + 0.39 * j)
-      ridge.push([x, height(x, z) + 0.034 * sin(6 * x), z])
-    }
-    tube(
-      field,
-      tissue(j % 2 ? '#d68868' : '#df9071', { texture: 6.4, shine: 12 }),
-      ridge,
-      0.154,
-      66,
-      12,
-    )
-  }
+  // A single contact surface. Whorls follow the curvature of the finger
+  // and the foot of the drop casts a soft shadow onto the ridges.
+  const pad = grid(212, 288, (u, v) => {
+    const x = (u - 0.5) * 11,
+      z = (0.5 - v) * 10
+    const r = Math.hypot(0.83 * x + 0.27 * sin(0.93 * z) + 0.74, z + 0.2 * cos(1.14 * x) + 0.83)
+    const ridge = 0.019 * sin(tau * (4.13 * r + 0.19 * cos(2.55 * x + z) + 0.28 * cos(1.53 * r)))
+    return [x, -0.787 - 0.061 * x * x - 0.069 * z * z + ridge, z]
+  })
+  const dermis = new T.Color('#e19178')
+  stain(pad, (u, v) => {
+    const x = (u - 0.5) * 11,
+      z = (0.5 - v) * 10
+    const r = Math.hypot(x - 0.084, z + 0.086)
+    return dermis
+      .clone()
+      .multiplyScalar((0.28 + 0.72 * ease(r, 1.12, 1.91)) * (1 - 0.68 * ease(r, 2.42, 5.5)))
+  })
+  mesh(
+    field,
+    pad,
+    tissue('#ffffff', {
+      vertexColors: true,
+      texture: 5.41,
+      soft: true,
+      shine: 29,
+      rim: 0.18,
+      specular: 0x341f22,
+    }),
+  )
   const wall = mesh(
     root,
     grid(112, 72, (u, v) => {
-      const theta = v * 2.14
-      const r = 1.54 * sin(theta) * (1 - 0.09 * cos(theta))
-      return [r * cos(u * tau), 1.55 * cos(theta) + 0.05, r * sin(u * tau)]
+      const theta = v * 2.32
+      const r = 1.604 * sin(theta) * (1 - 0.076 * cos(theta) + 0.022 * sin(3 * tau * u) * v)
+      return [r * cos(u * tau), 1.346 * cos(theta) + 0.043 - 0.151 * ease(v, 0.55, 1), r * sin(u * tau)]
     }),
-    tissue('#ba1637', { glow: 0.19, rim: 0.86, shine: 100, opacity: 0.79, side: T.DoubleSide }),
+    tissue('#ad102e', { glow: 0.079, rim: 0.54, shine: 108, opacity: 0.79, side: T.DoubleSide }),
   )
-  wall.material.specular.set('#847581')
+  wall.material.specular.set('#442835')
   wall.renderOrder = 8
-  const glint = tube(
-    root,
-    tissue('#ffede5', { glow: 0.9, opacity: 0.69 }),
-    [
-      [-0.88, 0.95, 0.73],
-      [-0.78, 1.16, 0.62],
-      [-0.55, 1.28, 0.58],
-      [-0.32, 1.34, 0.52],
-    ],
-    0.023,
-  )
-  glint.renderOrder = 9
+  // The highlight is a reflection on the changing surface, including in orbit.
+  const shader = wall.material.onBeforeCompile
+  wall.material.customProgramCacheKey = () => 'blood-drop'
+  wall.material.onBeforeCompile = (s) => {
+    shader(s)
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      vec3 ref=reflect(-normalize(vViewPosition),normal);
+      vec3 offset=ref-normalize(vec3(-.61,.71,.3));
+      float band=dot(offset,vec3(.65,.71,-.21))+.56*dot(offset,offset);
+      float softbox=exp(-band*band*286.)*(1.-smoothstep(.17,.52,length(offset)));
+      float bounce=exp(-7.*dot(offset,offset));
+      outgoingLight*=vec3(.73,.53,.53)+.27*normal.y;
+      outgoingLight+=vec3(1.,.86,.76)*softbox*.91+vec3(.2,.024,.014)*bounce;
+      outgoingLight+=vec3(.152,.038,.017)*smoothstep(.45,.98,-normal.y);
+      #include <opaque_fragment>`,
+    )
+  }
   const cells = instances(root, disc, 150, tissue('#fff4ed', { glow: 0.079, rim: 0.38 }))
   const particles = instances(root, hex, 140, tissue('#ffca65', { glow: 0.31 }))
   const signals = instances(root, bead, 36, tissue('#dfffff', { glow: 0.33 }))
@@ -93,7 +114,7 @@ export function drop(root) {
     disc,
   )
   const supply = []
-  for (let j = 0; j < 1060 && supply.length < 128; j++) {
+  for (let j = 0; j < 1060 && supply.length < 54; j++) {
     const p = V(rand() * 2 - 1, rand() * 2 - 1, rand() * 2 - 1).multiplyScalar(1.26)
     if (p.y < -0.46 || p.length() > 1.2 || p.distanceTo(featured.position) < 0.52) continue
     const r = 0.11 + 0.14 * rand()
@@ -113,14 +134,13 @@ export function drop(root) {
   ell(hormone, mint, [0, 0, 0], 0.079, 0.046, 0.061)
   ell(hormone, blue, [0.029, 0.024, 0.017], 0.033, 0.041, 0.047)
   light(hormone, mint, 0.38)
-  const dust = drift(root, 198, 3.4)
+  const dust = drift(root, 96, 3.4)
   return (t, { settings, experiment, variant }) => {
     const time = settings.activity ? t : 0
     const high = experiment ? variant : ease(t, 16, 26)
     const dive = ease(t, 4, 16)
     dust(time)
-    fade(wall, 0.88 - 0.855 * dive)
-    fade(glint, 0.46 * (1 - dive))
+    fade(wall, 0.939 - 0.915 * dive)
     field.visible = settings.anatomy && dive < 0.97
     cells.count = particles.count = signals.count = 0
     for (const { p, r, phase } of supply) {
@@ -201,7 +221,6 @@ export function drop(root) {
 // An oblique section of the skin with an implanted sensor filament and a
 // separate vessel. Paths terminate in the tissue fluid around the filament.
 export function sensor(root) {
-  const rand = seed(430)
   const block = group(root)
   const bezel = group(root)
   const plate = (y, r, h, c) =>
@@ -211,48 +230,13 @@ export function sensor(root) {
   plate(2.695, 1.061, 0.054, '#ebf3ed')
   plate(2.729, 0.33, 0.052, '#aebec5')
   ring(bezel, sky, [0.76, 2.757, -0.23], 0.24, 0.051).rotation.x = PI / 2
-  bar(root, tissue('#ccdde5', { shine: 54 }), [0.76, 2.3, -0.23], [0.92, -0.6, 0.48], 0.074)
+  bar(root, tissue('#ccdde5', { shine: 54 }), [0.76, 2.3, -0.23], [0.903, -0.36, 0.424], 0.069)
   const tip = V(0.92, -0.61, 0.48)
-  ell(root, tissue(sky, { glow: 0.4 }), tip, 0.083, 0.22, 0.083)
+  const probe = tip.clone().add(V(0, -0.116, 0.029))
+  bar(root, tissue(sky, { glow: 0.48 }), V(0.906, -0.38, 0.428), probe, 0.079)
+  bar(root, '#92b0c6', V(0.9, -0.32, 0.414), V(0.906, -0.38, 0.428), 0.086)
   const halo = light(root, sky, 1.61, tip)
-  ell(block, tissue('#ae5254', { texture: 6 }), [0, 1.45, -0.52], 8.8, 1.55, 3.47, cube)
-  const cells = instances(block, bead, 1630, tissue('#ffeee0', { texture: 4, shine: 19 }))
-  for (let l = 0; l < 8; l++)
-    for (let j = 0; j < 5; j++)
-      for (let i = -19; i <= 19; i++) {
-        cells.addAt(
-          [i * 0.222 + (l % 2) * 0.091, 2.18 - 0.082 * l + 0.06 * cos(i * 0.67), 1.24 - 0.24 * j],
-          l < 3 ? '#d79b72' : '#ee9586',
-          0.161,
-          0.091,
-          0.176,
-          [0, rand(), 0.071 * rand()],
-        )
-      }
-  cells.flush()
-  for (let j = 0; j < 12; j++) {
-    const f = []
-    for (let i = 0; i < 45; i++)
-      f.push([
-        (i - 22) * 0.18,
-        1.42 - 0.07 * j + 0.1 * sin(i * 0.71 + j * 0.87),
-        1.31 + 0.044 * sin(2 * i + j),
-      ])
-    tube(block, j % 2 ? '#f18286' : '#f3ab93', f, 0.052, 82, 9)
-  }
-  const fat = instances(
-    block,
-    new T.IcosahedronGeometry(1, 2),
-    213,
-    tissue('#ffe1b7', { texture: 3, opacity: 0.73 }),
-  )
-  for (let i = -6; i <= 6; i++)
-    for (let j = -1; j <= 3; j++)
-      for (let k = 0; k < 3; k++) {
-        const p = V(i * 0.671 + rand() * 0.27, -0.36 + j * 0.58 + rand() * 0.194, -0.57 - 0.53 * k)
-        fat.addAt(p, j % 2 ? '#e0a75d' : '#f3c16e', 0.41, 0.41, 0.41, [i, rand(), k])
-      }
-  fat.flush()
+  skinSection(block, true)
   const path = curve(
     [-5, -1.3, 0.9],
     [-2, -1.01, 1.11],
@@ -261,11 +245,14 @@ export function sensor(root) {
     [5, -0.87, 0.5],
   )
   tube(root, tissue('#e66370', { opacity: 0.42 }), path, 0.37, 113, 23)
-  const red = flow(root, path, 0.254, 14, 12.74)
+  const red = flow(root, path, 0.247, 11, 12.74)
   const route = curve(
-    ...path.getSpacedPoints(32).slice(4, 17),
-    [0.34, -1.53, 1.21],
-    [0.39, -1.2, 1.26],
+    ...path
+      .getSpacedPoints(32)
+      .slice(4, 17)
+      .map((p) => p.add(V(0, 0, 0.267))),
+    [0.34, -1.53, 1.377],
+    [0.39, -1.2, 1.352],
     [0.13, -0.96, 1.21],
     [0.31, -0.57, 1.11],
     [0.67, -0.69, 0.87],
@@ -287,7 +274,7 @@ export function sensor(root) {
     red(clock)
     halo.material.opacity = 0.08 + track * (0.63 + 0.15 * sin(clock * 3))
     carrier.count = 0
-    for (let i = 0; i < 41; i++) {
+    for (let i = 0; i < 24; i++) {
       const f = loop(i * 0.31 + clock * 0.159)
       const p = point(path, f).add(V(0, 0.27 * sin(i * 2 + clock * 0.21), 0.24 * cos(3.6 * i)))
       carrier.addAt(p, gold, 0.049, 0.049, 0.049, [i, 0, clock * 0.13])
@@ -296,8 +283,9 @@ export function sensor(root) {
         -0.45 + 0.89 * cos(i * 3) + 0.23 * sin(clock * 0.45 + i * 0.32),
         0.88 + 0.37 * cos(i * 41),
       )
-      if (i < 9 || track > 0.05)
-        carrier.addAt(r, cream, 0.045 * (i < 9 ? 1 : track), 0.044, 0.045, [0.04, i, clock * 0.2])
+      const size = 0.046 * (i < 6 ? 1 : track)
+      if (size > 0.002)
+        carrier.addAt(r, cream, size, size, size, [0.24, 0.4 * sin(i), i + clock * 0.17])
     }
     carrier.flush()
     const view = shot(t, [
@@ -329,6 +317,7 @@ export function sensor(root) {
             ? 'Blood → tissue fluid'
             : 'Two locations · timing can differ',
       tint: '#342641',
+      backdrop: block,
     }
   }
 }

@@ -2,6 +2,9 @@ import {
   T,
   V,
   group,
+  mesh,
+  merge,
+  grid,
   curve,
   point,
   tube,
@@ -28,6 +31,8 @@ import {
   appear,
   fade,
 } from '../metabolism/art.js'
+import { envelope } from '../shared/forms.js'
+import { packedCell } from '../metabolism/packing.js'
 import { mitochondrion } from '../metabolism/cell.js'
 import { abdomen } from '../metabolism/abdomen.js'
 import { flow } from '../metabolism/blood.js'
@@ -82,23 +87,23 @@ export function fasting(root) {
 export function production(root) {
   const backdrop = group(root)
   const rand = seed(931)
-  const surface = new T.IcosahedronGeometry(1, 1)
-  const neighbors = instances(
-    backdrop,
-    surface,
-    60,
-    tissue('#f0bec0', { texture: 5, opacity: 0.66, shine: 13 }),
-  )
-  const nuclei = instances(backdrop, bead, 60, tissue('#71456c'))
-  for (let j = -2; j <= 2; j++)
-    for (let i = -4; i <= 4; i++) {
-      if (j === 0 && i === 0) continue
-      const p = V(4.28 * i + (j % 2) * 2.14, -1 + 4.04 * j, -3.5 + rand() * 0.5)
-      neighbors.addAt(p, j % 2 ? '#b5485a' : '#cd6273', 2.2, 2.43, 1.52, [0.21, i * 0.39, j * 0.81])
-      nuclei.addAt(p.clone().add(V(0, 0, 0.84)), '#874e91', 0.75)
+  const plate = []
+  for (let j = -3; j <= 3; j++)
+    for (let i = -5; i <= 5; i++) {
+      const p = V(
+        4.03 * i + (j % 2) * 1.93 + rand() - 0.5,
+        -1 + 3.72 * j + rand() - 0.5,
+        -4.66 + 0.78 * rand(),
+      )
+      plate.push({ p, r: 1.81 + 0.52 * rand() })
     }
-  neighbors.flush()
-  nuclei.flush()
+  const rows = plate.map((cell) => {
+    const color = new T.Color('#a74955').multiplyScalar(0.56 + 0.28 * rand())
+    return packedCell(cell, plate, color, { front: -2.27 + 0.18 * sin(cell.p.x) }).translate(
+      ...cell.p.toArray(),
+    )
+  })
+  merge(backdrop, tissue('#ffffff', { soft: true, vertexColors: true, texture: 1.7 }), rows)
   const shell = ell(
     root,
     tissue('#d88471', { opacity: 0.21, rim: 1.34, texture: 1.3 }),
@@ -106,10 +111,18 @@ export function production(root) {
     4.21,
     2.74,
     2.37,
-    new T.IcosahedronGeometry(1, 2),
+    packedCell({ p: V(), r: 1 }, [], new T.Color('#ffffff'), { detail: 11, fullness: 1 }),
   )
   shell.renderOrder = 6
-  ell(root, tissue('#6c4c8d', { texture: 4 }), [-0.69, -2.1, -0.75], 0.94, 0.87, 0.87)
+  ell(
+    root,
+    tissue('#694782', { texture: 3, soft: true }),
+    [-0.69, -2.1, -0.75],
+    1.07,
+    0.98,
+    0.96,
+    envelope(0.56),
+  )
   const path = curve(
     [-10, 2.54, 0.14],
     [-3.35, 2.78, 0.1],
@@ -234,6 +247,7 @@ export function production(root) {
         output: [0.24, 1.92, 0.29],
       },
       tint: '#332442',
+      backdrop,
       strip:
         t < 9
           ? 'Stored glucose → blood'
@@ -251,49 +265,82 @@ export function production(root) {
 export function adipose(root) {
   const rand = seed(806)
   const neighborhood = group(root)
-  const lobes = instances(
+  const hero = { p: V(0, 0, 0), r: 2.237 }
+  const cells = [hero]
+  for (let j = -5; j <= 5; j++) {
+    for (let i = -8; i <= 8; i++) {
+      const x = 2.27 * i + 0.88 * (j % 2) + 0.78 * (rand() - 0.5)
+      const y = 2.03 * j + 0.78 * (rand() - 0.5)
+      const p = V(x, y, -0.97 + 0.46 * (rand() - 0.5))
+      const r = 1.08 + 0.39 * rand()
+      if (p.length() < 2.78) continue
+      cells.push({ p, r })
+    }
+  }
+  const field = cells.slice(1).map((cell) => {
+    const { p } = cell
+    const color = new T.Color('#e5a152').lerp(new T.Color('#ffdda6'), 0.2 + rand() * 0.72)
+    color.multiplyScalar(0.63 - 0.47 * ease(p.length(), 2.1, 10.8))
+    return packedCell(cell, cells, color, { detail: 7, front: 0.12 + 0.19 * sin(p.x + p.y) }).translate(
+      p.x,
+      p.y,
+      p.z,
+    )
+  })
+  merge(
     neighborhood,
-    new T.IcosahedronGeometry(1, 2),
-    240,
-    tissue('#ffe9c6', { texture: 4, shine: 33 }),
+    tissue('#ffffff', {
+      vertexColors: true,
+      texture: 1.03,
+      soft: true,
+      shine: 42,
+      rim: 0.28,
+      specular: 0x613624,
+    }),
+    field,
   )
-  const nuclei = instances(neighborhood, bead, 240, tissue('#885881'))
-  for (let k = -1; k <= 0; k++)
-    for (let j = -4; j <= 4; j++)
-      for (let i = -6; i <= 6; i++) {
-        const p = V(
-          1.94 * i + (j % 2) * 0.91,
-          1.72 * j + rand() * 0.25,
-          k * 2.18 - 0.62 + rand() * 0.36,
-        )
-        if (p.length() < 2.82) continue
-        const r = 1.04 + rand() * 0.22
-        lobes.addAt(p, (i + j) % 2 ? '#f4ae52' : '#cf8546', r, r * 0.93, r, [rand(), i, j])
-        nuclei.addAt(
-          p.clone().add(V(0.72, 0.25, 0.77)),
-          '#85518f',
-          0.138,
-          0.248,
-          0.124,
-          [0.1, 0.3, 0.4],
-        )
-      }
-  lobes.flush()
-  nuclei.flush()
-  const shell = ell(
+  mesh(
+    neighborhood,
+    grid(64, 48, (u, v) => {
+      const x = (u - 0.5) * 38,
+        y = (v - 0.5) * 25
+      return [x, y, -2.92 + 0.21 * sin(x + y) + 0.22 * cos(y * 1.7)]
+    }),
+    tissue('#9a5741', { texture: 1.28, soft: true }),
+  )
+  const outline = packedCell(hero, cells, new T.Color('#fff1dc'), { detail: 18, fullness: 1.03 })
+  const shell = mesh(
     root,
-    tissue('#ffc570', { texture: 5, shine: 27, opacity: 0.36, rim: 0.71 }),
-    [0, 0, 0],
-    2.29,
+    outline,
+    tissue('#ffc97a', {
+      texture: 2.41,
+      soft: true,
+      opacity: 0.31,
+      shine: 38,
+      rim: 0.72,
+      side: T.FrontSide,
+    }),
   )
-  const drop = ell(
+  const drop = mesh(
     root,
-    tissue('#f4ae3d', { texture: 2.23, shine: 54, opacity: 0.94 }),
-    [0, -0.07, 0],
-    2.08,
+    outline,
+    tissue('#f5a637', { texture: 1.85, soft: true, opacity: 0.94, shine: 56, rim: 0.68 }),
+    [0, -0.085, 0],
   )
-  const nucleus = ell(root, tissue('#8e5690', { texture: 4 }), [-1.28, 1.47, 0.66], 0.51, 0.158, 0.33)
-  nucleus.rotation.z = 0.72
+  drop.scale.set(0.908, 0.879, 0.915)
+  // The flattened nucleus follows the narrow crescent outside the droplet.
+  const ray = new T.Raycaster()
+  const nucleus = grid(22, 28, (u, v) => {
+    const a = u * tau,
+      q = 1.958 + 0.656 * v
+    const thickness = sin(v * Math.PI),
+      elevation = 0.379 + 0.116 * thickness * sin(a)
+    const normal = V(cos(q) * cos(elevation), sin(q) * cos(elevation), sin(elevation))
+    ray.set(normal.clone().multiplyScalar(3), normal.clone().negate())
+    const edge = ray.intersectObject(shell)[0]
+    return normal.multiplyScalar(edge.point.length() - 0.127 + 0.081 * thickness * cos(a))
+  })
+  mesh(root, nucleus, tissue('#904c7c', { texture: 4, soft: true, side: T.DoubleSide }))
   const path = curve(
     [-10, 1.44, 1.11],
     [-3.36, 2.57, 0.41],
@@ -303,7 +350,7 @@ export function adipose(root) {
     [8.5, 0.1, -0.54],
   )
   tube(root, tissue('#ce5454', { opacity: 0.48 }), path, 0.22, 105, 24)
-  const animate = flow(root, path, 0.158, 28, 16)
+  const animate = flow(root, path, 0.158, 15, 16)
   const selected = group(root, 0.26, 0.63, 1.89)
   const chain = (g, ox, oy, n = 9, r = 0.043) => {
     const p = []
@@ -423,6 +470,7 @@ export function adipose(root) {
         vessel: point(path, 0.53),
       },
       tint: '#472a37',
+      backdrop: neighborhood,
       strip:
         t < 10
           ? 'White adipose tissue'

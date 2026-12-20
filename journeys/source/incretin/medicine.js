@@ -24,6 +24,7 @@ import {
   sky,
   coral,
 } from '../metabolism/art.js'
+import { skinSection } from '../metabolism/subcutis.js'
 import { epithelium } from '../metabolism/mucosa.js'
 import { abdomen, swallow } from '../metabolism/abdomen.js'
 import { flow } from '../metabolism/blood.js'
@@ -34,57 +35,13 @@ const lilac = '#b692ff'
 function entryField(root, oral) {
   const rand = seed(393)
   const tissueLayer = group(root)
-  const shapes = instances(tissueLayer, cube, 720, tissue('#ffb6a0', { texture: 3.3, opacity: 0.76 }))
-  const bodies = instances(
-    tissueLayer,
-    new T.IcosahedronGeometry(1, 2),
-    117,
-    tissue('#ffcb8e', { texture: 4, opacity: 0.68 }),
-  )
-  const nuclei = instances(tissueLayer, bead, 246, tissue('#934a8c'))
   if (oral) {
     // The upper side is the stomach lumen. A local formulation zone lies
     // against the gastric epithelium. The tablet itself does not enter blood.
     epithelium(tissueLayer)
     tissueLayer.position.set(0, -0.22, -0.07)
     tissueLayer.scale.set(0.34, 0.354, 0.37)
-  } else {
-    for (let j = 0; j < 5; j++)
-      for (let i = -25; i <= 25; i++) {
-        const x = i * 0.231
-        shapes.addAt(
-          [x, 2.43 - 0.109 * j + 0.045 * cos(x * 4), 0.39],
-          j % 2 ? '#f2ae8a' : '#f89772',
-          0.27,
-          0.14,
-          2.93,
-        )
-      }
-    for (let j = 0; j < 12; j++) {
-      const line = []
-      for (let i = 0; i < 41; i++)
-        line.push([
-          0.28 * (i - 20),
-          1.91 - 0.087 * j + 0.077 * cos(i * 0.66 + j * 0.58),
-          0.32 + 0.141 * sin(j + 0.52 * i),
-        ])
-      tube(tissueLayer, j % 3 ? '#ea827b' : '#f6b091', line, 0.049, 80)
-    }
-    for (let i = -6; i <= 6; i++)
-      for (let j = 0; j < 4; j++)
-        for (let k = 0; k < 2; k++) {
-          const x = i * 0.976 + (j % 2) * 0.49,
-            y = 0.52 - 0.86 * j,
-            z = -0.59 - k * 1.27
-          bodies.addAt([x, y, z], (j + i) % 2 ? '#ecb14a' : '#ee9d4a', 0.61, 0.57, 0.621, [
-            i,
-            k,
-            j * 0.2,
-          ])
-          nuclei.addAt([x + 0.45, y - 0.03, z + 0.33], '#dc8887', 0.061, 0.142, 0.113)
-        }
-  }
-  for (const b of [shapes, nuclei, bodies]) b.flush()
+  } else skinSection(tissueLayer)
   const form = group(root, -0.79, 1.13, 0.16)
   if (oral) {
     ell(
@@ -106,10 +63,10 @@ function entryField(root, oral) {
     [7, -2.36, 0.23],
   )
   tube(root, tissue('#d74459', { opacity: 0.44 }), cap, 0.415, 92, 26)
-  const cells = flow(root, cap, 0.27, 21, 15.94)
+  const cells = flow(root, cap, 0.27, 14, 15.94)
   const drug = instances(root, bead, 560, tissue('#fff5ff', { glow: 0.47 }))
   const snac = instances(root, hex, 90, tissue('#4cdbf9', { glow: 0.48 }))
-  const depot = Array.from({ length: 80 }, () => [rand(), rand(), rand()])
+  const depot = Array.from({ length: 42 }, () => [rand(), rand(), rand()])
   const path = curve(
     oral ? [-0.78, 1.06, 0.32] : [-0.74, -0.14, 0.24],
     ...(oral
@@ -188,6 +145,7 @@ function entryField(root, oral) {
         drug: q,
         blood: [1.24, -2.2, 0.75],
       },
+      backdrop: tissueLayer,
       site: oral ? 'stomach' : 'fat',
       strip: oral ? 'Oral tablet · gastric absorption' : 'Subcutaneous · gradual entry',
       tint: '#37253f',

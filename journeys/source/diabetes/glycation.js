@@ -1,4 +1,5 @@
 import {
+  T,
   V,
   group,
   curve,
@@ -7,7 +8,7 @@ import {
   instances,
   ell,
   light,
-  bead,
+  mesh,
   tissue,
   shot,
   loop,
@@ -28,60 +29,83 @@ import {
 } from '../metabolism/art.js'
 import { disc } from '../metabolism/blood.js'
 import { hex, sugar, drift } from '../metabolism/molecules.js'
-import { globinRibbon } from '../shared/forms.js'
-import { globinSkin } from '../shared/density.js'
+import { globinRibbon, distantSurface } from '../shared/forms.js'
+import shells from '../assets/globin-shells.json'
+import { globinSkin, surfaceGeometry } from '../shared/density.js'
 import { heme } from '../shared/shapes.js'
 import { revealPath } from '../shared/reveal.js'
 import chains from '../assets/2hhb.json'
 
-// Packed tetramers stand for a population. A tag belongs to one hemoglobin,
-// never to an entire cell. Film time compresses a long exposure history.
+// N relative to Val B1 Cα, from atoms 1071–1077 in dna/2hhb.pdb.
+const aminoTerminus = V(...chains.B[0][0]).add(V(0.51, -0.367, 1.34))
+
+// Open a local section of the biconcave membrane. Inside, reuse reduced
+// 2HHB shells. A gold mark travels with a particular beta chain.
 function corpuscle(parent, n) {
   const rand = seed(159 + n * 371)
   const g = group(parent)
-  const outer = ell(
-    g,
-    tissue('#f12c45', { rim: 0.74, shine: 29, texture: 6, opacity: 0.82 }),
-    [0, 0, 0],
-    1,
-    1,
-    1,
-    disc,
-  )
-  outer.renderOrder = 6
-  const pigment = instances(g, bead, 408, tissue('#fff5dc', { glow: 0.068 }))
-  const tags = instances(g, bead, 71, tissue('#ffeb91', { glow: 0.71 }))
-  const points = [V(0.54, 0.116, 0.114)]
-  const site = points[0]
-  for (let j = 0; j < 530 && points.length < 93; j++) {
-    const a = j * 2.4,
-      r = 0.88 * Math.sqrt(rand())
-    const p = V(r * cos(a), (rand() - 0.5) * (0.112 + 0.29 * r), r * sin(a))
-    if (points.some((q) => p.distanceTo(q) < 0.121)) continue
-    points.push(p)
-  }
-  for (const [j, p] of points.entries()) {
-    for (let i = 0; i < 4; i++) {
-      const a = i * PI * 0.5 + j
-      pigment.addAt(
-        p.clone().add(V(0.041 * cos(a), i % 2 ? 0.014 : -0.014, 0.041 * sin(a))),
-        i % 2 ? '#cb595d' : '#47acbd',
-        0.042,
-        0.043,
-        0.048,
-        [a, j, i],
+  const cover = { value: 0 }
+  const membrane = tissue('#d8203b', { rim: 0.72, shine: 39, texture: 4.8, soft: true, opacity: 0.93 })
+  const base = membrane.onBeforeCompile
+  membrane.customProgramCacheKey = () => 'red-cell-section'
+  membrane.onBeforeCompile = (s) => {
+    base(s)
+    s.uniforms.openSection = cover
+    s.fragmentShader =
+      'uniform float openSection;\n' +
+      s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+      float q=surfacePos.x+.16*surfacePos.z;
+      float cut=smoothstep(-.075,.086,q)*smoothstep(.0,.127,surfacePos.y)*(1.-smoothstep(.822,.998,length(surfacePos.xz)));
+      outgoingLight+=vec3(.24,.044,.01)*(1.-smoothstep(.0,.031,abs(q)))*openSection;
+      diffuseColor.a*=1.-.934*openSection*cut;
+      #include <opaque_fragment>`,
       )
-    }
   }
-  pigment.flush()
-  const flash = light(g, gold, 0.43, site)
+  mesh(g, disc, tissue('#8e2035', { side: T.BackSide, texture: 4.7, soft: true }))
+  mesh(g, disc, membrane).renderOrder = 6
+  const copies = 6
+  const forms = Object.entries(shells).map(([key, data]) => {
+    const geo = distantSurface(surfaceGeometry(data), 4.7)
+    const tint = 'AC'.includes(key) ? '#4598af' : '#dc646f'
+    return instances(g, geo, copies, tissue(tint, { rim: 0.21, shine: 28 }))
+  })
+  const tags = instances(g, hex, copies, tissue('#ffe894', { glow: 0.58 }))
+  const positions = [V(0.54, 0.071, 0.114)]
+  const sites = []
+  for (let j = 0; j < 300 && positions.length < copies; j++) {
+    const z = (rand() - 0.5) * 1.35,
+      x = 0.151 - 0.16 * z + rand() * 0.586
+    const p = V(x, 0.031 + rand() * 0.042, z)
+    if (p.length() > 0.789 || positions.some((q) => p.distanceTo(q) < 0.287)) continue
+    positions.push(p)
+  }
+  for (const [i, p] of positions.entries()) {
+    const q = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), i === 0 ? 0 : rand() * tau)
+    q.multiply(new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -PI * 0.93))
+    const s = i === 0 ? 0.00427 : 0.00373
+    const tint = i === 0 ? '#ffffff' : '#dccbc0'
+    for (const protein of forms) protein.addAt(p, tint, s, s, s, q)
+    sites.push(
+      aminoTerminus
+        .clone()
+        .applyQuaternion(q)
+        .multiplyScalar(s)
+        .add(p)
+        .add(V(0, 0.049, 0)),
+    )
+  }
+  for (const protein of forms) protein.flush()
+  const site = sites[0]
+  const flash = light(g, gold, 0.31, site)
   function expose(age, open) {
+    cover.value = open * (n === 1 ? 1 : 0.79)
     tags.count = 0
-    fade(outer, 0.96 - 0.768 * open)
-    flash.material.opacity = 0.6 * age * open
-    for (let i = 0; i < 35; i++) {
-      const r = 0.032 * ease(age, i * 0.032, 0.093 + i * 0.032)
-      if (r > 0.002) tags.addAt(points[i].clone().add(V(0.04, 0.049, 0.009)), gold, r)
+    flash.material.opacity = 0.28 * age * open
+    for (const [i, p] of sites.entries()) {
+      const r = 0.065 * ease(age, i * 0.238, 0.12 + i * 0.238)
+      if (r > 0.001) tags.addAt(p, '#ffe06a', r, r, r, [-PI / 2, 0.12, i])
     }
     tags.flush()
   }
@@ -90,9 +114,9 @@ function corpuscle(parent, n) {
 function plasma(root) {
   const background = group(root)
   const cells = instances(background, disc, 80, tissue('#ffe2df', { shine: 28, glow: 0.08 }))
-  const sugar = instances(root, hex, 164, tissue('#ffe1ad', { glow: 0.36 }))
+  const sugar = instances(background, hex, 38, tissue('#ffe1ad', { glow: 0.36 }))
   const rand = seed(821)
-  const field = Array.from({ length: 74 }, (_, i) => [
+  const field = Array.from({ length: 32 }, (_, i) => [
     rand() * 14 - 7,
     rand() * 9 - 4.5,
     -2.3 - rand() * 5,
@@ -100,7 +124,7 @@ function plasma(root) {
     0.37 + 0.43 * rand(),
   ])
   const dust = drift(root, 258, 13)
-  return (time, settings) => {
+  function animate(time, settings) {
     cells.count = sugar.count = 0
     background.visible = settings.anatomy
     for (const [i, [x, y, z, a, r]] of field.entries()) {
@@ -115,6 +139,7 @@ function plasma(root) {
     sugar.flush()
     dust(time)
   }
+  return { animate, background }
 }
 export function redCell(root) {
   const field = plasma(root)
@@ -124,20 +149,20 @@ export function redCell(root) {
     [-1.62, 1.1, -0.31],
     [-0.16, 0.79, -0.58],
     [0.43, 0.59, -0.05],
-    [0.56, 0.31, 0.076],
+    [0.56, 0.31, 0.111],
     q,
   )
   const sugarUnit = sugar(target.g, gold, 0.052)
   light(sugarUnit.g, gold, 5)
   return (t, { settings }) => {
     const time = settings.activity ? t : 0
-    field(time, settings)
+    field.animate(time, settings)
     target.g.rotation.set(
       0.93 + 0.34 * ease(t, 3, 14),
       0.22 * cos(time * 0.37),
       -0.21 + 0.32 * ease(t, 4, 12),
     )
-    target.expose(0.09, ease(t, 4, 11))
+    target.expose(0, ease(t, 4, 11))
     const u = ease(t, 3, 16)
     sugarUnit.g.position.copy(point(path, u))
     sugarUnit.g.rotation.x = -1.26
@@ -153,6 +178,7 @@ export function redCell(root) {
       ...view,
       marks: { red: target.g, hemoglobin: goal, glucose: sugarUnit.g },
       tint: '#441832',
+      backdrop: field.background,
       strip: t < 7 ? 'Red blood cell' : 'Hemoglobin · many copies',
     }
   }
@@ -183,7 +209,7 @@ export function glycation(root) {
   // Coordinates relative to Val B1 Cα, from atoms 1071–1077 in dna/2hhb.pdb.
   // The native terminus is in the structure. Chemistry beyond N is schematic.
   const ca = V(...chains.B[0][0]),
-    N = ca.clone().add(V(0.51, -0.367, 1.34))
+    N = aminoTerminus.clone()
   const side = ca.clone().add(V(0.562, 1.363, -0.512))
   const val = group(root)
   for (const [a, b, c] of [
@@ -306,7 +332,7 @@ export function ages(root) {
   const order = [0.92, 0.61, 0.16, 0.32, 0.76, 0.48, 0.19]
   return (t, { settings, experiment, variant }) => {
     const time = settings.activity ? t : 0
-    field(time, settings)
+    field.animate(time, settings)
     const faster = experiment ? variant : ease(t, 21, 31)
     const together = ease(t, 6, 16)
     const visible = []
@@ -358,6 +384,7 @@ export function ages(root) {
         turnover: visible[0],
       },
       tint: '#421933',
+      backdrop: field.background,
       strip: faster > 0.52 ? 'Shorter red cell survival' : 'A mixture of red cell ages',
     }
   }
