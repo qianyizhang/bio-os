@@ -205,7 +205,7 @@ export function match(root) {
     dust(time)
     glucose.count = hormone.count = incretins.count = 0
     wall.visible = settings.anatomy
-    for (let j = 0; j < 79; j++) {
+    for (let j = 0; j < 49; j++) {
       const u = loop(j * 0.0863 + time * 0.076)
       const p = point(path, u).add(
         V(0, 1.09 * cos(j * 7.9 + time * 0.18), 0.68 + 0.37 * sin(j * 2.3 + time * 0.34)),

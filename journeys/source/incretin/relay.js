@@ -3,7 +3,6 @@ import {
   V,
   group,
   ell,
-  bar,
   tube,
   curve,
   point,
@@ -27,8 +26,11 @@ import {
   sky,
   violet,
 } from '../metabolism/art.js'
-import { protein, drift, energy, bilayer, hex } from '../metabolism/molecules.js'
+import { protein, drift, energy, domain, insulinCopies, hex } from '../metabolism/molecules.js'
+import { bilayer } from '../metabolism/membrane.js'
 import { fusion } from '../metabolism/fusion.js'
+import { band, envelope } from '../shared/forms.js'
+import insulin from '../assets/metabolism/1TRZ.json'
 import native from '../assets/metabolism/6X18.json'
 
 // The orange alpha subunit starts in the same complex as the previous shot.
@@ -63,32 +65,28 @@ function cyclase(root) {
     for (let i = 0; i < 6; i++) {
       const x = 0.27 * cos((tau * i) / 6),
         z = 0.27 * sin((tau * i) / 6)
-      const a = V(x + 0.079 * sign, 0.69, z)
-      const b = V(x - 0.079 * sign, -0.88, z + 0.05)
-      bar(channel, i % 2 ? '#5184d8' : '#769edc', a, b, 0.116)
-      ell(channel, '#95caff', a, 0.118)
+      const color = i % 2 ? '#6490d6' : '#85b4ea'
+      const chain = band(channel, tissue(color, { rim: 0.41 }), 88, 8)
+      const spine = Array.from({ length: 89 }, (_, j) => {
+        const t = j / 88,
+          a = tau * 4.3 * t + i
+        return V(
+          x + 0.112 * sign * (1 - 2 * t) + 0.088 * cos(a),
+          0.714 - 1.58 * t + 0.061 * sin(i),
+          z + 0.096 * sin(a) + 0.076 * t,
+        )
+      })
+      chain.trace(
+        spine,
+        0.112,
+        0.031,
+        spine.map(() => V(0, 1, 0)),
+      )
+      const b = spine.at(-1)
       tube(channel, '#5171c6', [b, [x, -1.01, z], [-sign * 0.21, -1.42, 0.11]], 0.061)
     }
     const block = group(channel, -sign * 0.126, -1.49, 0)
-    ell(
-      block,
-      tissue(sign === 1 ? '#557cd7' : '#729aef', { texture: 5 }),
-      [0, 0, 0],
-      0.467,
-      0.604,
-      0.49,
-    )
-    for (let j = 0; j < 12; j++) {
-      const a = (tau * j) / 12
-      ell(
-        block,
-        j % 2 ? '#6490f8' : '#5370c4',
-        [0.32 * cos(a), 0.42 * sin(a), 0.17 * sin(a * 3)],
-        0.18,
-        0.21,
-        0.363,
-      )
-    }
+    domain(block, sign === 1 ? '#557cd7' : '#729aef', [0, 0, 0], 0.548, 0.61, 0.58, 1.62 * sign)
     blocks.push(block)
   }
   const halo = light(g, blue, 1.86, [0, -1.46, 0.16])
@@ -130,23 +128,48 @@ function effectors(root) {
     epac = group(root, -1.65, -4.04, 0.17)
   const catalysts = []
   for (const sign of [-1, 1]) {
-    const hub = ell(pka, tissue('#9e67bc', { texture: 4 }), [0, 0.215 * sign, 0], 0.69, 0.293, 0.31)
+    const hub = ell(
+      pka,
+      tissue('#9e67bc', { texture: 3, soft: true }),
+      [0, 0.196 * sign, 0],
+      0.77,
+      0.363,
+      0.38,
+      envelope(1.5 * sign),
+    )
     hub.rotation.z = 0.17
     const lobe = ell(
       pka,
       tissue('#dda1f2', { texture: 5 }),
       [0.41 * sign, 0.56 * sign, 0.086],
-      0.43,
-      0.352,
-      0.42,
+      0.49,
+      0.406,
+      0.475,
+      envelope(sign * 0.5),
     )
     catalysts.push(lobe)
     for (let j = 0; j < 2; j++) ring(pka, code, [j * 0.23 * sign, 0.29 * sign, 0.26], 0.079, 0.021)
   }
   const epacHead = group(epac, 0, -0.11, 0.17)
-  ell(epac, tissue('#4fbe93', { texture: 4 }), [-0.23, -0.15, 0.071], 0.497, 0.61, 0.397)
-  ell(epacHead, tissue('#80d8a2', { texture: 4 }), [0.17, 0.34, 0.21], 0.436, 0.47, 0.38)
-  ell(epacHead, '#368896', [0.38, -0.081, 0.12], 0.329, 0.364, 0.401)
+  ell(
+    epac,
+    tissue('#4fbe93', { texture: 4 }),
+    [-0.23, -0.15, 0.071],
+    0.586,
+    0.686,
+    0.457,
+    envelope(0.37),
+  )
+  ell(
+    epacHead,
+    tissue('#80d8a2', { texture: 4 }),
+    [0.17, 0.34, 0.21],
+    0.502,
+    0.55,
+    0.43,
+    envelope(1.83),
+  )
+  ell(epacHead, '#368896', [0.38, -0.081, 0.12], 0.35, 0.407, 0.448, envelope(2.46))
   ring(epacHead, code, [0.32, 0.17, 0.59], 0.083, 0.023)
   const shine = [light(pka, violet, 2.2), light(epac, mint, 2.3)]
   return {
@@ -166,10 +189,11 @@ export function relay(root) {
     wide: 15,
     deep: 2.9,
     z: -0.62,
-    step: 0.196,
-    r: 0.092,
-    half: 0.46,
-    hole: (x) => Math.abs(x + 3.21) < 0.59 || Math.abs(x) < 0.98,
+    half: 0.53,
+    slots: [
+      [-3.21, 0.59],
+      [0, 0.98],
+    ],
   })
   const ac = cyclase(root)
   const atp = energy(root)
@@ -239,14 +263,16 @@ export function relay(root) {
 // Calcium and cAMP are different inputs to a secretory example. If a model
 // input is missing, the outcome is covered rather than drawing zero output.
 export function response(root, cases) {
+  const output = group(root)
+  const sac = fusion(output, 1.17)
   const membrane = bilayer(root, {
     wide: 20,
-    deep: 2.45,
-    z: -0.94,
-    step: 0.189,
-    r: 0.092,
-    half: 0.123,
-    hole: (x) => Math.abs(x) < 2.41 || Math.abs(x + 3.87) < 0.56 || Math.abs(x - 3.76) < 0.69,
+    ...sac.section,
+    slots: [
+      [-3.87, 0.56],
+      [0, sac.section.deep],
+      [3.76, 0.69],
+    ],
   })
   const complex = localComplex(root, -3.87, 0.024)
   const line = curve(
@@ -256,20 +282,13 @@ export function response(root, cases) {
     [-1.11, -1.15, 0.2],
   )
   const camp = messengers(root, [line], 12)
-  const output = group(root)
-  const sac = fusion(output, 1.17)
-  const proteins = instances(
-    output,
-    new T.IcosahedronGeometry(1, 1),
-    88,
-    tissue('#ceffdc', { glow: 0.29 }),
-  )
+  const proteins = insulinCopies(output, insulin, 32)
   const lights = light(output, mint, 3.17, [0.04, 0.1, 0.39])
   const calcium = group(root, 3.76, 0, 0)
   const sides = []
   for (const s of [-1, 1]) {
     const blade = group(calcium, s * 0.36, 0.37, 0)
-    ell(blade, tissue('#bd89ee', { texture: 5 }), [0, -0.37, 0.04], 0.27, 0.91, 0.41)
+    domain(blade, '#bd89ee', [0, -0.37, 0.04], 0.304, 0.91, 0.41, s * 0.74)
     sides.push(blade)
   }
   const ionPoint = (u, j = 0) =>
@@ -298,7 +317,7 @@ export function response(root, cases) {
     0.115,
   )
   ell(unknown, '#f0efff', [0, -1.03, 1.08], 0.157)
-  const blank = bilayer(root, { wide: 1.43, deep: 2.45, z: -0.94, step: 0.189, r: 0.092, half: 0.123 })
+  const blank = bilayer(root, { wide: 1.38, ...sac.section })
   blank.g.position.x = 3.76
   const dust = drift(root, 168, 13)
   return (t, { settings, experiment, variant }) => {
@@ -319,8 +338,9 @@ export function response(root, cases) {
     blank.g.visible = !evidence && settings.anatomy
     unknown.visible = !evidence
     output.visible = evidence
-    sugars.count = ions.count = proteins.count = 0
-    for (let i = 0; i < 32; i++) {
+    sugars.count = ions.count = 0
+    proteins.clear()
+    for (let i = 0; i < 19; i++) {
       const u = loop(time * 0.137 + i * 0.255)
       const w = 0.113 * (0.37 + 0.63 * ready)
       if (selected.glucose === 'elevated')
@@ -338,14 +358,15 @@ export function response(root, cases) {
     ion.position.copy(ionPoint(0.07 + 0.86 * ease(t, 5.3, 14.21)))
     appear(ion, evidence ? span(t, 2, 5, 15, 18) : 0, 0.117)
     if (evidence)
-      for (let j = 0; j < 34; j++) {
-        const u = loop(j / 34 + time * 0.23)
+      for (let j = 0; j < 15; j++) {
+        const u = loop(j / 15 + time * 0.23)
         const p = ionPoint(u, j)
         const r = 0.077 * ease(ready, 0.63, 0.93) * span(u, 0, 0.08, 0.86, 1)
         if (r > 0.002) ions.addAt(p, sky, r)
       }
+    let releasedPair
     lights.material.opacity = 0.48 * span(open, 0, 0.29, 0.88, 1)
-    for (let i = 0; i < 76; i++) {
+    for (let i = 0; i < 32; i++) {
       const u = loop(i * 0.3428)
       const p = center
         .clone()
@@ -355,11 +376,8 @@ export function response(root, cases) {
       p.lerp(V(0.08 * cos(i), 0.33, 0.03), ease(released, 0.41, 0.6))
       p.lerp(V(-3 + 6 * u, 1.64 + 0.71 * sin(i + 0.71 * time), 0.55 * cos(i)), ease(released, 0.6, 1))
       p.x += 10 * ease(t, 37 + u * 4, 50 + u * 5)
-      proteins.addAt(p, i % 5 ? mint : '#83aefc', 0.108, 0.079, 0.098, [
-        i,
-        0.28 * sin(time * 0.48 + i),
-        i,
-      ])
+      if (i === 1) releasedPair = p
+      proteins.place(p, '#bcffe3', 0.0077, [i, 0.28 * sin(time * 0.48 + i), i])
     }
     sugars.flush()
     ions.flush()
@@ -387,7 +405,7 @@ export function response(root, cases) {
         receptor: [-3.51, 0, 0.16],
         glp1: world(complex.hormone.g, complex.hormone.center),
         granule: center,
-        insulin: evidence ? [0.08, 1.65, 0.11] : unknown,
+        insulin: evidence ? releasedPair : unknown,
       },
       tint: '#1d334e',
       strip:

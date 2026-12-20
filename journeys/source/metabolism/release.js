@@ -5,7 +5,6 @@ import {
   tissue,
   instances,
   bead,
-  dot,
   ell,
   tube,
   light,
@@ -24,7 +23,8 @@ import {
   loop,
   appear,
 } from './art.js'
-import { bilayer, insulinPair, drift } from './molecules.js'
+import { connector, insulinCopies, insulinPair, drift } from './molecules.js'
+import { bilayer } from './membrane.js'
 import { fusion } from './fusion.js'
 import insulin from '../assets/metabolism/1TRZ.json'
 import { band } from '../shared/forms.js'
@@ -37,12 +37,8 @@ export function release(root) {
   const sac = fusion(root, r)
   const plane = bilayer(root, {
     wide: 16,
-    deep: 1.2,
-    z: -0.47,
-    step: 0.16,
-    r: 0.081,
-    half: 0.14,
-    hole: (x) => Math.abs(x) < 3.16,
+    ...sac.section,
+    slots: [[0, sac.section.deep]],
   })
   const zip = [-1, 1].map((sign) => {
     const group0 = group(root)
@@ -53,16 +49,10 @@ export function release(root) {
     return { sign, g: group0, sides, link }
   })
   const reserve = group(root)
-  const loose = instances(
-    reserve,
-    new T.IcosahedronGeometry(1, 1),
-    120,
-    tissue('#ffffff', { texture: 2.9, glow: 0.09 }),
-  )
-  const ligands = instances(reserve, bead, 130, tissue('#ffffff', { glow: 0.16 }))
+  const loose = insulinCopies(reserve, insulin, 41)
   const rng = seed(451)
-  const marks = Array.from({ length: 87 }, (_, i) => {
-    const u = (2 * (i + 0.5)) / 87 - 1,
+  const marks = Array.from({ length: 41 }, (_, i) => {
+    const u = (2 * (i + 0.5)) / 41 - 1,
       s = Math.sqrt(1 - u * u)
     const start = V(cos(i * 2.399) * s, u, sin(i * 2.399) * s).multiplyScalar(i % 3 ? 0.728 : 0.56)
     const final = V((rng() - 0.5) * 6.13, 2.38 + 0.57 * sin(i * 0.56), -0.21 + 0.48 * sin(i * 2))
@@ -75,11 +65,11 @@ export function release(root) {
   })
   const gridwork = instances(
     root,
-    new T.OctahedronGeometry(),
+    new T.DodecahedronGeometry(),
     128,
-    tissue('#47d7bf', { shine: 47, rim: 0.45 }),
+    tissue('#78efdc', { shine: 47, rim: 0.45 }),
   )
-  const grains = instances(root, dot, 116, tissue('#ffd695', { glow: 0.26 }))
+  const grains = instances(root, connector, 41, tissue('#ffd695', { glow: 0.26 }))
   const ca = instances(root, bead, 80, tissue('#91f6ff', { glow: 0.47 }))
   const spark = light(root, sky, 2)
   const path = curve(
@@ -94,7 +84,7 @@ export function release(root) {
   const molecule = insulinPair(root, insulin, 0.046)
   const flashes = drift(root, 135, 14)
   return (t, { settings, experiment, variant }) => {
-    if (experiment) t = variant ? 38 : 20
+    if (experiment) t = variant ? 33.6 : 20
     const time = settings.activity ? t : 0
     flashes(time)
     const dock = ease(t, 1, 13)
@@ -128,7 +118,7 @@ export function release(root) {
       }
     }
     ca.count = 0
-    for (let i = 0; i < 53; i++) {
+    for (let i = 0; i < 21; i++) {
       const v = loop(i * 0.583 + time * 0.091)
       const x = -2.71 + 1.98 * v - 0.05 * sin(5 * i)
       if (calcium > 0.003)
@@ -141,8 +131,9 @@ export function release(root) {
     ca.flush()
     spark.position.set(-0.687, -0.36, 0.3)
     spark.material.opacity = calcium * 0.54
-    loose.count = ligands.count = gridwork.count = grains.count = 0
-    let side
+    loose.clear()
+    gridwork.count = grains.count = 0
+    let side, released
     for (const [i, { start, final, offset, color }] of marks.entries()) {
       const t0 = 28 + offset * 18
       const exit = ease(t, t0, t0 + 9.13)
@@ -150,28 +141,26 @@ export function release(root) {
       const collect = 1 - dissolve
       const p = center.clone().add(start)
       if (collect > 0.004)
-        gridwork.addAt(p, color, 0.241 * collect, 0.201 * collect, 0.258 * collect, [i, 1.2 * i, 0.39])
+        gridwork.addAt(p, color, 0.325 * collect, 0.283 * collect, 0.31 * collect, [i, 1.2 * i, 0.39])
       const diff = p.clone().lerp(V(0.121 * sin(i), -0.36, 0.015 * cos(i)), ease(exit, 0, 0.42))
       diff.y += 0.87 * ease(exit, 0.4, 0.72)
       diff.lerp(final, ease(exit, 0.72, 1))
       const ride = ease(t, t0 + 8, 56)
       diff.x += 4 * ride
       if (dissolve > 0.004) {
-        loose.addAt(diff, color, 0.126 * dissolve, 0.073 * dissolve, 0.112 * dissolve, [
-          i,
-          time * 0.44,
-          i * 0.63,
-        ])
-        ligands.addAt(diff.clone().add(V(0.04, 0.023, 0.003)), blue, 0.071 * dissolve)
+        loose.place(diff, '#e5fff3', 0.0095 * dissolve, [i, time * 0.44, i * 0.63])
       }
       const connection = center.clone().add(start.clone().multiplyScalar(1.38))
       connection.lerp(V(0.092 * cos(i * 1.7), 0, 0.066 * sin(i)), ease(exit, 0, 0.45))
       connection.lerp(final.clone().add(V(0.13, 0, 0.029)), ease(exit, 0.47, 1))
       connection.x += 4 * ride
-      grains.addAt(connection, gold, 0.037)
-      if (i === 6) side = connection
+      grains.addAt(connection, gold, 0.095, 0.095, 0.095, [0.24 * i, time * 0.22, i * 0.35])
+      if (i === 17) {
+        side = connection
+        released = diff
+      }
     }
-    for (const batch of [ca, loose, ligands, gridwork, grains]) batch.flush()
+    for (const batch of [ca, loose, gridwork, grains]) batch.flush()
     const pop = span(t, 40, 45, 55, 60)
     appear(molecule.g, pop, 0.045)
     molecule.g.position.set(0.22 + 0.23 * sin(t * 0.51), 0.61 + hand * 1.85, 0.26)
@@ -200,7 +189,7 @@ export function release(root) {
         calcium: [-1, -0.42, 0],
         opening: pore,
         membrane: [1.13, 0.03, 0],
-        insulin: t < 40 ? V(0, 0.35, 0) : molecule.g,
+        insulin: t < 42 ? released : molecule.g,
         connector: side,
         vessel: [1.74, 2.76, -0.33],
       },

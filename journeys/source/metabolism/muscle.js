@@ -29,7 +29,8 @@ import {
   appear,
   tracer,
 } from './art.js'
-import { protein, sugar, hex, drift, bilayer, carrier } from './molecules.js'
+import { protein, sugar, hex, drift, carrier } from './molecules.js'
+import { bilayer } from './membrane.js'
 import { flow } from './blood.js'
 import { fusion } from './fusion.js'
 import ir from '../assets/metabolism/6PXV.json'
@@ -184,13 +185,8 @@ export function delivery(root, { baseline = false } = {}) {
   patch.g.position.x = 1.65
   bilayer(root, {
     wide: 17,
-    deep: 1.2,
-    z: -0.53,
-    step: 0.149,
-    r: 0.077,
-    half: 0.129,
-    hole: (x, z) =>
-      Math.abs(x - 1.65) < 2.69 || Math.abs(x + 3.64) < 0.42 || (baseline && Math.abs(x + 1.87) < 0.46),
+    ...patch.section,
+    slots: [[-3.64, 0.42], ...(baseline ? [[-1.87, 0.46]] : []), [1.65, patch.section.deep]],
   })
   // The matched comparison includes a carrier that was already at the
   // surface. Failing to recruit one more vesicle cannot imply zero uptake.

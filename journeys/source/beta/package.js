@@ -18,7 +18,7 @@ import {
   ease,
   span,
 } from '../metabolism/art.js'
-import { insulinPair, drift } from '../metabolism/molecules.js'
+import { connector, insulinPair, drift } from '../metabolism/molecules.js'
 import { band } from '../shared/forms.js'
 
 export function packageInsulin(root) {
@@ -46,8 +46,8 @@ export function packageInsulin(root) {
   const knot = light(model, gold, 7, insulin.A.sulfur[7])
   const spark = light(model, gold, 12)
   const zinc = group(root)
-  const packed = instances(zinc, new T.IcosahedronGeometry(1, 0), 156)
-  const smaller = instances(zinc, bead, 151)
+  const packed = instances(zinc, new T.DodecahedronGeometry(), 156)
+  const smaller = instances(zinc, connector, 32)
   const rand = seed(1010)
   for (let x = -2; x <= 2; x++)
     for (let y = -2; y <= 2; y++)
@@ -55,16 +55,17 @@ export function packageInsulin(root) {
         if (x * x + y * y + z * z > 7 || (x === 0 && y === 0 && z === 0)) continue
         packed.addAt([17 * x, 17 * y, 17 * z], rand() > 0.5 ? '#40bca2' : '#399d99', 8, 8, 8, [x, y, z])
       }
-  for (let j = 0; j < 100; j++) {
+  for (let j = 0; j < 29; j++) {
     const a = j * 2.4,
-      k = (2 * (j + 0.5)) / 100 - 1,
+      k = (2 * (j + 0.5)) / 29 - 1,
       r = 48 + rand() * 8
     smaller.addAt(
       [r * Math.sqrt(1 - k * k) * cos(a), r * k, r * Math.sqrt(1 - k * k) * sin(a)],
       '#ffc861',
-      1.62,
-      1.62,
-      1.62,
+      4.8,
+      4.8,
+      4.8,
+      [a * 0.4, k * 0.9, a],
     )
   }
   ell(zinc, tissue('#52cbb7', { rim: 0.97, opacity: 0.19 }), [0, 0, 0], 63)

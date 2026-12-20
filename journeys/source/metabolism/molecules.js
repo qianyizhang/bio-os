@@ -1,5 +1,5 @@
 // Protein frames stay in angstroms until the caller places the group in its field.
-import { band } from '../shared/forms.js'
+import { band, distantSurface } from '../shared/forms.js'
 import { surfaceGeometry } from '../shared/density.js'
 import {
   T,
@@ -8,7 +8,8 @@ import {
   tissue,
   mesh,
   instances,
-  bead,
+  grid,
+  curve,
   dot,
   rod,
   bar,
@@ -128,6 +129,44 @@ export function insulinPair(parent, data, scale = 1) {
   return { g, a, b, sulfur }
 }
 
+// A reduced copy preserves both deposited insulin chains at release.
+export function insulinCopies(parent, data, n) {
+  const chains = [data.A, data.B].map((part, i) =>
+    instances(
+      parent,
+      distantSurface(surfaceGeometry(part.surface), 3.02),
+      n,
+      tissue(i ? '#a3d4ef' : '#abffdc', { glow: 0.14, rim: 0.53 }),
+    ),
+  )
+  return {
+    clear() {
+      for (const chain of chains) chain.count = 0
+    },
+    place(p, color, scale, turn) {
+      for (const chain of chains) chain.addAt(p, color, scale, scale, scale, turn)
+    },
+    flush() {
+      for (const chain of chains) chain.flush()
+    },
+  }
+}
+
+// A small, free strand for C-peptide at granule scale.
+export const connector = new T.TubeGeometry(
+  curve(
+    [-1, 0.06, 0.14],
+    [-0.65, 0.42, 0.27],
+    [-0.22, 0.19, -0.14],
+    [0.16, -0.32, 0.04],
+    [0.57, -0.25, 0.03],
+    [0.92, 0.22, 0.11],
+  ),
+  21,
+  0.178,
+  6,
+)
+
 // A small symbolic hexagon, with one corner picked out. It remains recognizable
 // at organ and cell scale. The molecular inset uses a chair model instead.
 export const hex = new T.CylinderGeometry(1, 1, 0.38, 6).rotateX(PI / 2)
@@ -143,122 +182,77 @@ export function sugar(parent, color = gold, size = 0.25) {
   return { g, tile }
 }
 
-// A section through a bilayer. The two leaflets follow the same mid-surface
-// and its normal. A moving pore changes which lipids border the opening.
-export function bilayer(
-  parent,
-  {
-    wide = 13,
-    deep = 4,
-    step = 0.245,
-    r = 0.117,
-    half = 0.69,
-    y = 0,
-    z = 0,
-    profile = () => 0,
-    hole = () => false,
-    color = '#438fad',
-    inner = '#625da1',
-    back = '#214e70',
-  } = {},
-) {
-  const g = group(parent, 0, y, z)
-  const nx = Math.ceil(wide / step),
-    nz = Math.ceil(deep / step),
-    n = 2 * (nx + 1) * (nz + 1)
-  const heads = instances(g, bead, n, tissue('#ffffff', { shine: 38, rim: 0.53 }))
-  const tails = instances(g, rod, n * 2, tissue('#ffffff', { shine: 16 }))
-  const rand = seed(243)
-  const atoms = []
-  for (let j = 0; j <= nz; j++)
-    for (let i = 0; i <= nx; i++) {
-      const x = (i - nx / 2 + (j % 2) * 0.42 + rand() * 0.1) * step
-      const z0 = (j - nz / 2 + rand() * 0.15) * step
-      const deepColor = new T.Color(back)
-      const blend = clamp(((nz - j) / nz) * 0.67)
-      atoms.push([
-        x,
-        z0,
-        rand() - 0.5,
-        new T.Color(color).lerp(deepColor, blend),
-        new T.Color(inner).lerp(deepColor, blend),
-      ])
-    }
-  function shape(t = 0) {
-    heads.count = tails.count = 0
-    for (const [x, d, bias, outer, cyto] of atoms) {
-      if (hole(x, d, t)) continue
-      const mid = profile(x, d, t)
-      const normal = V(
-        -(profile(x + 0.01, d, t) - mid) * 100,
-        1,
-        -(profile(x, d + 0.01, t) - mid) * 100,
-      ).normalize()
-      const p = V(x, mid, d)
-      for (const s of [1, -1]) {
-        const a = p.clone().addScaledVector(normal, s * (half + bias * 0.034))
-        heads.addAt(a, s > 0 ? outer : cyto, r)
-        if (d < deep / 2 - step * 3 && Math.abs(x) < wide / 2 - 2 * step) continue
-        for (const dx of [-0.39, 0.39]) {
-          const b = a.clone().addScaledVector(normal, -s * r * 0.78)
-          b.x += r * dx
-          const end = p.clone().addScaledVector(normal, s * r * 0.51)
-          end.x += r * (dx + bias * 0.27)
-          tails.stick(b, end, r * 0.258, s > 0 ? '#4382a5' : '#665e96')
-        }
-      }
-    }
-    heads.flush()
-    tails.flush()
+// A folded domain for diagrammatic gates. Its ridges turn with the moving
+// face. Neither the folds nor their number represent a deposited structure.
+export function domain(parent, color, p, w, h, d, phase = 0) {
+  const g = group(parent, ...p)
+  const contour = (a, t) => {
+    const end = sin(PI * t) ** 0.62
+    const r =
+      end *
+      (0.917 +
+        0.102 * sin(4 * a - 4.8 * t + phase) +
+        0.059 * cos(3 * a + 6 * t + phase) +
+        0.044 * cos(7 * a - 9 * t))
+    return V(
+      r * sin(a) + 0.104 * cos(4.8 * t + phase),
+      -cos(PI * t),
+      r * cos(a) + 0.073 * sin(6 * t + phase),
+    )
   }
-  shape()
-  return { g, shape, heads, tails }
+  const geo = grid(44, 37, (u, v) => contour(u * PI * 2, v))
+  const tint = new T.Color(color)
+  mesh(g, geo, tissue(tint, { texture: 1.63, soft: true, shine: 33, rim: 0.5, opacity: 0.47 }))
+  for (const sign of [-1, 1]) {
+    const c = tint.clone().lerp(new T.Color('#daf9ff'), sign === 1 ? 0.212 : 0.03)
+    const ribbon = band(g, tissue(c, { shine: 41, rim: 0.56 }), 88, 9)
+    const points = [],
+      guide = [],
+      width = []
+    for (let i = 0; i <= 88; i++) {
+      const t = i / 88,
+        a = phase + sign * 0.92 + 18.2 * t,
+        y = t * 1.8 - 0.9
+      const f = ease(Math.min(t, 1 - t), 0, 0.126)
+      const b = 0.416 * sign + 0.331 * sin(a) + 0.105 * cos(t * 4.6 + phase)
+      points.push(V(b * (0.65 + 0.35 * f), y, (0.238 + 0.432 * cos(a)) * f + 0.11 * sin(4 * t)))
+      guide.push(V(0, 1, 0))
+      width.push(0.026 + 0.115 * f)
+    }
+    ribbon.trace(points, width, 0.054, guide)
+  }
+  g.scale.set(w, h, d)
+  return g
 }
 
-// Diagrammatic two-lobed carrier. Two occluding ends pivot around a central
-// pocket. The stops intentionally prevent a simultaneous open pore.
+// Two occluding ends pivot around the pocket. The stops intentionally
+// prevent a simultaneous open pore.
 export function carrier(parent, color = '#ae88dc', scale = 1) {
   const g = group(parent)
   g.scale.setScalar(scale)
-  const ornament = []
+  const lobes = []
   for (const s of [-1, 1]) {
-    const half = group(g)
-    const lobes = []
+    domain(
+      g,
+      new T.Color(color).multiplyScalar(0.6),
+      [s * 0.923, 0, -0.14],
+      0.317,
+      1.15,
+      0.506,
+      s * 1.54,
+    )
     for (const sign of [-1, 1]) {
-      const hinge = group(half, s * 0.706, sign * 0.115, 0)
-      const bulge = ell(
-        hinge,
-        tissue(color, { texture: 2.3, shine: 38 }),
-        [0, sign * 0.52, 0],
-        0.355,
-        0.707,
-        0.53,
-      )
-      bulge.rotation.z = s * sign * 0.19
-      const ridges = instances(hinge, bead, 30)
-      for (let i = 0; i < 28; i++) {
-        const a = i * 0.88
-        ridges.addAt(
-          [sin(a) * 0.176 - 0.11 * s, sign * (0.06 + i * 0.037), cos(a) * 0.083 + 0.43],
-          new T.Color(color).lerp(new T.Color('#fffbe7'), 0.21),
-          0.093,
-          0.098,
-          0.092,
-        )
-      }
-      ridges.flush()
-      lobes.push({ hinge, sign })
+      const hinge = group(g, s * 0.706, sign * 0.115, 0)
+      const wing = domain(hinge, color, [0, sign * 0.531, 0], 0.364, 0.731, 0.552, s * 0.63 + sign)
+      wing.rotation.z = s * sign * 0.19
+      lobes.push({ hinge, sign, s })
     }
-    const base = ell(half, color, [s * 0.88, 0, 0], 0.27, 0.89, 0.47)
-    ornament.push({ s, lobes, base })
   }
   return {
     g,
     pose(outward, inward) {
-      for (const { s, lobes } of ornament)
-        for (const { hinge, sign } of lobes) {
-          hinge.rotation.z = s * sign * mix(0.35, -0.22, sign > 0 ? outward : inward)
-        }
+      for (const { s, hinge, sign } of lobes)
+        hinge.rotation.z = s * sign * mix(0.35, -0.22, sign > 0 ? outward : inward)
     },
   }
 }

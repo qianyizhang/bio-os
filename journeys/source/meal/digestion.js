@@ -38,7 +38,8 @@ import {
   span,
   placeBar,
 } from '../metabolism/art.js'
-import { protein, sugar, carrier, bilayer, drift } from '../metabolism/molecules.js'
+import { protein, sugar, carrier, drift } from '../metabolism/molecules.js'
+import { bilayer } from '../metabolism/membrane.js'
 
 export function starch(root) {
   const enzyme = protein(root, amylase.A, violet)
@@ -307,7 +308,7 @@ export function brush(root) {
 }
 
 export function cross(root) {
-  bilayer(root, { wide: 13, deep: 2.4, hole: (x, z) => Math.abs(x) < 1.16 })
+  bilayer(root, { wide: 13, deep: 2.4, slots: [[0, 1.12]] })
   const gate = carrier(root, violet)
   const model = group(root)
   const a = protein(model, sodiumCarrier.A, '#b48ded')
@@ -326,7 +327,10 @@ export function cross(root) {
     y: -6.63,
     wide: 13,
     deep: 2.4,
-    hole: (x, z) => Math.abs(Math.abs(x) - 1.78) < 0.94,
+    slots: [
+      [-1.78, 0.94],
+      [1.78, 0.94],
+    ],
     color: '#71649d',
     inner: '#359097',
   })

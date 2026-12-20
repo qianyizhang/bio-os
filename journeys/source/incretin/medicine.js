@@ -224,12 +224,7 @@ function sign(parent, caption, w, color) {
 export const percent = ({ fraction }) => Number((100 * fraction).toFixed(2))
 export function persistence(root, points) {
   const base = -2.29
-  const markers = instances(
-    root,
-    new T.IcosahedronGeometry(1, 2),
-    320,
-    tissue('#eee7ff', { glow: 0.39 }),
-  )
+  const markers = instances(root, cube, 80, tissue('#eee7ff', { glow: 0.39 }))
   const supports = instances(root, cube, 20)
   const holder = group(root)
   const beams = points.map(({ day, fraction }, i) => {
@@ -248,8 +243,8 @@ export function persistence(root, points) {
     const days = sign(column, 'Day ' + day, 3.04, '#c9deef')
     now.position.set(0, 5.78, 0.19)
     days.position.set(0, -0.62, 0.24)
-    const count = Math.round(64 * fraction)
-    const target = V(x, base + 0.15 + Math.floor((count - 1) / 4) * 0.31, 0.26)
+    const count = Math.round(16 * fraction)
+    const target = V(x, base + 0.15 + (count - 1) * 0.31, 0.26)
     supports.addAt([x, base - 0.16, 0.02], '#7267bd', 2.02, 0.12, 0.54)
     const lit = light(column, lilac, 3.21, [0, 0.07, 0.13])
     return { x, column, now, days, count, vessel, lit, target }
@@ -271,14 +266,8 @@ export function persistence(root, points) {
       c.lit.material.opacity = i === active ? 0.47 : 0.11
       const color = i === active ? '#daa4ff' : '#8071db'
       for (let j = 0; j < c.count; j++) {
-        const height = base + 0.15 + Math.floor(j / 4) * 0.31
-        const size = 0.159 * progress
-        if (size > 0.001)
-          markers.addAt([c.x + ((j % 4) - 1.5) * 0.417, height, 0.32], color, size, size, size, [
-            i,
-            j,
-            0.03 * t,
-          ])
+        const height = base + 0.15 + j * 0.31
+        if (progress > 0.001) markers.addAt([c.x, height, 0.13], color, 1.59 * progress, 0.27, 0.41)
       }
     }
     markers.flush()

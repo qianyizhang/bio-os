@@ -1,4 +1,3 @@
-import { energy } from '../metabolism/molecules.js'
 import transporter from '../assets/metabolism/4PYP.json'
 import kinase from '../assets/metabolism/1V4S.json'
 import potassium from '../assets/metabolism/6C3P.json'
@@ -25,7 +24,8 @@ import {
   loop,
   appear,
 } from '../metabolism/art.js'
-import { protein, carrier, bilayer, sugar, hex, drift } from '../metabolism/molecules.js'
+import { energy, protein, carrier, domain, sugar, hex, drift } from '../metabolism/molecules.js'
+import { bilayer } from '../metabolism/membrane.js'
 import { mitochondrion } from '../metabolism/cell.js'
 import { revealPath } from '../shared/reveal.js'
 
@@ -34,8 +34,7 @@ export function sensing(root) {
     wide: 14,
     deep: 2.44,
     z: -0.52,
-    step: 0.238,
-    hole: (x) => Math.abs(x) < 1.1,
+    slots: [[0, 1.1]],
   })
   const proteinGate = protein(root, transporter.A, '#4fb8cc', { shell: 0.39 })
   proteinGate.g.scale.setScalar(0.036)
@@ -182,10 +181,8 @@ export function channel(root) {
   const wall = bilayer(root, {
     wide: 18,
     deep: 6.4,
-    step: 0.239,
-    r: 0.111,
-    half: 0.91,
-    hole: (x, z) => Math.hypot(x, z) < 4.36,
+    half: 1,
+    slots: [[0, (z) => Math.sqrt(4.36 ** 2 - z * z)]],
   })
   const particles = drift(root, 140, 15)
   const badge = energy(root)
@@ -266,26 +263,14 @@ export function workingChannel(parent, color = '#84a8ef') {
     wide: 9,
     deep: 2.53,
     z: -0.51,
-    step: 0.197,
-    r: 0.094,
-    half: 0.81,
-    hole: (x) => Math.abs(x) < 1.17,
+    half: 0.89,
+    slots: [[0, 1.17]],
   })
   const blades = []
   for (const s of [-1, 1]) {
-    ell(g, tissue(color, { texture: 4 }), [s * 0.99, 0, -0.15], 0.407, 1.36, 0.73)
+    domain(g, color, [s * 0.99, 0, -0.15], 0.453, 1.36, 0.72, s * 1.3)
     const flap = group(g, s * 0.715, 0.63, 0)
-    ell(flap, tissue(color, { texture: 3 }), [0, -0.78, 0], 0.304, 1.086, 0.48)
-    const bands = instances(flap, bead, 37)
-    for (let j = 0; j < 34; j++) {
-      const a = j * 0.7
-      bands.addAt(
-        [0.15 * sin(a), 0.12 - j * 0.056, 0.43 + 0.14 * cos(a)],
-        j % 3 ? color : '#c1eff3',
-        0.112,
-      )
-    }
-    bands.flush()
+    domain(flap, color, [0, -0.78, 0], 0.322, 1.089, 0.48, s * 0.56 + 0.39)
     blades.push({ s, flap })
   }
   return {
@@ -333,8 +318,8 @@ export function voltage(root) {
         )
       }
     }
-    for (let i = 0; i < 27; i++) {
-      const u = loop(i / 27 + time * 0.261)
+    for (let i = 0; i < 16; i++) {
+      const u = loop(i / 16 + time * 0.261)
       const y = 3.8 - u * 7.53
       if (on < 0.72 && y < 1.3) continue
       ca.addAt(
@@ -343,7 +328,7 @@ export function voltage(root) {
         0.098,
       )
     }
-    for (let i = 0; i < 49; i++) {
+    for (let i = 0; i < 22; i++) {
       const x = 0.89 + loop(i * 0.6259) * 7
       ca.addAt([x, 1.45 + loop(3 * i * 0.277 + time * 0.125) * 2.53, -0.8 + sin(i)], sky, 0.079)
     }

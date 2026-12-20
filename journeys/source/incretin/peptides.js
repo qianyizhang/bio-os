@@ -19,7 +19,8 @@ import {
   sky,
   gold,
 } from '../metabolism/art.js'
-import { protein, drift, bilayer } from '../metabolism/molecules.js'
+import { protein, drift } from '../metabolism/molecules.js'
+import { bilayer } from '../metabolism/membrane.js'
 import { revealPath } from '../shared/reveal.js'
 import native from '../assets/metabolism/6X18.json'
 import analogue from '../assets/metabolism/7KI0.json'
@@ -177,10 +178,8 @@ export function binding(root) {
     wide: 263,
     deep: 91,
     z: -16,
-    half: 15,
-    step: 4.37,
-    r: 2.01,
-    hole: (x, z) => Math.hypot(x - 1, z + 2) < 19 || (z > 6 && Math.abs(x) < 24),
+    half: 16.45,
+    slots: [[0, (z) => Math.max(Math.sqrt(Math.max(0, 19 ** 2 - (z + 2) ** 2)), 24 * ease(z, -5, 8))]],
     profile: (x, z) => 2.31 * sin(x * 0.051) * cos(z * 0.08),
   })
   const beam = light(root, rose, 28)
@@ -240,6 +239,7 @@ export function binding(root) {
       },
       angstrom: experiment || dock > 0.991 ? 1 : null,
       tint: '#163650',
+      backdrop: wall.g,
       strip:
         t < 16 ? 'Outer face · GLP-1R' : t < 36 ? 'Native complex · 6X18' : 'Inner face · G protein',
     }
