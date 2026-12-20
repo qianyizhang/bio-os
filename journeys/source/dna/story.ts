@@ -57,7 +57,7 @@ export const beats = [
     ],
     fact: '0.34 nm per base pair',
     detail: 'Rise along the helix',
-    sources: 'dna gene names rna',
+    sources: 'dna gene names rna 2CV5',
     vocab: 'dna base letters template coding gene',
   },
   {
@@ -127,7 +127,7 @@ export const beats = [
     ],
     fact: '~180 ms for export',
     detail: 'Mouse β-actin · includes docking',
-    sources: 'pore export rna',
+    sources: 'pore export rna 7TBJ',
     vocab: 'envelope pore mrna cytoplasm nucleus',
   },
   {
@@ -197,7 +197,7 @@ export const beats = [
     ],
     fact: '4 readers illustrated',
     detail: 'Example · no whole-cell count',
-    sources: 'poly read humanSpeed speed 6QZP',
+    sources: 'poly read humanSpeed speed 6QZP 1EHZ',
     vocab: 'polysome mrna ribosome peptide',
   },
   {
@@ -217,7 +217,7 @@ export const beats = [
     ],
     fact: 'UAA · stop',
     detail: '147 amino acids encoded',
-    sources: 'methionine read gene beta 6QZP 1EHZ',
+    sources: 'methionine read gene beta 6QZP 1EHZ 1DT9',
     vocab: 'stop factor peptide globin letters trna mrna',
   },
   {
@@ -363,6 +363,21 @@ export const refs = {
     url: 'https://pubmed.ncbi.nlm.nih.gov/24035393/',
     note: 'Martin et al. (2013), abstract. Labeled β-globin reporters in living human cells. 3–6 kilobases per minute converts to 50–100 bases per second. Intron timing includes transcription and excision. These rates do not time this particular erythroblast.',
   },
+  '7TBJ': {
+    title: 'Human nuclear pore · Protein Data Bank 7TBJ',
+    url: 'https://www.rcsb.org/structure/7TBJ',
+    note: 'A composite model from a purified HeLa cell nuclear pore. We repeat the smoothed asymmetric unit using the eight rotations of assembly 1. The membrane, basket and cargo path are illustrative.',
+  },
+  '1DT9': {
+    title: 'Human eRF1 · Protein Data Bank 1DT9',
+    url: 'https://www.rcsb.org/structure/1DT9',
+    note: 'Human translation release factor 1, chain A. The isolated structure is placed between the message and the peptide as a teaching pose. The film does not reconstruct its bound conformation.',
+  },
+  '2CV5': {
+    title: 'Human nucleosome · Protein Data Bank 2CV5',
+    url: 'https://www.rcsb.org/structure/2CV5',
+    note: 'The background uses reduced histone and DNA paths from this representative nucleosome. The arrangement of neighboring nucleosomes and the open gene is illustrative.',
+  },
   pore: {
     title: 'Pore diameter and symmetry',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10054137/',
@@ -406,7 +421,7 @@ export const refs = {
   '1EHZ': {
     title: 'tRNA · Protein Data Bank 1EHZ',
     url: 'https://www.rcsb.org/structure/1EHZ',
-    note: 'Shi and Moore. Yeast phenylalanine tRNA, chain A, used only to show the shape. About 7 nm from the anticodon center to the 3′ oxygen in this deposit.',
+    note: 'Shi and Moore. Yeast phenylalanine tRNA, chain A. Its fold represents transfer RNAs. Four individual nucleosides supply enlarged shapes at the reading site. The β-globin sequence comes from the gene. About 7 nm from the anticodon center to the 3′ oxygen in this deposit.',
   },
   '2HHB': {
     title: 'Deoxyhemoglobin · Protein Data Bank 2HHB',

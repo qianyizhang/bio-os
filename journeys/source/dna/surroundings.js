@@ -1,72 +1,78 @@
 import { surfaceGeometry } from '../shared/density.js'
 import shells from '../assets/globin-shells.json'
-import { chip, distantSurface, staticBand, band } from '../shared/forms.js'
+import { T, merge, V, group, sin, cos, PI, seed } from '../metabolism/art.js'
+import { batch, tube, mat } from '../shared/shapes.js'
+import { distantSurface, staticBand, band, blade, basePlate } from '../shared/forms.js'
+import { messageAt, anticodonY, peptideY } from './message.js'
+import core from '../assets/nucleosome.json'
 // Soft context around the focused actors. These repeat representative shapes, never a population estimate.
-export function surroundings({
-  T,
-  V,
-  group,
-  world,
-  stage,
-  ball,
-  batch,
-  tube,
-  tor,
-  surface,
-  mat,
-  low,
-  cyl,
-  sphere,
-  smooth,
-  clamp,
-  mix,
-  blue,
-  amber,
-  lilac,
-  cyan,
-  coral,
-}) {
-  const { sin, cos, PI } = Math
-  let n = 3344
-  const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647
+// Only the coarse histone and sugar paths survive at this distance.
+// Keep the ends from the same 2CV5 instance when joining adjacent cores.
+function chromatin(parent) {
+  const unit = new T.Group()
+  const point = (p) => V(...p).multiplyScalar(0.021)
+  const strand = core.I.map((p, i) => point(p).lerp(point(core.J[145 - i]), 0.5))
+  const folds = []
+  for (const [chain, coords] of Object.entries(core)) {
+    if (chain === 'I' || chain === 'J') continue
+    const guide = coords.filter((_, i) => i % 4 === 0).map(point)
+    folds.push(new T.TubeGeometry(new T.CatmullRomCurve3(guide), 42, 0.113, 5))
+  }
+  merge(unit, mat('#8f80cf', 0.35), folds)
+  const ink = mat('#70b8e6', 0.64)
+  staticBand(unit, ink, strand, 0.108, 0.082, 153, 0.054)
+  const link = mat('#79a6db', 0.47)
+  for (const s of [-1, 1]) {
+    let tail = V(-18, 5 * s, -8)
+    for (let j = 0; j < 4; j++) {
+      const bobbin = unit.clone()
+      const a = 4.1 * j + 2 * s
+      bobbin.position.set((j - 1.5) * 5.1 + 0.72 * s, s * (4.38 + 0.71 * sin(a)), -6.25 + 1.16 * cos(a))
+      bobbin.rotation.set(0.41 * sin(a), 0.58 * cos(a), 0.5 + 0.36 * sin(a))
+      parent.add(bobbin)
+      bobbin.updateMatrix()
+      const head = strand[0].clone().applyMatrix4(bobbin.matrix)
+      staticBand(
+        parent,
+        link,
+        [
+          tail,
+          tail
+            .clone()
+            .lerp(head, 0.49)
+            .add(V(0, 0.58 * cos(a), 0.54)),
+          head,
+        ],
+        0.091,
+        0.068,
+        22,
+      )
+      tail = strand.at(-1).clone().applyMatrix4(bobbin.matrix)
+    }
+    staticBand(
+      parent,
+      link,
+      [tail, tail.clone().add(V(2, -s * 0.94, 0)), V(18, s * 5, -7)],
+      0.091,
+      0.068,
+      33,
+    )
+  }
+}
+
+export function surroundings({ stage, surface, smooth, amber, coral }) {
+  const rnd = seed(3344)
   const environment = group(stage),
     nucleus = group(environment),
     cyto = group(environment)
   const readers = group(stage),
     contents = group(stage)
-  const ring = group(environment)
-  // Neighboring fibers in the nucleus, including an adjacent active stretch.
-
-  for (let j = 0; j < 8; j++) {
-    let pts = []
-    for (let i = 0; i < 86; i++) {
-      let x = (i - 43) * 0.34,
-        y = (j % 2 ? 1 : -1) * (3 + (j % 4) * 0.65) + sin(x * 0.64 + j) * 1.2
-      let v = V(x, y, -5 - j * 0.84 + cos(x * 0.83))
-      pts.push(v)
-    }
-    staticBand(nucleus, mat(j % 2 ? '#736ac3' : '#6b91be'), pts, 0.153, 0.063, 164, 0.066)
-  }
-  // The same ribbon wraps neighboring cores. Keep the open gene unobstructed.
-  const cores = batch(nucleus, 28, chip)
-  for (let side of [-1, 1]) {
-    const path = []
-    for (let k = 0; k < 6; k++) {
-      const x = (k - 2.5) * 4.35,
-        y = side * (4.8 + 0.78 * cos(k * 1.72)),
-        z = -6 + sin(k * 2.8)
-      for (let i = 0; i < 2; i++) cores.put(V(x, y, z + 0.42 * i), '#8874b2', 0.89, 0.89, 0.48)
-      for (let j = 0; j <= 48; j++) {
-        const f = j / 48,
-          a = 3 * PI * f + PI
-        path.push(V(x + 1.1 * cos(a), y + 1.1 * sin(a), z - 0.41 + 1.21 * f))
-      }
-    }
-    staticBand(nucleus, mat('#64b2e0'), path, 0.104, 0.064, 420, 0.06)
-  }
-  const otherPol = []
-  for (let i = 0; i < 3; i++) {
-    let m = group(nucleus)
+  chromatin(nucleus)
+  const track = (x, s) => V(x, s * (3.72 + 0.67 * sin(x * 0.61 + s)), -6.19 + 0.75 * cos(x * 0.48 + s))
+  const otherPol = [-1, 1].map((s) => {
+    const path = Array.from({ length: 110 }, (_, i) => track((i - 55) * 0.32, s))
+    staticBand(nucleus, mat(s > 0 ? '#786db1' : '#6489b9', 0.68), path, 0.123, 0.077, 136, 0.058)
+    const m = group(nucleus)
     surface(m, 'pol', '#ab8ce8', 0.013)
     tube(
       m,
@@ -76,35 +82,40 @@ export function surroundings({
       ),
       0.07,
     )
-    otherPol.push(m)
-  }
-  const membrane = batch(ring, 720, chip)
-  for (let i = 0; i < 2; i++) {
-    let v = V(i ? 8 : -8, i ? 1 : -1, -7)
-    for (let j = 0; j < 2; j++) tor(ring, '#377f9a', 1.78, 0.21, v.x, v.y, v.z + j * 0.74)
-    for (let j = 0; j < 240; j++) {
-      let a = j * 0.12
-      membrane.put(V(v.x + 1.86 * cos(a), v.y + 1.86 * sin(a), v.z + rnd()), cyan, 0.1 + rnd() * 0.17)
-    }
-  }
+    return m
+  })
   // A repeating low-detail silhouette for the background and the shared-message pullback.
-  function polysome(parent, count, spacing, beads) {
+  function polysome(parent, count, spacing, distant) {
     const p = group(parent),
       units = [],
       chains = []
-    if (beads)
+    if (distant)
       staticBand(
         p,
         mat(amber),
-        [V(-17, -0.95, 1.52), V(0, -0.94, 1.52), V(17, -0.97, 1.52)],
+        Array.from({ length: 48 }, (_, i) => messageAt((i / 47 - 0.5) * (count + 0.75) * spacing)),
         0.15,
         0.1,
         70,
       )
     for (let i = 0; i < count; i++) {
       let x = i * spacing
-      if (beads) x -= spacing * 1.5
-      const u = group(p, x, 0, 0)
+      if (distant) x -= (spacing * (count - 1)) / 2
+      const u = group(p)
+      // Vary the tilt about the message, preserving its contact line.
+      const joint = V(0, -0.977, 1.52)
+      const at = distant ? x : x + spacing
+      const tangent = messageAt(at + 0.1)
+        .sub(messageAt(at - 0.1))
+        .normalize()
+      u.rotation.set(
+        distant ? (rnd() - 0.5) * 1.27 : 0.24 * sin(i * 2.64 + 1),
+        -Math.asin(tangent.z),
+        Math.atan2(tangent.y, tangent.x),
+        'ZYX',
+      )
+      u.position.copy(messageAt(at)).sub(joint.applyQuaternion(u.quaternion))
+      if (!distant) u.position.x -= spacing
       const sub = group(u, 0, 0, -2.88)
       sub.rotation.y = 0.14
       for (const [key, color, y] of [
@@ -112,54 +123,70 @@ export function surroundings({
         ['small', '#9072d9', -0.77],
       ]) {
         const part = surface(sub, key, color, 0.022)
-        if (beads) {
+        if (distant) {
           part.geometry = distantSurface(part.geometry)
           part.material = mat(color)
         }
         part.position.y = y
       }
+      // Keep the schematic triplet under each neighboring adaptor.
+      if (!distant) {
+        const contact = batch(u, 3, bases)
+        for (const dx of [-0.88, -0.53, -0.18]) {
+          const from = messageAt(at + dx)
+          from.x -= spacing
+          from.sub(u.position).applyQuaternion(u.quaternion.clone().invert())
+          blade(contact, from, V(dx, -0.615, 1.52), 0.198, 0.095, '#ffcf78', V(0, 0, 1))
+        }
+        contact.update()
+      }
       const adaptor = surface(u, 'trna', '#64ebc4', 0.021)
-      if (beads) {
+      if (distant) {
         adaptor.geometry = distantSurface(adaptor.geometry, 7)
         adaptor.material = mat('#64ebc4')
       }
-      adaptor.position.set(-0.53, -0.406, 1.52)
+      adaptor.position.set(-0.53, anticodonY, 1.52)
       adaptor.rotation.y = PI - 0.55
       chains.push(band(u, mat(coral), 38, 8))
       units.push(u)
     }
     return { p, units, chains }
   }
+  const bases = basePlate()
   const rows = []
-  for (let i = 0; i < 6; i++) {
-    let row = polysome(cyto, 4, 7.8, true)
+  for (let i = 0; i < 3; i++) {
+    const row = polysome(cyto, 2 + i, 7.8, true)
     let s = 0.23 + rnd() * 0.12
     row.p.scale.setScalar(s)
-    row.p.rotation.z = (rnd() - 0.5) * 1.54
+    row.p.rotation.z = [0.39, -0.38, 0.71][i]
     row.p.rotation.y = -0.46 + 0.17 * i
-    row.p.position.set((i % 2 ? 1 : -1) * (4 + rnd() * 4), ((i % 3) - 1) * 4.6, -6 - rnd() * 3)
+    row.p.position.set([-6.9, 8.2, -4.21][i], 0, -6 - rnd() * 3)
     rows.push(row)
   }
   const active = polysome(readers, 3, 7.8, false)
   active.p.position.x = 7.8
   // At the return to the precursor, keep the four fitted chains of
   // each hemoglobin in register even at a fraction of the close-up size.
+  const placed = [
+    [-1.36, 2.61, 0.24],
+    [-0.63, 2.82, 0.36],
+    [0.26, 2.55, 1.01],
+    [2.2, 1.25, 0.85],
+    [2.5, 0.58, 1.16],
+    [2.34, -1.27, 0.92],
+    [0.94, -2.02, 1.14],
+    [-0.63, -2.58, 0.62],
+    [-1.24, -2.32, 0.91],
+    [1.75, 0.63, -1.84],
+    [1.02, -0.92, -1.59],
+    [-2.85, 0.63, -0.45],
+  ]
   const output = Object.entries(shells).map(([id, packed]) => ({
-    shape: batch(contents, 18, distantSurface(surfaceGeometry(packed), 5.1)),
+    shape: batch(contents, placed.length, distantSurface(surfaceGeometry(packed), 5.1)),
     color: 'AC'.includes(id) ? '#48bed2' : '#f37670',
   }))
-  const placed = []
-  for (let i = 0; i < 1200 && placed.length < 18; i++) {
-    let p = V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5)
-      .normalize()
-      .multiplyScalar(0.6 + 2.35 * rnd())
-    if (p.distanceTo(V(-0.64, 0.18, 0.32)) < 2.1 || p.z > 1.15) continue
-    if (placed.some((v) => p.distanceToSquared(v) < 0.49 ** 2)) continue
-    if (p.z > 0.1 && p.z < 0.78 && Math.hypot(p.x, p.y) > 2.18 && Math.abs(Math.atan2(p.y, p.x)) < 1.95)
-      continue
-    if (p.z > -0.6 && p.z < 0.4 && p.x > 0 && p.x < 2.31) continue
-    if (p.distanceTo(V(2, -0.53, 1)) < 0.71 || p.distanceTo(V(2.04, 0.14, 1.07)) < 0.59) continue
-    placed.push(p)
+  for (const [i, xyz] of placed.entries()) {
+    const p = V(...xyz)
     const q = new T.Quaternion().setFromEuler(new T.Euler(i * 1.25, i * 0.53, i * 0.71))
     const scale = 0.0069 + 0.0007 * cos(i * 0.94)
     for (const { shape, color } of output) shape.put(p, color, scale, scale, scale, q)
@@ -171,6 +198,8 @@ export function surroundings({
     if (!envMats.has(o.material)) {
       const old = o.material,
         m = old.clone()
+      m.onBeforeCompile = old.onBeforeCompile
+      m.customProgramCacheKey = old.customProgramCacheKey
       m.transparent = true
       m.depthWrite = false
       envMats.set(old, { m, opacity: old.opacity })
@@ -183,34 +212,39 @@ export function surroundings({
       const path = Array.from({ length: 39 }, (_, i) => {
         let f = i / 38
         return V(
-          -0.53 + f * 0.36 * sin(11 * f + t * 0.43 + k),
-          1.33 + height * f,
+          -0.53 + f * (0.36 * sin(11 * f + t * 0.43 + k) + 0.175 * cos(20 * f + k)),
+          peptideY + height * f + 0.13 * f * sin(16 * f + 2 * k),
           1.52 + 0.25 * f * cos(12 * f + t * 0.53),
         )
       })
-      row.chains[k].trace(path, 0.137, 0.078, null, 0.073)
+      row.chains[k].trace(
+        path,
+        path.map((_, i) => 0.121 + 0.027 * cos(i * 2.47)),
+        0.087,
+        null,
+        0.073,
+      )
     })
   }
   return function update({ t, sec, wide, opacity, activity, visible, anatomy, quiet, showCell }) {
     environment.visible = visible && anatomy && opacity > 0
     let fade = showCell ? 1 : t < 11 ? smooth(t, 8, 11) : t < 51 ? 0.86 : 0.58 - 0.4 * smooth(t, 86, 96)
-    for (let { m, opacity: base } of envMats.values()) m.opacity = base * opacity * fade
     nucleus.visible = !showCell && t < 45
     cyto.visible = !showCell && t > 48 && activity
-    ring.visible = t > 43 && t < 49
+    for (let { m, opacity: base } of envMats.values())
+      m.opacity = base * opacity * fade * (cyto.visible ? 0.72 : 0.85)
     const drift = quiet ? 0 : sec
     environment.rotation.z = 0.06 * sin(drift * 0.12)
     nucleus.position.z = -20 * smooth(t, 39, 45)
     cyto.position.z = -17 * (1 - smooth(t, 48, 54))
-    ring.position.z = -26 * (1 - smooth(t, 43, 45) * (1 - smooth(t, 46, 49)))
     otherPol.forEach((m, i) => {
       m.visible = activity
-      let x = i * 5.4 - 6.2 + 1.3 * sin(drift * 0.16)
-      m.position.set(x, -3 + 1.2 * sin(x * 0.64), -4.7 + cos(x * 0.83))
+      const x = i * 9.7 - 6.2 + 1.3 * sin(drift * 0.16)
+      m.position.copy(track(x, i ? 1 : -1))
     })
     if (cyto.visible)
       rows.forEach((r, i) => {
-        r.p.position.y = ((i % 3) - 1) * 5.9 + (i % 2 ? 1 : -1) * (wide * 7.2 + 2.4 * sin(i * 2.1 + 1))
+        r.p.position.y = [-3.5, 2.25, 4.85][i] + (i ? 1 : -1) * wide * 6.3
         grow(r, drift + i * 2)
       })
     readers.visible = visible && wide > 0.001

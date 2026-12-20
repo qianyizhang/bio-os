@@ -1,12 +1,9 @@
 // Geometry shared by the story, the field of neighboring structures and inspection.
 import * as T from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 const V = (...a) => new T.Vector3(...a)
 const { sin, cos, PI } = Math
 const clamp = (t) => Math.max(0, Math.min(1, t))
 const ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t))
-export const tile = new RoundedBoxGeometry(1, 1, 1, 2, 0.15)
-export const residue = new RoundedBoxGeometry(1, 1, 1, 2, 0.28)
 // A flattened base has a small neck at the backbone and a broader
 // pairing edge. Its local y endpoints stay at -1/2 and +1/2.
 export function basePlate() {

@@ -6,26 +6,18 @@ import { marrow } from '../shared/marrow.js'
 import overview from '../assets/overview.json'
 import { revealPath } from '../shared/reveal.js'
 import { approachToMarrow, site } from '../shared/geography.js'
-import { globinSkin } from '../shared/density.js'
+import { globinSkin, surfaceGeometry } from '../shared/density.js'
 import { player, cinemaMode, factIcon, updateTip } from '../shared/player.ts'
 import { gene as timeline } from '../shared/timeline.ts'
 let position = timeline.sample(0)
 import { connect } from '../shared/connect.js'
-import { sphere, low, cyl, mat, mesh, ball, tor, tube, line, batch, heme } from '../shared/shapes.js'
+import { sphere, low, cyl, mat, mesh, batch, heme } from '../shared/shapes.js'
 import { erythroblast } from '../shared/erythroblast.js'
-import {
-  band,
-  staticBand,
-  blade,
-  basePlate,
-  residue,
-  lobe,
-  chip,
-  globinRibbon,
-  clearLoops,
-} from '../shared/forms.js'
+import { band, staticBand, blade, basePlate, globinRibbon, clearLoops } from '../shared/forms.js'
 import { beats, terms, refs, mechanism } from './story.ts'
 import { exploration } from '../shared/explore.js'
+import { messageAt, anticodonY, linkLength, peptideY, residue } from './message.js'
+import { nuclearPore, exportCoat } from './pore.js'
 import { surroundings } from './surroundings.js'
 import { measurements } from './scale.js'
 import * as T from 'three'
@@ -217,7 +209,9 @@ function photograph() {
   dustMaterial.uniforms.resolution.value = size.y
   plate.setSize(size.x, size.y)
   glass.uniforms.pixel.value.set((0.006 * size.y) / size.x, 0.006)
-  glass.uniforms.iris.value = 1.12
+  // Keep the cargo sharp while looking through the near side of the pore.
+  const crossing = smooth(cursor, 42.3, 44) * (1 - smooth(cursor, 52, 54))
+  glass.uniforms.iris.value = 1.12 - 0.96 * crossing
   renderer.setRenderTarget(plate)
   renderer.render(world, lens)
   renderer.setRenderTarget(null)
@@ -318,7 +312,7 @@ function cell() {
     V(),
     0.84,
     0.65,
-    'Free ribosomes read the exported RNA outside the nucleus. The three symbols mark a site of translation, enlarged for visibility.',
+    'Free ribosomes read the exported RNA outside the nucleus. The three ribosomes are enlarged to show where translation occurs.',
   )
   label(
     'Cytoplasm',
@@ -513,6 +507,7 @@ function helix(trans) {
 function splice() {
   const g = keep('message', group(root)),
     exons = [],
+    markings = [],
     loops = [],
     tail = group(g),
     cap = group(g)
@@ -533,15 +528,17 @@ function splice() {
       pts.map(() => V(0, 0, 1)),
     )
     const bases = batch(p, 12, baseGeometry)
+    bases.material = mat('#ffffff', 0.99).clone()
+    markings.push(bases)
     for (let i = 0; i < 12; i++) {
       let x = (i + 0.5) / 6 - 1,
         y = 0.13 * (1 - x * x)
       blade(
         bases,
         V(x, y - 0.03, 0),
-        V(x, y - 0.28, 0.023 * cos(i)),
-        0.101,
-        0.09,
+        V(x + 0.015 * sin(i), y - 0.19 - 0.052 * sin(1.58 * i + j), 0.138 * cos(i * 0.71 + j)),
+        0.095,
+        0.059,
         i % 3 ? '#ffcf71' : '#ffe0a6',
         V(0, 0, 1),
       )
@@ -560,8 +557,9 @@ function splice() {
       blade(trim, pts[i], pts[i].clone().add(V(0, 0, 0.15)), 0.064, 0.054, '#d7b6ff')
     }
   }
-  const capBody = mesh(cap, lobe, cyan)
-  capBody.scale.set(0.21, 0.18, 0.15)
+  const capBody = mesh(cap, baseGeometry, cyan)
+  capBody.scale.set(0.29, 0.39, 0.18)
+  capBody.rotation.z = 1.96
   const tailPts = range(24).map((i) =>
     V(i * 0.081, -i * 0.021 + 0.14 * sin(i * 0.22), 0.16 * sin(i * 0.36)),
   )
@@ -615,6 +613,7 @@ function splice() {
   )
   return (u) => {
     let t = smooth(u, 0.25, 0.66)
+    for (const marks of markings) marks.material.opacity = 1 - smooth(cursor, 51, 54.77)
     cap.scale.setScalar(0.01 + 0.99 * smooth(cursor, 31, 31.9))
     exons.forEach((p, i) => {
       p.position.x = (i - 1) * (2 + 0.32 * (1 - t))
@@ -678,64 +677,14 @@ function pore() {
     unit = group(gate)
   gate.rotation.y = 0.53
   gate.rotation.z = -0.13
-  for (let z of [-0.64, 0.64]) {
-    let m = mesh(wall, new T.RingGeometry(2.37, 7.5, 100), '#327798', 0.27)
-    m.position.z = z
-    tor(wall, cyan, 2.42, 0.09, 0, 0, z)
-    for (let i = 0; i < 11; i++) tor(wall, '#29668b', 2.55 + 0.31 * i, 0.014, 0, 0, z)
-  }
-  for (let j = 0; j < 8; j++) {
-    let a = (j * tau) / 8
-    for (let k = -1; k < 2; k++) {
-      let r = 1.94 + 0.17 * Math.abs(k),
-        z = k * 0.92
-      let pts = range(16).map((i) => {
-        let f = a + (i - 7.5) * 0.047
-        return V(r * cos(f), r * sin(f), z + 0.13 * sin(f * 8))
-      })
-      const arcs = band(unit, mat(k === 0 ? '#416abe' : cyan), 15)
-      const normals = pts.map((p) => V(p.x, p.y, 0).normalize())
-      arcs.trace(
-        pts,
-        pts.map((v, i) => 0.2 + 0.13 * sin((i * PI) / 15) ** 2),
-        0.16,
-        normals,
-      )
-      for (let n of [1, -1]) {
-        const trim = band(unit, mat(k === 0 ? '#72b9f1' : '#90ecf2'), 15)
-        trim.trace(
-          pts.map((v, i) =>
-            v
-              .clone()
-              .addScaledVector(normals[i], 0.138 * n)
-              .add(V(0, 0, 0.155)),
-          ),
-          0.037,
-          0.024,
-          normals,
-        )
-      }
-    }
-    line(unit, ice, 0.13, V(1.86 * cos(a), 1.86 * sin(a), -0.91), V(1.86 * cos(a), 1.86 * sin(a), 0.91))
-    for (let shift of [-0.097, 0.097]) {
-      let t = a + shift
-      staticBand(
-        unit,
-        mat('#aa96ed'),
-        [
-          V(2 * cos(t), 2 * sin(t), -1),
-          V(1.79 * cos(t), 1.79 * sin(t), -1.65),
-          V(1.19 * cos(t), 1.19 * sin(t), -2.35),
-        ],
-        0.046,
-        0.025,
-        12,
-      )
-    }
-  }
-  tor(unit, lilac, 1.19, 0.072, 0, 0, -2.35)
-  const cargo = batch(rna, 12, lobe)
+  nuclearPore(wall, unit, surface)
+  const cover = exportCoat(rna)
   poreOpening.softenGroup(gate, 0.97)
+  // Outside the sightline these are solid sectors. Keep the nearest
+  // surface, also when looking into the basket from the opposite side.
+  unit.traverse((o) => {
+    if (o.material) o.material.depthWrite = true
+  })
   keep('gate', gate)
   keep('coating', rna)
   label(
@@ -776,55 +725,57 @@ function pore() {
       13 * smooth(cursor, 50.1, 54.8)
     gate.position.copy(V(0, 0, -distance).applyEuler(gate.rotation))
     gate.scale.setScalar(0.002 + 0.998 * smooth(cursor, 38, 42))
-    let coating = smooth(cursor, 42, 44) * (1 - smooth(cursor, 50, 52.3))
-    cargo.count = 0
-    for (let i = 0; i < 5; i++) {
-      let t = i * 0.31 - 0.6
-      cast.message.updateMatrix()
-      let v = V(t * 2.6, 0.19, 0.06).applyMatrix4(cast.message.matrix)
-      cargo.put(v, '#f69763', 0.147 * coating, 0.136 * coating, 0.171 * coating)
-      if (i === 2) rna.tip = v
-    }
-    cargo.update()
+    cover(cast.message, smooth(cursor, 42, 44) * (1 - smooth(cursor, 50, 52.3)))
   }
 }
 // Both sides of the termination handoff share this strand, including its base spacing.
-function messageTrack(parent, wide) {
+function messageTrack(parent, wide, stop = false) {
   const n = wide ? 151 : 75
   const rail = band(parent, mat(amber), n - 1, 10)
-  const bases = batch(parent, n, baseGeometry)
+  const strands = Object.fromEntries(
+    Array.from('ACGU', (letter) => [letter, batch(parent, 27, surfaceGeometry(data['base' + letter]))]),
+  )
+  const transcript = codons.join('')
+  const rot = new T.Quaternion(),
+    tilt = new T.Euler()
   return function draw(shift, highlight, align = 1) {
-    bases.count = 0
+    for (const bases of Object.values(strands)) bases.count = 0
     const points = []
     for (let j = 0; j < n; j++) {
       let i = j - 29,
         x = (i - 1) * 0.36 - 0.53 + shift
       let local = (x + 0.15) / 2.16
       local -= 2 * Math.round(local / 2)
-      const p = V(
-        x,
-        mix(-0.94 - 0.117 * (1 - local * local), -0.977 + 0.022 * sin(x * 1.7), align),
-        mix(1.18, 1.52 + 0.064 * cos(x), align),
-      )
+      const p = V(x, -0.94 - 0.117 * (1 - local * local), 1.18).lerp(messageAt(x), align)
       points.push(p)
+      // Resolve only the annotated sequence near a decoding site. Do
+      // not fill the skipped sequence between the excerpt and the stop.
+      const letter = stop ? 'UAA'[i - 18] : transcript[i]
+      const localDetail = smooth(align, 0.01, 0.97) * (1 - smooth(Math.abs(x), 1.78, 4.06))
+      if (!letter || localDetail <= 0) continue
       const active = i >= highlight && i < highlight + 3
-      blade(
-        bases,
-        p.clone().add(V(0, 0.03, 0)),
-        p.clone().add(V(0, 0.33, 0)),
-        0.248,
-        0.138,
-        active ? '#fff6d1' : i % 3 ? '#ffc362' : '#ffdc87',
-        V(0, 0, 1),
+      const angle =
+        0.16 * sin(x * 1.4) +
+        smooth(Math.abs(x), 1.18, 3.31) * (0.89 * sin(x * 1.5) + 0.27 * sin(3 * i))
+      rot.setFromEuler(tilt.set(angle, 0.21 * sin(1.54 * i), 0.068 * sin(x * 3.1)))
+      const height = active ? 0.353 : 0.301
+      const baseScale = (height * localDetail) / ('AG'.includes(letter) ? 9.61 : 8.62)
+      strands[letter].put(
+        p,
+        active ? '#fff6d7' : i % 3 ? '#ee955a' : '#fdba6c',
+        0.033 * localDetail,
+        baseScale,
+        0.032 * localDetail,
+        rot,
       )
     }
     rail.trace(
       points,
-      0.106,
-      0.076,
-      points.map(() => V(0, 0, 1)),
+      points.map(({ x }, i) => 0.087 + 0.012 * cos(1.7 * i + x * 0.43)),
+      0.061,
+      points.map(({ x }) => V(0, 0.32 * sin(x * 2.9), 1)),
     )
-    bases.update()
+    for (const bases of Object.values(strands)) bases.update()
     return points[30]
   }
 }
@@ -848,9 +799,9 @@ function chainTrace(parent, capacity) {
       groups.put(
         p,
         i % 2 ? '#fa705c' : '#ff9177',
-        0.285 * (1 - blend),
-        0.2 * (1 - blend),
-        0.204 * (1 - blend),
+        0.25 * (1 - blend),
+        0.246 * (1 - blend),
+        0.214 * (1 - blend),
         rotation,
       )
     })
@@ -873,8 +824,8 @@ function translate(start) {
     let m = surface(p, 'trna', mint, 0.021)
     m.rotation.y = PI - 0.55
     const amino = mesh(p, residue, coral)
-    amino.scale.set(0.285, 0.2, 0.204)
-    amino.position.set(0, 1.765, 0)
+    amino.scale.set(0.25, 0.246, 0.214)
+    amino.position.set(0, linkLength, 0)
     return p
   })
   const track = messageTrack(msg, !start),
@@ -966,7 +917,7 @@ function translate(start) {
       let shift = exit ? smooth(v, 0, 0.32) * 1.6 : next ? 1 - deliver : 0
       m.position.set(
         x - 1.08 * advance + (exit ? -1 : 1) * shift * 1.8,
-        -0.406 + shift * 0.9 + (start ? 2.55 * (1 - smooth(u, 0.12, 0.47)) : 0),
+        anticodonY + shift * 0.9 + (start ? 2.55 * (1 - smooth(u, 0.12, 0.47)) : 0),
         1.52 + shift * 0.77,
       )
       m.rotation.z = (next ? -1 : 1) * shift * 0.39
@@ -983,12 +934,12 @@ function translate(start) {
         points.push(
           V(
             -0.53 + 1.08 * (join - advance) - 0.2 * sin(0.87 * f),
-            1.359 + 0.32 * f + 0.2 * sin(PI * join),
+            peptideY + 0.32 * f + 0.2 * sin(PI * join),
             1.52 + 0.18 * sin(f * 1.7) + 0.27 * sin(PI * join),
           ),
         )
       }
-      if (join > 0) points.push(V(0.55 - 1.08 * advance, 1.359, 1.52))
+      if (join > 0) points.push(V(0.55 - 1.08 * advance, peptideY, 1.52))
       synthesize(points)
       peptide.end = points[0]
     }
@@ -1142,16 +1093,13 @@ function stop() {
   upper.position.y = 0.53
   lower.position.y = -0.77
   const tr = surface(root, 'trna', mint, 0.021)
-  tr.position.set(-0.53, -0.406, 1.52)
+  tr.position.set(-0.53, anticodonY, 1.52)
   tr.rotation.y = PI - 0.55
-  const track = messageTrack(msg, false),
+  const track = messageTrack(msg, false, true),
     releaseChain = chainTrace(chain, 12)
-  for (let i = 0; i < 3; i++) {
-    let part = mesh(factor, lobe, i === 1 ? '#b488ea' : '#e0a6dc')
-    part.position.set(0.088 * sin(i * 2), 0.22 + i * 0.51, 0)
-    part.scale.set(0.28 + 0.055 * i, 0.36, 0.26)
-    part.rotation.y = i * 1.1
-  }
+  const protein = surface(factor, 'release', '#f2a2d8', 0.0227)
+  protein.position.y = -0.24
+  protein.rotation.z = 0.47
   label(
     'Release factor',
     lilac,
@@ -1159,7 +1107,7 @@ function stop() {
     V(0, 0.55, 0),
     0.82,
     0.32,
-    'A protein recognizes the stop signal. It promotes cleavage of the link between the completed peptide and the last tRNA. This shape is schematic.',
+    'A protein recognizes the stop signal. It promotes cleavage of the link between the completed peptide and the last tRNA. The free human protein is shown in a staged pose.',
   )
   label(
     'Stop codon',
@@ -1187,14 +1135,14 @@ function stop() {
     factor.scale.setScalar(0.001 + 0.999 * smooth(u, 0, 0.14))
     for (let m of [rib, msg, tr, factor]) {
       m.position.x = (m === tr ? -0.53 : m === factor ? 0.56 + 2 * (1 - t) : 0) + 15 * depart
-      m.position.y = (m === tr ? -0.406 : m === factor ? -0.35 + 1.16 * (1 - t) : 0) - 10 * depart
+      m.position.y = (m === tr ? anticodonY : m === factor ? -0.35 + 1.16 * (1 - t) : 0) - 10 * depart
     }
     let skip = smooth(u, 0, 0.25)
     track(-5.4 * skip, 18)
     const length = 6 + 3 * skip
     chain.position.set(
       -0.53 * (1 - r),
-      (1.359 + length * 0.16) * (1 - r),
+      (peptideY + length * 0.16) * (1 - r),
       1.52 * (1 - r) + 0.44 * sin(PI * r),
     )
     chain.rotation.z = 0.32 * sin(PI * r)
@@ -1523,8 +1471,9 @@ function compose() {
     )
     // Carry the assembled molecule into a clear patch of cytoplasm.
     // The label stays on this same tetramer as the remaining copies resolve.
-    protein.position.set(2.037 * u, 0.142 * u, 1.07 * u + 1.72 * sin(PI * u))
-    protein.scale.setScalar(1 - 0.928 * smooth(sec, 286, 293))
+    const arc = sin(PI * u)
+    protein.position.set(2.037 * u + 2.37 * arc, 0.142 * u + (1.67 - .53*u)*arc, 1.07 * u + 2.01*arc)
+    protein.scale.setScalar(.072**u)
     return
   }
   if (reduce) {
@@ -1738,7 +1687,7 @@ function showSources() {
       .map((k) => sourceLink(refs[k]))
       .join('') +
     '<details><summary>Models and credits</summary><p>Surfaces derived from smoothed atomic densities. Subunits and strands are independently positioned for visibility. No molecular dynamics or verified docking is implied.</p><p>' +
-    ['8XRJ', '6QZP', '1EHZ', '2HHB']
+    ['8XRJ', '6QZP', '1EHZ', '2HHB', '7TBJ', '1DT9', '2CV5']
       .map((k) => '<a href="' + refs[k].url + '" target="_blank" rel="noopener">' + k + '</a>')
       .join(' · ') +
     ' via the Protein Data Bank · <a href="https://www.rcsb.org/pages/usage-policy" target="_blank" rel="noopener">Worldwide Protein Data Bank public domain dedication</a>. Three.js release 180. License included in this file.</p></details><p>Space plays or pauses. M switches camera flight on or off. C cycles guided, captioned and clean views. G opens the glossary. D opens layers. L toggles labels. F toggles full screen. Home rewinds. Escape returns to the guided view.</p>'
@@ -1856,6 +1805,7 @@ function render() {
     const body = bases[0].root
     output.position.copy(body.position)
     output.scale.copy(body.scale)
+    output.quaternion.copy(cast.body.quaternion)
   }
   opening()
   showPassages()
@@ -2017,30 +1967,7 @@ function cinema(n) {
   cinemaMode(n)
   resize()
 }
-const surround = surroundings({
-  T,
-  V,
-  group,
-  world,
-  stage,
-  ball,
-  batch,
-  tube,
-  tor,
-  surface,
-  mat,
-  low,
-  cyl,
-  sphere,
-  smooth,
-  clamp,
-  mix,
-  blue,
-  amber,
-  lilac,
-  cyan,
-  coral,
-})
+const surround = surroundings({ stage, surface, smooth, amber, coral })
 for (let i = 0; i < shots.length; i++) layer(i)
 label(
   'Polysome',

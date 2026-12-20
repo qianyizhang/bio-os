@@ -1,4 +1,4 @@
-"""Rebuild the portable molecular meshes from the four local PDB deposits."""
+"""Rebuild the portable molecular meshes from the local PDB deposits."""
 
 import base64
 import json
@@ -45,7 +45,7 @@ def pack(a):
 data = {}
 
 
-def surface(key, xyz, step, sig, level):
+def surface(key, xyz, step, sig, level, unit=1):
     lo = xyz.min(0) - 7 * sig
     grid = np.zeros(np.ceil((xyz.max(0) - lo + 7 * sig) / step).astype(int), np.float32)
     np.add.at(grid, tuple(np.round((xyz - lo) / step).astype(int).T), 1 / step**3)
@@ -63,14 +63,56 @@ def surface(key, xyz, step, sig, level):
         np.percentile(occl, [5, 95]),
     )
     assert len(v) < 65536
+    coordinates = np.round(pts * 100 / unit)
+    assert np.abs(coordinates).max() <= 32767
     data[key] = [
-        pack(np.round(pts * 100).astype("<i2")),
+        pack(coordinates.astype("<i2")),
         pack(f[:, ::-1].astype("<u2")),
         pack(np.clip(255 - occl * 10700, 70, 255).astype("u1")),
     ]
 
 
+def pore_and_release():
+    # One asymmetric unit spans a sector. Average its eight assembly
+    # transforms to locate the central axis, keeping the model in its
+    # deposited orientation. Pack this larger object in nm.
+    npc = g.read_structure("7TBJ.cif.gz")
+    sector = np.concatenate([atoms(c) for c in npc[0]])
+    targets = npc.assemblies[0].generators[0].operators
+    assert len(targets) == 8
+    middle = g.Position(*sector.mean(0))
+    center = np.mean([list(op.transform.apply(middle)) for op in targets], 0)
+    surface("spoke", sector - center, 12.5, 13.8, 0.006, unit=10)
+    surface("pore",sector-center,22,24,.0045,unit=10)
+
+    # Orient the isolated factor between the codon and peptide ends.
+    # This only establishes a local frame for the open display.
+    factor = read("1DT9")["A"]
+    body = atoms(factor.get_polymer())
+
+    def loop(first, last):
+        return np.mean(
+            [pos(a) for r in factor if first <= r.seqid.num <= last for a in r], 0
+        )
+
+    foot = loop(61, 64)
+    frame = axes(loop(183, 185) - foot, body.mean(0) - foot)
+    surface("release", (body - foot) @ frame, 2.15, 2.52, 0.012)
+
+
+def nucleotides(tr):
+    # Use the ribose as the connection to the schematic message.
+    # These are individual shapes, not the sequence of the source tRNA.
+    for base, tip in zip("ACGU", ("N6", "N4", "O6", "O4"), strict=True):
+        r = next(residue for residue in tr if residue.name == base)
+        xyz = np.array([pos(a) for a in r if a.name not in {"P", "OP1", "OP2", "OP3"}])
+        anchor = pos(r["C4'"][0])
+        basis = axes(pos(r[tip][0]) - anchor, pos(r["C2"][0]) - pos(r["C6"][0]))
+        surface("base" + base, (xyz - anchor) @ basis, 0.81, 0.87, 0.026)
+
+
 def main():
+    pore_and_release()
     rib = read("6QZP")
     L, S = [
         np.concatenate(
@@ -83,7 +125,14 @@ def main():
     x = cen - atoms(rib["S6"]).mean(0)
     rot = axes(y, x)
     for k, a in zip(["large", "small"], [L, S]):
-        surface(k, (a - cen) @ rot, 3.75, 3.55, 0.013)
+        local=(a-cen)@rot
+        surface(k,local,3.75,3.55,.013)
+        surface(k+"Cell",local,11,11,.010)
+    # Same landmarks at the overview scale, without loading the close-up
+    # meshes (or their per-vertex occlusion) in the lifecycle film.
+    reduced={key:data.pop(key)[:2] for key in ["pore","largeCell","smallCell"]}
+    with open("../assets/precursor.json","w") as f:
+        json.dump(reduced,f,separators=(",",":"))
     p = read("8XRJ")
     pol = np.concatenate([atoms(p[n]) for n in "ABCDEFGHIJKL"])
     r = atoms(p["P"])
@@ -91,6 +140,7 @@ def main():
     rot = axes(r[:15].mean(0) - cen, atoms(p["T"])[:100].mean(0) - cen)
     surface("pol", (pol - cen) @ rot, 2.05, 2.55, 0.013)
     tr = read("1EHZ")["A"]
+    nucleotides(tr)
     anti = np.mean([pos(a) for i in [33, 34, 35] for a in tr[i]], 0)
     accept = pos(tr[75].find_atom("O3'", "*"))
     rot = axes(accept - anti, np.mean(atoms(tr), 0) - anti)

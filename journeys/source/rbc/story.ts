@@ -1,8 +1,10 @@
 import { sharedRefs } from '../shared/refs.ts'
 import type { Source, Term, BloodChapter } from '../shared/story.ts'
 import { offset } from '../shared/timeline.ts'
-import { terms as dna } from '../dna/story.ts'
+import { terms as dna, refs as geneRefs } from '../dna/story.ts'
 export const refs = {
+  '7TBJ': geneRefs['7TBJ'],
+  '6QZP': geneRefs['6QZP'],
   carrier: {
     title: 'Transferrin · two iron-binding lobes',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4479283/',
@@ -257,7 +259,7 @@ const shots = [
     life: 'Marrow · synthesis',
     fact: '~270 million molecules',
     detail: 'Typical mature cell total',
-    sources: 'globin protein size output deoxy',
+    sources: 'globin protein size output deoxy 7TBJ 6QZP',
     cues: [
       {
         at: 0,

@@ -78,6 +78,7 @@ export function revealPath(count = 1) {
       if (!copies.has(mat)) {
         const local = mat.clone()
         local.onBeforeCompile = mat.onBeforeCompile
+        local.customProgramCacheKey = mat.customProgramCacheKey
         soften(local, transmission)
         copies.set(mat, local)
       }

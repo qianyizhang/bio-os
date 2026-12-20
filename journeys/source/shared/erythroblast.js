@@ -13,7 +13,9 @@ import {
   light,
   tube,
 } from '../metabolism/art.js'
-import { band, envelope } from './forms.js'
+import { envelope } from './forms.js'
+import { surfaceGeometry } from './density.js'
+import overview from '../assets/precursor.json'
 import { mitochondrion } from '../metabolism/cell.js'
 import { batch } from './shapes.js'
 
@@ -180,20 +182,13 @@ export function erythroblast(root, group, keep, rnd) {
   keep('body', body)
   const portal = keep('portal', group(nuc, 1.83, 0.04, 0.96))
   portal.rotation.y = 0.59
-  // Eight segments around one opening, also visible at the nuclear envelope.
+  // Smaller versions of the same 7TBJ and 6QZP structures used for
+  // export and translation, enlarged relative to the cell for visibility.
+  const scaffold = surfaceGeometry(overview.pore)
   for (let j = 0; j < 8; j++) {
-    const a = (j * PI) / 4
-    const arch = range(11, (i) => {
-      const t = a + (i - 5) * 0.076
-      return V(0.165 * cos(t), 0.165 * sin(t), 0.021 * cos(i * 0.63))
-    })
-    const lobe = band(portal, tissue(j % 2 ? '#83ddec' : '#6bbbbf', { side: T.DoubleSide }), 10)
-    lobe.trace(
-      arch,
-      arch.map((_, i) => 0.027 + 0.029 * sin((i * PI) / 10)),
-      0.038,
-      arch.map((p) => V(p.x, p.y, 0).normalize()),
-    )
+    const sector = mesh(portal, scaffold, j % 2 ? '#82deed' : '#6bbbbf')
+    sector.scale.setScalar(0.00323)
+    sector.rotation.z = (j * PI) / 4
   }
   const cluster = keep('cluster', group(shell, 1.912, -0.53, 1.01))
   tube(
@@ -214,11 +209,11 @@ export function erythroblast(root, group, keep, rnd) {
     for (const side of [-1, 1]) {
       const sub = mesh(
         reader,
-        envelope(j * 0.41 + side),
-        tissue(side > 0 ? '#b397ff' : '#8464c5', { soft: true, texture: 3 }),
+        surfaceGeometry(side > 0 ? overview.largeCell : overview.smallCell),
+        side > 0 ? '#b398ff' : '#8a73cf',
       )
-      sub.position.set(0.019 * side, 0.086 * side, -0.053)
-      sub.scale.set(0.153, side > 0 ? 0.119 : 0.092, 0.122)
+      sub.position.set(0.013 * side, 0.033 * side, -0.044)
+      sub.scale.setScalar(0.00104)
     }
   }
   const spot = keep('marker', group(chrom, 0.48, 0.38, 1.05))
