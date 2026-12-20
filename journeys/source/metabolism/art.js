@@ -32,7 +32,16 @@ export function world(o, delta = [0, 0, 0]) {
 // No view-space displacement. Separate materials for parts with changing opacity.
 export function tissue(
   color,
-  { shine = 26, rim = 0.33, glow = 0, texture = 0, opacity = 1, side = T.FrontSide, ...opts } = {},
+  {
+    shine = 26,
+    rim = 0.33,
+    glow = 0,
+    texture = 0,
+    soft = false,
+    opacity = 1,
+    side = T.FrontSide,
+    ...opts
+  } = {},
 ) {
   const mat = new T.MeshPhongMaterial({
     color,
@@ -45,7 +54,7 @@ export function tissue(
     depthWrite: opacity >= 1,
     ...opts,
   })
-  mat.customProgramCacheKey = () => 'tissue-' + Boolean(texture)
+  mat.customProgramCacheKey = () => 'tissue-' + Boolean(texture) + '-' + soft
   mat.onBeforeCompile = (s) => {
     s.uniforms.edgeGlow = { value: rim }
     s.uniforms.grain = { value: texture }
@@ -74,19 +83,50 @@ export function tissue(
       ` +
         s.fragmentShader.replace(
           '#include <color_fragment>',
-          `#include <color_fragment>
+          soft
+            ? `#include <color_fragment>
+        // Broad changes in stain and finer strands run with the tissue.
+        // Attenuate the finer relief before it falls below a pixel.
+        vec3 p=surfacePos*grain;
+        float m=marble(p), w=marble(2.9*p+m);
+        vec3 thread=p*vec3(15.,4.,15.)+4.*w+1.3*m;
+        float fine=(marble(thread)-.5)*(1.-smoothstep(.3,1.2,length(fwidth(thread))));
+        float strand=marble(p*vec3(3.3,.95,3.3)+1.28*m+.47*w);
+        float vein=1.-smoothstep(.01,.115,abs(strand-.45));
+        diffuseColor.rgb*=.72+.24*m+.27*w+.25*fine;
+        diffuseColor.rgb*=1.-vec3(.025,.12,.095)*vein;
+        diffuseColor.rgb+=vec3(.026,.005,.007)*m;
+        float nap=(.037*m+.024*strand+.021*w+.006*fine)/grain;`
+            : `#include <color_fragment>
         vec3 p=surfacePos*grain;
         float m=marble(p);
         diffuseColor.rgb*=.76+.30*m+.16*marble(3.4*p+m);
         diffuseColor.rgb+=vec3(.04,.009,.015)*smoothstep(.44,.51,m)*(1.-smoothstep(.51,.55,m));`,
         )
     }
+    if (soft && texture) {
+      s.fragmentShader = s.fragmentShader.replace(
+        '#include <normal_fragment_maps>',
+        `
+        #include <normal_fragment_maps>
+        vec3 dx=-dFdx(vViewPosition),dy=-dFdy(vViewPosition);
+        vec3 tang=cross(dy,normal),bitang=cross(normal,dx);
+        float area=dot(dx,tang);
+        normal=normalize(normal-(tang*dFdx(nap)+bitang*dFdy(nap))*sign(area)/max(abs(area),1.e-10));`,
+      )
+    }
     s.fragmentShader =
       'uniform float edgeGlow;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
-      float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.7);
+      float edge=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),2.7);
+      ${
+        soft
+          ? `outgoingLight+=diffuseColor.rgb*vec3(.16,.073,.053);
+        outgoingLight+=vec3(.34,.15,.085)*sqrt(max(diffuseColor.rgb,vec3(0.)))*sqrt(edge);`
+          : ''
+      }
       outgoingLight += edge*edgeGlow*(diffuseColor.rgb+.12*vec3(.18,.64,1.));
       #include <opaque_fragment>`,
       )
@@ -213,6 +253,17 @@ export function grid(cols, rows, fn, reverse = false) {
     return g
   }
   return fn ? g.reshape(fn) : g
+}
+// A continuous stain on a swept surface. Use the original grid coordinates
+// so a moving section carries its shading with it.
+export function stain(geometry, paint) {
+  const { uv } = geometry.attributes
+  const color = new T.Float32BufferAttribute(new Float32Array(3 * uv.count), 3)
+  for (let i = 0; i < uv.count; i++) {
+    const c = paint(uv.getX(i), uv.getY(i))
+    color.setXYZ(i, c.r, c.g, c.b)
+  }
+  return geometry.setAttribute('color', color)
 }
 export function merge(parent, c, geos) {
   const g = mergeGeometries(geos)

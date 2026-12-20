@@ -24,6 +24,7 @@ import {
   sky,
   coral,
 } from '../metabolism/art.js'
+import { epithelium } from '../metabolism/mucosa.js'
 import { abdomen, swallow } from '../metabolism/abdomen.js'
 import { flow } from '../metabolism/blood.js'
 import { drift, hex } from '../metabolism/molecules.js'
@@ -34,7 +35,6 @@ function entryField(root, oral) {
   const rand = seed(393)
   const tissueLayer = group(root)
   const shapes = instances(tissueLayer, cube, 720, tissue('#ffb6a0', { texture: 3.3, opacity: 0.76 }))
-  const small = instances(tissueLayer, bead, 1240, tissue('#ffa38f', { texture: 3.3 }))
   const bodies = instances(
     tissueLayer,
     new T.IcosahedronGeometry(1, 2),
@@ -45,27 +45,9 @@ function entryField(root, oral) {
   if (oral) {
     // The upper side is the stomach lumen. A local formulation zone lies
     // against the gastric epithelium. The tablet itself does not enter blood.
-    for (let j = -3; j <= 1; j++)
-      for (let i = -12; i <= 12; i++) {
-        const x = i * 0.481,
-          z = -0.56 + j * 0.493,
-          y = -0.22 + 0.07 * cos(x * 1.7)
-        shapes.addAt([x, y, z], i % 2 ? '#f59675' : '#f27381', 0.489, 1.733, 0.491, [
-          0,
-          0,
-          0.03 * cos(i),
-        ])
-        nuclei.addAt([x, y - 0.5, z + 0.04], '#905786', 0.145, 0.201, 0.124)
-        for (let k = 0; k < 7; k++) {
-          small.addAt(
-            [x + rand() * 0.34 - 0.17, y + 0.58 + 0.26 * rand(), z + rand() * 0.31 - 0.156],
-            '#ffd8ac',
-            0.08,
-            0.093,
-            0.074,
-          )
-        }
-      }
+    epithelium(tissueLayer)
+    tissueLayer.position.set(0, -0.22, -0.07)
+    tissueLayer.scale.set(0.34, 0.354, 0.37)
   } else {
     for (let j = 0; j < 5; j++)
       for (let i = -25; i <= 25; i++) {
@@ -102,7 +84,7 @@ function entryField(root, oral) {
           nuclei.addAt([x + 0.45, y - 0.03, z + 0.33], '#dc8887', 0.061, 0.142, 0.113)
         }
   }
-  for (const b of [shapes, nuclei, small, bodies]) b.flush()
+  for (const b of [shapes, nuclei, bodies]) b.flush()
   const form = group(root, -0.79, 1.13, 0.16)
   if (oral) {
     ell(

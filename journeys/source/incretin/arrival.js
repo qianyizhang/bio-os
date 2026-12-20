@@ -18,7 +18,7 @@ import {
   cube,
   light,
   shot,
-  seed,
+  stain,
   loop,
   ease,
   span,
@@ -35,6 +35,7 @@ import {
   PI,
 } from '../metabolism/art.js'
 import { drift, hex } from '../metabolism/molecules.js'
+import { epithelium } from '../metabolism/mucosa.js'
 import { villus } from '../metabolism/villus.js'
 import { flow } from '../metabolism/blood.js'
 
@@ -269,11 +270,8 @@ export function match(root) {
 
 export function locate(root) {
   const land = villus(root, rose)
-  const full = light(root, rose, 1.5, land.primary)
-  land.landscape.position.z = -1.43
   return (t, { settings }) => {
-    land.animate(t, 0, 0, settings)
-    full.material.opacity = ease(t, 2, 7) * 0.61
+    land.animate(t, 0, ease(t, 6, 10), 1, settings)
     return {
       ...shot(t, [
         [0, [0, 0.24, -1.17], 12.45, 0.41, 0.46],
@@ -281,9 +279,11 @@ export function locate(root) {
         [11, land.primary, 1.89, 0.23, 0.34],
         [14, land.primary, 1.07, -0.21, 0.43],
       ]),
-      marks: { villus: [0, 1.98, 0.16], lining: land.primary, lcell: land.primary },
+      marks: { villus: land.apex, lining: land.primary, lcell: land.primary },
       strip: 'Small intestine · inside the lumen',
       tint: '#422339',
+      depth: 1.72,
+      backdrop: land.field,
     }
   }
 }
@@ -292,78 +292,80 @@ export function locate(root) {
 // a broader basal pole holds granules close to a separate capillary.
 export function lcell(root) {
   const env = group(root)
-  const rand = seed(391)
-  const taper = (v) => 0.83 + 0.39 * sin(v * PI) - 0.65 * ease(v, 0.47, 0.97)
-  const center = (v) => 0.15 * sin(v * PI * 1.43)
-  const layer = grid(
-    75,
-    72,
-    (u, v) => {
-      const a = u * tau,
-        r = taper(v)
-      return [r * cos(a) + center(v), 5 * v - 2.46, r * sin(a)]
-    },
-    true,
-  )
-  const membrane = mesh(
+  const center = (v) => 0.16 * sin(v * PI * 1.43)
+  const radius = (v) => 0.773 + 0.29 * sin(PI * v) + 0.171 * sin(v * 5.5) - 0.48 * ease(v, 0.41, 0.94)
+  epithelium(env, { center, radius })
+  const membrane = grid(80, 94, (u, v) => {
+    const a = u * tau
+    const end = PI * 0.5 * (Math.min(0, v - 0.127) / 0.127 + Math.max(0, v - 0.973) / 0.027)
+    const r = radius(v) * cos(end) * (1 + 0.039 * cos(5 * a - 3 * v) + 0.053 * sin(3 * a + 4 * v))
+    const h = v < 0.127 ? 0.127 * (1 + sin(end)) : v > 0.973 ? 0.973 + 0.027 * sin(end) : v
+    return [center(v) + r * sin(a), 5 * h - 2.46, r * cos(a) + 0.09 * sin(5 * v)]
+  })
+  stain(membrane, (_, v) => new T.Color('#ee5796').lerp(new T.Color('#ffb4c6'), ease(v, 0.62, 1) * 0.9))
+  mesh(
     root,
-    layer,
-    tissue('#ef589e', { rim: 1.03, texture: 3.4, side: T.DoubleSide, opacity: 0.4 }),
-  )
-  membrane.renderOrder = 4
-  ell(root, tissue('#f58cba', { opacity: 0.59 }), [0, -2.46, 0], 0.836, 0.163, 0.836)
-  ell(root, tissue('#faa1cc', { opacity: 0.71 }), [-0.14, 2.53, 0], 0.194, 0.047, 0.194)
-  ell(root, tissue('#773f8d', { texture: 4, shine: 21 }), [0.056, 0.15, -0.29], 0.686, 0.86, 0.62)
-  const brush = instances(
-    root,
-    new T.CapsuleGeometry(1, 2, 3, 7).scale(1, 0.25, 1),
-    3570,
-    tissue('#ffdbd6', { shine: 27 }),
-  )
-  const tile = instances(env, cube, 50, tissue('#f7a789', { texture: 4, opacity: 0.58 }))
-  const nuclei = instances(env, bead, 50, tissue('#9b4874'))
-  for (let l = -3; l <= 1; l++)
-    for (let j = -4; j <= 4; j++) {
-      if (l === 1 && j === 0) continue
-      const x = j * 1.76,
-        z = l * 1.84 - 1.91
-      tile.addAt([x, 0.01, z], j % 2 ? '#eb916d' : '#efa487', 1.76, 4.93, 1.74)
-      nuclei.addAt([x, -0.98, z + 0.26], '#8d558f', 0.55, 0.77, 0.56)
-      for (let a = -3; a <= 3; a++)
-        for (let b = -4; b <= 4; b++) {
-          brush.addAt(
-            [x + a * 0.224, 2.61, z + b * 0.185],
-            '#ffdb95',
-            0.067,
-            0.29 + rand() * 0.18,
-            0.065,
-            [0, 0.12, 0.086 * sin(a + j)],
-          )
-        }
-    }
-  for (let i = 0; i < 23; i++) {
-    const a = 2.4 * i,
-      r = 0.169 * Math.sqrt(i / 23)
+    membrane,
+    tissue('#ffffff', {
+      vertexColors: true,
+      rim: 1.15,
+      soft: true,
+      texture: 2.1,
+      opacity: 0.316,
+      side: T.DoubleSide,
+    }),
+  ).renderOrder = 4
+  const nucleus = grid(50, 39, (u, v) => {
+    const a = u * tau,
+      r = sin(PI * v) * (0.62 + 0.046 * cos(3 * a + 2 * v) + 0.027 * sin(6 * a - v * 6))
+    return [
+      0.144 + 0.11 * cos(v * 4) + r * sin(a),
+      -0.057 - 0.819 * cos(PI * v) + 0.079 * sin(3 * a) * r,
+      r * cos(a) - 0.23,
+    ]
+  })
+  mesh(root, nucleus, tissue('#83367a', { soft: true, texture: 5.6, shine: 36 }))
+  // Only the selected apex resolves into projections, against the continuous
+  // border of its neighbours.
+  const tuft = grid(18, 17, (u, v) => {
+    const a = u * tau,
+      theta = (PI * 0.5 * Math.max(0, v - 0.85)) / 0.15
+    const r = (0.024 + 0.017 * (1 - ease(v, 0, 0.26))) * cos(theta)
+    return [sin(a) * r + 0.025 * v * v, v * 0.28, cos(a) * r]
+  })
+  const brush = instances(root, tuft, 10, tissue('#ffb7c9', { soft: true, shine: 23 }))
+  for (let i = 0; i < 10; i++) {
+    const a = i * 2.4,
+      r = 0.143 * Math.sqrt(i / 10)
     brush.addAt(
-      [-0.14 + r * cos(a), 2.68, r * sin(a)],
-      '#ff8fca',
-      0.027,
-      0.28 + rand() * 0.091,
-      0.027,
-      [0, 0, -0.09 * cos(a)],
+      [center(1) + r * cos(a), 2.466, r * sin(a) - 0.083],
+      '#ffa9bd',
+      1,
+      1 + 0.18 * sin(a),
+      1,
+      [0.2 * sin(a), a, -0.21 * cos(a)],
     )
   }
   brush.flush()
-  nuclei.flush()
-  tile.flush()
-  const granules = instances(root, bead, 122, tissue('#fff6f6', { glow: 0.208 }))
-  for (let i = 0; i < 107; i++) {
-    const a = i * 2.4,
-      r = 0.77 * Math.sqrt(rand()),
-      y = -2.34 + rand() * 1.437
-    granules.addAt([r * cos(a), y, r * sin(a)], i % 2 ? '#f479b3' : '#ed407c', 0.086 + 0.039 * rand())
+
+  // A few reserve packets in depth leave a clear sightline to the one
+  // that moves. Keep its lumen around the peptide up to the basal face.
+  const glass = tissue('#f986b5', { opacity: 0.36, rim: 0.96, shine: 54 })
+  const fill = tissue('#d34180', { texture: 8, soft: true, opacity: 0.59 })
+  for (const [x, y, z, r] of [
+    [-0.49, -1.42, 0.15, 0.156],
+    [0.45, -1.13, -0.21, 0.157],
+    [-0.18, -1.81, -0.25, 0.23],
+    [-0.49, -1.97, 0.17, 0.145],
+    [0.49, -1.92, -0.32, 0.16],
+    [0.03, -1.16, 0.36, 0.13],
+    [0.694, -1.6, -0.12, 0.109],
+  ]) {
+    ell(root, glass, [x, y, z], r).renderOrder = 2
+    ell(root, fill, [x - 0.028, y + 0.015, z], r * 0.68).renderOrder = 1
   }
-  granules.flush()
+  const packet = ell(root, tissue('#ffc0d8', { rim: 1, opacity: 0.41, shine: 53 }), [0, 0, 0], 0.307)
+  packet.renderOrder = 3
   const path = curve(
     [-9, -3.46, 0.16],
     [-4.37, -3.29, -0.13],
@@ -373,9 +375,9 @@ export function lcell(root) {
     [9, -3.08, 0.12],
   )
   tube(root, tissue('#e6536d', { opacity: 0.37 }), path, 0.56, 108, 25)
-  const red = flow(root, path, 0.376, 21, 16.7)
+  const red = flow(root, path, 0.358, 14, 16.7)
   const cargo = curve(
-    [0.34, -1.56, 0.45],
+    [0.35, -1.52, 0.48],
     [0.18, -2.36, 0.22],
     [0.18, -2.63, 0.26],
     [0.41, -3.17, 0.31],
@@ -384,15 +386,15 @@ export function lcell(root) {
     [4.19, -3.26, 0.74],
   )
   const highlighted = group(root)
-  for (let i = 0; i < 9; i++)
-    ell(
-      highlighted,
-      i < 3 ? '#ff9bbd' : rose,
-      [(i - 4) * 0.044, 0.051 * cos(i * 1.3), 0.041 * sin(i * 1.3)],
-      0.055,
-    )
-  light(highlighted, rose, 0.97)
-  const flash = light(root, rose, 1.9, [0.18, -2.47, 0.19])
+  const peptide = Array.from({ length: 19 }, (_, i) => [
+    (i - 9) * 0.026,
+    0.055 * cos(i * 0.86) + 0.024 * sin(i * 0.37),
+    0.045 * sin(i * 0.86),
+  ])
+  tube(highlighted, tissue(rose, { glow: 0.44, rim: 0.63 }), peptide, 0.032, 70, 11)
+  tube(highlighted, '#ffbed7', peptide.slice(0, 5), 0.033, 18, 11)
+  light(highlighted, rose, 0.89)
+  const flash = light(root, rose, 1.52, [0.18, -2.47, 0.19])
   const active = light(root, gold, 1.57, [-0.14, 2.63, 0.11])
   const nutrients = instances(root, hex, 86, tissue('#ffdd77', { glow: 0.31 }))
   const trail = instances(root, bead, 140, tissue('#fff1fa', { glow: 0.39 }))
@@ -407,9 +409,14 @@ export function lcell(root) {
     flash.material.opacity = 0.63 * span(t, 14, 19, 26, 29)
     highlighted.position.copy(point(cargo, u))
     highlighted.rotation.z = 0.29 * sin(time * 0.7)
-    appear(highlighted, ease(t, 12, 17), 0.91)
+    highlighted.scale.setScalar(0.86 + 0.16 * ease(t, 21, 25))
+    packet.position.copy(highlighted.position)
+    const release = ease(u, 0.071, 0.128)
+    packet.scale.set(0.307, 0.311 - 0.215 * release, 0.301)
+    packet.material.opacity = 0.44 * (1 - release)
+    packet.visible = release < 1
     nutrients.count = trail.count = 0
-    for (let i = 0; i < 77; i++) {
+    for (let i = 0; i < 22; i++) {
       const x = loop(time * 0.061 + i * 0.31) * 9 - 4.5
       nutrients.addAt(
         [x, 3.38 + 0.37 * cos(i * 4 + time * 0.54), 1.15 * sin(i * 1.6)],
@@ -421,19 +428,19 @@ export function lcell(root) {
       )
     }
     nutrients.flush()
-    for (let i = 0; i < 24; i++) {
-      const v = loop(i * 0.53 + 0.118 * time)
-      const r = 0.032 * span(v, 0, 0.11, 0.93, 1) * ease(t, 16, 25)
+    for (let i = 0; i < 7; i++) {
+      const v = 0.12 + 0.88 * loop(i * 0.53 + 0.082 * time)
+      const r = 0.032 * span(v, 0, 0.11, 0.93, 1) * ease(t, 24, 29)
       if (r < 0.001) continue
       const p = point(cargo, v).add(V(0.16 * cos(i * 6), 0.16 * sin(i * 11), 0.05))
       for (let j = 0; j < 5; j++) trail.addAt(p.clone().add(V(j * 0.033, 0.018 * sin(j), 0)), rose, r)
     }
     trail.flush()
     const view = shot(t, [
-      [0, [-0.11, 1.47, 0.27], 9.41, 0.47, 0.19],
+      [0, [-0.11, 0.51, 0.27], 8.81, 0.32, 0.23],
       [7, [-0.16, 2.55, 0.28], 3.68, -0.15, 0.21],
       [10, [0.07, 2.11, 0.21], 5.31, 0.19, 0.12],
-      [14, [0.14, -0.18, 0.36], 5.78, 0.18, 0.16],
+      [14, [0.14, -0.18, 0.36], 6.62, 0.18, 0.16],
       [19, [0.15, -1.81, 0.51], 3.35, -0.31, 0.32],
       [24, [0.21, -2.33, 0.21], 3.84, 0.18, 0.13],
       [30, [0.41, -3.01, 0.26], 3.15, -0.09, 0.15],
@@ -446,11 +453,12 @@ export function lcell(root) {
       marks: {
         lcell: t < 9 ? [-0.15, 2.45, 0.08] : [0, 0.15, 0.4],
         nutrients: [0.24, 3.33, 0.41],
-        granule: [0.3, -1.82, 0.624],
+        granule: packet,
         glp1: highlighted,
         vessel: [1.29, -3.39, 0.26],
       },
       tint: '#49253c',
+      backdrop: env,
       strip: t < 10 ? 'Gut lumen · nutrients' : t < 20 ? 'L cell · stored hormones' : 'GLP-1 → blood',
     }
   }

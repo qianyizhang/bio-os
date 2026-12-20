@@ -95,6 +95,8 @@ At **4:50** in the [red cell film](RBC-lifecycle.html), the cell passes behind a
 
 Use credited anatomy first. Preserve shared coordinates where available. Record fits between different sources, authored structures and display simplification. Keep an organ recognizable in silhouette from the guided camera and the sides. Highlight the active object without losing the material cues that distinguish it from its surroundings.
 
+**Model the surface at the scale of the shot.** Follow [one villus](A-message-from-the-gut.html#journey=1&at=62) into its lining. Give the folds shared roots, varied profiles and a continuous surface. Let cell boundaries resolve near the selected cell. Save the [individual microvilli](The-fate-of-a-meal.html#journey=1&at=197) for the close-up. Avoid rows of raised ovals, pits or beads as surface texture. Where a packet, ion or residue matters, leave enough space to follow it through the action.
+
 | Check | Acceptance criterion |
 | --- | --- |
 | Material and detail | Bone reads as porous ivory, vessels as flexible walls and cells as soft membranes. Imported and procedural surfaces share a consistent light direction and edge quality. |

@@ -92,6 +92,47 @@ export function stage(canvas, builders) {
     }),
   )
   blend.frustumCulled = false
+  // Photograph just the surrounding tissue first. Defocus its color while
+  // retaining depth for the subject, even when orbiting behind a fold.
+  for (const child of scene.children) if (child.isLight || child === sky) child.layers.enable(1)
+  const focusTarget = new T.WebGLRenderTarget(1, 1, {
+    samples: 2,
+    depthTexture: new T.DepthTexture(1, 1),
+    minFilter: T.LinearMipmapLinearFilter,
+    colorSpace: T.SRGBColorSpace,
+    generateMipmaps: true,
+  })
+  const lens = new T.Mesh(
+    blend.geometry,
+    new T.ShaderMaterial({
+      uniforms: {
+        image: { value: focusTarget.texture },
+        depth: { value: focusTarget.depthTexture },
+        planes: { value: new T.Vector2() },
+        blur: { value: 0 },
+      },
+      vertexShader: blend.material.vertexShader,
+      fragmentShader: `varying vec2 st;
+      uniform sampler2D image,depth;
+      uniform float blur;
+      uniform vec2 planes;
+      void main(){
+        float z=textureLod(depth,st,0.).x;
+        float distance=planes.x*planes.y/mix(planes.y,planes.x,z);
+        float radius=blur*max(smoothstep(1.,1.46,distance),1.-smoothstep(.66,.949,distance));
+        float lod=log2(1.+radius*.45);
+        vec2 px=.36*radius/vec2(textureSize(image,0));
+        gl_FragColor=.25*(textureLod(image,st+px,lod)+textureLod(image,st-px,lod)
+          +textureLod(image,st+vec2(px.x,-px.y),lod)+textureLod(image,st-vec2(px.x,-px.y),lod));
+        gl_FragDepth=z;
+        #include <colorspace_fragment>
+      }`,
+      depthFunc: T.AlwaysDepth,
+    }),
+  )
+  lens.frustumCulled = false
+  lens.renderOrder = -90
+  scene.add(lens)
   function resize() {
     width = canvas.clientWidth
     height = canvas.clientHeight
@@ -169,6 +210,17 @@ export function stage(canvas, builders) {
     dust.rotateZ(sec * 0.004)
     dust.material.size = span * 0.00245
     frame.beforeDraw?.(camera)
+    lens.visible = Boolean(frame.backdrop?.visible)
+    if (lens.visible) {
+      if (!frame.backdrop.layers.isEnabled(1)) frame.backdrop.traverse((o) => o.layers.set(1))
+      focusTarget.setSize(targets[0].width, targets[0].height)
+      lens.material.uniforms.planes.value.set(camera.near / distance, camera.far / distance)
+      lens.material.uniforms.blur.value = 0.014 * focusTarget.height
+      camera.layers.set(1)
+      gpu.setRenderTarget(focusTarget)
+      gpu.render(scene, camera)
+      camera.layers.set(0)
+    }
     gpu.setRenderTarget(buffer)
     gpu.render(scene, camera)
     root.visible = false

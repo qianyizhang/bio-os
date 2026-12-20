@@ -1,3 +1,4 @@
+import { envelope } from '../shared/forms.js'
 import { revealPath } from '../shared/reveal.js'
 import amylase from '../assets/metabolism/1HNY.json'
 import sodiumCarrier from '../assets/metabolism/7WMV.json'
@@ -11,7 +12,9 @@ import {
   tube,
   instances,
   bead,
-  dot,
+  mesh,
+  stain,
+  merge,
   curve,
   grid,
   gold,
@@ -152,41 +155,59 @@ export function starch(root) {
 export function brush(root) {
   const brush = group(root)
   const rand = seed(294)
-  const membrane = tissue('#db826f', { shine: 36, texture: 2 })
-  const n = 15
-  const stalk = grid(
-    22,
-    24,
-    (u, v) => {
-      const a = tau * u,
-        phi = ((Math.max(0, v - 0.76) / 0.24) * PI) / 2
-      const r = 0.287 * cos(phi) + 0.21 * (1 - ease(v, 0, 0.2))
-      return [r * cos(a), Math.min(0.76, v) * 3.3 + 0.28 * sin(phi), r * sin(a)]
-    },
-    true,
-  )
-  const bundle = instances(brush, stalk, n * 6, membrane)
-  const pearls = instances(brush, dot, 2200, tissue('#ffa88b', { opacity: 0.89, shine: 32 }))
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < 6; j++) {
-      const x = (i - 7) * 0.904 + (j % 2) * 0.29
-      const p = V(x, -2.58, -j * 0.8)
-      const h = i === 6 && j === 0 ? 1 : 0.84 + rand() * 0.27
-      if (i === 7 && j === 0) continue
-      bundle.addAt(p, new T.Color('#ffddca').multiplyScalar(0.66 + rand() * 0.31), 1, h, 1)
-      for (let k = 0; k < 20; k++) {
-        const a = rand() * tau,
-          f = rand() * 1.52
-        pearls.addAt(
-          [x + 0.32 * cos(a) * sin(f), -2.58 + (2.51 + 0.3 * cos(f)) * h, 0.32 * sin(a) * sin(f) + p.z],
-          cream,
-          0.066,
-        )
-      }
+  const surface = group(brush)
+  const shape = (a, v, phase) => {
+    const crown = (PI * 0.5 * Math.max(0, v - 0.82)) / 0.18
+    const foot = 1 - ease(v, 0, 0.28)
+    const r =
+      (0.24 + 0.22 * foot ** 2 + 0.026 * cos(3 * a + v * 4 + phase) + 0.007 * cos(6 * a - 2 * v)) *
+      cos(crown)
+    return V(
+      r * sin(a) + 0.09 * v * v * sin(phase) + 0.04 * v * cos(phase + v * 4),
+      Math.min(0.82, v) * 3.13 + 0.26 * sin(crown),
+      r * cos(a) + 0.075 * v * v * cos(phase),
+    )
+  }
+  const goldLip = new T.Color('#ffcf89')
+  const base = new T.Color('#853944')
+  const forms = []
+  for (let i = -8; i <= 8; i++)
+    for (let j = 0; j < 5; j++) {
+      if (i === 0 && !j) continue
+      const anchor = !j && (i === -1 || i === 1)
+      const x = anchor ? 0.905 * i : (i + 0.36 * (j % 2)) * 0.902 + 0.139 * (rand() - 0.5)
+      const z = anchor ? 0 : -0.85 * j - 0.22 * rand()
+      const h = anchor ? 1 : 0.78 + 0.29 * rand()
+      const phase = rand() * tau
+      const tint = new T.Color('#e48b5d').multiplyScalar(0.78 + rand() * 0.26)
+      const g = grid(26, 26, (u, v) => {
+        const p = shape(u * tau, v, phase)
+        return [x + p.x, p.y * h - 2.535, z + p.z]
+      })
+      forms.push(
+        stain(g, (_, v) =>
+          base
+            .clone()
+            .lerp(tint, ease(v, 0.04, 0.65))
+            .lerp(goldLip, ease(v, 0.69, 1) * 0.71)
+            .multiplyScalar(1 - j * 0.163),
+        ),
+      )
     }
-  bundle.flush()
-  pearls.flush()
-  ell(brush, '#994f53', [0, -3.61, -1.85], 14, 2.25, 5)
+  merge(surface, tissue('#ffffff', { soft: true, texture: 4.3, vertexColors: true, shine: 31 }), forms)
+  mesh(
+    surface,
+    grid(75, 32, (u, v) => {
+      const x = (u - 0.5) * 25,
+        z = 7 - v * 18
+      return [
+        x,
+        -2.406 - 0.63 * ease(z, 0.6, 2.4) + 0.056 * sin(x * 3 + z * 0.53) + 0.07 * cos(z * 3.1),
+        z,
+      ]
+    }),
+    tissue('#864446', { texture: 3.3, soft: true, side: T.DoubleSide }),
+  )
   tube(
     brush,
     '#9764c3',
@@ -201,20 +222,23 @@ export function brush(root) {
   const lobes = []
   for (const s of [-1, 1]) {
     const lobe = group(enzyme)
-    ell(lobe, tissue('#ad7be5', { texture: 4 }), [s * 0.25, 0.14, 0], 0.22, 0.34, 0.3).rotation.z =
-      -s * 0.41
-    for (let i = 0; i < 9; i++) {
-      const a = i * 2.4
-      ell(
-        lobe,
-        i % 2 ? '#926cdb' : '#cca4f9',
-        [s * (0.315 + 0.13 * cos(a)), 0.13 + 0.19 * sin(a), 0.2 * sin(a * 3)],
-        0.102,
-        0.112,
-        0.13,
-        bead,
-      )
-    }
+    const face = mesh(
+      lobe,
+      envelope(s * 1.7),
+      tissue('#b281ed', { texture: 9, shine: 33, rim: 0.41 }),
+      [s * 0.25, 0.14, 0],
+    )
+    face.scale.set(0.288, 0.394, 0.333)
+    face.rotation.z = -s * 0.34
+    const fold = Array.from({ length: 27 }, (_, i) => {
+      const a = i * 0.43
+      return [
+        s * (0.29 + 0.114 * cos(a) + 0.09 * sin(a * 0.39)),
+        0.35 - i * 0.017 + 0.024 * sin(a * 0.68),
+        0.175 + 0.099 * sin(a),
+      ]
+    })
+    tube(lobe, tissue('#c9a5fa', { shine: 46 }), fold, 0.041, 68, 9)
     lobes.push(lobe)
   }
   const gate = carrier(brush, '#5bc2c1', 0.51)
@@ -237,7 +261,7 @@ export function brush(root) {
   return (t, { settings }) => {
     const time = settings.activity ? t : 0
     driftBy(time)
-    bundle.visible = pearls.visible = settings.anatomy
+    surface.visible = settings.anatomy
     const enter = ease(t, 4, 21),
       close = span(t, 15, 22, 26, 31),
       cut = ease(t, 25, 26),
@@ -259,7 +283,7 @@ export function brush(root) {
     star.material.opacity = span(t, 21, 25, 26, 29)
     glow.material.opacity = 0.48 * release
     const view = shot(t, [
-      [0, [0, -0.51, -1.92], 8, 0.68, 0.59],
+      [0, [0, -0.51, -1.44], 6.04, 0.32, 0.32],
       [10, [-0.44, 0.3, 0.1], 5.95, 0.23, 0.27],
       [20, [-0.6, 0.58, 0.27], 2.62, -0.31, 0.18],
       [25, [-0.58, 0.59, 0.29], 1.82, 0.2, 0.28],
@@ -270,6 +294,7 @@ export function brush(root) {
     return {
       ...view,
       tint: '#373252',
+      backdrop: surface,
       marks: { brush: [-1.81, -0.84, 0.1], maltose: a, maltase: enzyme, glucose: a, sglt: gate.g },
       strip:
         t < 10
