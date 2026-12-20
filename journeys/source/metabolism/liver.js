@@ -14,17 +14,17 @@ import {
   seed,
   rod,
   bead,
-  dot,
+  grid,
+  merge,
+  tau,
   PI,
   cos,
   sin,
-  sqrt,
   shot,
   ease,
   span,
   loop,
   clamp,
-  v3,
   light,
   gold,
   coral,
@@ -35,6 +35,7 @@ import {
   placeBar,
 } from './art.js'
 import { hex, sugar, drift } from './molecules.js'
+import { packedCell } from './packing.js'
 import { disc } from './blood.js'
 
 // Cross-section of a classic lobule. The hexagon marks the model boundary.
@@ -45,18 +46,21 @@ export function lobule(root) {
   const border = group(root),
     channels = group(root),
     surround = group(root)
-  const slab = new T.CylinderGeometry(1, 1, 1, 6)
-  const hepatocyte = new T.CylinderGeometry(1, 0.93, 1, 6)
-  const plate = instances(
-    root,
-    hepatocyte,
-    1150,
-    tissue('#ffffff', { texture: 4, rim: 0.22, shine: 22 }),
-  )
-  const nuclei = instances(root, dot, 1150, tissue('#c18ab5', { opacity: 0.72 }))
-  const matrix = instances(surround, hepatocyte, 3800, tissue('#fff0df', { texture: 3.7 }))
-  const sinuses = [],
-    junctions = []
+  const radius = (a) => (4.65 * cos(PI / 6)) / cos((a % (PI / 3)) - PI / 6)
+  function bed(start, end, tint, parent) {
+    const g = grid(150, 58, (u, v) => {
+      const a = u * tau,
+        r = start(a) * (1 - v) + end(a) * v
+      const x = r * cos(a),
+        z = r * sin(a)
+      return [x, -0.113 + 0.047 * sin(2.34 * z + 0.62 * x) + 0.027 * cos(x * 4.7 - z * 1.6), z]
+    })
+    mesh(parent, g, tissue(tint, { soft: true, texture: 2.48, shine: 29, side: T.DoubleSide }))
+  }
+  bed(() => 0.441, radius, '#9f4046', root)
+  bed(radius, () => 24, '#592a3e', surround)
+  const sinuses = []
+  const sideVessel = tissue('#765284', { opacity: 0.46, shine: 32, rim: 0.36 })
   function lobuleRing(o, x, z, r, c) {
     const wall = mesh(
       o,
@@ -73,7 +77,7 @@ export function lobule(root) {
     const a = (i * PI) / 3
     const p = polar(a, 4.65, 0.03),
       q = polar(a + PI / 3, 4.65, 0.03)
-    bar(border, '#f49c6c', p, q, 0.034)
+    bar(border, '#f5ab75', p.clone().setY(0.17), q.clone().setY(0.17), 0.021)
     lobuleRing(channels, p.x, p.z, 0.21, '#5686bd')
     const adj = polar(a, 0.38)
     lobuleRing(channels, p.x + adj.x, p.z + adj.z, 0.105, '#e6544e')
@@ -86,87 +90,100 @@ export function lobule(root) {
     )
     tube(channels, coral, branch, 0.053, 12)
     const edge = polar(a + PI / 6, 8.07, -0.29)
-    const layer = mesh(surround, slab, tissue('#6c2c3b', { texture: 3 }), edge)
-    layer.rotation.y = PI / 6
-    layer.scale.set(4.6, 1.02, 4.6)
-    lobuleRing(surround, edge.x, edge.z, 0.42, '#433c6d')
-    for (let j = 0; j < 516; j++) {
-      const u = j * 2.4 + sin(j) * 0.02
-      const t = 0.58 + sqrt(j / 516) * 3.47
-      const pos = polar(u, t, -0.26 + rng() * 0.15).add(edge)
-      matrix.addAt(pos, new T.Color('#a44c44').multiplyScalar(0.5 + rng() * 0.36), 0.21, 0.8, 0.21, [
-        0,
-        u,
-        0,
-      ])
+    lobuleRing(surround, edge.x, edge.z, 0.419, '#543b59')
+    for (let j = 0; j < 6; j++) {
+      const x = polar(a + (j * PI) / 3, 0.43, 0.016).add(V(edge.x, 0, edge.z))
+      const y = polar(a + (j * PI) / 3, 3.85, -0.219).add(V(edge.x, 0, edge.z))
+      const m = x
+        .clone()
+        .lerp(y, 0.44)
+        .add(V(0.36 * cos(j * i), 0.065, 0.35 * sin(j)))
+      tube(surround, '#60364a', [x, m, y], 0.065, 33, 8)
     }
     for (let sub = -1; sub <= 1; sub++) {
       const theta = a + (sub * PI) / 9
+      const bend = 0.049 * sin(1.8 * i + 0.83 * sub)
       const path = curve(
         p,
-        polar(a + 0.1 * sub, 3.8, 0.07),
-        polar(a + 0.235 * sub, 3.12, 0.1),
-        polar(theta - 0.02, 2.2, 0.11),
-        polar(theta + 0.043, 1.41, 0.09),
+        polar(a + 0.1 * sub + 0.45 * bend, 3.8, 0.07),
+        polar(a + 0.235 * sub + bend, 3.12, 0.1),
+        polar(theta - 0.02 - 0.92 * bend, 2.2, 0.11),
+        polar(theta + 0.043 - 0.63 * bend, 1.41, 0.09),
         polar(theta, 0.68, 0.08),
         polar(theta, 0.44, 0.03),
       )
       sinuses.push(path)
       tube(channels, tissue('#645693', { opacity: 0.54, shine: 35 }), path, 0.124, 52)
-      for (let k = 0; k < 9; k++) {
-        const u = (k + 0.5) / 9
-        const coordinate = point(path, u)
-        const d = path.getTangentAt(u)
-        const n = V(-d.z, 0, d.x).normalize()
-        for (let side of [-1, 1]) {
-          if (k < 2 && side === -1 && sub === 0) continue
-          const position = coordinate.clone().addScaledVector(n, (0.27 + 0.04 * rng()) * side)
-          position.y = -0.25 + rng() * 0.066
-          const s = 0.194 + rng() * 0.045
-          const shade = new T.Color('#d5634f')
-            .lerp(new T.Color('#9e4750'), u * 0.66)
-            .multiplyScalar(0.77 + 0.24 * rng())
-          plate.addAt(position, shade, s, 0.625 + 0.07 * rng(), s, [0, rng(), 0])
-          nuclei.addAt(position.clone().setY(0.095), '#914265', 0.067, 0.028, 0.067)
-        }
-      }
     }
   }
+  const focus = sinuses[1]
+  const cellPoint = point(focus, 0.48).add(V(0.03, -0.155, 0.264))
   for (let i = 0; i < sinuses.length; i++) {
     const path = sinuses[i],
       next = sinuses[(i + 1) % sinuses.length]
     for (let k = 0; k < 3; k++) {
-      const start = point(path, 0.26 + 0.207 * k)
-      const end = point(next, 0.32 + 0.205 * k)
+      const u = 0.228 + 0.217 * k + 0.063 * sin(i * 1.421 + 2.35 * k)
+      const start = point(path, u)
+      const end = point(next, u + 0.055 + 0.055 * cos(i + 2 * k))
       const branch = curve(
         start,
         start
           .clone()
-          .lerp(end, 0.42)
-          .add(V(0.06, 0.056, 0.05)),
+          .lerp(end, 0.35)
+          .add(V(0.09 * cos(2 * i + k), 0.028, 0.061 * sin(i - k))),
+        start
+          .clone()
+          .lerp(end, 0.7)
+          .add(V(0.066 * sin(i - 1.3 * k), 0.032, -0.04 * cos(i + k))),
         end,
       )
-      tube(channels, '#755687', branch, 0.041, 13, 6)
-      junctions.push(branch)
+      // Leave the uptake face exposed, including in the oblique close-up.
+      if (branch.getPoints(12).some((q) => Math.hypot(q.x - cellPoint.x, q.z - cellPoint.z) < 0.366))
+        continue
+      tube(channels, sideVessel, branch, 0.039 + 0.008 * cos(i * 7 + k), 20, 8)
     }
   }
-  const base = mesh(root, slab, tissue('#99474d', { texture: 5 }), [0, -0.99, 0])
-  base.scale.set(4.63, 0.81, 4.63)
-  base.rotation.y = PI / 6
+  // Fit plates between the radial channels. Several paths share a bank
+  // near the centre, so thin the sites there before fitting the faces.
+  const intoFace = (p) => V(p.x, -p.z, p.y)
+  const target = { p: intoFace(cellPoint), r: 0.251 }
+  const sites = [target]
+  for (const path of sinuses) {
+    for (let i = 0; i < 10; i++) {
+      const u = (i + 0.37 + 0.27 * rng()) / 10
+      const p = point(path, u),
+        t = path.getTangentAt(u)
+      const across = V(-t.z, 0, t.x).normalize()
+      for (const sign of [-1, 1]) {
+        const q = p.clone().addScaledVector(across, sign * (0.27 + 0.029 * rng()))
+        q.y = -0.168 + 0.043 * rng()
+        const center = intoFace(q)
+        if (Math.hypot(q.x, q.z) < 0.698 || sites.some((cell) => cell.p.distanceTo(center) < 0.334))
+          continue
+        sites.push({ p: center, r: 0.207 + 0.049 * rng() })
+      }
+    }
+  }
+  const material = tissue('#f6ae55', { texture: 5, soft: true, shine: 25 })
+  const field = []
+  for (const site of sites) {
+    const tint = new T.Color('#d66456').lerp(new T.Color('#a34650'), 0.64 * rng())
+    const hero = site === target
+    const shape = packedCell(site, sites, tint, {
+      detail: hero ? 9 : 4,
+      front: hero ? 0.194 : 0.056 + 0.036 * rng(),
+    })
+    shape.rotateX(-PI / 2).translate(site.p.x, site.p.z, -site.p.y)
+    if (hero) mesh(root, shape, material)
+    else field.push(shape)
+  }
+  merge(root, tissue('#ffffff', { vertexColors: true, soft: true, texture: 4.38, rim: 0.22 }), field)
   lobuleRing(channels, 0, 0, 0.465, '#5e82ad')
-  plate.flush()
-  nuclei.flush()
-  matrix.flush()
-  const blood = instances(root, disc, 150)
-  const focus = sinuses[1],
-    material = tissue('#f6ae55', { texture: 5, shine: 25 })
-  const cellPoint = point(focus, 0.48).add(V(0.03, -0.11, 0.264))
-  const cell = mesh(root, hepatocyte, material, cellPoint)
-  cell.scale.set(0.236, 0.44, 0.232)
+  const blood = instances(root, disc, 112)
   const uptake = curve(
     ...focus.getSpacedPoints(40).slice(0, 19),
     point(focus, 0.471).setY(0.2),
-    cellPoint.clone().setY(0.22),
+    cellPoint.clone().setY(0.186),
   )
   const through = curve(
     ...focus.getSpacedPoints(36),
@@ -174,7 +191,10 @@ export function lobule(root) {
     [0.04, 0.07, 0],
     [0.01, -0.52, 0],
   )
+  // Raise the entire track within the translucent channel, trail included.
+  for (const path of [uptake, through]) for (const p of path.points) p.y += 0.076
   const traveler = tracer(root, gold, 0.076, hex)
+  const resting = new T.Quaternion().setFromEuler(new T.Euler(-0.35, -0.22, 0.16))
   const sheen = light(root, gold, 1.05, cellPoint)
   const phosphate = ell(root, mint, [0, 0, 0], 0.031)
   const bond = bar(root, cream, [0, 0, 0], [0, 1, 0], 0.009)
@@ -184,8 +204,9 @@ export function lobule(root) {
     const stay = experiment ? variant === 1 : t >= 36
     const u = experiment ? (stay ? 0.995 : 0.85) : stay ? ease(t, 36, 45) : ease(t, 24, 35.7)
     const visible = experiment ? 1 : stay ? ease(t, 36, 37) : span(t, 21, 24, 35, 36)
-    const p = traveler.move(stay ? uptake : through, u, visible)
-    traveler.head.position.y += 0.092
+    const arrival = stay ? ease(u, 0.876, 1) : 0
+    const p = traveler.move(stay ? uptake : through, u, visible, 0.112 * (1 - arrival))
+    traveler.head.quaternion.slerp(resting, arrival)
     const mark = ease(t, 47, 51)
     const dest = p.clone().add(V(0.14, 0.066, 0))
     phosphate.position.copy(dest).add(V(-0.31, 0.32, 0.21).multiplyScalar(1 - mark))
@@ -197,9 +218,9 @@ export function lobule(root) {
     surround.visible = settings.anatomy
     blood.count = delivery.count = 0
     for (const [i, path] of sinuses.entries()) {
-      for (let j = 0; j < 7; j++) {
-        const v = loop(j / 7 + time / 12 + i * 0.123)
-        blood.addAt(point(path, v), '#f34c59', 0.078, 0.068, 0.073, [0.6 * sin(i + t), i * 2, 0.6])
+      for (let j = 0; j < 4; j++) {
+        const v = loop(j / 4 + time / 12 + i * 0.123)
+        blood.addAt(point(path, v), '#f34c59', 0.078, 0.068, 0.073, [0.6 * sin(i + time), i * 2, 0.6])
       }
       for (let j = 0; j < 2; j++) {
         const v = loop(0.17 + j * 0.5 + time / 10 + i * 0.12)
@@ -229,6 +250,7 @@ export function lobule(root) {
     return {
       ...view,
       tint: '#3d2331',
+      backdrop: surround,
       marks: {
         lobule: [3.52, 0.12, 1.9],
         sinus: experiment ? p : point(focus, 0.61),

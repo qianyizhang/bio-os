@@ -18,7 +18,9 @@ import {
   sky,
   mint,
   cream,
-  PI,
+  merge,
+  stain,
+  grid,
   tau,
   cos,
   sin,
@@ -36,112 +38,156 @@ import { fusion } from './fusion.js'
 import ir from '../assets/metabolism/6PXV.json'
 import transport from '../assets/metabolism/7WSN.json'
 
-// Parallel striated fibers and the capillary between them. Cross sections
-// show bundles continuing along the same anatomical axis as the whole cell.
-export function fibers(root) {
-  const tissueGroup = group(root)
-  const r = seed(800)
-  const bands = instances(
-    tissueGroup,
-    new T.CylinderGeometry(1, 1, 1, 36),
-    600,
-    tissue('#fff1dd', { rim: 0.25 }),
-  )
-  const fibers = instances(
-    tissueGroup,
-    new T.CylinderGeometry(1, 1, 1, 36),
-    30,
-    tissue('#ffcabb', { texture: 12 }),
-  )
-  const bundles = instances(tissueGroup, rod, 2300)
-  const nuclei = instances(tissueGroup, bead, 360)
-  const axis = new T.Quaternion().setFromAxisAngle(V(0, 0, 1), PI / 2)
+// Adjacent fibers share a cross section. The low striations are in the
+// envelope and end on the same sloping cut, without separate rings or pins.
+function fascicle(front, back) {
+  const random = seed(800)
+  const sites = []
   for (let j = -2; j <= 2; j++)
     for (let k = 0; k < 4; k++) {
-      const z = -k * 1.46,
-        y = j * 1.66 + (k % 2) * 0.82,
-        x = 0.68 * sin(j * 2 + k)
-      fibers.addAt([x, y, z], k ? '#913b49' : '#da695d', 0.78, 12, 0.78, axis)
-      for (let n = 0; n < 23; n++) {
-        bands.addAt(
-          [x + (n - 11) * 0.51, y, z],
-          n % 2 ? '#b4484b' : '#bd4a4f',
-          0.784,
-          0.128,
-          0.784,
-          axis,
-        )
-      }
-      for (let n = 0; n < 65; n++) {
-        const a = n * 2.39996,
-          h = 0.69 * Math.sqrt(n / 65)
-        const u = h * cos(a),
-          v = h * sin(a)
-        bundles.addAt(
-          [x + 6.17, y + u, z + v],
-          n % 2 ? '#e37664' : '#eb8b64',
-          0.075,
-          0.34 + r() * 0.14,
-          0.075,
-          axis,
-        )
-      }
-      for (let n = 0; n < 15; n++) {
-        const a = r() * tau
-        nuclei.addAt(
-          [x - 5.4 + r() * 10.8, y + 0.768 * cos(a), z + 0.768 * sin(a)],
-          '#9d4e7a',
-          0.19,
-          0.06,
-          0.06,
-        )
-      }
+      const central = !j && !k
+      sites.push({
+        y: central ? 0 : j * 1.625 + (k % 2) * 0.762 + 0.172 * (random() - 0.5),
+        z: central ? 0 : -k * 1.449 + 0.23 * (random() - 0.5),
+        phase: random() * tau,
+        central,
+        k,
+      })
     }
-  for (const m of [bands, fibers, bundles, nuclei]) m.flush()
+  const near = [],
+    far = []
+  const pearl = new T.Color('#f6baa1')
+  for (const site of sites) {
+    const { y, z, phase, k, central } = site
+    const surfaces = k ? far : near
+    const stops = sites.filter((q) => q !== site && Math.hypot(q.y - y, q.z - z) < 2.24)
+    const count = 52
+    const radius = Array.from({ length: count + 1 }, (_, i) => {
+      const a = (i * tau) / count
+      let r = (0.917 + 0.043 * cos(3 * a + phase) + 0.027 * sin(6 * a + phase)) ** -12
+      for (const q of stops) {
+        const dx = q.y - y,
+          dz = q.z - z
+        r += Math.max(0, (2 * (dx * cos(a) + dz * sin(a))) / (dx * dx + dz * dz)) ** 12
+      }
+      return r ** (-1 / 12)
+    })
+    const endpoint = 5.96 - 0.12 * k + 0.268 * sin(phase) + 0.19 * y
+    function sweep(i, v, f = 1) {
+      const a = (i * tau) / count
+      const x = mix(-14.6, endpoint, v)
+      const r =
+        radius[i] *
+        f *
+        (1 +
+          0.029 * sin(4 * a + 0.63 * x + phase) +
+          0.018 * sin(9 * a - 0.46 * x) +
+          0.012 * cos(3 * x + a * 3))
+      return [
+        x + 0.174 * r * cos(a) * v - 0.084 * ease(f, 0.87, 1) * v,
+        y + r * cos(a) + 0.118 * sin(0.46 * x) + 0.041 * sin(x * 0.63 + phase),
+        z + r * sin(a) - 0.012 * x * x + 0.045 * sin(0.78 * x + phase),
+      ]
+    }
+    const base = new T.Color(central ? '#ee755d' : '#c65650').multiplyScalar(1 - 0.143 * k)
+    const fibers = grid(count, k ? 145 : 302, (u, v, i) => sweep(i, v))
+    surfaces.push(
+      stain(fibers, (u, v) => {
+        const a = u * tau
+        const phaseShift = 0.38 * sin(a * 3 + 4 * v) + 0.35 * cos(a + 5 * v)
+        const band = 0.5 + 0.5 * cos(phaseShift + v * tau * (k ? 18 : 35) + phase)
+        const fine = 0.071 * cos(17 * a + 3 * v) + 0.054 * cos(22 * a + 6 * v + phase)
+        const light = 0.59 + 0.32 * cos(a * 0.5 - 0.86) ** 2 + 0.267 * band - 0.047 * band ** 6 + fine
+        return base
+          .clone()
+          .multiplyScalar(light)
+          .lerp(pearl, (0.13 + 0.12 * cos(a)) * ease(v, 0.99, 1))
+      }),
+    )
+    for (const side of [0, 1]) {
+      const end = grid(count, 22, (u, v, i) => sweep(i, side, v), Boolean(side))
+      surfaces.push(
+        stain(end, (u, v) => {
+          const y = v * cos(tau * u),
+            z = v * sin(tau * u)
+          const grain = 0.094 * sin(11 * y + 1.1 * sin(13 * z)) + 0.062 * cos(17 * z + 11 * y + phase)
+          return base
+            .clone()
+            .lerp(pearl, 0.29 + grain + 0.51 * ease(v, 0.856, 1))
+            .multiplyScalar(0.91 - 0.115 * ease(v, 0.67, 0.84))
+        }),
+      )
+    }
+  }
+  const muscle = tissue('#ffffff', {
+    vertexColors: true,
+    soft: true,
+    texture: 3.45,
+    shine: 35,
+    rim: 0.22,
+    specular: 0x391e21,
+  })
+  merge(front, muscle, near)
+  merge(back, muscle, far)
+}
+
+export function fibers(root) {
+  const tissueGroup = group(root),
+    farFibers = group(tissueGroup)
+  fascicle(tissueGroup, farFibers)
   const path = curve(
-    [-6, 0.84, 0.9],
+    [-14.6, 0.8, -1.92],
+    [-9.8, 0.91, -0.61],
+    [-6, 0.84, 0.36],
     [-5, 0.8, 0.68],
     [0.3, 0.92, 0.78],
     [3.5, 0.86, 0.81],
-    [6.34, 0.6, 0.87],
-    [6.79, -0.24, 0.61],
-    [6.74, -0.83, 0.13],
+    [5.57, 0.69, 0.47],
+    [5.98, -0.21, 0.6],
+    [5.52, -0.83, 0.49],
     [4, -0.78, 0.52],
     [0, -0.82, 0.76],
-    [-9, -0.83, 0.72],
+    [-6, -0.68, 0.36],
+    [-9.8, -0.73, -0.64],
+    [-14.6, -0.81, -1.92],
   )
   tube(root, tissue('#d34f5c', { opacity: 0.39 }), path, 0.213, 135, 18)
-  const moving = flow(root, path, 0.162, 37, 24)
+  const moving = flow(root, path, 0.162, 22, 24)
   const glow = tracer(root, gold, 0.089, hex)
+  const resting = new T.Quaternion().setFromEuler(new T.Euler(-0.42, 0.34, -0.22))
   const route = curve(
     [-4.55, 0.79, 0.714],
     [-2.37, 0.81, 0.68],
     [-0.47, 0.87, 0.77],
-    [-0.06, 0.6, 0.85],
-    [-0.06, 0.38, 0.84],
-    [-0.06, 0.16, 0.78],
+    [-0.06, 0.6, 0.91],
+    [-0.06, 0.38, 1.02],
+    [-0.06, 0.16, 0.99],
   )
   const others = instances(root, hex, 32, tissue('#ffffff', { glow: 0.2 }))
   return (t, { settings }) => {
     const time = settings.activity ? t : 0
     moving(time)
+    tissueGroup.visible = settings.anatomy
     others.count = 0
-    for (let i = 0; i < 23; i++)
-      others.addAt(point(path, loop(time * 0.036 + i / 23)).add(V(0, 0.067, 0.115)), gold, 0.052)
+    for (let i = 0; i < 15; i++)
+      others.addAt(point(path, loop(time * 0.036 + i / 15)).add(V(0, 0.067, 0.115)), gold, 0.052)
     others.flush()
-    const p = glow.move(route, ease(t, 2, 17), 1, 0.041)
+    const arrival = ease(t, 13.8, 16.9)
+    const p = glow.move(route, ease(t, 2, 17), 1, 0.041 * (1 - arrival))
+    glow.head.quaternion.slerp(resting, arrival)
     const view = shot(t, [
-      [0, [1, 0.37, -0.33], 15.9, 1.02, 0.24, -0.22],
-      [6, [2.2, 0.2, 0.09], 10.8, 0.55, 0.15, -0.13],
+      [0, [1, 0.37, -0.33], 11.8, 0.71, 0.33, -0.26],
+      [6, [2.2, 0.2, 0.09], 9.3, 0.53, 0.21, -0.13],
       [11, [0.25, 0.6, 0.77], 5.9, 0.21, 0.22, -0.06],
       [15, [-0.1, 0.46, 0.81], 2.87, -0.34, 0.11],
-      [19, [-0.07, 0.14, 0.83], 0.97, -0.14, 0.3],
+      [19, [-0.07, 0.14, 0.99], 0.97, 0.12, 0.3],
     ])
     view.target.lerp(p, span(t, 6, 12, 16, 19) * 0.53)
     return {
       ...view,
-      marks: { muscle: [1.5, 0.2, 0.79], glucose: p, vessel: point(path, 0.26) },
+      marks: { muscle: [1.5, 0.2, 0.79], glucose: p, vessel: point(path, 0.34) },
       tint: '#3e2032',
+      backdrop: farFibers,
       strip: 'Capillary → tissue fluid → muscle',
     }
   }
