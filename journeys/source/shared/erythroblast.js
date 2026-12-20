@@ -147,8 +147,9 @@ function cisternae(parent) {
     for (let j = 0; j < 4; j++) {
       const sheet = grid(24, 72, (u, v) => {
         const a = tau * u
-        const t = sign * (0.229 + 0.017 * j + (0.923 - 0.061 * j) * v + 0.041 * sin(j + v * 5.22))
-        const edge = Math.min(1, 5.46 * Math.sqrt(Math.max(0, sin(PI * v))))
+        const lower = sign < 0 ? 0.141 * (1 - v) : 0
+        const t = sign * (0.224 + lower + 0.031 * j + (0.921 - 0.071 * j) * v + 0.044 * sin(j + v * 5.22))
+        const edge = Math.sqrt(1 - Math.max(0, 1 - 9 * Math.min(v, 1 - v)) ** 2)
         const lip = 0.053 + 0.026 * cos(a) ** 8
         const z = edge * (0.291 + 0.037 * sin(4 * t + j)) * cos(a)
         const r =
@@ -190,7 +191,7 @@ export function erythroblast(root, group, keep, rnd) {
     sector.scale.setScalar(0.00323)
     sector.rotation.z = (j * PI) / 4
   }
-  const cluster = keep('cluster', group(shell, 1.912, -0.53, 1.01))
+  const cluster = keep('cluster', group(shell, 1.868, -0.531, 1.01))
   tube(
     cluster,
     '#ffba47',
@@ -199,7 +200,7 @@ export function erythroblast(root, group, keep, rnd) {
       V(-0.265, 0, 0),
       V(0.035, -0.049, 0),
       V(0.31, 0.062, 0),
-      V(0.476, 0.084, -0.078),
+      V(0.435, 0.129, -0.12),
     ],
     0.018,
   )
@@ -227,7 +228,7 @@ export function erythroblast(root, group, keep, rnd) {
   for (const [a, r, size, depth, turn] of [
     [-1.46, 2.57, 0.17, 0.218, -0.27],
     [-0.792, 2.73, 0.212, 0.248, 0.06],
-    [-0.207, 2.782, 0.141, 0.28, -0.23],
+    [-0.225, 2.926, 0.139, 0.22, -0.23],
     [0.45, 2.684, 0.23, 0.42, 0.1],
     [1.09, 2.805, 0.175, 0.146, 0.32],
   ]) {

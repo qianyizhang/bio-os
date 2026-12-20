@@ -171,24 +171,22 @@ export function surroundings({ stage, surface, smooth, amber, coral }) {
     [-1.36, 2.61, 0.24],
     [-0.63, 2.82, 0.36],
     [0.26, 2.55, 1.01],
-    [2.2, 1.25, 0.85],
-    [2.5, 0.58, 1.16],
-    [2.34, -1.27, 0.92],
-    [0.94, -2.02, 1.14],
+    [1.02, -2.53, 0.72],
+    [-2.66, -1.14, 0.4],
     [-0.63, -2.58, 0.62],
     [-1.24, -2.32, 0.91],
     [1.75, 0.63, -1.84],
     [1.02, -0.92, -1.59],
-    [-2.85, 0.63, -0.45],
+    [-2.91, 0.47, -0.53],
   ]
   const output = Object.entries(shells).map(([id, packed]) => ({
     shape: batch(contents, placed.length, distantSurface(surfaceGeometry(packed), 5.1)),
-    color: 'AC'.includes(id) ? '#48bed2' : '#f37670',
+    color: 'AC'.includes(id) ? '#409daf' : '#cd5e60',
   }))
   for (const [i, xyz] of placed.entries()) {
     const p = V(...xyz)
     const q = new T.Quaternion().setFromEuler(new T.Euler(i * 1.25, i * 0.53, i * 0.71))
-    const scale = 0.0069 + 0.0007 * cos(i * 0.94)
+    const scale = 0.0056 + 0.00055 * cos(i * 0.94)
     for (const { shape, color } of output) shape.put(p, color, scale, scale, scale, q)
   }
   for (const { shape } of output) shape.update()

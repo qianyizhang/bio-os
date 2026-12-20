@@ -211,6 +211,14 @@ function photograph() {
   glass.uniforms.pixel.value.set((0.006 * size.y) / size.x, 0.006)
   // Keep the cargo sharp while looking through the near side of the pore.
   const crossing = smooth(cursor, 42.3, 44) * (1 - smooth(cursor, 52, 54))
+  // Keep focus on the assembled molecule until the surrounding
+  // precursor resolves. Its depth changes as the camera pulls back.
+  if (index === 11 && !isolated) {
+    const center = bases[9].root.getWorldPosition(new T.Vector3())
+    const distance = -lens.worldToLocal(center).z
+    const lock = smooth(sec, 286, 289) * (1 - smooth(sec, 293, 297))
+    glass.uniforms.focus.value = mix(glass.uniforms.focus.value, distance, lock)
+  }
   glass.uniforms.iris.value = 1.12 - 0.96 * crossing
   renderer.setRenderTarget(plate)
   renderer.render(world, lens)
@@ -972,6 +980,9 @@ function globin(assemble) {
     const draw = globinRibbon(chain, ribbon, name, pts, scale)
     if (assemble) {
       draw()
+      // Keep the visible shell in the focus buffer even where no
+      // opaque ribbon lies behind it.
+      skin.material.depthWrite = true
       units.push([chain, center, skin])
     } else {
       hemeOpening.soften(ribbon, 0.98)
@@ -1063,9 +1074,12 @@ function globin(assemble) {
     if (assemble) {
       let gather = smooth(u, 0.01, 0.74),
         wide = smooth(u, 0, 0.59)
+      // On the pullback, the same four chain surfaces gradually cover
+      // the ribbons before the heme atoms become subpixel highlights.
+      const distant = index === 11 ? smooth(sec, 287, 293) : 0
       for (let [m, c, skin] of units) {
         skin.visible = skinEnabled
-        skin.material.opacity = 0.21 + 0.23 * smooth(u, 0.66, 0.97)
+        skin.material.opacity = mix(0.21 + 0.23 * smooth(u, 0.66, 0.97), 1, distant)
         let other = m !== units[1][0]
         m.position.copy(c).multiplyScalar(other ? 3.9 * (1 - gather) : 0)
         m.scale.setScalar(other ? smooth(u, 0, 0.12) : 1)
@@ -1463,17 +1477,18 @@ function compose() {
       cell = pose(0),
       protein = pose(9)
     const k = reduce ? 1 : Math.exp(2.7 * (1 - u))
+    const approach = k * (1 - u)
     cell.scale.setScalar(k)
     cell.position.set(
-      -2 * k * (1 - u),
-      0.75 * k * (1 - u),
-      -k * 1.82 * (1 - u) - 24 * (1 - smooth(sec, 286, 293)),
+      -2.12 * approach,
+      -(0.16 + 0.31 * (1 - u) ** 2) * approach,
+      -1.82 * approach - 24 * (1 - smooth(sec, 286, 293)),
     )
     // Carry the assembled molecule into a clear patch of cytoplasm.
     // The label stays on this same tetramer as the remaining copies resolve.
     const arc = sin(PI * u)
-    protein.position.set(2.037 * u + 2.37 * arc, 0.142 * u + (1.67 - .53*u)*arc, 1.07 * u + 2.01*arc)
-    protein.scale.setScalar(.072**u)
+    protein.position.set(2.037 * u + 2.37 * arc, 0.142 * u + (1.67 - 0.53 * u) * arc, 1.07 * u + 2.01 * arc)
+    protein.scale.setScalar(0.072 ** u)
     return
   }
   if (reduce) {
@@ -1746,7 +1761,7 @@ function resize() {
   W = scene.clientWidth
   H = scene.clientHeight
   narrow = innerWidth <= 720
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio))
+  renderer.setPixelRatio(Math.min(2, Math.max(devicePixelRatio, Math.min(1.4, 1920 / W))))
   renderer.setSize(W, H, false)
   cam.left = (-4.5 * W) / H
   cam.right = -cam.left
