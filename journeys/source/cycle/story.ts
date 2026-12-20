@@ -57,6 +57,11 @@ export const refs = {
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5983186/',
     note: 'Polymer architecture. The tube is typically about 25 nanometers across and often has 13 protofilaments. The cut segment is shortened for visibility.',
   },
+  head: {
+    title: 'RCSB PDB · 6TA4',
+    url: 'https://www.rcsb.org/structure/6TA4',
+    note: 'Cryo-EM model of a human kinesin-5 motor domain bound to a microtubule in the AMPPNP state. The orange heads use a smoothed surface of author chain K. Chains A and B supply relief for the tubular wall. The repeat, stalk, contacts and gait are illustrative.',
+  },
   motor: {
     title: 'Human kinesin-5 and sliding microtubules',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10987665/',
@@ -726,7 +731,7 @@ const scenes = [
     place: 'Spindle · Magnified view',
     fact: '25 nanometers',
     detail: 'Typical microtubule width',
-    sources: 'spindle tube motor',
+    sources: 'spindle tube motor head',
     vocab: 'kinetochore microtubule tubulin kinesin centrosome centriole',
     mechanism: ['Overlapping fibers', 'Motor movement', 'Sliding tracks'],
     cues: [

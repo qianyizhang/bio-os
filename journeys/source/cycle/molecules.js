@@ -1,7 +1,10 @@
 import * as T from 'three'
 import { V, group, ease, span, mix, TAU } from '../shared/geometry.js'
 import { mesh, mat, tor, tube, batch } from '../shared/shapes.js'
-import { staticBand, band, lobe, chip, tile, blade } from '../shared/forms.js'
+import { staticBand, band, lobe, tile, blade } from '../shared/forms.js'
+import { grid, tissue } from '../metabolism/art.js'
+import { surfaceGeometry } from '../shared/density.js'
+import motorData from '../assets/motor.json'
 import core from '../assets/nucleosome.json'
 const { sin, cos, PI } = Math,
   seq = (n, f) => Array.from({ length: n }, (_, i) => f(i))
@@ -25,8 +28,7 @@ export function nucleosome(parent) {
     )
   }
   const bars = batch(g, 292, tile)
-  for (const id of ['I', 'J'])
-    tube(g, id === 'I' ? blue : '#8ed8ff', core[id].map(convert), 0.087, 410)
+  for (const id of ['I', 'J']) tube(g, id === 'I' ? blue : '#8ed8ff', core[id].map(convert), 0.087, 410)
   for (let i = 0; i < 146; i++) {
     const a = convert(core.I[i]),
       b = convert(core.J[145 - i]),
@@ -196,23 +198,67 @@ export function replication(parent) {
   return { g, markers: marks, animate }
 }
 
-// Two antiparallel rails. The paired motor ends step in opposite directions.
+// Only a single tubulin pair and one motor domain come from 6TA4. Wrap a
+// continuous wall around an open lumen. The helical offsets, cut ends,
+// illuminated rows, stalk and walk belong to the teaching model.
+function trackWall() {
+  const { wall } = motorData
+  const rows = 13,
+    pairs = 22,
+    angular = rows * wall.length,
+    along = pairs * wall[0].length
+  const lip = 8,
+    inside = pairs * 3,
+    end = along + lip + inside + lip
+  const teal = new T.Color('#217b93'),
+    jade = new T.Color('#4fcac8')
+  const color = new T.Color()
+  const tint = new T.BufferAttribute(new Float32Array((angular + 1) * (end + 1) * 3), 3)
+  const geo = grid(angular, end, (u, v, i, j) => {
+    const a = TAU * u,
+      row = i % wall.length
+    const cap =
+      j <= along ? 0 : j < along + lip ? (j - along) / lip : j <= end - lip ? 1 : (end - j) / lip
+    const t = j <= along ? j / along : j < along + lip ? 1 : Math.max(0, 1 - (j - along - lip) / inside)
+    const phase = pairs * t - u
+    const k = Math.round((phase + 1) * wall[0].length) % wall[0].length
+    const h = wall[row][k] / 100
+    const seam = (0.5 - 0.5 * cos(rows * a)) ** 3
+    const wave = 0.006 * sin(3 * a + 3 * t) + 0.004 * cos(6 * a - 5 * t)
+    // Reserve most of the protein relief for the row under the motor.
+    const face = 0.2 + 0.8 * Math.pow((1 + cos(a)) / 2, 8)
+    const roughness = 0.01 * face * h - 0.013 * seam + 0.002 * cos(TAU * 3 * phase + 5 * a)
+    const r = 0.374 + 0.08 * cos(PI * cap) + roughness * (1 - cap) + wave
+    const x =
+      -0.06 +
+      6.82 * (t - 0.5) +
+      0.012 * sin(3 * a) +
+      (0.019 * cos(5 * a) + 0.015 * sin(8 * a)) * Math.abs(2 * t - 1) ** 20 +
+      Math.sign(2 * t - 1) * 0.06 * sin(PI * cap)
+    const pair =
+      0.44 + 0.11 * sin(4 * a + 6 * t) + 0.38 * face * sin(TAU * phase + 0.54 * cos(rows * a))
+    color
+      .copy(teal)
+      .lerp(jade, pair)
+      .multiplyScalar(
+        (1 - 0.27 * seam + 0.08 * face * h) *
+          (0.8 + 0.19 * sin(6 * a - 7 * t) + 0.14 * cos(2 * a + 10 * t) + 0.32 * face) *
+          (1 - 0.7 * cap),
+      )
+    tint.setXYZ(i + (angular + 1) * j, color.r, color.g, color.b)
+    return [x, -r * cos(a), -r * sin(a)]
+  })
+  return geo.setAttribute('color', tint)
+}
+
 export function sliding(parent) {
   const g = group(parent)
+  const wall = trackWall()
+  const finish = tissue('#ffffff', { vertexColors: true, shine: 25, rim: 0.23, texture: 21 })
   const rails = [-1, 1].map((s) => {
-    const track = group(g, 0, s * 0.89, 0)
-    const beads = batch(track, 13 * 44, chip)
-    for (let i = 0; i < 13; i++) {
-      const a = (TAU * i) / 13,
-        z = cos(a) * 0.38,
-        y = sin(a) * 0.38
-      for (let k = 0; k < 44; k++) {
-        const x = (k - 21.5) * 0.155 + s * 0.011 * i
-        const q = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -a)
-        beads.put(V(x, y, z), k % 2 ? '#299baf' : '#75e2dc', 0.092, 0.106, 0.088, q)
-      }
-    }
-    beads.update()
+    const track = mesh(g, wall, finish)
+    track.position.y = s * 0.89
+    if (s < 0) track.rotation.z = PI
     return track
   })
   // The antiparallel ends are linked by a short twisted stalk. The two
@@ -231,7 +277,13 @@ export function sliding(parent) {
   const heads = []
   for (const s of [-1, 1]) {
     for (const j of [-1, 1]) {
-      const foot = domain(g, j > 0 ? '#ffbc66' : '#f48968', 0, 0, 0, 0.146, j)
+      const foot = mesh(
+        g,
+        surfaceGeometry(motorData.head),
+        tissue(j > 0 ? '#ffb84a' : '#fa6645', { glow: 0.14, rim: 0.44, shine: 32 }),
+      )
+      foot.scale.setScalar(0.00415)
+      foot.rotation.z = s > 0 ? 0 : PI
       const neck = band(g, mat('#ffd498'), 8, 6)
       heads.push({ s, j, foot, neck })
     }
@@ -245,19 +297,22 @@ export function sliding(parent) {
     animate(t) {
       // Drive both contacts and recovery from the distance traveled by
       // the rail. During stance the foot's x in the rail frame is constant.
-      const stride = 0.155
+      const stride = 0.31
       const distance = 1.5 * ease(t, 490, 545)
       rails.forEach((m, i) => (m.position.x = (i ? 1 : -1) * (0.8 - distance)))
+      marks.tubulin.x = rails[1].position.x + 1.42
+      marks.rail.x = rails[0].position.x - 1.35
       for (const { s, j, foot, neck } of heads) {
         const phase = (distance / stride + (j > 0 ? 1 : 0)) % 2
         const lift = sin(PI * ease(phase, 1, 2))
         const step = 0.5 - phase + 2 * ease(phase, 1, 2)
-        foot.position.set(s * stride * step, s * (0.338 - 0.125 * lift), j * (0.044 + 0.072 * lift))
+        foot.position.set(s * stride * step, s * (0.338 - 0.125 * lift), j * (0.014 + 0.145 * lift))
+        foot.rotation.x = j * s * lift * 0.63
         neck.trace(
           seq(9, (k) =>
             V(0.017 * j, s * 0.15, 0)
               .lerp(foot.position, k / 8)
-              .add(V(0, 0, j * 0.032 * sin((PI * k) / 8))),
+              .add(V(-s * j * 0.018, -s * 0.022, j * 0.036).multiplyScalar(sin((PI * k) / 8))),
           ),
           0.035,
           0.025,

@@ -33,8 +33,9 @@ const keys = [
   [447, 8.4, -0.22, 0.13, -0.06],
   [472, 3.52, -0.21, 0.2, 0],
   [488, 1.38, 0.55, 0.16, -0.16],
-  [506, 0.78, 0.46, 0.19, -0.05],
-  [524, 0.68, -0.31, -0.08, 0.15],
+  [503, 0.77, 0.51, 0.14, -0.08],
+  [516, 0.4, -0.12, -0.05, 0.12],
+  [525, 0.36, -0.28, -0.09, 0.17],
   [546, 1.54, -0.58, 0.25, -0.24],
   [562, 3.1, -0.71, 0.06, -0.13],
   [581, 10.75, -0.57, 0.26, 0.04],
@@ -58,7 +59,7 @@ function pose(t, steady) {
     a = keys[i - 1],
     b = keys[i]
   const u = ease(t, a[0], b[0])
-  if (steady) return [t < 120 ? 15 : t < 276 ? 1.25 : t < 495 ? 13 : t < 537 ? 0.72 : 17, 0, 0, 0]
+  if (steady) return [t < 120 ? 15 : t < 276 ? 1.25 : t < 495 ? 13 : t < 537 ? 0.53 : 17, 0, 0, 0]
   return [
     Math.exp(mix(Math.log(a[1]), Math.log(b[1]), u)),
     ...a.slice(2).map((v, j) => mix(v, b[j + 2], u)),
@@ -96,16 +97,31 @@ export function stage(canvas) {
       0.004 + 0.022 * rng(),
     )
   dust.update()
+  // A soft field behind the magnified structure. Keep the light source
+  // off-axis so the center stays quiet when the cutout occupies the frame.
   const screen = mesh(
     world,
-    new T.PlaneGeometry(1, 1),
-    new T.MeshBasicMaterial({
-      color: 0x09192e,
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       depthTest: false,
+      uniforms: { fade: { value: 0 }, slide: { value: 0 } },
+      vertexShader: `varying vec2 st;
+      void main(){st=position.xy;gl_Position=vec4(st,0.,1.);}`,
+      fragmentShader: `varying vec2 st;uniform float fade,slide;
+      void main(){
+        vec2 p=st*vec2(1.24,1.);
+        float pool=exp(-dot(p,p)*1.7);
+        float wash=smoothstep(-.7,1.7,p.y-.39*p.x);
+        vec3 hue=mix(vec3(.072,.079,.153),vec3(.027,.125,.193),slide);
+        vec3 sky=vec3(.015,.032,.068)+hue*(.22+.5*pool+.76*wash);
+        sky+=vec3(.038,.008,.032)*exp(-3.*distance(p,vec2(.67,-.61)));
+        gl_FragColor=vec4(sky,fade);
+      }`,
     }),
   )
+  screen.frustumCulled = false
   screen.renderOrder = 12
   let width, height
   function resize() {
@@ -213,7 +229,7 @@ export function stage(canvas) {
     const siteOnFiber = m.anchor.clone().lerp(m.pole, ease(t, 482, 555))
     siteOnFiber.y += 0.035 * sinArc(ease(t, 482, 555))
     motor.g.position.copy(siteOnFiber)
-    motor.g.rotation.y = 0.73 * span(t, 491, 501, 506, 518)
+    motor.g.rotation.y = -0.74 * span(t, 491, 501, 505, 517)
     if (reduce && rail) focus.copy(siteOnFiber)
     motor.g.scale.setScalar(0.078 * Math.max(0.01, rail))
     motor.g.visible = rail > 0.001
@@ -243,13 +259,8 @@ export function stage(canvas) {
     // Match the location before changing representation. The microscopic scene has its own depth buffer.
     screen.visible = section > 0 || rail > 0
     if (screen.visible) {
-      screen.quaternion.copy(camera.quaternion)
-      screen.position
-        .set(0, 0, -d - 0.29)
-        .applyQuaternion(camera.quaternion)
-        .add(camera.position)
-      screen.scale.setScalar(40)
-      screen.material.opacity = ease(Math.max(section, rail), 0, 0.76)
+      screen.material.uniforms.slide.value = rail
+      screen.material.uniforms.fade.value = ease(Math.max(section, rail), 0, 0.76)
     }
     if (!world.fog) world.fog = new T.Fog(0x081729, 1, 15)
     world.fog.near = d + 0.33
