@@ -90,6 +90,9 @@ export function stage(canvas, earlierWall) {
   farWall.renderOrder = -3
   const membrane = revealPath(2)
   membrane.soften(born.material, 0.89)
+  const wallWindow = revealPath()
+  wallWindow.soften(throat.wall.material, 0.34)
+  throat.wall.renderOrder = -14
   const exitWindow = revealPath()
   // Limit the reveal to the outer membrane and its rim.
   const boundary = [cell.boundary]
@@ -121,9 +124,10 @@ export function stage(canvas, earlierWall) {
   const background = group(root)
   const blood = Array.from({ length: 8 }, (_, i) => disc(background, i % 2 ? '#98283a' : '#b13345', 22))
   const gases = group(root)
-  const oxygen = Array.from({ length: 9 }, () => {
+  const oxygen = Array.from({ length: 5 }, () => {
     const gas = group(gases)
-    for (let sign of [-1, 1]) ball(gas, mint, 0.082, V(sign * 0.065, 0, 0))
+    for (let sign of [-1, 1])
+      ball(gas, mint, 0.085, V(sign * 0.065, 0, 0)).material.emissive.setHex(0x3d8a72)
     return gas
   })
   const compare = group(root),
@@ -152,6 +156,7 @@ export function stage(canvas, earlierWall) {
     if (!record) {
       const copy = src.clone()
       copy.onBeforeCompile = src.onBeforeCompile
+      copy.customProgramCacheKey = src.customProgramCacheKey
       record = { src, copy }
       faded.set(src, record)
       faded.set(copy, record)
@@ -169,6 +174,8 @@ export function stage(canvas, earlierWall) {
       if (!m.material) return
       const k = m.material
       const copy = k.clone()
+      copy.onBeforeCompile = k.onBeforeCompile
+      copy.customProgramCacheKey = k.customProgramCacheKey
       copy.transparent = true
       copy.depthWrite = false
       m.material = copy
@@ -401,7 +408,7 @@ export function stage(canvas, earlierWall) {
       if (entry >= 0.9) born.visible = false
       born.deform(1 - mature, pinch, 0)
       born.rotation.set(
-        mix(0.41 + 0.26 * sin(still * 0.122), 1.22, edge) * (1 - rx),
+        mix(0.54 + 0.23 * sin(still * 0.122), 1.34, edge) * (1 - rx),
         0.29 * sin(still * 0.083) * (1 - rx),
         0.15 * sin(still * 0.093) * (1 - rx),
       )
@@ -435,16 +442,16 @@ export function stage(canvas, earlierWall) {
         show(throat.g, 1, passage.center, 0, pipePos)
         throat.g.visible = settings.anatomy && v > 0
         throat.g.traverse((o) => dissolve(o, v))
-        throat.run(still)
+        throat.run(still, x - passage.center, pinch)
         if (inLung > 0) {
           show(lung, 1, 0, 6 * (1 - inLung), pipePos - 26 * (1 - inLung))
-          focus.y = 1.35 * inLung * (1 - inside)
+          focus.y = 1.91 * inLung * (1 - inside)
         }
         if (inTissue > 0) {
           show(tissue, 1, 0, -6 * (1 - inTissue), pipePos - 26 * (1 - inTissue))
           focus.y = -1.24 * inTissue * (1 - inside)
         }
-        d = mix(d, 17.3 - 3.7 * pinch, rx) + 3.85 * Math.max(inLung, inTissue)
+        d = mix(d, 17.3 - 3.7 * pinch, rx) + 4.14 * Math.max(inLung, inTissue) + 0.91 * inLung
         lung.visible = lung.visible && settings.anatomy
         tissue.visible = tissue.visible && settings.anatomy
         for (const [layer, amount] of [
@@ -453,7 +460,11 @@ export function stage(canvas, earlierWall) {
         ])
           if (layer.visible)
             layer.traverse((o) => {
-              if (o.material) o.material.opacity = Math.min(0.92, (settings.opacity * amount) / 47)
+              if (o.material)
+                o.material.opacity = Math.min(
+                  0.92,
+                  (settings.opacity * amount) / (layer === lung ? 26 : 28),
+                )
             })
         if (settings.activity && v > 0.1) {
           show(background, 1, 0, 0, pipePos - 1.62 - 22 * pinchView)
@@ -467,7 +478,11 @@ export function stage(canvas, earlierWall) {
               dist = 5 + Math.floor(i / 2) * 3.83 + 0.43 * sin(still * 0.4 + i)
             cell.position.set(sign * dist, 0.55 * sin(still * 0.24 + i), -0.17 * cos(i))
             cell.scale.setScalar(1.44)
-            cell.rotation.set(0.22 + 0.28 * sin(still * 0.4 + i), 0.38 * cos(i), 0.33 * i)
+            cell.rotation.set(
+              0.57 + 0.57 * sin(still * 0.16 + i * 2.4),
+              0.67 * cos(i * 3.6 + 0.07 * still),
+              0.76 * i,
+            )
           })
         }
       }
@@ -484,7 +499,7 @@ export function stage(canvas, earlierWall) {
           m.position
             .set(x * 0.69, uptake ? 0.22 : -0.22, 0.05 * cos(i))
             .applyEuler(born.rotation)
-            .lerp(V(x, uptake ? 4.5 : -4.55, -0.32 + 0.27 * cos(i)), 1 - way)
+            .lerp(V(x, uptake ? 4.5 : -4.55, -0.04 + 0.16 * cos(i)), 1 - way)
           m.rotation.z = t * 0.6 + i
           m.scale.setScalar(amt * 1.46 * sin(PI * f))
         })
@@ -657,6 +672,7 @@ export function stage(canvas, earlierWall) {
       .applyQuaternion(camera.quaternion)
       .add(camera.position)
     membrane.clear()
+    wallWindow.clear()
     exitWindow.clear()
     if (extrusion > 0) {
       // Open along the neck of the precursor, then let the packet leave it.
@@ -664,6 +680,14 @@ export function stage(canvas, earlierWall) {
     }
     if (exchange) {
       const sign = t < 350 ? 1 : -1
+      wallWindow.follow(
+        camera,
+        root,
+        V(0, sign * 2.56, -0.42),
+        V(0, sign * 4.1, -0.42),
+        1.58,
+        oxygenSpan,
+      )
       membrane.follow(camera, root, V(0, sign * 0.22, 0), V(0, sign * 2.15, 0), 1.35, oxygenSpan * 0.89)
     }
     if (settings.reveal && inside > 0 && !reduce) {

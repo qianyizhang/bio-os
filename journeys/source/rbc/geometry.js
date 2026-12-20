@@ -1,3 +1,5 @@
+import { grid, stain, tissue } from '../metabolism/art.js'
+import { fascicle } from '../shared/fascicle.js'
 import { revealPath } from '../shared/reveal.js'
 import { globinSkin } from '../shared/density.js'
 import * as T from 'three'
@@ -5,38 +7,14 @@ import { mesh, mat, tube, ball, tor, batch } from '../shared/shapes.js'
 import { lobe, chip, band, globinRibbon } from '../shared/forms.js'
 import atlas from './atlas.json'
 import models from '../assets/2hhb.json'
-import {
-  V,
-  clamp,
-  mix,
-  ease,
-  span,
-  group,
-  seed,
-  part,
-  sin,
-  cos,
-  PI,
-  TAU,
-} from '../shared/geometry.js'
+import { V, clamp, mix, ease, span, group, seed, part, sin, cos, PI, TAU } from '../shared/geometry.js'
 export { V, clamp, mix, ease, span, group, seed, part, sin, cos, PI, TAU }
 export const red = '#ff775f',
   gold = '#ffca64',
   cyan = '#71e5eb',
   violet = '#bda7ff',
   mint = '#85ecc2'
-export function path(p, c, pts, width) {
-  return tube(
-    p,
-    c,
-    pts.map((v) => V(...v)),
-    width,
-    Math.max(36, pts.length * 3),
-  )
-}
-// Adapt the closed generating profile from the authored med-assets blood_cell_study.
-// The meridian and radius use the same material coordinates in all deformations.
-function surface(rows = 56, cols = 84, open = false) {
+function discSurface(rows, cols) {
   const g = new T.BufferGeometry(),
     pos = new T.BufferAttribute(new Float32Array((rows + 1) * cols * 3), 3),
     faces = []
@@ -45,10 +23,14 @@ function surface(rows = 56, cols = 84, open = false) {
       let a = i * cols + j,
         b = i * cols + ((j + 1) % cols)
       if (i) faces.push(a, a + cols, b)
-      if (open || i < rows - 1) faces.push(b, a + cols, b + cols)
+      if (i < rows - 1) faces.push(b, a + cols, b + cols)
     }
   g.setIndex(faces)
   g.setAttribute('position', pos)
+  // Carry the dimple and rim tint with the surface through deformation.
+  const radius = new T.BufferAttribute(new Float32Array(pos.count), 1)
+  for (let i = 0; i < pos.count; i++) radius.setX(i, sin((Math.floor(i / cols) * PI) / rows))
+  g.setAttribute('discRadius', radius)
   g.reshape = (fn) => {
     const v = V()
     for (let i = 0; i <= rows; i++)
@@ -63,44 +45,48 @@ function surface(rows = 56, cols = 84, open = false) {
   return g
 }
 function bloodMaterial(tint) {
-  const m = new T.MeshPhongMaterial({
-    color: tint,
-    specular: 0x5d2327,
-    shininess: 31,
-    side: T.DoubleSide,
-  })
+  const m = tissue(tint, { side: T.DoubleSide, shine: 42, specular: 0x783d35, rim: 0.2 })
+  const compile = m.onBeforeCompile
+  m.customProgramCacheKey = () => 'red-cell'
   m.userData.light = { value: 0 }
+  m.userData.dimple = { value: 1 }
   m.onBeforeCompile = (s) => {
+    compile(s)
     s.uniforms.traveler = m.userData.light
+    s.uniforms.dimple = m.userData.dimple
     s.vertexShader =
-      'varying float centerGlow;\n' +
-      s.vertexShader.replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\n centerGlow=1.-smoothstep(.10,.61,length(position.xy));',
-      )
+      'attribute float discRadius; varying float radial;\n' +
+      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n radial=discRadius;')
     s.fragmentShader =
-      'uniform float traveler; varying float centerGlow;\n' +
+      'uniform float traveler,dimple; varying float radial;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
-   float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2);
-   outgoingLight+=vec3(.53,.11,.056)*rim;
-   float band=smoothstep(.28,.74,1.-abs(dot(normal,normalize(vViewPosition))));
-   outgoingLight+=traveler*(vec3(.38,.05,.008)+vec3(2.7,2.12,.71)*band);
-   outgoingLight+=.045*diffuseColor.rgb+vec3(.21,.058,.037)*centerGlow*(1.-rim);
+   float depression=(1.-smoothstep(.18,.69,radial))*dimple;
+   float turning=1.-abs(dot(normal,normalize(vViewPosition)));
+   float band=smoothstep(.28,.74,turning);
+   float softbox=max(0.,dot(normal,normalize(vec3(-.19,.40,.85))));
+   float fill=max(0.,dot(normal,normalize(vec3(.26,-.46,.8))));
+   float lip=exp(-pow(abs((radial-.815)/.158),2.));
+   outgoingLight *= (.73-.47*depression+.2*lip)*(.85+.27*normal.y);
+   outgoingLight+=vec3(.59,.26,.21)*pow(softbox,28.)*(.21+lip*.56)+vec3(.22,.055,.04)*pow(fill,14.);
+   outgoingLight += vec3(.52,.11,.046)*pow(max(0.,turning),2.1);
+   outgoingLight += vec3(.185,.031,.022)*(1.-smoothstep(.08,.61,radial))*dimple;
+   outgoingLight += traveler*(vec3(.38,.05,.008)+vec3(2.7,2.12,.71)*band);
    #include <opaque_fragment>`,
       )
   }
   return m
 }
 export function disc(parent, tint = '#d12e39', res = 56) {
-  let geo = surface(res, Math.floor(res * 1.5)),
+  let geo = discSurface(res, Math.floor(res * 1.5)),
     m = mesh(parent, geo, bloodMaterial(tint))
   let last = ''
   m.deform = (round = 0, pinch = 0, sickle = 0, retained = 0) => {
     let key = [round, pinch, sickle, retained].join()
     if (key === last) return
     last = key
+    m.material.userData.dimple.value = (1 - round) * (1 - 0.36 * pinch)
     geo.reshape((a, b, v) => {
       const r = sin(a),
         c = cos(a),
@@ -112,11 +98,13 @@ export function disc(parent, tint = '#d12e39', res = 56) {
         v.set(x + 0.42 * leading, y * (1 - 0.93 * leading), z * (1 + 0.38 * leading))
         return
       }
-      const u = 1 - 0.47 * pinch
+      // The trailing rim bows back and the leading side narrows. Keep
+      // the resting and comparison profiles and the passage clearance.
+      const u = (1 - 0.52 * pinch) * (1 - 0.12 * pinch * x)
       v.set(
-        x * (1 + 0.27 * pinch + 0.36 * sickle) + pinch * (0.27 * y * y + 0.8 * z * z - 0.19),
-        y * u * (1 - 0.53 * sickle) + sickle * (0.83 * x * x - 0.37),
-        z * (1 + 0.14 * pinch - 0.32 * sickle),
+        x * (1 + 0.19 * pinch + 0.36 * sickle) - pinch * (0.16 * y * y + 0.33 * z * z - 0.037),
+        y * u * (1 - 0.53 * sickle) + sickle * (0.83 * x * x - 0.37) + 0.11 * pinch * (x * x - 0.41),
+        z * (1 + 0.09 * pinch - 0.32 * sickle) + 0.018 * pinch * y,
       )
     })
   }
@@ -184,12 +172,7 @@ export function hemoglobin(parent) {
     const h = atoms.map(vec),
       h2 = bound.map(vec)
     const points = atoms.map(([x, y, z, e], i) =>
-      ball(
-        p,
-        i === iron ? gold : e === 'O' ? '#ff9b80' : '#c75166',
-        i === iron ? 0.146 : 0.039,
-        h[i],
-      ),
+      ball(p, i === iron ? gold : e === 'O' ? '#ff9b80' : '#c75166', i === iron ? 0.146 : 0.039, h[i]),
     )
     const bonds = batch(p, 90, new T.CylinderGeometry(1, 1, 1, 8)),
       links = []
@@ -270,68 +253,101 @@ export function passageAt(t) {
   const center = 22 * (1 - rx) * (t < 367 ? 1 : -1)
   return { x, center, rx, pinch: 1 - ease(Math.abs(x - center), 5.3, 7.45) }
 }
-export function channel(parent) {
-  const g = group(parent),
-    v = group(g)
-  // Open front half of the vessel. The perimeter is continuous behind the subject.
-  const rows = 286,
-    cols = 38,
-    indices = [],
-    vertices = []
-  for (let i = 0; i <= rows; i++) {
-    const x = (i * 96) / rows - 48,
-      r = inner(x)
-    for (let j = 0; j <= cols; j++) {
-      let a = (PI * j) / cols
-      vertices.push(x, r * cos(a), -r * sin(a))
-      if (i < rows && j < cols) {
-        let k = i * (cols + 1) + j
-        indices.push(k, k + 1, k + cols + 1, k + cols + 1, k + 1, k + cols + 2)
-      }
-    }
-  }
-  const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
-  geo.setIndex(indices)
-  geo.computeVertexNormals()
-  mesh(v, geo, '#512b42')
+// Unroll one side of the capillary in local (axial, circumferential)
+// coordinates. Adjacent endothelial cells share a seam. All surface
+// variation grows outward from the clearance used by passageAt.
+function vesselWall(parent) {
   const rng = seed(23)
-  for (let j = 0; j <= 14; j++) {
-    const a = (PI * j) / 14
-    const pts = Array.from({ length: 320 }, (_, i) => {
-      let x = (i / 319 - 0.5) * 96,
-        r = inner(x)
-      const phi = a + (j === 0 || j === 14 ? 0 : 0.037 * sin(1.33 * x + 0.7 * j))
-      return V(x, r * cos(phi), -r * sin(phi))
-    })
-    tube(
-      v,
-      j === 0 || j === 14 ? '#f6957f' : '#7e4457',
-      pts,
-      j === 0 || j === 14 ? 0.056 : 0.021,
-      320,
-    )
-    for (let k = 0; k < 19; k++) {
-      let p = pts[Math.floor(5 + k * 16 + 8 * rng())]
-      const n = part(
-        v,
-        j === 0 || j === 14 ? '#dc756b' : '#824056',
-        p.x,
-        p.y,
-        p.z,
-        0.63,
-        0.11,
-        0.22,
-      )
-      n.rotation.x = -a
+  const sites = []
+  for (let j = 0; j < 4; j++)
+    for (let k = -8; k <= 8; k++)
+      sites.push([k + 0.31 * rng() + 0.41 * (j % 2), j + 0.26 + 0.41 * rng(), rng()])
+  const rows = 544,
+    cols = 94,
+    edge = 9
+  const tones = new T.BufferAttribute(new Float32Array((rows + 1) * (cols + 1) * 3), 3)
+  const base = new T.Color('#642e42'),
+    coral = new T.Color('#bc5862')
+  const warm = new T.Color('#ffa086'),
+    violet = new T.Color('#602947')
+  const tint = new T.Color()
+  const wall = grid(cols, rows, (u, v, i, j) => {
+    const x = 96 * (v - 0.5)
+    const t = clamp((i - edge) / (cols - 2 * edge))
+    const round = clamp(Math.max(edge - i, i - cols + edge) / edge)
+    const a = PI * t
+    const s = x / 7.9 + 0.13 * sin(9 * t + 0.57 * x) + 0.06 * cos(12 * t - 0.29 * x)
+    const b = t * 3.84 + 0.23 * sin(x * 0.58 + 2 * t) + 0.09 * cos(x * 0.92 - 7 * t)
+    let first = Infinity,
+      second = Infinity,
+      value = 0
+    for (const [px, py, id] of sites) {
+      const d = (s - px) ** 2 + (b - py) ** 2
+      if (d < first) {
+        second = first
+        first = d
+        value = id
+      } else if (d < second) second = d
     }
+    const junction = 1 - ease(second - first, 0.01, 0.095)
+    const core = 1 - ease(first, 0.001, 0.107)
+    const grain = 0.01 * sin(2.3 * x + 5 * a) + 0.015 * cos(6 * a + 0.9 * x)
+    const lip = 0.105 + 0.034 * cos(0.81 * x + 2 * a) + 0.018 * sin(2 * x)
+    const r =
+      inner(x) + 0.04 + grain + 0.034 * junction + 0.033 * (1 - core) + lip * (1 - cos(PI * round))
+    tint
+      .copy(base)
+      .lerp(coral, 0.17 + 0.22 * value + 0.13 * sin(2 * a + 0.37 * x))
+      .lerp(violet, core * (0.29 + 0.38 * value))
+      .multiplyScalar(1 - 0.28 * junction)
+      .lerp(warm, 0.65 * round + 0.19 * ease(Math.abs(t - 0.5), 0.39, 0.5))
+    tones.setXYZ(j * (cols + 1) + i, tint.r, tint.g, tint.b)
+    return [x, r * cos(a), -r * sin(a) + lip * sin(PI * round) + 0.06 * sin(x * 0.78 + 4 * a) * round]
+  })
+  wall.setAttribute('color', tones)
+  return mesh(
+    parent,
+    wall,
+    tissue('#ffffff', {
+      soft: true,
+      texture: 2.85,
+      shine: 23,
+      side: T.DoubleSide,
+      vertexColors: true,
+      rim: 0.18,
+    }),
+  )
+}
+
+export function channel(parent) {
+  const g = group(parent)
+  const wall = vesselWall(g)
+  // Let the back wall darken under the traveler, even as the camera
+  // passes from the wide vessel into the neck.
+  const falloff = { value: new T.Vector2() }
+  const shade = wall.material.onBeforeCompile
+  wall.material.customProgramCacheKey = () => 'passage-wall'
+  wall.material.onBeforeCompile = (s) => {
+    shade(s)
+    s.uniforms.disc = falloff
+    s.fragmentShader =
+      'uniform vec2 disc;\n' +
+      s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+      vec2 pos=(surfacePos.xy-vec2(disc.x+.16,-.22))/vec2(2.84,1.67-disc.y*.41);
+      outgoingLight*=1.-(.43+.15*disc.y)*exp(-dot(pos,pos));
+      #include <opaque_fragment>`,
+      )
   }
-  const tracers = batch(g, 150, chip)
+  const tracers = batch(g, 58, chip)
   return {
     g,
-    run(t) {
+    wall,
+    run(t, axial, pinch) {
+      falloff.value.set(axial, pinch)
       tracers.count = 0
-      for (let i = 0; i < 135; i++) {
+      for (let i = 0; i < 58; i++) {
         const x = ((i * 1.728 + t * 1.52) % 68) - 34
         const r = inner(x) * (0.77 + 0.13 * sin(i * 17)),
           angle = 0.24 + ((i * 0.64) % (PI - 0.48))
@@ -348,64 +364,86 @@ export function channel(parent) {
   }
 }
 
+// A section through adjoining air spaces. Each septum rises out of one
+// continuous sheet and meets its neighbors along the blood-facing edge.
 export function airSac(parent) {
-  const g = group(parent),
-    rng = seed(608)
-  for (let i = -4; i <= 4; i++) {
-    const p = group(g, 2.94 * i, 4.68 + rng() * 0.37, -0.72 - rng() * 0.62)
-    const membrane = new T.SphereGeometry(1.75, 48, 36, 0, TAU, 0.96, PI - 0.96)
-    const v = membrane.attributes.position
-    for (let k = 0; k < v.count; k++) {
-      const x = v.getX(k),
-        y = v.getY(k),
-        z = v.getZ(k)
-      const a = 1 + 0.073 * sin(2.4 * x + 1.4 * z + i) * cos(y * 2)
-      v.setXYZ(k, x * a, y * a, z * a)
+  const g = group(parent)
+  const sites = [
+    [-14, 1.6],
+    [-9.4, 1.25],
+    [-4.9, 1.49],
+    [0.15, 1.4],
+    [4.65, 1.1],
+    [9.7, 1.7],
+    [14, 1.3],
+    [-11.7, 5.1],
+    [-6.6, 5.55],
+    [-1.74, 5.79],
+    [2.49, 4.89],
+    [7.16, 5.78],
+    [12.6, 5.15],
+  ]
+  const deep = new T.Color('#143f58'),
+    tissueBlue = new T.Color('#4599a6')
+  const edge = new T.Color('#92e8d7'),
+    vessels = new T.Color('#a66784'),
+    tint = new T.Color()
+  const cols = 438,
+    rows = 144
+  const tones = new T.BufferAttribute(new Float32Array((cols + 1) * (rows + 1) * 3), 3)
+  const skin = grid(cols, rows, (u, v, i, j) => {
+    const x = 32 * (u - 0.5),
+      y = 7.9 * v
+    // A staggered arrangement gives three-way junctions and broad,
+    // recessed bays. Interrupt long straight edges before forming ridges.
+    const sx = x + 0.25 * sin(2.1 * y + 0.63 * x) + 0.078 * sin(3.6 * y - 0.83 * x)
+    const sy = y + 0.25 * sin(1.07 * x) + 0.095 * cos(2.32 * x - y)
+    let first = Infinity,
+      second = Infinity
+    for (const [a, b] of sites) {
+      const d = (sx - a) ** 2 + (sy - b) ** 2
+      if (d < first) {
+        second = first
+        first = d
+      } else if (d < second) second = d
     }
-    membrane.computeVertexNormals()
-    const cup = mesh(p, membrane, '#277e93')
-    cup.rotation.x = PI / 2
-    const lip = Array.from({ length: 73 }, (_, k) => {
-      const a = (k * TAU) / 72,
-        r = 1.46 + 0.067 * sin(5 * a + i)
-      return V(r * cos(a), r * sin(a), 1 + 0.058 * sin(3 * a + i))
-    })
-    tube(p, '#75dce2', lip, 0.067, 90)
-    for (let j = 0; j < 4; j++) {
-      const v = Array.from({ length: 28 }, (_, k) => {
-        const a = (k * TAU) / 27,
-          r = 1.66 + 0.08 * sin(a * 3 + i)
-        return V(r * cos(a), r * sin(a), 0.35 + 0.14 * j + 0.12 * sin(a * 4 + j))
-      })
-      tube(p, j % 2 ? '#bf5d6a' : '#775b89', v, 0.033, 60)
-    }
-    for (let j = 0; j < 9; j++) {
-      const a = (j * TAU) / 9
-      part(p, '#65bdbf', 1.48 * cos(a), 1.48 * sin(a), 0.94, 0.13, 0.245, 0.115, chip).rotation.z =
-        a
-    }
-  }
+    const seam = (second - first) / 8
+    const edgeDist = 1 / Math.hypot(1 / (0.04 + seam), 1 / (0.04 + y)) - 0.04
+    const fall = 1 - Math.exp(-1.45 * (Math.hypot(0.12, edgeDist) - 0.12))
+    const wavy = 0.08 * sin(1.74 * x + 0.47 * y) + 0.064 * cos(y * 1.32 - 0.74 * x)
+    const z = 0.025 - 2.45 * fall + wavy
+    const t = 1 - fall
+    const veins = 0.5 + 0.5 * sin(4.4 * x + 1.3 * y + 1.9 * cos(2 * x - 4 * y) + 1.3 * sin(4.2 * y + x))
+    tint
+      .copy(deep)
+      .lerp(tissueBlue, 0.22 + 0.64 * t)
+      .lerp(vessels, (0.08 + 0.36 * veins ** 5) * ease(t, 0.22, 0.84))
+      .lerp(edge, 0.71 * ease(t, 0.77, 0.99))
+      .multiplyScalar(0.88 + 0.14 * sin(x * 0.75 + y * 1.2))
+    tones.setXYZ(j * (cols + 1) + i, tint.r, tint.g, tint.b)
+    return [x, 3.26 + y + 0.045 * sin(x * 0.94), z]
+  })
+  skin.setAttribute('color', tones)
+  mesh(
+    g,
+    skin,
+    tissue('#ffffff', {
+      vertexColors: true,
+      shine: 27,
+      texture: 2.4,
+      soft: true,
+      rim: 0.24,
+      side: T.DoubleSide,
+    }),
+  )
   return g
 }
+
 export function muscle(parent) {
-  const g = group(parent)
-  for (let i = 0; i < 6; i++) {
-    const y = -3.98 - i * 0.96
-    path(
-      g,
-      '#994652',
-      [
-        [-15, y, 0],
-        [0, y, -0.34],
-        [15, y, 0.13],
-      ],
-      0.49,
-    )
-    for (let j = -12; j <= 12; j++) {
-      const ring = tor(g, '#c77271', 0.49, 0.046, j * 0.78 + i * 0.17, y, -0.32 + 0.005 * j * j)
-      ring.rotation.y = PI / 2
-    }
-  }
+  const g = group(parent),
+    bundle = group(g, 6.85, -6.58, -0.32)
+  bundle.scale.set(1.68, 0.827, 0.92)
+  fascicle(bundle)
   return g
 }
 export { T }
