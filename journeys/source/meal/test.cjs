@@ -1,6 +1,25 @@
 const assert = require('node:assert/strict')
 const { story } = require('./story.ts')
 const check = require('../metabolism/check.cjs')
+const { T } = require('../metabolism/art.js')
+const { projection } = require('../metabolism/mucosa.js')
+
+// Follow the brush border back to its cell. The cutaway must expose
+// the interior and leave the far wall intact, even when seeking back.
+const fold = new T.Group()
+const { primary, tip, normal, section } = projection(fold, '#ffd36a')
+const height = tip.distanceTo(primary)
+const inward = new T.Raycaster(tip, normal.clone().negate())
+for (const open of [0, 1, 0.4, 0]) {
+  section(open, 1, 1)
+  const hits = inward.intersectObject(fold).filter((hit) => hit.object.visible)
+  assert(hits.some((hit) => hit.distance > 2 * height), 'Missing far wall')
+  assert.equal(
+    hits.some((hit) => hit.point.distanceTo(primary) < height * 0.05),
+    open === 0,
+    'Villus surface at opening ' + open,
+  )
+}
 check(story, async ({ p, seek, click, still, wait }) => {
   await seek(114)
   assert(await p.locator('#ticks').isVisible())
