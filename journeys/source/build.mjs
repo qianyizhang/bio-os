@@ -1,7 +1,12 @@
 import { films, destinations } from './shared/films.ts'
 import fs from 'node:fs'
 import { build, transform } from 'esbuild'
-const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
+import { record } from './studio/impact.mjs'
+const extras = new Set()
+function read(f) {
+  extras.add(f)
+  return fs.readFileSync(new URL(f, import.meta.url), 'utf8')
+}
 const only = process.argv[2]
 if (only && !Object.hasOwn(films, only)) throw Error('Choose ' + Object.keys(films).join(', '))
 for (const [id, { name, title, entry, rehearsal, series }] of Object.entries(films)) {
@@ -12,6 +17,7 @@ for (const [id, { name, title, entry, rehearsal, series }] of Object.entries(fil
     await buildRehearsal({ name, title, entry })
     continue
   }
+  extras.clear()
   const define = {}
   if (id === 'incretin') {
     const { selectIncretin } = await import('./incretin/select.ts')
@@ -19,7 +25,8 @@ for (const [id, { name, title, entry, rehearsal, series }] of Object.entries(fil
     define.GUT_SIGNAL = JSON.stringify(selectIncretin(world))
     console.log('Selected GLP-1 model outputs from revision', world.world.revision)
   }
-  const { outputFiles } = await build({
+  const { outputFiles, metafile } = await build({
+    metafile: true,
     define,
     entryPoints: [entry],
     bundle: true,
@@ -53,6 +60,7 @@ for (const [id, { name, title, entry, rehearsal, series }] of Object.entries(fil
       outputFiles[0].text.replace(/[ \t]+$/gm, '').replaceAll('</script', '<\\/script'),
     )
   fs.writeFileSync('../' + name + '.html', output)
+  record(id, metafile, [...extras])
   console.log(name, Buffer.byteLength(output), 'bytes')
 }
 

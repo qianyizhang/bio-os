@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, statSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { shots } from './shots.ts'
 import { films } from '../shared/films.ts'
 import layout from '../shared/layout.cjs'
 import assert from 'node:assert/strict'
@@ -87,6 +88,10 @@ try {
       for (let i = 0; i < (await chapters.count()); i++) {
         await chapters.nth(i).click()
         await still('chapter-' + i, 'Chapter ' + (i + 1))
+      }
+      for (const [i, point] of (shots[id] || []).entries()) {
+        await seek(point.at)
+        await still('event-' + i, point.label + ' · ' + point.at + ' s')
       }
       for (const offset of [-1, 0, 1]) {
         await seek(review + offset)

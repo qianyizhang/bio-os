@@ -149,6 +149,7 @@ export function stage(canvas, builders, prepare = []) {
   }
   let fixed = null
   function draw(ch, sec, state, buffer) {
+    key.visible = fill.visible = under.visible = !state.unlit
     const { root, animate } = field(ch.scene)
     root.visible = true
     const t = clamp(sec - ch.start, 0, ch.seconds)
@@ -184,7 +185,9 @@ export function stage(canvas, builders, prepare = []) {
     const span =
       ((pose.span * (state.reduce ? 1.09 : 1)) / state.zoom) *
       (focus ? 0.72 : 1) *
-      (compact
+      (state.fit
+        ? Math.max(1, state.fit / camera.aspect)
+        : compact
         ? Math.max(1.04, 1.01 / camera.aspect)
         : wide
           ? 1.06

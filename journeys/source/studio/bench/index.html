@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Film Studio · Bio OS</title>
+<style>/*STYLE*/</style>
+<header>
+  <a class="word" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="16"/><ellipse cx="20" cy="20" rx="19" ry="9" transform="rotate(-46 20 20)"/>
+    <circle cx="20" cy="20" r="3" fill="currentColor"/>
+  </svg>Bio OS</a><span>Film Studio</span>
+  <a class="heart" href="prototypes/heart/Heart-review.html">Heart study <span>↗</span></a>
+</header>
+<main>
+  <aside>
+    <h2>Library</h2>
+    <nav id="subjects" aria-label="Review subject"></nav>
+  </aside>
+  <section id="panel" aria-labelledby="title">
+    <div id="bar"><h1 id="title"></h1><button id="compare" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M2 4h16v12H2z M10 2v16"/></svg>Compare</button></div>
+    <div id="views" role="group" aria-label="Study and film views"></div>
+    <div id="fields">
+      <figure hidden id="left"><canvas aria-label="Reference model" tabindex="0"></canvas><figcaption id="old"></figcaption></figure>
+      <figure><canvas id="live" aria-label="Current model" tabindex="0"></canvas><figcaption hidden id="now"></figcaption></figure>
+      <p hidden role="alert" id="failure">WebGL 2 is unavailable. Open this study with hardware acceleration enabled.</p>
+    </div>
+    <div id="transport">
+      <button id="play" title="Play or pause the study" aria-label="Play"></button>
+      <output id="clock" for="time"></output><input id="time" type="range" min="0" step="0.01" aria-label="Review time in seconds">
+      <span id="end"></span><button id="reset">Reset view</button>
+    </div>
+    <div id="help">Drag or use arrow keys to orbit · Scroll or press + and − to zoom · Space plays</div>
+  </section>
+  <aside id="controls">
+    <div><h2>Look for</h2><p id="cue"></p>
+      <div id="choice" hidden><label for="diff">Compare</label><select id="diff">
+        <option value="light">Directional light</option>
+        <option value="layer">Structure</option>
+      </select></div>
+      <div class="switches">
+        <label><input type="checkbox" id="layer" checked><span id="layerTitle"></span></label>
+        <label><input type="checkbox" id="light" checked>Directional light</label>
+        <label><input type="checkbox" id="activity" checked>Background motion</label>
+      </div>
+    </div>
+    <div><h2>Review in film</h2><div id="uses"></div></div>
+    <div><h2>Model</h2><p id="credit"></p><a id="ref" hidden target="_blank" rel="noopener">Structure record ↗</a>
+      <code id="file"></code></div>
+  </aside>
+</main>
+<script>/*CODE*/</script>
+</html>

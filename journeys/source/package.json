@@ -8,8 +8,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "test": "npm run check && node studio/contracts.test.mjs && node studio/test.mjs",
+    "build": "node build.mjs && node studio/bench/build.mjs",
+    "studio": "node studio/bench/build.mjs",
+    "affected": "node studio/affected.mjs",
+    "test": "npm run check && node studio/contracts.test.mjs && node studio/test.mjs && node studio/bench/test.mjs",
     "check": "tsc -p tsconfig.json",
     "review": "node studio/review.mjs",
     "rehearse": "node studio/contracts.test.mjs --world && node build.mjs glp1 && node studio/rehearsal/test.cjs"

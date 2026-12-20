@@ -16,7 +16,7 @@ import {
 import { envelope } from './forms.js'
 import { surfaceGeometry } from './density.js'
 import overview from '../assets/precursor.json'
-import { mitochondrion } from '../metabolism/cell.js'
+import { mitochondrion } from './mitochondrion.js'
 import { batch } from './shapes.js'
 
 const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i))

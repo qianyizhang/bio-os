@@ -33,7 +33,7 @@ import {
 } from '../metabolism/art.js'
 import { envelope } from '../shared/forms.js'
 import { packedCell } from '../metabolism/packing.js'
-import { mitochondrion } from '../metabolism/cell.js'
+import { mitochondrion } from '../shared/mitochondrion.js'
 import { abdomen } from '../metabolism/abdomen.js'
 import { flow } from '../metabolism/blood.js'
 import { hex, sugar, drift } from '../metabolism/molecules.js'

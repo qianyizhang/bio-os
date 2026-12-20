@@ -47,6 +47,8 @@ A full build writes [the collection](../index.html) from [its template](collecti
 
 Use the table below as the asset index. Keep a reusable shape beside its loader and link existing credits and preparation code. Add a row only for a new shared asset. No separate receipt or sync step is required. Prepared files can move back to med-assets independently of film direction.
 
+The [mitochondrion](shared/mitochondrion.js) exposes the outer and inner surfaces, folds and cut edges of each copy. Geometry and materials are shared. Keep changes to visibility on the individual mesh.
+
 For moving parts, follow [division](shared/division.js). The group owns local geometry, markers give camera targets and `animate` sets a pose directly. The red cell wrapper selects the lighter geometry and maps a shorter clock onto the same poses. Check both consumers before changing a shared landmark.
 
 Ordinary builds need only the prepared files. The following order reproduces both levels of anatomy and the molecular surfaces. See the film guides for source credits and Python dependencies. The anatomy steps read a sibling med-assets checkout.
@@ -76,6 +78,8 @@ python rbc/prepare.py
 | [Transferrin](assets/transferrin.json) | [3V83](https://www.rcsb.org/structure/3V83) chain A, recentered between iron sites and rotated to align them. The two lobes are a smoothed density surface. [Local input](assets/3V83.pdb.gz) under the [Protein Data Bank dedication](https://www.rcsb.org/pages/usage-policy). |
 
 ## Review
+
+[Film Studio](../studio.html) lets you inspect shared subjects and compare effects or pinned revisions. See [the workbench guide](studio/bench/README.md) for impact reports and in-context samples.
 
 Run these from `journeys/source`. Captures require FFmpeg with libx264. The ordinary tests use only Chrome and the installed project dependencies.
 

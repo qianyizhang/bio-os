@@ -1,0 +1,164 @@
+// Use the actors and local seconds of the films. Keep inspection geometry out
+// of the release. No GL scene or material is shared between the two cameras.
+import { V, ease, shoot, T } from '../../metabolism/art.js'
+import { stage } from '../../metabolism/stage.js'
+import { fusion } from '../../metabolism/fusion.js'
+import { mitochondrion } from '../../shared/mitochondrion.js'
+import { nucleosome } from '../../cycle/molecules.js'
+import { sensing } from '../../beta/sense.js'
+import { release } from '../../metabolism/release.js'
+import { samples as beta, shots } from '../shots.ts'
+import { films } from '../../shared/films.ts'
+
+function organelle(root) {
+  const model = mitochondrion(root)
+  return (t, { settings }) => {
+    model.folds.visible = model.rim.visible = settings.anatomy
+    return {
+      ...shoot(V(), 4.45, (ease(t, 0, 8) - 0.5) * 1.6, 0.16),
+      marks: {},
+      tint: '#24314d',
+    }
+  }
+}
+
+function pore(root) {
+  const vesicle = fusion(root)
+  return (t, { settings }) => {
+    vesicle.update(ease(t, 0, 2), ease(t, 2, 7))
+    for (const p of vesicle.g.children) p.material.wireframe = !settings.anatomy
+    return { ...shoot(V(0, -1.25, 0), 6.8, 0.06, 0.19), marks: {}, tint: '#162c47' }
+  }
+}
+
+function spool(root) {
+  const { g, histones } = nucleosome(root)
+  const center = new T.Box3().setFromObject(g).getCenter(V())
+  return (t, { settings }) => {
+    histones.visible = settings.anatomy
+    return { ...shoot(center, 7.5, (Math.PI * 2 * t) / 12, 0.28), marks: {}, tint: '#242446' }
+  }
+}
+
+const subjects = [
+  {
+    id: 'mitochondrion',
+    name: 'Mitochondrion',
+    type: 'Organelle',
+    source: 'shared/mitochondrion.js',
+    layer: 'Cristae',
+    inspect: organelle,
+    length: 8,
+    at: 3,
+    fit: 1.62,
+    note: 'Orbit the opening. Follow the warm rim around the cut and check the gap between the two membranes.',
+    credit: 'Schematic section. The number and spacing of folds are illustrative.',
+    uses: [{ ...beta.sensing, actor: sensing, layer: 'ATP pool' }],
+  },
+  {
+    id: 'fusion',
+    name: 'Fusion pore',
+    type: 'Membrane',
+    source: 'metabolism/fusion.js',
+    layer: 'Solid surface',
+    inspect: pore,
+    length: 8,
+    at: 3.8,
+    fit: 1.12,
+    note: 'Scrub across first contact. Check that the cyan leaflet continues into the pore, with a clear route through the opening.',
+    credit: 'Authored full fusion. Sample timing shows the motion of the mesh.',
+    uses: [{ ...beta.release, actor: release }],
+  },
+  {
+    id: 'core',
+    name: 'Nucleosome',
+    type: 'Molecular assembly',
+    source: 'assets/nucleosome.json',
+    layer: 'Histone core',
+    inspect: spool,
+    length: 12,
+    at: 1.4,
+    fit: 1,
+    note: 'Remove the core to follow both blue strands. Orbit behind the wrap and watch the spacing of the paired bases.',
+    credit: 'PDB 2CV5 · Human nucleosome. Backbone traces and simplified base pairs.',
+    reference: 'https://www.rcsb.org/structure/2CV5',
+    links: [
+      ['One cell becomes two · 2:16', films.cycle.name + '.html#journey=1&at=' + shots.cycle[0].at],
+    ],
+    uses: [],
+  },
+]
+
+const builders = {}
+export const library = subjects.map(({ inspect, uses, ...item }) => {
+  builders[item.id] = inspect
+  const samples = [
+    {
+      id: item.id,
+      label: 'Study',
+      at: item.at,
+      length: item.length,
+      fit: item.fit,
+      layer: item.layer,
+    },
+  ]
+  for (const { film, chapter: b, actor, at, length, label, layer, href } of uses) {
+    const id = item.id + '-' + film.id + '-' + b.scene
+    builders[id] = actor
+    samples.push({
+      id,
+      label,
+      layer,
+      at,
+      length,
+      start: b.start,
+      chapter: b,
+      film: film.title,
+      href: href || films[film.id].name + '.html#journey=1&at=' + at,
+    })
+  }
+  return { ...item, samples }
+})
+
+export function viewport(canvas) {
+  const view = stage(canvas, builders)
+  const scenes = new Map()
+  for (const item of library)
+    for (const s of item.samples) {
+      scenes.set(s.id, {
+        ...s,
+        beat: s.chapter
+          ? { ...s.chapter, scene: s.id, dissolve: 0 }
+          : {
+              scene: s.id,
+              start: 0,
+              seconds: s.length,
+              cues: [{ at: 0, end: s.length }],
+            },
+      })
+    }
+  return {
+    resize: view.resize,
+    render(id, seconds, { yaw, pitch, zoom, light, layer, activity }) {
+      const sample = scenes.get(id)
+      view.render(sample.beat, seconds, {
+        mode: 2,
+        yaw,
+        pitch,
+        zoom,
+        unlit: !light,
+        fit: sample.fit ?? 1.28,
+        settings: {
+          anatomy: layer,
+          pool: layer,
+          activity,
+          opacity: 20,
+          reveal: true,
+          interior: true,
+          timing: true,
+          surface: layer,
+        },
+      })
+    },
+  }
+}

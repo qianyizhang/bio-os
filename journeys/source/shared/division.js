@@ -4,7 +4,7 @@ import { V, group, ease, span, mix, seed, TAU } from './geometry.js'
 import { mat, mesh, batch, tube, cyl } from './shapes.js'
 import { band, chip } from './forms.js'
 import { grid, stain, tissue } from '../metabolism/art.js'
-import { mitochondrion } from '../metabolism/cell.js'
+import { mitochondrion } from './mitochondrion.js'
 const { sin, cos, PI } = Math
 const signs = [-1, 1],
   range = (n, f) => Array.from({ length: n }, (_, i) => f(i))

@@ -15,12 +15,13 @@ const mint = '#68ebc5',
   pink = '#ff799b'
 export function nucleosome(parent) {
   const g = group(parent)
+  const histones = group(g)
   const convert = (p) => V(...p).multiplyScalar(0.048)
   for (const [id, pts] of Object.entries(core)) {
     if (id === 'I' || id === 'J') continue
     const k = id.charCodeAt(0) - 65
     staticBand(
-      g,
+      histones,
       mat(['#c091ef', '#8666cb', '#e7899b', '#ffb17f'][k % 4]),
       pts.map(convert),
       0.139,
@@ -39,7 +40,7 @@ export function nucleosome(parent) {
     blade(bars, b, m, 0.085, 0.087, '#579bd5')
   }
   bars.update()
-  return { g, markers: { histone: V(0.42, 0.61, 0.4), nucleosome: V(), dna: convert(core.I[45]) } }
+  return { g, histones, markers: { histone: V(0.42, 0.61, 0.4), nucleosome: V(), dna: convert(core.I[45]) } }
 }
 // Individual, sectioned structural examples arranged on a schematic fork.
 // The DNA path is enlarged. Open the inner surface around the strand so

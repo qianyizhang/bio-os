@@ -26,7 +26,7 @@ import {
 } from '../metabolism/art.js'
 import { energy, protein, carrier, domain, sugar, hex, drift } from '../metabolism/molecules.js'
 import { bilayer } from '../metabolism/membrane.js'
-import { mitochondrion } from '../metabolism/cell.js'
+import { mitochondrion } from '../shared/mitochondrion.js'
 import { revealPath } from '../shared/reveal.js'
 
 export function sensing(root) {
@@ -106,7 +106,7 @@ export function sensing(root) {
       o.g.position.set(0.19 + 3.18 * cos(a), -10.2 + sin(a) * 1.74 - k, 0.64 * sin(i))
       o.g.rotation.z = Math.sin(time * 0.31 + i)
       o.outer.visible = t > 41 + (i % 6) * 0.81
-      appear(o.g, ease(t, 34, 38), 0.52)
+      appear(o.g, settings.pool === false ? 0 : ease(t, 34, 38), 0.52)
     }
     const lift = ease(t, 44, 56)
     replenish.g.position.set(0.27 - 1.6 * lift, -10.12 + 3.65 * lift, 0.28)
