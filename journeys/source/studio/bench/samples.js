@@ -35,6 +35,10 @@ import { elephant, opening } from '../../../../collections/what-is-life/lineage/
 import { eggScene, building, spindle } from '../../../../collections/what-is-life/lineage/first.js'
 import { translation } from '../../../../collections/what-is-life/crystal/scenes.js'
 import { origins } from '../shots.ts'
+import { oocyteScene } from '../../../../collections/what-is-life/newborn/age.js'
+import { brain, renewal } from '../../../../collections/what-is-life/newborn/scenes.js'
+import { network } from '../../../../collections/what-is-life/art/neural.js'
+import { ages } from '../shots.ts'
 import { films } from '../../shared/films.ts'
 
 function organelle(root) {
@@ -320,6 +324,7 @@ const subjects = [
     inspect: eggScene,
     uses: [
       { ...origins.egg, actor: eggScene },
+      { ...ages.years, actor: oocyteScene },
       { ...origins.division, actor: spindle },
       { ...origins.section, actor: building },
     ],
@@ -327,6 +332,42 @@ const subjects = [
     credit:
       'Schematic mouse stages. First cleavage after Reichmann et al. The two sets are colored by parent.',
     reference: 'https://pubmed.ncbi.nlm.nih.gov/30002254/',
+  },
+  {
+    id: 'network',
+    name: 'Neural network',
+    type: 'Tissue',
+    source: 'art/neural.js',
+    layer: 'Background',
+    length: 14,
+    at: 6,
+    fit: 1.12,
+    inspect(root) {
+      const system = network(root)
+      return (t, { settings }) => {
+        system.pose(t, 1, settings.anatomy, settings.activity)
+        return { ...shoot(V(), 12.75, (t - 7) * 0.12, 0.12), marks: {}, tint: '#082a42' }
+      }
+    },
+    uses: [{ ...ages.brain, actor: brain }],
+    note: 'Track the four illuminated connections as a pulse passes between cells. Rotate behind them and check continuity in depth.',
+    credit: 'An imagined network. Light does not identify a memory or a measured circuit.',
+  },
+  {
+    id: 'crypt',
+    name: 'Intestinal crypt',
+    type: 'Tissue',
+    source: 'newborn/scenes.js',
+    layer: 'Adjacent cells',
+    length: 55,
+    at: 20,
+    fit: 1.05,
+    inspect: renewal,
+    uses: [{ ...ages.slide, actor: renewal }],
+    note: 'Look at the base of the crypt. As the marked cells move up, the unmarked layer should stay in place.',
+    credit:
+      'One path through adult mouse small-intestinal epithelium, timing and cell counts illustrative.',
+    reference: 'https://pubmed.ncbi.nlm.nih.gov/17934449/',
   },
 ]
 

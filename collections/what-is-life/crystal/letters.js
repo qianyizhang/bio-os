@@ -21,6 +21,7 @@ import {
   mint,
   sky,
 } from '../../../journeys/source/metabolism/art.js'
+import { glyph } from '../art/caption.js'
 import data from './1bna.json'
 
 const shades = { A: '#ffbb56', T: '#ed8179', C: '#72ceee', G: '#58d8ac' }
@@ -89,26 +90,6 @@ export function lettersScene(root) {
   }
 }
 
-const labels = new Map()
-export function glyph(char) {
-  if (!labels.has(char)) {
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 160
-    const c = canvas.getContext('2d')
-    c.font = 'bold 112px system-ui'
-    c.fillStyle = '#092235'
-    c.textAlign = 'center'
-    c.textBaseline = 'middle'
-    c.fillText(char, 80, 79)
-    const texture = new T.CanvasTexture(canvas)
-    texture.colorSpace = T.SRGBColorSpace
-    labels.set(
-      char,
-      new T.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }),
-    )
-  }
-  return labels.get(char)
-}
 function tile(parent, char, x) {
   const g = group(parent, x, 0, 0)
   const block = mesh(g, cube, shades[char])
@@ -227,7 +208,7 @@ export function repair(root) {
     shift(original, 1 - ease(replace, 0.04, 0.56), 1)
     shift(changed, ease(replace, 0.48, 1), 1)
     a.rail.material.color.set(replace > 0.62 ? '#ffc35b' : '#68b1f2')
-  b.rail.material.color.set(replace > 0.62 ? '#68b1f2' : '#ffc35b')
+    b.rail.material.color.set(replace > 0.62 ? '#68b1f2' : '#ffc35b')
     return {
       ...shot(t, [
         [0, [0, 0, 0], 11, -0.12, 0.16],

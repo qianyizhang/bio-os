@@ -99,3 +99,10 @@ export const origins = {
   section: moment(lineage, 'building', 50, 22, 'Section', 'Egg coat'),
 }
 shots.j05 = Object.values(origins)
+import { story as newborn } from '../../../collections/what-is-life/newborn/story.ts'
+export const ages = {
+  years: moment(newborn, 'oocyte', 30, 26, 'A life in years', 'Cortex and follicle'),
+  slide: moment(newborn, 'renewal', 32, 32, 'Up the villus', 'Adjacent cells'),
+  brain: moment(newborn, 'brain', 29, 30, 'A shared trace', 'Neighboring cells'),
+}
+shots.j06 = Object.values(ages)

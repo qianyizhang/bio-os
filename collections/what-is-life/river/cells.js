@@ -238,7 +238,7 @@ export function hepatocyte(parent) {
   return { g, core, lip, organelles, surroundings, glow, rough, section }
 }
 
-function brainCell(parent) {
+export function brainCell(parent) {
   const g = group(parent),
     rng = seed(812),
     coat = tissue('#517daa', { texture: 7, soft: true, rim: 0.85 })
