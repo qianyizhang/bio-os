@@ -39,6 +39,15 @@ import { oocyteScene } from '../../../../collections/what-is-life/newborn/age.js
 import { brain, renewal } from '../../../../collections/what-is-life/newborn/scenes.js'
 import { network } from '../../../../collections/what-is-life/art/neural.js'
 import { ages } from '../shots.ts'
+import { cytochrome } from '../../../../collections/what-is-life/art/proteins.js'
+import {
+  carrier,
+  release as crossing,
+  complex,
+  apoptosome,
+} from '../../../../collections/what-is-life/death/proteins.js'
+import { axon } from '../../../../collections/what-is-life/death/tissue.js'
+import { loss } from '../shots.ts'
 import { films } from '../../shared/films.ts'
 
 function organelle(root) {
@@ -349,7 +358,10 @@ const subjects = [
         return { ...shoot(V(), 12.75, (t - 7) * 0.12, 0.12), marks: {}, tint: '#082a42' }
       }
     },
-    uses: [{ ...ages.brain, actor: brain }],
+    uses: [
+      { ...ages.brain, actor: brain },
+      { ...loss.branch, actor: axon },
+    ],
     note: 'Track the four illuminated connections as a pulse passes between cells. Rotate behind them and check continuity in depth.',
     credit: 'An imagined network. Light does not identify a memory or a measured circuit.',
   },
@@ -368,6 +380,54 @@ const subjects = [
     credit:
       'One path through adult mouse small-intestinal epithelium, timing and cell counts illustrative.',
     reference: 'https://pubmed.ncbi.nlm.nih.gov/17934449/',
+  },
+  {
+    id: 'cytochrome',
+    name: 'Cytochrome c',
+    type: 'Molecular carrier',
+    source: 'art/proteins.js',
+    layer: 'Heme iron',
+    length: 12,
+    at: 4,
+    fit: 1,
+    inspect(root) {
+      const m = cytochrome(root)
+      m.g.scale.setScalar(0.093)
+      return (t, { settings }) => {
+        m.g.rotation.set(0.14, t * 0.52, 0.08)
+        m.iron.visible = m.glow.visible = settings.anatomy
+        return { ...shoot(V(), 6.07, 0.03, 0.18), marks: {}, tint: '#2b1e34' }
+      }
+    },
+    uses: [
+      { ...loss.chain, actor: carrier },
+      { ...loss.move, actor: crossing },
+    ],
+    note: 'Use the heme as a landmark. Follow the small protein on either side of the membrane and check the clearance through the open section.',
+    credit:
+      'PDB 1HRC · Horse heart cytochrome c. Cα backbone with a heme symbol. The pore and crossing are diagrams.',
+    reference: 'https://www.rcsb.org/structure/1HRC',
+  },
+  {
+    id: 'apoptosome',
+    name: 'Apoptosome',
+    type: 'Molecular assembly',
+    source: 'structures/3JBT.json',
+    layer: 'Apaf-1',
+    length: 15,
+    at: 6.3,
+    fit: 1.07,
+    inspect(root) {
+      const m = complex(root)
+      return (t, { settings }) => {
+        m.pose(t, settings.anatomy)
+        return { ...shoot(V(), 10.91, 0.14, 0.17), marks: {}, tint: '#2c234d' }
+      }
+    },
+    uses: [{ ...loss.assembly, actor: apoptosome }],
+    note: 'Remove the Apaf-1 scaffold. Count seven cytochrome c molecules in the held pose. Check that the light follows each partner through the turn.',
+    credit: 'PDB 3JBT · Human Apaf-1 and horse cytochrome c. A single structural state.',
+    reference: 'https://www.rcsb.org/structure/3JBT',
   },
 ]
 

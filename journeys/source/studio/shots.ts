@@ -106,3 +106,11 @@ export const ages = {
   brain: moment(newborn, 'brain', 29, 30, 'A shared trace', 'Neighboring cells'),
 }
 shots.j06 = Object.values(ages)
+import { story as death } from '../../../collections/what-is-life/death/story.ts'
+export const loss = {
+  chain: moment(death, 'carrier', 25, 24, 'Electron handoff', 'Inner membrane'),
+  move: moment(death, 'release', 24, 28, 'Outer membrane', 'Membrane interior'),
+  assembly: moment(death, 'release', 55, 20, 'Seven sites', 'Apaf-1'),
+  branch: moment(death, 'axon', 41, 23, 'Distal axon', 'Proximal axon'),
+}
+shots.j07 = Object.values(loss)

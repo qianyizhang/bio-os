@@ -6,6 +6,7 @@ import { gunzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 const checks = {
+  '3JBT': '1de465fa9c87c75987a50593b431436414875d9c37bbd950fc0088104f3eb575',
   '6ZPO': '43dfcc64dcdeeb82aede5356fd1cd0222f1090bf3b561bd1e2d5ee5db3b734e7',
   '6FKF': 'b089bf214306302121a58a1a47b77bb53d961eca613f1e6c62f2a8258ba25c7a',
   '5GUP': 'c7c27ceb8f94a1f408de7854174fd3901e97373f314aa93e4d2d13b95a020655',
@@ -54,6 +55,11 @@ for (const id of ids.length ? ids : Object.keys(checks)) {
     runs.filter((r) => r.length > 1),
   ])
   if (id === '1HRC') assert.equal(heme.length, 5)
+  if (id === '3JBT')
+    assert.deepEqual(
+      traces.map(([id]) => id),
+      Array.from({ length: 14 }, (_, i) => 1 + (i % 2)),
+    )
   assert(traces.length)
   writeFileSync(new URL(id + '.json', import.meta.url), JSON.stringify({ traces, heme }) + '\n')
   console.log(id, traces.length, 'chains')
