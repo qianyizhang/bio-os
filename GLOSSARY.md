@@ -26,10 +26,34 @@ One question with an inspectable explanation, a way to explore it and a statemen
 A reason to visit another investigation through a subject that appears in both. A causal relationship requires its own evidence.
 _Avoid_ causal arrow
 
+**Collection**
+
+An independently publishable body of work organized around a question. Its reader and films can offer different paths through the same material.
+
+**Series**
+
+A thematic group of journeys within a collection. A viewer can enter any journey directly.
+
 **Journey**
 
 A directed film following a biological process. Cinema plays the authored sequence quietly. Interactive viewing allows inspection and detours.
 _Avoid_ atlas, mandatory lesson
+
+**Chapter**
+
+A named step in a journey's argument. It is a destination a reader can return to even when the film is retimed.
+
+**Scene**
+
+A continuous biological situation in one setting. A chapter can visit several scenes.
+
+**Shot**
+
+One continuous camera presentation of a scene. A review shot identifies a particular view and event to compare across revisions.
+
+**Passage**
+
+A linkable part of a section in the reader. A passage can lead to several chapters, and a chapter can illuminate several passages.
 
 **Lens**
 
