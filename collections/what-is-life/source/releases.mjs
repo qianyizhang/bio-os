@@ -1,5 +1,6 @@
 // A chapter is linkable only after the whole journey is registered.
 export const releases = {
+  12: 'memory',
   10: 'partners',
   '09': 'chase',
   '07': 'death',

@@ -131,3 +131,12 @@ export const partnerships = {
   next: moment(partners, 'unit', 24, 30, 'Two generations', 'Outer shell'),
 }
 shots.j10 = Object.values(partnerships)
+import { story as memory } from '../../../collections/what-is-life/memory/story.ts'
+export const histories = {
+  shore: moment(memory, 'moment', 22, 26, 'A kite at dusk', 'Landscape'),
+  contact: moment(memory, 'lifetime', 39, 24, 'Synaptic turnover', 'Membranes'),
+  cell: moment(memory, 'cell', 26, 26, 'Cellular history', 'Cell envelope'),
+  machinery: moment(memory, 'ancestry', 47, 24, 'Two motors', 'Captions'),
+  flows: moment(memory, 'flows', 39, 30, 'Energy and descent', 'Captions'),
+}
+shots.j12 = Object.values(histories)

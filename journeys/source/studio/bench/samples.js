@@ -61,6 +61,10 @@ import {
 } from '../../../../collections/what-is-life/partners/organelles.js'
 import { unit } from '../../../../collections/what-is-life/partners/scenes.js'
 import { partnerships } from '../shots.ts'
+import { moment as shoreline } from '../../../../collections/what-is-life/memory/kite.js'
+import { cell as memoryCell, synapse } from '../../../../collections/what-is-life/memory/traces.js'
+import { rotary, flows } from '../../../../collections/what-is-life/memory/deep.js'
+import { histories } from '../shots.ts'
 import { films } from '../../shared/films.ts'
 
 function organelle(root) {
@@ -163,7 +167,10 @@ const subjects = [
     note: 'Watch the green rim uncover the nucleus. Rotate the cell. The opening should stay attached to the envelope.',
     credit:
       'A schematic liver cell. This opening is a viewing aid. The arrangement of organelles is illustrative.',
-    uses: [{ ...identity.window, actor: genome }],
+    uses: [
+      { ...identity.window, actor: genome },
+      { ...histories.cell, actor: memoryCell },
+    ],
   },
   {
     id: 'synthase',
@@ -188,6 +195,7 @@ const subjects = [
     uses: [
       { ...machinery.turn, actor: turbine.turn },
       { ...machinery.leak, actor: turbine.leak },
+      { ...histories.machinery, actor: rotary },
     ],
   },
   {
@@ -375,6 +383,7 @@ const subjects = [
     uses: [
       { ...ages.brain, actor: brain },
       { ...loss.branch, actor: axon },
+      { ...histories.contact, actor: synapse },
     ],
     note: 'Track the four illuminated connections as a pulse passes between cells. Rotate behind them and check continuity in depth.',
     credit: 'An imagined network. Light does not identify a memory or a measured circuit.',
@@ -538,6 +547,35 @@ const subjects = [
     credit:
       'Schematic Volvox carteri. A coordinated wave, an optical cutaway and a separate illustrative fold.',
     reference: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5101179/',
+  },
+  {
+    id: 'kite',
+    name: 'The red kite',
+    type: 'Landscape',
+    source: 'memory/kite.js',
+    layer: 'Landscape',
+    length: 54,
+    at: 4,
+    fit: 1.23,
+    inspect: shoreline,
+    uses: [{ ...histories.shore, actor: shoreline }],
+    note: 'Check that the string stays attached to the spool and the kite through the camera move. Pause to compare the sky and water reflections.',
+    credit: 'An original, fictional scene at the shore. Wind, reflections and flight are authored.',
+  },
+  {
+    id: 'flows',
+    name: 'Two flows',
+    type: 'Diagram',
+    source: 'memory/deep.js',
+    layer: 'Captions',
+    length: 58,
+    at: 42,
+    fit: 1.02,
+    inspect: flows,
+    uses: [{ ...histories.flows, actor: flows }],
+    note: 'Follow the horizontal transfers at each cell. The vertical path belongs to a lineage. Check the two directions separately from the front and at an angle.',
+    credit:
+      'An interpretation of Wang’s closing distinction. The directions represent two different relations.',
   },
 ]
 
