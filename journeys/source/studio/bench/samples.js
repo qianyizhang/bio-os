@@ -12,7 +12,11 @@ import { turnover } from '../../../../collections/what-is-life/river/scenes.js'
 import { chromatin } from '../../../../collections/what-is-life/river/reading.js'
 import { motor } from '../../../../collections/what-is-life/turbine/machines.js'
 import { builders as turbine } from '../../../../collections/what-is-life/turbine/scenes.js'
-import { samples as beta, shots, identity, machinery } from '../shots.ts'
+import { kaiC } from '../../../../collections/what-is-life/clock/actors.js'
+import { forms } from '../../../../collections/what-is-life/clock/scenes.js'
+import { planet } from '../../../../collections/what-is-life/clock/sky.js'
+import { earth } from '../../../../collections/what-is-life/art/planet/globe.js'
+import { samples as beta, shots, identity, machinery, timing } from '../shots.ts'
 import { films } from '../../shared/films.ts'
 
 function organelle(root) {
@@ -140,6 +144,52 @@ const subjects = [
       { ...machinery.turn, actor: turbine.turn },
       { ...machinery.leak, actor: turbine.leak },
     ],
+  },
+  {
+    id: 'kaic',
+    name: 'KaiC',
+    type: 'Clock protein',
+    source: 'clock/1tf7.json',
+    layer: 'All six chains',
+    length: 12,
+    at: 4,
+    fit: 1,
+    inspect(root) {
+      const model = kaiC(root)
+      return (t, { settings }) => {
+        model.pose(settings.anatomy ? 1 : 0, true)
+        return {
+          ...shoot(V(), 7.03, 0.2, 0.14 + 1.37 * ease(t, 0, 12)),
+          marks: {},
+          tint: '#142d50',
+        }
+      }
+    },
+    note: 'Look down the pore. Isolate the bright chain and trace it through both rings. The colored pair locates two neighboring residues.',
+    credit: 'PDB 1TF7 · Cyanobacterial KaiC. Rounded backbone traces, one reference pose.',
+    reference: 'https://www.rcsb.org/structure/1TF7',
+    uses: [{ ...timing.forms, actor: forms }],
+  },
+  {
+    id: 'earth',
+    name: 'Earth',
+    type: 'Environment',
+    source: 'art/planet/globe.js',
+    layer: 'Atmosphere',
+    length: 18,
+    at: 9,
+    fit: 1,
+    inspect(root) {
+      const model = earth(root)
+      return (t, { settings }) => {
+        model.pose(t * 0.36, t, settings)
+        return { ...shoot(V(), 7.05, 0.15, 0.16), marks: {}, tint: '#06111e' }
+      }
+    },
+    note: 'Switch off the atmosphere. Watch the land turn through the fixed boundary between sunlight and darkness.',
+    credit: 'Present-day coastlines from Natural Earth. Clouds, terrain and lighting are artistic.',
+    reference: 'https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/',
+    uses: [{ ...timing.globe, actor: planet }],
   },
 ]
 

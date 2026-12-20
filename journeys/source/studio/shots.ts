@@ -60,3 +60,9 @@ export const machinery = {
   leak: moment(turbine, 'leak', 23, 16, 'Bypass', 'Membrane'),
 }
 shots.j03 = Object.values(machinery)
+import { story as clock } from '../../../collections/what-is-life/clock/story.ts'
+export const timing = {
+  forms: moment(clock, 'forms', 24, 28, 'Two sites', 'Molecular context'),
+  globe: moment(clock, 'planet', 14, 20, 'Terminator', 'Atmosphere'),
+}
+shots.j08 = Object.values(timing)

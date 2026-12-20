@@ -121,7 +121,10 @@ function show() {
   $('credit').textContent = item.credit
   $('file').textContent = item.source
   $('ref').hidden = !item.reference
-  if (item.reference) $('ref').href = item.reference
+  if (item.reference) {
+    $('ref').href = item.reference
+    $('ref').textContent = item.id === 'earth' ? 'Coastline source ↗' : 'Structure record ↗'
+  }
   $('layerTitle').textContent = diff.options[1].textContent = sample.layer || 'Surroundings'
   $('layer').checked = state.layer = true
   for (const [i, el] of Array.from($('subjects').children).entries())

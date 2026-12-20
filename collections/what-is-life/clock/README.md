@@ -1,0 +1,5 @@
+# A day in a test tube
+
+Follow a planet, an intact cyanobacterial cell, a reporter signal, and a solution of three proteins. At **Marks**, compare starting mixtures with more of one singly phosphorylated form of KaiC or the other. The quantity of phosphate alone can miss that difference. The illustrative phase dials make a separate distinction between a timing shift and changing the duration of the cycle.
+
+Rebuild the rounded alpha-carbon coordinates from the [RCSB 1TF7 PDB file](https://files.rcsb.org/download/1TF7.pdb) with `node pack.mjs path/to/1TF7.pdb` in this directory. The packer pins the input and checks the residues. The film uses chains A–F, modeled residues 14–497, in the deposited assembly (Pattanayek et al., [PDB 1TF7](https://www.rcsb.org/structure/1TF7), CC0). It rotates the assembly, isolates one chain and marks positions 431 and 432. Side chains and ligands are omitted. The enlarged sites, solution and phase dials are illustrative. No single molecule was observed following the animated path.
