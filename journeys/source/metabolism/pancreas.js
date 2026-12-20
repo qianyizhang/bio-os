@@ -26,7 +26,7 @@ import {
   loop,
   appear,
 } from './art.js'
-import { envelope } from '../shared/forms.js'
+import { organelles } from './cell.js'
 import { packedCell } from './packing.js'
 import { abdomen, isletSite } from './abdomen.js'
 import { flow } from './blood.js'
@@ -177,7 +177,8 @@ function acinarField(parent) {
   const duct = (knots, r) => {
     const line = curve(...knots.map(([x, y]) => [x, y, 0]))
     const points = line.getSpacedPoints(48)
-    for (const p of points) p.z = sample(p.x, p.y).z + 0.105
+    // Let each duct settle below the lobules as it recedes.
+    for (const [i, p] of points.entries()) p.z = sample(p.x, p.y).z + 0.105 - 0.49 * ease(i, 37, 48)
     for (let i = 1; i < points.length - 1; i++)
       points[i].z = (points[i - 1].z + 2 * points[i].z + points[i + 1].z) * 0.25
     tube(parent, wall, points, r, 96, 12)
@@ -238,8 +239,8 @@ export function isletModel(parent, inset = false) {
   if (!inset) acinarField(around)
   const bloodPaths = [
     curve(
-      [-7.11, -0.48, -5.26],
-      [-4.92, 0.35, inset ? -2.65 : 0.18],
+      inset ? [-7.11, -0.48, -5.26] : [-9.61, -1.76, -2.39],
+      inset ? [-4.92, 0.35, -2.65] : [-5.87, 0.12, 0.853],
       [-3.11, 1, 1.03],
       [-2.02, 0.1, 1.55],
       [-1.17, -0.42, 2.09],
@@ -247,8 +248,8 @@ export function isletModel(parent, inset = false) {
       [1.33, -0.51, 1.84],
       [2.64, 0.38, 1.09],
       [3.45, 1.33, 0.48],
-      [5.09, 1.88, inset ? -2.39 : 0.5],
-      [6.86, 2.92, -4.81],
+      inset ? [5.09, 1.88, -2.39] : [5.86, 1.48, 0.867],
+      inset ? [6.86, 2.92, -4.81] : [9.16, 3.64, -2.45],
     ),
     curve(
       [-3.11, 1, 1.03],
@@ -283,24 +284,24 @@ export function isletModel(parent, inset = false) {
     points: path.getSpacedPoints(76),
     radius: i === 0 ? 0.19 : i < 3 ? 0.128 : 0.09,
   }))
+  const vesselWall = tissue('#fe5468', { opacity: 0.46, rim: 0.63, shine: 46, vertexColors: true })
   const red = bloodPaths.map((path, i) => {
     const r = clearance[i].radius
-    const tubeWall = tube(
-      parent,
-      tissue('#fc4b67', { opacity: 0.51, rim: 0.68, shine: 45 }),
-      path,
-      r,
-      69,
-      16,
-    )
+    const tubeWall = tube(parent, vesselWall, path, r, i === 0 ? 136 : 78, 20)
+    // Fade side branches into the parent wall over one vessel radius.
+    // A hard end cap would draw a line across the lumen.
+    const uv = tubeWall.geometry.attributes.uv
+    const length = path.getLength()
+    const colors = new T.BufferAttribute(new Float32Array(uv.count * 4), 4)
+    for (let j = 0; j < uv.count; j++) {
+      const u = uv.getX(j),
+        distance = Math.min(u, 1 - u) * length
+      const wash = 0.96 + 0.115 * cos(tau * uv.getY(j) + 0.72 * sin(u * 9 + i))
+      colors.setXYZW(j, wash, wash, wash, i ? ease(distance, 0, r * 1.56) : 1)
+    }
+    tubeWall.geometry.setAttribute('color', colors)
     tubeWall.renderOrder = 6
-    return flow(
-      parent,
-      path,
-      r * 0.794,
-      Math.ceil(path.getLength() / (r * 6.14)),
-      path.getLength() * 1.43,
-    )
+    return flow(parent, path, r * 0.794, Math.ceil(length / (r * 6.14)), length * 1.43)
   })
   const pink = V(-1.57, 0.56, 1.26)
   const main = V(-0.215, 0.49, 1.86)
@@ -354,37 +355,11 @@ export function isletModel(parent, inset = false) {
     if (i === 0 && !inset) {
       // An opaque back wall keeps the adjacent cells outside this section.
       mesh(body, geometry, tissue('#397e88', { side: T.BackSide, texture: 3, soft: true }))
-      const nucleus = mesh(
-        body,
-        envelope(0.5),
-        tissue('#5d589d', { texture: 5, soft: true }),
-        [-0.162, 0.027, 0.004],
-      )
-      nucleus.scale.set(0.287, 0.249, 0.262)
-      for (let j = 0; j < 3; j++) {
-        const line = Array.from({ length: 14 }, (_, k) => {
-          const a = 1.43 + k * 0.153,
-            r = 0.272 + 0.031 * j
-          return [-0.162 + r * cos(a), 0.027 + r * sin(a), 0.065 + 0.016 * cos(5 * a)]
-        })
-        tube(body, '#7e96c8', line, 0.014, 28, 8)
-      }
-      for (const [x, y, z, angle] of [
-        [0.23, 0.19, 0.056, -0.63],
-        [-0.17, -0.264, 0.16, 0.35],
-      ]) {
-        const organelle = mesh(body, envelope(x * 5), tissue('#cf7254', { soft: true }), [x, y, z])
-        organelle.scale.set(0.183, 0.076, 0.072)
-        organelle.rotation.z = angle
-      }
-      for (let j = 0; j < 4; j++) {
-        const line = Array.from({ length: 11 }, (_, k) => [
-          0.076 + 0.024 * k,
-          -0.197 + 0.024 * j + 0.036 * cos(k * 0.49),
-          0.19,
-        ])
-        tube(body, '#d678a6', line, 0.012, 22, 8)
-      }
+      const inside = group(body)
+      // The final islet view spans 1.75 units, the next view spans 11.35.
+      inside.scale.setScalar(1.75 / 11.35)
+      organelles(inside)
+      body.renderOrder = 4
     }
     return body
   })
@@ -396,9 +371,15 @@ export function isletModel(parent, inset = false) {
   // buried vessel end should never move a hormone or its label.
   const conduit = bloodPaths[0].points
   const insulinPath = curve(main, [-0.26, 0.07, 1.97], [0, -0.24, 2.13], ...conduit.slice(6, 9))
-  const entryPath = curve(...conduit.slice(2, 5), [-0.37, -0.15, 2.13], [-0.26, 0.16, 2.06], main)
+  const entryPath = curve(
+    ...conduit.slice(2, 5),
+    [-0.37, -0.15, 2.13],
+    [-0.105, -0.048, 2.401],
+    [0.087, 0.076, 2.457],
+  )
   const insulin = tracer(parent, mint, 0.102)
   const sugar = tracer(parent, gold, 0.085, hex)
+  const resting = new T.Quaternion().setFromEuler(new T.Euler(-0.37, 0.35, -0.116))
   return {
     main,
     around,
@@ -422,7 +403,7 @@ export function isletModel(parent, inset = false) {
       specks(time)
       for (const step of red) step(time)
       around.visible = settings.anatomy
-      lead.opacity = 0.92 - 0.54 * focus
+      lead.opacity = 0.963 - 0.638 * focus
       rim.material.opacity = focus * 0.33 * (1 - loss)
       alphaRim.material.opacity = hormone * 0.52
       free.count = 0
@@ -432,7 +413,8 @@ export function isletModel(parent, inset = false) {
         free.addAt(point(path, u).add(V(0.09, 0, 0.105)), i % 3 ? gold : '#ffcf72', 0.035, 0.037, 0.037)
       }
       free.flush()
-      const glucose = sugar.move(entryPath, arrival, amount, 0.072)
+      const glucose = sugar.move(entryPath, arrival, amount, 0.072 * (1 - ease(arrival, 0.924, 1)))
+      sugar.head.quaternion.slerp(resting, ease(arrival, 0.85, 1))
       const message = insulin.move(insulinPath, release, Math.min(1, release * 8))
       return { glucose, message }
     },

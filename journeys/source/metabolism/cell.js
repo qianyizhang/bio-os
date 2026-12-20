@@ -79,28 +79,8 @@ export function mitochondrion(parent) {
   return { g }
 }
 
-export function betaCell(parent) {
-  const shell = group(parent)
-  const material = tissue('#239d96', {
-    soft: true,
-    texture: 1.7,
-    side: T.DoubleSide,
-    opacity: 0.32,
-    rim: 1.43,
-  })
-  // The cut lip and the outer envelope use the same uneven profile.
-  const membrane = mesh(shell, grid(106, 72), material)
-  const rim = mesh(shell, grid(106, 8), tissue('#77e3ce', { side: T.DoubleSide, rim: 0.47 }))
-  function surface(a, q, inset = 0) {
-    const r =
-      4.17 -
-      inset +
-      sin(q) * (0.181 * sin(5 * a + q) + 0.22 * cos(3 * a - 1.24 * q) + 0.07 * sin(8 * a + q * 2.26)) +
-      0.11 * cos(5 * q)
-    return [r * cos(a) * sin(q) * 1.014 + 0.14 * sin(2 * q), r * sin(a) * sin(q) * 0.963, r * cos(q)]
-  }
-  const bulk = group(parent)
-  const rng = seed(229)
+// Keep the same landmarks on both sides of the islet-to-cell zoom.
+export function organelles(bulk, rng = seed(229)) {
   const nucleus = group(bulk, -1.16, 0.22, -0.46)
   const wall = grid(72, 56, (u, v) => {
     const a = tau * u
@@ -200,6 +180,32 @@ export function betaCell(parent) {
     g.position.set(x, y, z)
     mitochondria.push(g)
   }
+  return { nucleus, er, golgi, positions, mitochondria }
+}
+
+export function betaCell(parent) {
+  const shell = group(parent)
+  const material = tissue('#239d96', {
+    soft: true,
+    texture: 1.7,
+    side: T.DoubleSide,
+    opacity: 0.32,
+    rim: 1.43,
+  })
+  // The cut lip and the outer envelope use the same uneven profile.
+  const membrane = mesh(shell, grid(106, 72), material)
+  const rim = mesh(shell, grid(106, 8), tissue('#77e3ce', { side: T.DoubleSide, rim: 0.47 }))
+  function surface(a, q, inset = 0) {
+    const r =
+      4.17 -
+      inset +
+      sin(q) * (0.181 * sin(5 * a + q) + 0.22 * cos(3 * a - 1.24 * q) + 0.07 * sin(8 * a + q * 2.26)) +
+      0.11 * cos(5 * q)
+    return [r * cos(a) * sin(q) * 1.014 + 0.14 * sin(2 * q), r * sin(a) * sin(q) * 0.963, r * cos(q)]
+  }
+  const bulk = group(parent)
+  const rng = seed(229)
+  const { nucleus, er, golgi, positions, mitochondria } = organelles(bulk, rng)
   const filled = instances(bulk, new T.IcosahedronGeometry(1, 0), 32, tissue('#89e2c9', { rim: 0.22 }))
   const veil = instances(bulk, bead, 32, tissue('#78ccc3', { opacity: 0.26, shine: 55, rim: 0.81 }))
   const chosen = V(2.36, -1.09, 1.78)
