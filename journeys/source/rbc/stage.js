@@ -92,11 +92,8 @@ export function stage(canvas, earlierWall) {
   membrane.soften(born.material, 0.89)
   const exitWindow = revealPath()
   // Limit the reveal to the outer membrane and its rim.
-  const boundary = cell.shell.children.filter((m) => m.isMesh && !m.isInstancedMesh)
-  for (const m of boundary) {
-    m.material = m.material.clone()
-    exitWindow.soften(m.material, 0.93)
-  }
+  const boundary = [cell.boundary]
+  exitWindow.soften(cell.boundary.material, 0.93)
   const heartScene = circuit(root, body, born, body.reveal, earlierWall)
   const lung = airSac(root),
     tissue = muscle(root)
@@ -122,9 +119,7 @@ export function stage(canvas, earlierWall) {
   const slit = sinus(root)
   const oxygenated = new T.Color('#f44736')
   const background = group(root)
-  const blood = Array.from({ length: 8 }, (_, i) =>
-    disc(background, i % 2 ? '#98283a' : '#b13345', 22),
-  )
+  const blood = Array.from({ length: 8 }, (_, i) => disc(background, i % 2 ? '#98283a' : '#b13345', 22))
   const gases = group(root)
   const oxygen = Array.from({ length: 9 }, () => {
     const gas = group(gases)
@@ -146,13 +141,7 @@ export function stage(canvas, earlierWall) {
     rng = seed(262)
   for (let i = 0; i < 730; i++) {
     let size = 0.007 + 0.022 * rng()
-    dust.put(
-      V((rng() - 0.5) * 32, (rng() - 0.5) * 18, -6 - rng() * 15),
-      '#627492',
-      size,
-      size,
-      size,
-    )
+    dust.put(V((rng() - 0.5) * 32, (rng() - 0.5) * 18, -6 - rng() * 15), '#627492', size, size, size)
   }
   // Isolate each shot's opacity from the shared material cache.
   const faded = new WeakMap()
@@ -173,7 +162,7 @@ export function stage(canvas, earlierWall) {
     copy.depthWrite = base.depthWrite && alpha >= 0.999
     node.material = copy
   }
-  const environment = [niche, lung, tissue, background]
+  const environment = [lung, tissue, background]
 
   for (const item of environment)
     item.traverse((m) => {
@@ -184,10 +173,6 @@ export function stage(canvas, earlierWall) {
       copy.depthWrite = false
       m.material = copy
       m.renderOrder = -10
-      if (item === niche) {
-        m.material.side = T.FrontSide
-        m.renderOrder = -12
-      }
     })
   const a = (name, o, pos, x, y, focus = V(), radius = 2, when = () => true) => ({
     name,
@@ -351,11 +336,7 @@ export function stage(canvas, earlierWall) {
         origin.z - 10 * protein - (t > 516 ? 10 * (1 - open) : 0),
       )
       niche.visible = settings.anatomy && open > 0.001
-      niche.traverse((o) => {
-        if (o.material)
-          o.material.opacity =
-            Math.min(0.94, (settings.opacity * open) / 34) * (o.userData.context ?? 1)
-      })
+      niche.expose((settings.opacity * open) / 27)
       if (t < 99 || t >= 516) {
         let birth = t > 516 ? ease(t, 524, 535) : nestSize * (1 + 0.45 * ease(t, 89, 99))
         let target = t > 516 ? 0 : ease(t, 75, 93)
@@ -521,8 +502,7 @@ export function stage(canvas, earlierWall) {
         selected && ['Heme', 'Oxygen'].includes(selected.name)
           ? 1
           : span(t, 288, 295, 318, 327) + span(t, 399, 405, 417, 424)
-      const pocket =
-        selected || reduce ? 0 : span(t, 303, 310, 313, 320) + span(t, 401, 406, 412, 421)
+      const pocket = selected || reduce ? 0 : span(t, 303, 310, 313, 320) + span(t, 401, 406, 412, 421)
       pocketExposure = settings.reveal ? opening : 0
       hb.update(occupancy(t), camera, pocketExposure, settings.surface)
       const which = clamp(Math.floor(4 * occupancy(t) - 0.21), 0, 3)
@@ -684,14 +664,7 @@ export function stage(canvas, earlierWall) {
     }
     if (exchange) {
       const sign = t < 350 ? 1 : -1
-      membrane.follow(
-        camera,
-        root,
-        V(0, sign * 0.22, 0),
-        V(0, sign * 2.15, 0),
-        1.35,
-        oxygenSpan * 0.89,
-      )
+      membrane.follow(camera, root, V(0, sign * 0.22, 0), V(0, sign * 2.15, 0), 1.35, oxygenSpan * 0.89)
     }
     if (settings.reveal && inside > 0 && !reduce) {
       membrane.follow(camera, root, V(), V(), 0.85 + inside * 6.2, ease(inside, 0, 0.21), 1)
@@ -728,11 +701,12 @@ export function stage(canvas, earlierWall) {
       born.material.needsUpdate = true
       born.userData.program = program
     }
+    niche.focus(renderer, world, camera)
     renderer.render(world, camera)
     return {
       at: (o, v) => {
         const p = o.localToWorld(v.clone()).project(camera)
-        return screenPoint(p,width,height)
+        return screenPoint(p, width, height)
       },
       pixels: (o, unit) => {
         let center = o.getWorldPosition(V()).applyMatrix4(camera.matrixWorldInverse)

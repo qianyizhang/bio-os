@@ -1,7 +1,8 @@
 import { advance } from '../shared/runtime/clock.ts'
 import { guidedView, screenPoint } from '../shared/camera/orbit.ts'
 import { placeLabel, sourceLink } from '../shared/presentation/overlay.ts'
-import { bodyMap, marrow, creditNotice } from '../shared/anatomy.js'
+import { bodyMap, creditNotice } from '../shared/anatomy.js'
+import { marrow } from '../shared/marrow.js'
 import overview from '../assets/overview.json'
 import { revealPath } from '../shared/reveal.js'
 import { approachToMarrow, site } from '../shared/geography.js'
@@ -10,19 +11,7 @@ import { player, cinemaMode, factIcon, updateTip } from '../shared/player.ts'
 import { gene as timeline } from '../shared/timeline.ts'
 let position = timeline.sample(0)
 import { connect } from '../shared/connect.js'
-import {
-  sphere,
-  low,
-  cyl,
-  mat,
-  mesh,
-  ball,
-  tor,
-  tube,
-  line,
-  batch,
-  heme,
-} from '../shared/shapes.js'
+import { sphere, low, cyl, mat, mesh, ball, tor, tube, line, batch, heme } from '../shared/shapes.js'
 import { erythroblast } from '../shared/erythroblast.js'
 import {
   band,
@@ -216,6 +205,7 @@ const glass = new T.ShaderMaterial({
 })
 screen.add(new T.Mesh(new T.PlaneGeometry(2, 2), glass))
 function photograph() {
+  nest.focus(renderer, world, activeCamera)
   stars.visible = !isolated && !reduce
   dustMaterial.uniforms.time.value = cursor
   if (activeCamera === cam || !renderer.capabilities.isWebGL2) {
@@ -458,9 +448,7 @@ function helix(trans) {
         // monotone on both shoulders even when the enzyme crosses a full turn.
         const q = clamp((Math.abs(d) - 0.8) / 2.8)
         const untwisted = Math.min(Math.abs(d), 0.8) + 2.8 * (q - q * q * q + 0.5 * q ** 4)
-        const turn = trans
-          ? phase - engagement * (x * w + spin + w * Math.sign(d) * untwisted)
-          : phase
+        const turn = trans ? phase - engagement * (x * w + spin + w * Math.sign(d) * untwisted) : phase
         const a = turn + j * PI + (j ? 0.11 : -0.11) * (1 - open)
         const radial = V(0, cos(a), sin(a))
         let center = V(xx, 0.16 * sin(xx * 0.71), 0),
@@ -727,13 +715,7 @@ function pore() {
         )
       }
     }
-    line(
-      unit,
-      ice,
-      0.13,
-      V(1.86 * cos(a), 1.86 * sin(a), -0.91),
-      V(1.86 * cos(a), 1.86 * sin(a), 0.91),
-    )
+    line(unit, ice, 0.13, V(1.86 * cos(a), 1.86 * sin(a), -0.91), V(1.86 * cos(a), 1.86 * sin(a), 0.91))
     for (let shift of [-0.097, 0.097]) {
       let t = a + shift
       staticBand(
@@ -1538,8 +1520,10 @@ function compose() {
       0.75 * k * (1 - u),
       -k * 1.82 * (1 - u) - 24 * (1 - smooth(sec, 286, 293)),
     )
-    protein.position.set(2 * u, -0.75 * u, 1.25 * u + 1.72 * sin(PI * u))
-    protein.scale.setScalar(0.015 + 0.985 * (1 - smooth(sec, 286, 293)))
+    // Carry the assembled molecule into a clear patch of cytoplasm.
+    // The label stays on this same tetramer as the remaining copies resolve.
+    protein.position.set(2.037 * u, 0.142 * u, 1.07 * u + 1.72 * sin(PI * u))
+    protein.scale.setScalar(1 - 0.928 * smooth(sec, 286, 293))
     return
   }
   if (reduce) {
@@ -1569,7 +1553,7 @@ function compose() {
     cell.scale.setScalar(k)
     cell.position.copy(center).multiplyScalar(-enter * k)
     // Recede beyond the lens as resolution changes instead of dropping the chromatin backdrop.
-    cell.position.z -= 1.7 * smooth(t, 5.2, 7.45) + 120 * smooth(t, 8, 11.8)
+    cell.position.z -= 8.8 * smooth(t, 5.4, 8.1) + 120 * smooth(t, 7.87, 11.8)
     if (t > 5.15) {
       let dna = pose(1)
       dna.position.copy(center).multiplyScalar(k * (1 - enter))
@@ -1613,6 +1597,7 @@ function opening() {
     }
   }
   if (nest.visible) {
+    nest.expose(ui.settings.opacity * 0.04 * (index === 0 && !intro ? 1 - smooth(cursor, 2.8, 5.7) : 1))
     nest.scale.copy(cell.scale)
     nest.position.copy(cell.position)
     nest.position.z -= 16 * smooth(cursor, 2.8, 5.7) * (index === 0 ? 1 : 0)
@@ -1691,9 +1676,7 @@ function chapter(i) {
   }
   inspect(null)
   if (!playing) reset()
-  Array.from($('chapters').children).forEach((b, j) =>
-    b.setAttribute('aria-current', String(i === j)),
-  )
+  Array.from($('chapters').children).forEach((b, j) => b.setAttribute('aria-current', String(i === j)))
   $('rate').innerHTML =
     icon(factIcon(beat.fact)) + '<div>' + beat.fact + '<span>' + beat.detail + '</span></div>'
 }
@@ -2081,11 +2064,11 @@ tags = []
 label(
   'Hemoglobin',
   coral,
-  cast.cluster,
+  bases[9].root,
   V(),
   0.82,
   0.63,
-  'The colored clusters represent a sample of hemoglobin. The mature cell count refers to a later stage.',
+  'This is the hemoglobin molecule that just assembled. The smaller copies are a sample. The mature cell count refers to a later stage.',
 )
 const finalTags = [
   ...tags,

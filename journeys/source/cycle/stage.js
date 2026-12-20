@@ -2,7 +2,8 @@ import { screenPoint } from '../shared/camera/orbit.ts'
 import * as T from 'three'
 import { group, V, span, ease, mix, seed } from '../shared/geometry.js'
 import { batch, mesh } from '../shared/shapes.js'
-import { bodyMap, marrow } from '../shared/anatomy.js'
+import { bodyMap } from '../shared/anatomy.js'
+import { marrow } from '../shared/marrow.js'
 import { site, approachToMarrow } from '../shared/geography.js'
 import pieces from '../assets/overview.json'
 import { division } from '../shared/division.js'
@@ -113,10 +114,7 @@ export function stage(canvas) {
     renderer.setPixelRatio(Math.min(2, devicePixelRatio))
     renderer.setSize(width, height, false)
   }
-  function render(
-    t,
-    { ambient = t, mode, reduce, yaw, pitch, zoom, settings, experiment, focusKey },
-  ) {
+  function render(t, { ambient = t, mode, reduce, yaw, pitch, zoom, settings, experiment, focusKey }) {
     const narrow = innerWidth <= 720,
       aspect = width / height,
       clean = mode === 2
@@ -153,12 +151,7 @@ export function stage(canvas) {
     island.scale.setScalar(size)
     island.visible = settings.anatomy && t >= 21 && (t < 112 || t >= 753)
     if (island.visible)
-      island.traverse((o) => {
-        if (o.material)
-          o.material.opacity =
-            settings.opacity * 0.017 * span(t, 21, 31, 85, 112) +
-            settings.opacity * 0.012 * ease(t, 753, 790)
-      })
+      island.expose(settings.opacity * (0.036 * span(t, 21, 31, 85, 112) + 0.032 * ease(t, 753, 790)))
     dust.visible = settings.activity
     dust.rotation.z = reduce ? 0 : ambient * 0.0021
     const context =
@@ -262,6 +255,7 @@ export function stage(canvas) {
     world.fog.near = d + 0.33
     world.fog.far = d + Math.max(0.97, d * 0.88)
     renderer.clear()
+    island.focus(renderer, world, camera)
     renderer.render(world, camera)
     if (molecular > 0 || rail > 0) {
       renderer.clearDepth()
@@ -272,7 +266,7 @@ export function stage(canvas) {
     for (const [key, p] of Object.entries(targets)) {
       const projected = p.project(camera)
       if (Math.abs(projected.z) < 1 && Math.abs(projected.x) < 1 && Math.abs(projected.y) < 1)
-        anchors[key] = screenPoint(projected,width,height)
+        anchors[key] = screenPoint(projected, width, height)
     }
     const nmUnit =
       t < 42 ||

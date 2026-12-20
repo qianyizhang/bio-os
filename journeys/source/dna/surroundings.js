@@ -1,3 +1,5 @@
+import { surfaceGeometry } from '../shared/density.js'
+import shells from '../assets/globin-shells.json'
 import { chip, distantSurface, staticBand, band } from '../shared/forms.js'
 // Soft context around the focused actors. These repeat representative shapes, never a population estimate.
 export function surroundings({
@@ -32,22 +34,7 @@ export function surroundings({
     cyto = group(environment)
   const readers = group(stage),
     contents = group(stage)
-  const haze = group(environment),
-    ring = group(environment)
-  const tissue = batch(haze, 900, chip)
-  for (let j = 0; j < 8; j++) {
-    const a = (j * PI) / 4,
-      x = cos(a) * 8.8,
-      y = sin(a) * 7.7,
-      z = -5 - rnd() * 4
-    ball(haze, '#285878', 3.25, V(x, y, z), 0.23)
-    ball(haze, '#55517c', 2.13, V(x - 0.5, y, z), 0.26)
-    for (let i = 0; i < 85; i++) {
-      const q = rnd() * 2 * PI,
-        r = 2.22 + 0.85 * rnd()
-      tissue.put(V(x + r * cos(q), y + r * sin(q), z + 0.16), '#4a90a2', 0.055)
-    }
-  }
+  const ring = group(environment)
   // Neighboring fibers in the nucleus, including an adjacent active stretch.
 
   for (let j = 0; j < 8; j++) {
@@ -97,11 +84,7 @@ export function surroundings({
     for (let j = 0; j < 2; j++) tor(ring, '#377f9a', 1.78, 0.21, v.x, v.y, v.z + j * 0.74)
     for (let j = 0; j < 240; j++) {
       let a = j * 0.12
-      membrane.put(
-        V(v.x + 1.86 * cos(a), v.y + 1.86 * sin(a), v.z + rnd()),
-        cyan,
-        0.1 + rnd() * 0.17,
-      )
+      membrane.put(V(v.x + 1.86 * cos(a), v.y + 1.86 * sin(a), v.z + rnd()), cyan, 0.1 + rnd() * 0.17)
     }
   }
   // A repeating low-detail silhouette for the background and the shared-message pullback.
@@ -159,31 +142,29 @@ export function surroundings({
   }
   const active = polysome(readers, 3, 7.8, false)
   active.p.position.x = 7.8
-  const output = batch(contents, 6000, chip)
+  // At the return to the precursor, keep the four fitted chains of
+  // each hemoglobin in register even at a fraction of the close-up size.
+  const output = Object.entries(shells).map(([id, packed]) => ({
+    shape: batch(contents, 18, distantSurface(surfaceGeometry(packed), 5.1)),
+    color: 'AC'.includes(id) ? '#48bed2' : '#f37670',
+  }))
   const placed = []
-  for (let i = 0; i < 1200; i++) {
+  for (let i = 0; i < 1200 && placed.length < 18; i++) {
     let p = V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5)
       .normalize()
       .multiplyScalar(0.6 + 2.35 * rnd())
     if (p.distanceTo(V(-0.64, 0.18, 0.32)) < 2.1 || p.z > 1.15) continue
-    if (placed.some((v) => p.distanceToSquared(v) < 0.23 ** 2)) continue
-    if (
-      p.z > 0.1 &&
-      p.z < 0.78 &&
-      Math.hypot(p.x, p.y) > 2.18 &&
-      Math.abs(Math.atan2(p.y, p.x)) < 1.95
-    )
+    if (placed.some((v) => p.distanceToSquared(v) < 0.49 ** 2)) continue
+    if (p.z > 0.1 && p.z < 0.78 && Math.hypot(p.x, p.y) > 2.18 && Math.abs(Math.atan2(p.y, p.x)) < 1.95)
       continue
     if (p.z > -0.6 && p.z < 0.4 && p.x > 0 && p.x < 2.31) continue
-    if (p.z > 0.6 && p.distanceTo(V(2, -0.68, 1)) < 0.6) continue
+    if (p.distanceTo(V(2, -0.53, 1)) < 0.71 || p.distanceTo(V(2.04, 0.14, 1.07)) < 0.59) continue
     placed.push(p)
-    for (let k = 0; k < 4; k++)
-      output.put(
-        p.clone().add(V(k % 2 ? 0.046 : -0.046, k > 1 ? 0.048 : -0.048, 0.018 * k)),
-        k < 2 ? coral : cyan,
-        0.052,
-      )
+    const q = new T.Quaternion().setFromEuler(new T.Euler(i * 1.25, i * 0.53, i * 0.71))
+    const scale = 0.0069 + 0.0007 * cos(i * 0.94)
+    for (const { shape, color } of output) shape.put(p, color, scale, scale, scale, q)
   }
+  for (const { shape } of output) shape.update()
   let envMats = new Map()
   environment.traverse((o) => {
     if (!o.material) return
@@ -212,15 +193,8 @@ export function surroundings({
   }
   return function update({ t, sec, wide, opacity, activity, visible, anatomy, quiet, showCell }) {
     environment.visible = visible && anatomy && opacity > 0
-    let fade = showCell
-      ? 1
-      : t < 11
-        ? smooth(t, 8, 11)
-        : t < 51
-          ? 0.86
-          : 0.58 - 0.4 * smooth(t, 86, 96)
+    let fade = showCell ? 1 : t < 11 ? smooth(t, 8, 11) : t < 51 ? 0.86 : 0.58 - 0.4 * smooth(t, 86, 96)
     for (let { m, opacity: base } of envMats.values()) m.opacity = base * opacity * fade
-    haze.visible = showCell
     nucleus.visible = !showCell && t < 45
     cyto.visible = !showCell && t > 48 && activity
     ring.visible = t > 43 && t < 49
@@ -236,8 +210,7 @@ export function surroundings({
     })
     if (cyto.visible)
       rows.forEach((r, i) => {
-        r.p.position.y =
-          ((i % 3) - 1) * 5.9 + (i % 2 ? 1 : -1) * (wide * 7.2 + 2.4 * sin(i * 2.1 + 1))
+        r.p.position.y = ((i % 3) - 1) * 5.9 + (i % 2 ? 1 : -1) * (wide * 7.2 + 2.4 * sin(i * 2.1 + 1))
         grow(r, drift + i * 2)
       })
     readers.visible = visible && wide > 0.001

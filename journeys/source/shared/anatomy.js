@@ -1,6 +1,6 @@
 import { revealPath } from './reveal.js'
 import * as T from 'three'
-import { group, V, mix, span, ease, seed, clamp, part } from './geometry.js'
+import { group, V, mix, span, ease, clamp } from './geometry.js'
 import { kidney, spleen, site, vessels, branches, nestUnit } from './geography.js'
 import { refine } from '../rbc/smooth.mjs'
 import notices from '../rbc/organ-notices.txt'
@@ -342,43 +342,4 @@ export function bodyMap(parent, pieces) {
     }
   }
   return { reveal, g, kidney, spleen, pin, tracer, cue, struts: lattice, update }
-}
-
-// The enlarged nest and main precursor inherit one fixed local transform
-// from the selected gap. Red and violet neighbors stay behind the near struts.
-export function marrow(parent) {
-  const g = group(parent),
-    rng = seed(704)
-  const s = new T.SphereGeometry(1, 24, 18)
-  const v = V(),
-    p = s.attributes.position
-  for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i)
-    v.multiplyScalar(1 + 0.055 * Math.sin(4 * v.x + 2 * v.y) * Math.cos(5 * v.z))
-    p.setXYZ(i, v.x, v.y, v.z)
-  }
-  s.computeVertexNormals()
-  for (let j = 0; j < 130; j++) {
-    const a = rng() * 6.283,
-      r = 3.6 + rng() * 10
-    const x = 1.26 * r * Math.cos(a),
-      y = r * Math.sin(a),
-      z = -0.9 - rng() * 4.9
-    const size = 0.28 + rng() * 0.61
-    const n = group(g, x, y, z)
-    const tissue = part(
-      n,
-      ['#a33a50', '#bb5452', '#7e5088', '#e07758'][j % 4],
-      0,
-      0,
-      0,
-      size,
-      size * (0.82 + 0.28 * rng()),
-      size,
-      s,
-    )
-    tissue.rotation.z = a
-    part(n, '#582f6a', 0.07, 0, 0.52 * size, size * 0.62, size * 0.56, size * 0.57, s)
-  }
-  return g
 }
