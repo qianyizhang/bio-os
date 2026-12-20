@@ -471,7 +471,15 @@ summary {
     linear-gradient(90deg, #050e19 0%, #050e19ed 16%, #050e19bc 27%, transparent 38%),
     linear-gradient(#050e19a8, transparent 14%, transparent 75%, #040c14ed 86%, #040c14);
 }
-.clean #scene:after {
+/* Clean capture has no story or controls. Fill short screens too. */
+#film.clean {
+  height: 100dvh;
+  min-height: 0;
+}
+#film.clean #scene {
+  inset: 0;
+}
+#film.clean #scene:after {
   display: none;
 }
 #hint {

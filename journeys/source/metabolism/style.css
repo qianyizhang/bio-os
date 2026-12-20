@@ -152,12 +152,6 @@
 #film .tag {
   z-index: 1;
 }
-#film.clean #scene {
-  inset: 0;
-}
-#film.clean #scene:after {
-  display: none;
-}
 @media (min-width: 721px) and (max-width: 1150px) {
   #story {
     width: 31%;
@@ -379,7 +373,7 @@
   #film #tip {
     display: none;
   }
-  #film.cinema #scene {
+  #film.cinema:not(.clean) #scene {
     bottom: 16%;
   }
   #film.cinema #strip {

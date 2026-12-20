@@ -43,7 +43,9 @@ try {
     await page.waitForFunction(() => !document.querySelector('video').hasAttribute('src'))
     jumps.push(...(await cards.locator('.moment').evaluateAll((links) => links.map((a) => a.href))))
   }
+  const landscape = { width: 704, height: 440 }
   for (const target of jumps) {
+    await page.setViewportSize({ width: 390, height: 844 })
     const vars = new URLSearchParams(new URL(target).hash.slice(1))
     await page.goto(target)
     await page.waitForSelector('#heading:not(:empty)')
@@ -56,6 +58,12 @@ try {
       await page.locator('#trial').waitFor({ state: 'hidden' })
       assert.equal(Number(await page.locator('#scrub').inputValue()), at)
     }
+    await page.setViewportSize(landscape)
+    await page.keyboard.press('c')
+    await page.keyboard.press('c')
+    await page.locator('#film.clean').waitFor()
+    assert.deepEqual(await page.locator('#world').boundingBox(), { x: 0, y: 0, ...landscape }, target)
+    await page.keyboard.press('Escape')
     await page.locator('#companion').click()
     assert.equal(await page.locator('.journeyRow a').count(), releases.length - 1)
   }
