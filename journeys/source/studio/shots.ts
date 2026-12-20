@@ -66,3 +66,9 @@ export const timing = {
   globe: moment(clock, 'planet', 14, 20, 'Terminator', 'Atmosphere'),
 }
 shots.j08 = Object.values(timing)
+import { story as inheritance } from '../../../collections/what-is-life/inheritance/story.ts'
+export const earlyEarth = moment(inheritance, 'earth', 18, 14, 'Early Earth', 'Atmosphere')
+shots.j11 = [
+  earlyEarth,
+  moment(inheritance, 'breath', 31, 14, 'Air to blood', 'Background alveoli'),
+]

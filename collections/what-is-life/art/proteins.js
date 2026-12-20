@@ -1,12 +1,4 @@
-import {
-  T,
-  V,
-  group,
-  tissue,
-  ell,
-  light,
-  bar,
-} from '../../../journeys/source/metabolism/art.js'
+import { T, V, group, tissue, ell, light, bar } from '../../../journeys/source/metabolism/art.js'
 import { band } from '../../../journeys/source/shared/forms.js'
 import horse from '../structures/1HRC.json'
 

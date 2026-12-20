@@ -16,7 +16,8 @@ import { kaiC } from '../../../../collections/what-is-life/clock/actors.js'
 import { forms } from '../../../../collections/what-is-life/clock/scenes.js'
 import { planet } from '../../../../collections/what-is-life/clock/sky.js'
 import { earth } from '../../../../collections/what-is-life/art/planet/globe.js'
-import { samples as beta, shots, identity, machinery, timing } from '../shots.ts'
+import { skyView } from '../../../../collections/what-is-life/inheritance/ocean.js'
+import { samples as beta, shots, identity, machinery, timing, earlyEarth } from '../shots.ts'
 import { films } from '../../shared/films.ts'
 
 function organelle(root) {
@@ -189,7 +190,10 @@ const subjects = [
     note: 'Switch off the atmosphere. Watch the land turn through the fixed boundary between sunlight and darkness.',
     credit: 'Present-day coastlines from Natural Earth. Clouds, terrain and lighting are artistic.',
     reference: 'https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/',
-    uses: [{ ...timing.globe, actor: planet }],
+    uses: [
+      { ...timing.globe, actor: planet },
+      { ...earlyEarth, actor: skyView(true, true) },
+    ],
   },
 ]
 
