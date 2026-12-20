@@ -12,12 +12,15 @@
   <a class="heart" href="prototypes/heart/Heart-review.html">Heart study <span>↗</span></a>
 </header>
 <main>
-  <aside>
-    <h2>Library</h2>
+  <aside class="library">
+    <div class="filter"><h2>Library</h2>
+      <input id="find" type="search" autocomplete="off" spellcheck="false" aria-label="Find a subject, film or source file" placeholder="Find a subject or film">
+    </div>
     <nav id="subjects" aria-label="Review subject"></nav>
+    <p id="empty" role="status" hidden>No matches. Try a subject, film title or source file.</p>
   </aside>
   <section id="panel" aria-labelledby="title">
-    <div id="bar"><h1 id="title"></h1><button id="compare" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M2 4h16v12H2z M10 2v16"/></svg>Compare</button></div>
+    <div id="bar"><h1 id="title"></h1><button id="share" aria-expanded="false" aria-controls="address">View link</button><button id="compare" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M2 4h16v12H2z M10 2v16"/></svg>Compare</button></div>
     <div id="views" role="group" aria-label="Study and film views"></div>
     <div id="fields">
       <figure hidden id="left"><canvas aria-label="Reference model" tabindex="0"></canvas><figcaption id="old"></figcaption></figure>
@@ -29,7 +32,9 @@
       <output id="clock" for="time"></output><input id="time" type="range" min="0" step="0.01" aria-label="Review time in seconds">
       <span id="end"></span><button id="reset">Reset view</button>
     </div>
-    <div id="help">Drag or use arrow keys to orbit · Scroll or press + and − to zoom · Space plays</div>
+    <div id="help"><span id="keys">Drag or use arrow keys to orbit · Scroll or press + and − to zoom · Space plays</span>
+      <input type="text" id="address" aria-label="Link to this view on this copy of the studio" hidden readonly spellcheck="false">
+    </div>
   </section>
   <aside id="controls">
     <div><h2>Look for</h2><p id="cue"></p>

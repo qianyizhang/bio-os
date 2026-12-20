@@ -64,7 +64,16 @@ import { partnerships } from '../shots.ts'
 import { moment as shoreline } from '../../../../collections/what-is-life/memory/kite.js'
 import { cell as memoryCell, synapse } from '../../../../collections/what-is-life/memory/traces.js'
 import { rotary, flows } from '../../../../collections/what-is-life/memory/deep.js'
-import { histories } from '../shots.ts'
+import { histories, openingShots, closingShots } from '../shots.ts'
+import { conjectures } from '../../../../collections/what-is-life/art/conjectures.js'
+import { unease } from '../../../../collections/what-is-life/prologue/journal.js'
+import { dublin } from '../../../../collections/what-is-life/prologue/theatre.js'
+import {
+  abundance,
+  next as finalPage,
+} from '../../../../collections/what-is-life/epilogue/questions.js'
+import { traces as signals } from '../../../../collections/what-is-life/epilogue/evidence.js'
+import { builders as closing } from '../../../../collections/what-is-life/epilogue/scenes.js'
 import { films } from '../../shared/films.ts'
 
 function organelle(root) {
@@ -221,7 +230,10 @@ const subjects = [
     note: 'Look down the pore. Isolate the bright chain and trace it through both rings. The colored pair locates two neighboring residues.',
     credit: 'PDB 1TF7 · Cyanobacterial KaiC. Rounded backbone traces, one reference pose.',
     reference: 'https://www.rcsb.org/structure/1TF7',
-    uses: [{ ...timing.forms, actor: forms }],
+    uses: [
+      { ...timing.forms, actor: forms },
+      { ...closingShots.ring, actor: closing.kai },
+    ],
   },
   {
     id: 'earth',
@@ -244,6 +256,7 @@ const subjects = [
     reference: 'https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/',
     uses: [
       { ...timing.globe, actor: planet },
+      { ...closingShots.planet, actor: closing.question },
       { ...sunlightShots.budget, actor: budget },
       { ...sunlightShots.light, actor: photon },
       { ...earlyEarth, actor: skyView(true, true) },
@@ -270,7 +283,10 @@ const subjects = [
     credit:
       'PDB 1BNA · A short DNA crystal structure. Solvent omitted. Neighbors joined for clarity.',
     reference: 'https://www.rcsb.org/structure/1BNA',
-    uses: [{ ...heredity.letters, actor: lettersScene }],
+    uses: [
+      { ...heredity.letters, actor: lettersScene },
+      { ...openingShots.puzzle, actor: lettersScene },
+    ],
   },
   {
     id: 'stoma',
@@ -558,7 +574,10 @@ const subjects = [
     at: 4,
     fit: 1.23,
     inspect: shoreline,
-    uses: [{ ...histories.shore, actor: shoreline }],
+    uses: [
+      { ...histories.shore, actor: shoreline },
+      { ...closingShots.kite, actor: closing.release },
+    ],
     note: 'Check that the string stays attached to the spool and the kite through the camera move. Pause to compare the sky and water reflections.',
     credit: 'An original, fictional scene at the shore. Wind, reflections and flight are authored.',
   },
@@ -576,6 +595,72 @@ const subjects = [
     note: 'Follow the horizontal transfers at each cell. The vertical path belongs to a lineage. Check the two directions separately from the front and at an angle.',
     credit:
       'An interpretation of Wang’s closing distinction. The directions represent two different relations.',
+  },
+  {
+    id: 'cards',
+    name: 'The question card',
+    type: 'Paper and focus',
+    source: 'art/conjectures.js',
+    layer: 'Other cards',
+    length: 40,
+    at: 18,
+    fit: 1.19,
+    inspect: conjectures,
+    uses: [
+      { ...openingShots.cards, actor: conjectures },
+      { ...closingShots.cards, actor: abundance },
+    ],
+    note: 'Track one page in the crowd. Isolate the printed face and check the transition from distant blur to a legible sentence.',
+    credit:
+      'Original card design and choreography. The number of cards has no statistical meaning.',
+  },
+  {
+    id: 'notebook',
+    name: 'The notebook',
+    type: 'Drawing',
+    source: 'art/writing.js',
+    layer: 'Paper and desk',
+    length: 46,
+    at: 23,
+    fit: 1.33,
+    inspect: unease,
+    uses: [
+      { ...openingShots.lines, actor: unease },
+      { ...closingShots.underline, actor: finalPage },
+    ],
+    note: 'Check the contact of the pencil tip with the newest mark, especially as the pencil lifts between lines. Watch the stroke unwind on a reverse seek.',
+    credit: 'A pair of hypothetical signals and an open question. The clock face is a prop.',
+  },
+  {
+    id: 'theatre',
+    name: 'Lecture theatre',
+    type: 'Interior',
+    source: 'prologue/theatre.js',
+    layer: 'Room and furniture',
+    length: 42,
+    at: 15,
+    fit: 1.37,
+    inspect: dublin,
+    uses: [{ ...openingShots.hall, actor: dublin }],
+    note: 'Follow the move from the benches to the chalk ledge. Look for anything crossing the lens during the approach or retreat.',
+    credit:
+      'An imagined lecture room. The venue and year follow the School of Physics at Trinity College Dublin.',
+    reference: 'https://www.tcd.ie/physics/about/history/',
+  },
+  {
+    id: 'signals',
+    name: 'One average',
+    type: 'Diagram',
+    source: 'epilogue/evidence.js',
+    layer: 'Grid',
+    length: 27,
+    at: 14,
+    fit: 1.02,
+    inspect: signals,
+    uses: [{ ...closingShots.mean, actor: signals }],
+    note: 'Read the two colored traces at the moving cursor. Their average stays level as the two changes cancel. Check the flat alternative at the end.',
+    credit: 'Idealized traces. The actual study measured individual fibroblasts in culture.',
+    reference: 'https://pubmed.ncbi.nlm.nih.gov/15620658/',
   },
 ]
 
@@ -604,11 +689,22 @@ export const library = subjects.map(({ inspect, uses, ...item }) => {
       start: b.start,
       chapter: b,
       film: film.title,
+      filmId: film.id,
       href: href || films[film.id].name + '.html#journey=1&at=' + at,
     })
   }
   return { ...item, samples }
 })
+
+const unique = new Set()
+for (const { samples } of library) {
+  for (const s of samples) {
+    if (unique.has(s.id)) throw Error('Duplicate review shot ' + s.id)
+    unique.add(s.id)
+    if (!s.chapter && (s.at < 0 || s.at > s.length))
+      throw Error('Study outside its interval ' + s.id)
+  }
+}
 
 export function viewport(canvas) {
   const view = stage(canvas, builders)

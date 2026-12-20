@@ -140,3 +140,21 @@ export const histories = {
   flows: moment(memory, 'flows', 39, 30, 'Energy and descent', 'Captions'),
 }
 shots.j12 = Object.values(histories)
+import { story as prologue } from '../../../collections/what-is-life/prologue/story.ts'
+import { story as epilogue } from '../../../collections/what-is-life/epilogue/story.ts'
+export const openingShots = {
+  cards: moment(prologue, 'conjectures', 21, 26, 'A thousand cards', 'Other cards'),
+  lines: moment(prologue, 'unease', 24, 24, 'Two predictions', 'Paper and desk'),
+  hall: moment(prologue, 'dublin', 22, 39, 'A seat in Dublin', 'Room and furniture'),
+  puzzle: moment(prologue, 'puzzles', 9, 16, 'The first puzzle', 'Bonds'),
+}
+export const closingShots = {
+  mean: moment(epilogue, 'answer', 32, 21, 'One mean', 'Grid'),
+  planet: moment(epilogue, 'question', 8, 15, 'From orbit', 'Atmosphere'),
+  cards: moment(epilogue, 'abundance', 9, 15, 'One card left', 'Other cards'),
+  ring: moment(epilogue, 'abundance', 41, 8, 'In the tube', 'All six chains'),
+  underline: moment(epilogue, 'next', 15, 24, 'Underline', 'Paper and desk'),
+  kite: moment(epilogue, 'next', 38, 18, 'On the shore', 'Landscape'),
+}
+shots.prologue = Object.values(openingShots)
+shots.epilogue = Object.values(closingShots)

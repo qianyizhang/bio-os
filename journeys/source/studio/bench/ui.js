@@ -34,8 +34,70 @@ let current, reference, revision
 const live = $('live')
 const left = $('left').querySelector('canvas')
 const diff = $('diff')
-const startAt = (s) => Math.max(s.start ?? 0, s.at - s.length / 2)
+// A study spans its entire local clock. A film sample straddles a named moment.
+const startAt = (s) => (s.chapter ? s.at - s.length / 2 : 0)
+function closeLink() {
+  $('address').hidden = true
+  $('keys').hidden = false
+  $('share').setAttribute('aria-expanded', 'false')
+}
+function viewLink() {
+  if (!$('address').hidden) return closeLink()
+  play(false)
+  const url = new URL(location.href)
+  const p = new URLSearchParams({ t: String(elapsed) })
+  for (const [key, value] of Object.entries(state)) p.set(key, String(Number(value)))
+  if (comparing) p.set('compare', diff.value)
+  url.hash = sample.id + '?' + p
+  $('keys').hidden = true
+  const box = $('address')
+  box.hidden = false
+  $('share').setAttribute('aria-expanded', 'true')
+  box.value = url.href
+  box.focus()
+  box.select()
+}
+function loadView(params) {
+  function value(key, fallback, min, max) {
+    if (!params.has(key)) return fallback
+    const n = Number(params.get(key))
+    return Number.isFinite(n) && n >= min && n <= max ? n : fallback
+  }
+  elapsed = value('t', elapsed, 0, sample.length)
+  state.yaw = value('yaw', 0, -1e4, 1e4)
+  state.pitch = value('pitch', 0, -1.48, 1.48)
+  state.zoom = value('zoom', 1, 0.42, 4)
+  for (const name of ['activity', 'light', 'layer'])
+    $(name).checked = state[name] = params.get(name) !== '0'
+  const compare = params.get('compare')
+  comparing = Array.from(diff.options).some((o) => o.value === compare && !o.disabled)
+  if (comparing) diff.value = compare
+}
+function filterLibrary() {
+  const words = $('find').value.toLowerCase().trim().split(/\s+/)
+  let matches = 0
+  for (const [i, b] of Array.from($('subjects').children).entries()) {
+    const subject = library[i]
+    const text = [
+      subject.name,
+      subject.id,
+      subject.type,
+      subject.source,
+      ...subject.samples.flatMap((s) => [s.label, s.film, s.filmId]),
+    ]
+      .join(' ')
+      .toLowerCase()
+    b.hidden = !words.every((w) => text.includes(w))
+    if (!b.hidden) matches++
+  }
+  $('empty').hidden = matches > 0
+  if ($('find').value.trim() === '')
+    $('subjects')
+      .querySelector('[aria-pressed=true]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
 function paint() {
+  if (!$('address').hidden && document.activeElement !== $('address')) closeLink()
   const test = comparing && diff.value
   const shared = test && test !== 'revision' ? { ...state, [test]: true } : state
   current.render(sample.id, startAt(sample) + elapsed, shared)
@@ -52,7 +114,8 @@ function paint() {
     reference.render(sample.id, startAt(sample) + elapsed, { ...state, [test]: false })
   }
   $('time').value = elapsed
-  $('clock').value = fmt(elapsed)
+  const centiseconds = Math.round(elapsed * 100)
+  $('clock').value = fmt(centiseconds / 100) + '.' + String(centiseconds % 100).padStart(2, '0')
 }
 let leftWidth, leftHeight
 function sizeLeft() {
@@ -103,7 +166,8 @@ function reset() {
 }
 function show() {
   play(false)
-  const key = location.hash.slice(1)
+  closeLink()
+  const [key, query] = location.hash.slice(1).split('?')
   const selected = flat.find((e) => e.sample.id === key) ?? flat[0]
   item = selected.item
   sample = selected.sample
@@ -123,12 +187,17 @@ function show() {
   $('ref').hidden = !item.reference
   if (item.reference) {
     $('ref').href = item.reference
-    $('ref').textContent = item.id === 'earth' ? 'Coastline source ↗' : 'Structure record ↗'
+    $('ref').textContent = item.reference.includes('rcsb.org/')
+      ? 'Structure record ↗'
+      : 'Source ↗'
   }
   $('layerTitle').textContent = diff.options[1].textContent = sample.layer || 'Surroundings'
   $('layer').checked = state.layer = true
-  for (const [i, el] of Array.from($('subjects').children).entries())
+  for (const [i, el] of Array.from($('subjects').children).entries()) {
     pressed(el, library[i] === item)
+    if (library[i] === item && !el.hidden)
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
   $('views').replaceChildren()
   $('uses').replaceChildren()
   for (const s of item.samples) {
@@ -150,6 +219,7 @@ function show() {
   focus = false
   for (const [name, url] of item.links || []) link(name + ' ↗', url)
   Object.assign(state, { yaw: 0, pitch: 0, zoom: 1 })
+  if (query && key === sample.id) loadView(new URLSearchParams(query))
   updateComparison()
 }
 function init() {
@@ -174,6 +244,18 @@ function init() {
       state[name] = e.target.checked
       paint()
     }
+  $('find').oninput = filterLibrary
+  $('share').onclick = viewLink
+  $('address').onfocus = (e) => e.target.select()
+  $('address').onkeydown = (e) => {
+    if (e.key === 'Escape') {
+      closeLink()
+      $('share').focus()
+    }
+  }
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('#address,#share')) closeLink()
+  })
   $('play').onclick = () => play(!playing)
   $('reset').onclick = reset
   $('compare').onclick = () => {

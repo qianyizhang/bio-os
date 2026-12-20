@@ -30,6 +30,22 @@ try {
   await p.keyboard.press('ArrowLeft')
   assert(!(await snap('#left canvas')).equals(a))
   assert(!(await snap()).equals(b))
+  await p.click('#activity')
+  await p.locator('#time').press('ArrowLeft')
+  const turned = [await snap('#left canvas'), await snap()]
+  await p.click('#share')
+  const link = await p.inputValue('#address')
+  assert(link.startsWith(url + '#mitochondrion?'))
+  await p.goto('about:blank')
+  await p.goto(link)
+  await p.waitForSelector('#left:visible')
+  assert.equal(await p.inputValue('#time'), '2.99')
+  assert.equal(await p.inputValue('#diff'), 'layer')
+  assert(!(await p.isChecked('#activity')))
+  assert((await snap('#left canvas')).equals(turned[0]))
+  assert((await snap()).equals(turned[1]))
+  await p.click('#activity')
+  await p.locator('#time').press('ArrowRight')
   await p.click('#reset')
   assert((await snap('#left canvas')).equals(a))
   assert((await snap()).equals(b))
@@ -64,6 +80,18 @@ try {
       assert((await snap()).equals(start), 'Playback changed the starting pose ' + p.url())
     }
   }
+  await p.fill('#find', 'j09')
+  assert.equal(
+    await p.locator('#subjects button:visible').filter({ hasText: 'Cheetah' }).count(),
+    1,
+  )
+  await p.fill('#find', 'absent-subject')
+  assert(await p.isVisible('#empty'))
+  await p.fill('#find', '')
+  await p.goto(url + '#flows?t=-23&zoom=0&compare=missing')
+  await p.waitForFunction(() => document.querySelector('#title').textContent === 'Two flows')
+  assert.equal(await p.inputValue('#time'), '42')
+  assert.equal(await p.getAttribute('#compare', 'aria-pressed'), 'false')
   await p.goto(url + '#unavailable')
   await p.waitForFunction(() => document.querySelector('#title').textContent === 'Mitochondrion')
   assert.equal(await p.textContent('#title'), 'Mitochondrion')

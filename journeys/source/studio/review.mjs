@@ -5,7 +5,7 @@ import { mkdirSync, statSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { shots } from './shots.ts'
-import { films } from '../shared/films.ts'
+import { subjects, targets } from './catalogue.mjs'
 import layout from '../shared/layout.cjs'
 import assert from 'node:assert/strict'
 
@@ -17,27 +17,33 @@ for (const arg of args) {
 }
 const baseline = args.find((a) => a.startsWith('--before='))?.slice(9)
 const root = resolve('../../.artifacts/journeys')
-const ids = target ? [target] : Object.keys(films)
-for (const id of ids) assert(Object.hasOwn(films, id), 'Unknown film ' + id)
+const entire = !target || target === 'what-is-life'
+const lifeHome = resolve('../../collections/what-is-life')
+const ids = !target ? Object.keys(targets) : entire ? Object.keys(subjects) : [target]
+for (const id of ids) assert(Object.hasOwn(targets, id), 'Unknown film ' + id)
 const captureOnly = args.includes('--capture-only')
 const run = (script, ...params) =>
   execFileSync(process.execPath, [script, ...params], { stdio: 'inherit' })
 if (!captureOnly) {
   run('node_modules/typescript/bin/tsc', '-p', 'tsconfig.json')
   run('studio/contracts.test.mjs', ...(ids.includes('glp1') ? ['--world'] : []))
-  for (const id of ids) run('build.mjs', id)
+  for (const id of ids) if (!targets[id].life) run('build.mjs', id)
+  if (ids.some((id) => targets[id].life)) {
+    run(resolve(lifeHome, 'build.mjs'))
+    run(resolve(lifeHome, 'test.mjs'), ...(entire ? [] : [targets[target].life]))
+  }
 }
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 try {
   for (const id of ids) {
-    const { name, label, review, rehearsal } = films[id]
+    const { name, label, review, rehearsal, life, first } = targets[id]
     const dir = resolve(root, id)
     mkdirSync(dir, { recursive: true })
-    const file = resolve(rehearsal ? root : '..', name + '.html')
+    const file = resolve(life ? resolve(lifeHome, 'site') : rehearsal ? root : '..', name + '.html')
     const size = (statSync(file).size / 1e6).toFixed(2)
     const errors = []
     const rows = new Map()
-    if (!captureOnly) run(rehearsal ? 'studio/rehearsal/test.cjs' : id + '/test.cjs')
+    if (!captureOnly && !life) run(rehearsal ? 'studio/rehearsal/test.cjs' : id + '/test.cjs')
     async function capture(path, version) {
       const p = await browser.newPage({ offline: true, reducedMotion: 'no-preference' })
       p.setDefaultTimeout(10000)
@@ -82,8 +88,12 @@ try {
           )
       }
       await p.setViewportSize({ width: 1280, height: 800 })
-      await p.goto(pathToFileURL(path).href + '#journey=1&at=0')
+      await p.goto(pathToFileURL(path).href + (life ? '#chapter=' + first : '#journey=1&at=0'))
       await p.locator('#scrub').waitFor()
+      if (life) {
+        await p.locator('#heading:not(:empty)').waitFor()
+        assert(await p.locator('#stale').isHidden(), 'Opening chapter changed in ' + path)
+      }
       const chapters = p.locator('#chapters button')
       for (let i = 0; i < (await chapters.count()); i++) {
         await chapters.nth(i).click()
