@@ -72,7 +72,11 @@ function bloodMaterial(tint) {
    outgoingLight+=vec3(.59,.26,.21)*pow(softbox,28.)*(.21+lip*.56)+vec3(.22,.055,.04)*pow(fill,14.);
    outgoingLight += vec3(.52,.11,.046)*pow(max(0.,turning),2.1);
    outgoingLight += vec3(.185,.031,.022)*(1.-smoothstep(.08,.61,radial))*dimple;
-   outgoingLight += traveler*(vec3(.38,.05,.008)+vec3(2.7,2.12,.71)*band);
+   // Catch the key light on the raised lip of the distant cell. Keep
+   // the central depression and the edge behind the leaflet in shadow.
+   vec3 sheen=vec3(2.7,2.12,.71)*band;
+   vec3 crest=vec3(.82,.165,.052)*lip*(.71+.64*normal.y-.4*normal.x);
+   outgoingLight += traveler*(vec3(.49,.036,.01)+crest+sheen);
    #include <opaque_fragment>`,
       )
   }

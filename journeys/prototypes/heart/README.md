@@ -21,6 +21,6 @@ The opening stays on the anterior side when the viewer orbits. From behind, inta
 
 ## Local replay
 
-With the [film build dependencies](../../source/README.md) installed, run `node build.mjs` here to rebuild the study HTML from the prepared assets. The player runs offline in a current browser with Web Graphics Library (WebGL) 2 and built-in gzip decompression. The comparison videos are separate recordings.
+With the [film build dependencies](../../source/README.md) installed, run `node build.mjs` here to rebuild the study HTML from the prepared assets. The player runs offline in a current browser with Web Graphics Library (WebGL) 2 and built-in gzip decompression. The comparison videos preserve the cutaway study as recorded. The live study and release now use the same raised rim and central depression to keep the red cell visible against the heart wall.
 
 For review, match clean frames in the player and release at 4:48, 4:50, 5:03 and 7:25. Seek backward and toggle each effect twice to check that the original pose returns. Check the controls at a narrow width, then try orbit and steady mode.

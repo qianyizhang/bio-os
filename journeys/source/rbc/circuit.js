@@ -402,7 +402,7 @@ export function circuit(parent, body, cell, reveal, earlierWall) {
       mix(pose.z, 0.12, entry),
     )
     cell.material.userData.light.value =
-      entry * (1 - landing) * (settings.previous ? 1 : 1 - 0.86 * hView)
+      entry * (1 - landing) * (settings.previous ? 1 : 1 - 0.77 * hView)
     show.before = behindCell
     show.after = aheadCell
     show.reveal = entry * (1 - landing)
