@@ -73,12 +73,7 @@ export function egg(parent) {
     2.68,
   )
   layer.renderOrder = 3
-  ell(
-    cortex,
-    tissue('#ad5a45', { texture: 3, rim: 0.26, soft: true, side: T.BackSide }),
-    V(),
-    2.64,
-  )
+  ell(cortex, tissue('#ad5a45', { texture: 3, rim: 0.26, soft: true, side: T.BackSide }), V(), 2.64)
   const rng = seed(72)
   const dots = instances(cortex, bead, 890)
   for (let j = 0; j < 890; j++) {

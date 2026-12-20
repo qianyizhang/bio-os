@@ -17,7 +17,16 @@ import { forms } from '../../../../collections/what-is-life/clock/scenes.js'
 import { planet } from '../../../../collections/what-is-life/clock/sky.js'
 import { earth } from '../../../../collections/what-is-life/art/planet/globe.js'
 import { skyView } from '../../../../collections/what-is-life/inheritance/ocean.js'
-import { samples as beta, shots, identity, machinery, timing, earlyEarth } from '../shots.ts'
+import { duplex, lettersScene } from '../../../../collections/what-is-life/crystal/letters.js'
+import {
+  heredity,
+  samples as beta,
+  shots,
+  identity,
+  machinery,
+  timing,
+  earlyEarth,
+} from '../shots.ts'
 import { films } from '../../shared/films.ts'
 
 function organelle(root) {
@@ -194,6 +203,29 @@ const subjects = [
       { ...timing.globe, actor: planet },
       { ...earlyEarth, actor: skyView(true, true) },
     ],
+  },
+  {
+    id: 'dna',
+    name: 'DNA duplex',
+    type: 'Hereditary material',
+    source: 'crystal/1bna.json',
+    layer: 'Bonds',
+    length: 14,
+    at: 4,
+    fit: 1.06,
+    inspect(root) {
+      const dna = duplex(root)
+      return (t, { settings }) => {
+        dna.g.rotation.x = (t * Math.PI) / 7
+        dna.bonds.visible = settings.anatomy
+        return { ...shoot(V(), 6.91, -0.18, 0.16), marks: {}, tint: '#1c314c' }
+      }
+    },
+    note: 'Trace the blue backbone around the helix. Remove the sticks to see where the atoms sit at the fifth pair.',
+    credit:
+      'PDB 1BNA · A short DNA crystal structure. Solvent omitted. Neighbors joined for clarity.',
+    reference: 'https://www.rcsb.org/structure/1BNA',
+    uses: [{ ...heredity.letters, actor: lettersScene }],
   },
 ]
 

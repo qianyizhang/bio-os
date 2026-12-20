@@ -72,3 +72,6 @@ shots.j11 = [
   earlyEarth,
   moment(inheritance, 'breath', 31, 14, 'Air to blood', 'Background alveoli'),
 ]
+import { story as crystal } from '../../../collections/what-is-life/crystal/story.ts'
+export const heredity = { letters: moment(crystal, 'letters', 13, 18, 'Base pairs', 'Bonds') }
+shots.j01 = Object.values(heredity)
