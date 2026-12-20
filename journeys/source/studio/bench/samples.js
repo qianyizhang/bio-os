@@ -10,7 +10,9 @@ import { release } from '../../metabolism/release.js'
 import { genome, hepatocyte } from '../../../../collections/what-is-life/river/cells.js'
 import { turnover } from '../../../../collections/what-is-life/river/scenes.js'
 import { chromatin } from '../../../../collections/what-is-life/river/reading.js'
-import { samples as beta, shots, identity } from '../shots.ts'
+import { motor } from '../../../../collections/what-is-life/turbine/machines.js'
+import { builders as turbine } from '../../../../collections/what-is-life/turbine/scenes.js'
+import { samples as beta, shots, identity, machinery } from '../shots.ts'
 import { films } from '../../shared/films.ts'
 
 function organelle(root) {
@@ -113,6 +115,31 @@ const subjects = [
     credit:
       'A schematic liver cell. This opening is a viewing aid. The arrangement of organelles is illustrative.',
     uses: [{ ...identity.window, actor: genome }],
+  },
+  {
+    id: 'synthase',
+    name: 'ATP synthase',
+    type: 'Rotary enzyme',
+    source: 'turbine/machines.js',
+    layer: 'Catalytic head',
+    length: 12,
+    at: 4,
+    fit: 0.8,
+    inspect(root) {
+      const m = motor(root)
+      return (t, { settings }) => {
+        m.pose(t * 0.55)
+        m.g.getObjectByName('head').visible = settings.anatomy
+        return { ...shoot(V(0, 3.85, 0), 16, 0.33, 0.09), marks: {}, tint: '#242445' }
+      }
+    },
+    note: 'Hide the catalytic head to follow the central shaft. Watch the gold ring turn relative to the purple support.',
+    credit: 'PDB 6ZPO · Bovine backbone. Motion is illustrative. The inhibitor is omitted.',
+    reference: 'https://www.rcsb.org/structure/6ZPO',
+    uses: [
+      { ...machinery.turn, actor: turbine.turn },
+      { ...machinery.leak, actor: turbine.leak },
+    ],
   },
 ]
 

@@ -8,7 +8,7 @@ const { chromium } = createRequire(new URL('../../journeys/source/package.json',
   'playwright',
 )
 
-const times = { '04': ['genome', 45] }
+const times = { '03': ['turn', 16], '04': ['genome', 45] }
 const ids = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(releases)
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 try {

@@ -54,3 +54,9 @@ export const identity = {
   package: moment(river, 'chromatin', 17, 16, 'DNA packaging', 'Histone core'),
 }
 shots.j04 = Object.values(identity)
+import { story as turbine } from '../../../collections/what-is-life/turbine/story.ts'
+export const machinery = {
+  turn: moment(turbine, 'turn', 19, 12, 'Rotor and support', 'Membrane'),
+  leak: moment(turbine, 'leak', 23, 16, 'Bypass', 'Membrane'),
+}
+shots.j03 = Object.values(machinery)

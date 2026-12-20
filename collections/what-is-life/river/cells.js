@@ -4,15 +4,12 @@ import {
   mesh,
   ell,
   bead,
-  orb,
-  bar,
   group,
   instances,
   tissue,
   grid,
   tube,
   light,
-  world,
   curve,
   seed,
   sin,
@@ -22,12 +19,7 @@ import {
   ease,
   shot,
   span,
-  mix,
   loop,
-  appear,
-  ring,
-  gold,
-  mint,
 } from '../../../journeys/source/metabolism/art.js'
 import { mitochondrion } from '../../../journeys/source/shared/mitochondrion.js'
 

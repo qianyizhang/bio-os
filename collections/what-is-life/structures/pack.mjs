@@ -1,0 +1,60 @@
+// The ATOM layout below is specific to these pinned mmCIF exports. Preserve
+// breaks in residue numbering and verify the columns before reading them.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { gunzipSync } from 'node:zlib'
+import { createHash } from 'node:crypto'
+import assert from 'node:assert/strict'
+const checks = {
+  '6ZPO': '43dfcc64dcdeeb82aede5356fd1cd0222f1090bf3b561bd1e2d5ee5db3b734e7',
+  '6FKF': 'b089bf214306302121a58a1a47b77bb53d961eca613f1e6c62f2a8258ba25c7a',
+  '5GUP': 'c7c27ceb8f94a1f408de7854174fd3901e97373f314aa93e4d2d13b95a020655',
+  '1HRC': 'ed598e84371eef6fdec767396b53196e5b1505845b821f755bbb53a3c6f37ca9',
+}
+const [root, ...ids] = process.argv.slice(2)
+for (const id of ids.length ? ids : Object.keys(checks)) {
+  assert(Object.hasOwn(checks, id))
+  const bytes = readFileSync(resolve(root, id + '.cif.gz'))
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), checks[id])
+  const lines = gunzipSync(bytes).toString().split('\n')
+  const columns = lines.filter((l) => l.startsWith('_atom_site.')).map((l) => l.trim().slice(11))
+  assert.deepEqual(columns.slice(6, 13), [
+    'label_asym_id',
+    'label_entity_id',
+    'label_seq_id',
+    'pdbx_PDB_ins_code',
+    'Cartn_x',
+    'Cartn_y',
+    'Cartn_z',
+  ])
+  const chains = new Map(),
+    heme = []
+  for (const l of lines) {
+    if (!l.startsWith('ATOM ') && !l.startsWith('HETATM ')) continue
+    const fields = l.trim().split(/\s+/)
+    if (fields.at(-1) !== '1' || !['.', 'A'].includes(fields[4])) continue
+    const point = fields.slice(10, 13).map((v) => Math.round(Number(v) * 10))
+    assert(point.every(Number.isFinite))
+    if (
+      id === '1HRC' &&
+      fields[5] === 'HEC' &&
+      ['FE', 'CHA', 'CHB', 'CHC', 'CHD'].includes(fields[3])
+    )
+      heme.push([fields[3], ...point])
+    if (fields[3] !== 'CA' || fields[2] !== 'C') continue
+    const [chain, entity, seq] = fields.slice(6, 9)
+    if (!chains.has(chain)) chains.set(chain, { entity: +entity, runs: [], last: -1 })
+    const record = chains.get(chain)
+    if (+seq !== record.last + 1) record.runs.push([])
+    record.runs.at(-1).push(point)
+    record.last = +seq
+  }
+  const traces = [...chains.values()].map(({ entity, runs }) => [
+    entity,
+    runs.filter((r) => r.length > 1),
+  ])
+  if (id === '1HRC') assert.equal(heme.length, 5)
+  assert(traces.length)
+  writeFileSync(new URL(id + '.json', import.meta.url), JSON.stringify({ traces, heme }) + '\n')
+  console.log(id, traces.length, 'chains')
+}

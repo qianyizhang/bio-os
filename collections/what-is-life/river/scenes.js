@@ -12,15 +12,10 @@ import {
   world,
   ease,
   seed,
-  loop,
   mix,
   sin,
   cos,
-  PI,
-  tau,
-  span,
   clamp,
-  appear,
   mint,
   gold,
 } from '../../../journeys/source/metabolism/art.js'
@@ -28,7 +23,6 @@ import { mitochondrion } from '../../../journeys/source/shared/mitochondrion.js'
 import { division as mitosis } from '../../../journeys/source/shared/division.js'
 import { fibroblast, genome, river } from './cells.js'
 import { expression, feedback, chromatin, methylation, daughters } from './reading.js'
-import { factor } from '../art/strand.js'
 
 export function turnover(root) {
   const organelle = mitochondrion(root),

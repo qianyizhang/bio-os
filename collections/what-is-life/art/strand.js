@@ -5,18 +5,14 @@ import {
   instances,
   rod,
   cube,
-  mesh,
   group,
   tissue,
-  grid,
-  light,
   tau,
   PI,
   cos,
   sin,
   seed,
   span,
-  bar,
   bead,
 } from '../../../journeys/source/metabolism/art.js'
 import { staticBand } from '../../../journeys/source/shared/forms.js'
