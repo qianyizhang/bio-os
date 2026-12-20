@@ -1160,7 +1160,7 @@ footer,
 /* Stack the story, scene and controls on narrow screens. */
 @media (max-width: 720px) {
   #film {
-    min-height: 820px;
+    min-height: 800px;
   }
   header {
     top: 1%;
@@ -1410,6 +1410,18 @@ footer,
   }
   #chapters button {
     font-size: 9.5px;
+  }
+
+  /* Leave a full line for a wrapped scale name above the ruler. */
+  :is([data-movie='dna'], [data-movie='rbc']) #facts :is(#scale, #rate) {
+    padding-block: 1px;
+    line-height: 1.2;
+  }
+  :is([data-movie='dna'], [data-movie='rbc']) #facts .measure {
+    row-gap: 0;
+  }
+  :is([data-movie='dna'], [data-movie='rbc']) #facts #scaleCaption {
+    line-height: 1.18;
   }
 }
 

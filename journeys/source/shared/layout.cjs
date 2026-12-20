@@ -6,6 +6,7 @@ module.exports = async function layout(p, at) {
       'tools',
       'map',
       'strip',
+      'strip .decode',
       'facts',
       'story',
       'variant',
@@ -13,7 +14,7 @@ module.exports = async function layout(p, at) {
       'experiments',
       'chapters',
     ]
-      .map((id) => [id, document.getElementById(id)?.getBoundingClientRect()])
+      .map((id) => [id, document.querySelector('#' + id)?.getBoundingClientRect()])
       .filter(([, r]) => r?.width && r.height)
     const errors = []
     for (const [i, [id, r]] of visible.entries())

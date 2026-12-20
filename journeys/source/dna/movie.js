@@ -1791,6 +1791,38 @@ function render() {
     narrow,
     quiet: reduce,
   })
+  // The marrow approach hides the labels. Finish that transition before
+  // measuring them, including on a single-frame seek out of the body.
+  if (inBody()) {
+    const t = position.elapsed
+    film.classList.add('approach')
+    $('eyebrow').textContent = 'Human body   /   Red marrow'
+    $('heading').textContent =
+      t < 6 ? 'Find the thighbone' : t < 13 ? 'Inside the bone' : 'A developing red cell'
+    const line =
+      t < 6
+        ? 'The highlighted <b>femur</b> is one place where blood cells develop.'
+        : t < 13
+          ? 'Look through the lattice of bone. <r>Red marrow</r> fills the spaces.'
+          : 'This young cell still has a <v>nucleus</v>. Its genes guide protein production.'
+    if ($('copy').dataset.line !== line) {
+      $('copy').innerHTML = ui.marked(line)
+      $('copy').dataset.line = line
+    }
+    delete $('copy').dataset.cue
+    $('place').textContent = t < 6 ? 'Thighbone' : t < 13 ? 'Red marrow' : 'Enlarged cell'
+    $('map').classList.remove('overview')
+    $('map').classList.toggle('bone', t >= 6 && t < 13)
+    $('map').classList.toggle('body', t < 6)
+  } else if (film.classList.contains('approach')) {
+    delete $('copy').dataset.line
+    film.classList.remove('approach')
+    $('map').classList.remove('body', 'bone')
+    if (!selection) {
+      $('eyebrow').textContent = b.place
+      $('heading').textContent = b.title
+    }
+  }
   const textOpacity =
     playing && !reduce
       ? Math.min(index ? smooth(elapsed, 0, 0.48) : 1, index < 11 ? smooth(left, 0, 0.48) : 1)
@@ -1865,36 +1897,6 @@ function render() {
       if (Number($('tags').style.opacity) < 0.05 || strength < 0.05) t.b.style.visibility = 'hidden'
       t.l.style.opacity = t.b.style.opacity = strength
     }
-  if (inBody()) {
-    const t = position.elapsed
-    film.classList.add('approach')
-    $('eyebrow').textContent = 'Human body   /   Red marrow'
-    $('heading').textContent =
-      t < 6 ? 'Find the thighbone' : t < 13 ? 'Inside the bone' : 'A developing red cell'
-    const line =
-      t < 6
-        ? 'The highlighted <b>femur</b> is one place where blood cells develop.'
-        : t < 13
-          ? 'Look through the lattice of bone. <r>Red marrow</r> fills the spaces.'
-          : 'This young cell still has a <v>nucleus</v>. Its genes guide protein production.'
-    if ($('copy').dataset.line !== line) {
-      $('copy').innerHTML = ui.marked(line)
-      $('copy').dataset.line = line
-    }
-    delete $('copy').dataset.cue
-    $('place').textContent = t < 6 ? 'Thighbone' : t < 13 ? 'Red marrow' : 'Enlarged cell'
-    $('map').classList.remove('overview')
-    $('map').classList.toggle('bone', t >= 6 && t < 13)
-    $('map').classList.toggle('body', t < 6)
-  } else if (film.classList.contains('approach')) {
-    delete $('copy').dataset.line
-    film.classList.remove('approach')
-    $('map').classList.remove('body', 'bone')
-    if (!selection) {
-      $('eyebrow').textContent = b.place
-      $('heading').textContent = b.title
-    }
-  }
   updateTip(
     !inBody() &&
       $('tags').style.visibility !== 'hidden' &&

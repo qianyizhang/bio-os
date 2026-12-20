@@ -289,9 +289,6 @@
   }
 }
 @media (max-width: 720px) {
-  #film {
-    min-height: 850px;
-  }
   #scene {
     top: 26%;
     bottom: 35%;
@@ -327,7 +324,7 @@
   }
   #actions {
     bottom: 29%;
-    left: 25%;
+    left: max(25%, 92px);
   }
   #actions button {
     font-size: 12px;
@@ -349,7 +346,7 @@
     padding: 5px 8px;
   }
   #film:not(.cinema) #tools {
-    bottom: 24.8%;
+    bottom: 25%;
     right: 6%;
     padding: 0;
   }

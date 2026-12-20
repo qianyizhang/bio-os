@@ -35,7 +35,8 @@ module.exports = async function checkCompanions(browser) {
           duration: 60,
           ui: { settings },
           seek: (t) => calls.push(t),
-          restore: (s) => calls.push(s.zoom),
+          state: () => ({ reduce: false }),
+          restore: (s) => calls.push(s.zoom, s.reduce),
         })
         return {
           calls,
@@ -46,7 +47,7 @@ module.exports = async function checkCompanions(browser) {
           ),
         }
       }, from)
-      assert.deepEqual(record.calls, from ? [19] : ['labels', 19, 2])
+      assert.deepEqual(record.calls, from ? [19] : ['labels', 19, 2, true])
       assert.equal(record.interior, !!from)
       assert.deepEqual(
         record.buttons,

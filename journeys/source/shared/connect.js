@@ -31,13 +31,17 @@ export function connect({ id, duration, ui, seek, play, state, restore }) {
     speed.selectedIndex = Math.floor(read('speed', speed.options.length - 1, 2))
   }
   seek(linked ? read('at', duration, 0) : 0)
-  if (returning)
+  if (returning) {
+    // Only a saved camera choice may override the player's initial
+    // motion preference. A direct link supplies a time without a view.
+    const steady = params.get('steady')
     restore({
       zoom: read('zoom', 4, 1) || 1,
       yaw: read('yaw', 2 * Math.PI, 0),
       pitch: read('pitch', 4, 2) - 2,
-      reduce: params.get('steady') === '1',
+      reduce: steady === '1' || (steady !== '0' && state().reduce),
     })
+  }
   const control = document.getElementById('companion')
   control.hidden = !routes.length
   if (!routes.length) return linked

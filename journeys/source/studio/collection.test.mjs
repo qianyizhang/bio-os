@@ -49,11 +49,13 @@ try {
     jumps.push(...(await cards.locator('.moment').evaluateAll((links) => links.map((a) => a.href))))
   }
   const landscape = { width: 704, height: 440 }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const target of jumps) {
-    await page.setViewportSize({ width: 390, height: 844 })
+    await page.setViewportSize({ width: 375, height: 812 })
     const vars = new URLSearchParams(new URL(target).hash.slice(1))
     await page.goto(target)
     await page.waitForSelector('#heading:not(:empty)')
+    assert.equal(await page.locator('#flight').getAttribute('aria-pressed'), 'false', target)
     const at = Number(vars.get('at'))
     assert(Math.abs(Number(await page.locator('#scrub').inputValue()) - at) < 0.02, target)
     if (vars.has('compare')) {
@@ -63,6 +65,8 @@ try {
       await page.locator('#trial').waitFor({ state: 'hidden' })
       assert.equal(Number(await page.locator('#scrub').inputValue()), at)
     }
+    const play = await page.locator('#play').boundingBox()
+    assert(play && play.y + play.height <= page.viewportSize().height, target)
     await page.setViewportSize(landscape)
     await page.keyboard.press('c')
     await page.keyboard.press('c')

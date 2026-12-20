@@ -330,6 +330,12 @@ async function test() {
       await seek(t)
       await layout(p, t)
     }
+    await p.setViewportSize({ width: 320, height: 800 })
+    for (const i of [2, 6, 7]) {
+      await chapters.nth(i).click()
+      await afterFrame()
+      await layout(p, 'narrow chapter ' + i)
+    }
     await p.emulateMedia({ reducedMotion: 'reduce' })
     await p.reload()
     await afterFrame()

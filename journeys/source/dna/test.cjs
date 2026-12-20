@@ -217,6 +217,22 @@ async function test() {
       await seek(t)
       await layout(p, t)
     }
+    await p.setViewportSize({ width: 320, height: 800 })
+    // Jump past the marrow flight while paused. Labels must be measured
+    // on the first visible frame, even if there is no second render.
+    await seekFilm(8)
+    await seekFilm(77)
+    const labels = await el('.tag:visible').evaluateAll((items) =>
+      items.map((e) => {
+        const { left, right } = e.getBoundingClientRect()
+        return left >= 0 && right <= innerWidth
+      }),
+    )
+    assert(labels.length && labels.every(Boolean), 'Strand labels cropped after the marrow flight')
+    for (const at of [20, 77, 234, 265]) {
+      await seekFilm(at)
+      await layout(p, at)
+    }
     await p.emulateMedia({ reducedMotion: 'reduce' })
     await p.reload()
     await el('#flight').waitFor()
