@@ -43,6 +43,19 @@ float noise(vec3 p){
 }
 void main(){
  vec3 n=normalize(N),view=normalize(D);
+ // Resolve the grain only near the opening. Both the shading relief
+ // and its filter follow the bone in the original millimeter frame.
+ float relief=0.;
+ if(mode==3.||mode==4.){
+   vec3 dx=dFdx(P),dy=dFdy(P);
+   float w=max(length(dx),length(dy));
+   float grain=(noise(P*6.2)-.5)*(1.-smoothstep(.041,.13,w));
+   float mineral=(noise(P*21.4)-.5)*(1.-smoothstep(.008,.038,w));
+   relief=.66*grain+.34*mineral;
+   float height=.026*grain+.006*mineral;
+   vec2 slope=vec2(dFdx(height),dFdy(height))/max(vec2(.0001),vec2(length(dx),length(dy)));
+   n=normalize(n-vec3(slope,0.));
+ }
  float rim=pow(max(0.,1.-abs(dot(n,view))),2.35);
  vec3 key=normalize(vec3(-.46,.78,.65));
  float lit=max(.0,dot(n,key)*.68+.45);
@@ -67,14 +80,27 @@ void main(){
   color+=tint*(.12+.42*lightUp)+vec3(.44,.15,.045)*lightUp*rim;
   color+=vec3(.15,.054,.023)*smoothstep(.67,.94,fleck);
  }else if(mode==3.){
+  float stain=noise(P*1.74+.65*fleck);
   color*=.18+.66*smoothstep(-39.,-16.,P.z);
-  color+=vec3(.09,.039,.008)*fleck;
+  color+=vec3(.081,.038,.021)*fleck;
+  color*=.82+.32*stain+.44*relief;
+  #ifdef TRABECULAE
+    // At the cut surface the fine branches submerge into the marrow.
+    float exposed=smoothstep(-22.42,-17.4,P.z+.52*(stain-.5));
+    color=mix(vec3(.151,.024,.04)+.14*color,color,exposed);
+    color+=vec3(.041,.047,.056)*exposed;
+    float sink=smoothstep(-24.,-22.25,P.z)*(1.-smoothstep(-22.25,-20.63,P.z+.28*(stain-.5)));
+    alpha*=1.-sink;
+  #endif
  }else if(mode==5.){
   color*=.82+.23*fleck;
   float lip=mix(-212.,-366.,section);
   color+=vec3(.5,.21,.047)*(1.-smoothstep(0.,2.,abs(P.y-lip)));
  }else{
-  color=tint*(.53+.81*fleck)+vec3(.018,.005,.008);
+  float field=noise(P*1.25+1.3*fleck);
+  float stitch=noise(P*vec3(2.3,1.21,1.8)+2.4*field);
+  color=tint*(.24+.62*fleck+.73*field+.52*relief)+vec3(.032,.012,.015)*stitch;
+  color*=1.-.14*(1.-smoothstep(.02,.23,abs(stitch-.36)));
  }
  if(mode==5. && section>0.){
    // Sweep the cut plane from the head down the shaft. The cutaway is in
@@ -143,6 +169,7 @@ export function bodyMap(parent, pieces) {
     }
     const material = new T.ShaderMaterial({
       uniforms,
+      defines: key === 'struts' ? { TRABECULAE: 1 } : {},
       vertexShader: vertex,
       fragmentShader: reveal.glsl + fragment,
       transparent: true,

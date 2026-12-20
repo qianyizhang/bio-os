@@ -5,10 +5,16 @@ const source = JSON.parse(fs.readFileSync(new URL('../rbc/torso.json', import.me
 const pack = (a) => Buffer.from(a.buffer).toString('base64')
 const result = {}
 for (const [key, [v, f]] of Object.entries(source)) {
+  // The films fly through the same gap. Re-simplifying the lattice
+  // discards the locally preserved junctions for almost no file saving.
+  if (key === 'struts') {
+    result[key] = [v, f]
+    continue
+  }
   const xyz = new Int16Array(Uint8Array.from(Buffer.from(v, 'base64')).buffer)
   const faces = new Uint16Array(Uint8Array.from(Buffer.from(f, 'base64')).buffer)
   // Preserve the near aperture. The orientation shot needs much less organ detail.
-  const bone = ['struts', 'cortex', 'femur', 'spine'].includes(key)
+  const bone = ['cortex', 'femur', 'spine'].includes(key)
   const [idx] = opt.simplify(
     new Uint32Array(faces),
     new Float32Array(xyz),

@@ -1,6 +1,7 @@
 // Offline reduction only. Maintain the two source frames until the single display fit.
 import { BufferGeometry, BufferAttribute } from 'three'
 import { refine } from './smooth.mjs'
+import { site } from '../shared/geography.js'
 import fs from 'node:fs'
 import { createHash } from 'node:crypto'
 import { MeshoptSimplifier as opt } from 'meshoptimizer'
@@ -65,8 +66,22 @@ function save(key, vertices, indices, budget) {
   }
   const remap = opt.generatePositionRemap(v, 3)
   for (let i = 0; i < f.length; i++) f[i] = remap[f[i]]
-  const [out] =
-    f.length > budget * 3 ? opt.simplify(f, v, 3, budget * 3, 0.012, ['Regularize']) : [f]
+  let out = f
+  if (f.length > budget * 3) {
+    if (key === 'struts') {
+      // Spend the same triangle budget around the opening the camera
+      // enters. Leave nearby strut junctions in the donor coordinates.
+      const locks = new Uint8Array(v.length / 3)
+      for (let i = 0; i < locks.length; i++) {
+        const x = v[i * 3] - site.x,
+          y = v[i * 3 + 1] - site.y
+        if (v[i * 3 + 2] > site.z - 1 && x * x + y * y < 12 * 12) locks[i] = 1
+      }
+      out = opt.simplifyWithAttributes(f, v, 3, new Float32Array(), 0, [], locks, budget * 3, 0.012, [
+        'Regularize',
+      ])[0]
+    } else out = opt.simplify(f, v, 3, budget * 3, 0.012, ['Regularize'])[0]
+  }
   const [map, count] = opt.compactMesh(out)
   if (count >= 65536 || !count) throw Error(key + ' vertex count ' + count)
   const xyz = new Int16Array(count * 3)
