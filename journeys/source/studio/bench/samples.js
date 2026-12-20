@@ -48,6 +48,10 @@ import {
 } from '../../../../collections/what-is-life/death/proteins.js'
 import { axon } from '../../../../collections/what-is-life/death/tissue.js'
 import { loss } from '../shots.ts'
+import { runner } from '../../../../collections/what-is-life/chase/animals.js'
+import { chase as run, bend } from '../../../../collections/what-is-life/chase/plain.js'
+import { limits as bill, worlds } from '../../../../collections/what-is-life/chase/cone.js'
+import { ecology } from '../shots.ts'
 import { films } from '../../shared/films.ts'
 
 function organelle(root) {
@@ -428,6 +432,54 @@ const subjects = [
     note: 'Remove the Apaf-1 scaffold. Count seven cytochrome c molecules in the held pose. Check that the light follows each partner through the turn.',
     credit: 'PDB 3JBT · Human Apaf-1 and horse cytochrome c. A single structural state.',
     reference: 'https://www.rcsb.org/structure/3JBT',
+  },
+  {
+    id: 'cheetah',
+    name: 'Cheetah',
+    type: 'Animal gait',
+    source: 'chase/animals.js',
+    layer: 'Legs',
+    length: 9,
+    at: 3.75,
+    fit: 1,
+    inspect(root) {
+      const a = runner(root, true)
+      return (t, { settings }) => {
+        a.pose((6.1 * t) / 3, 1, 0, t)
+        a.limbs.visible = settings.anatomy
+        return {
+          ...shoot(V(-0.31, 1.39, 0), 5.87, 0.29 * Math.sin(0.52 * t), 0.13),
+          marks: {},
+          tint: '#624432',
+        }
+      }
+    },
+    uses: [
+      { ...ecology.stride, actor: run },
+      { ...ecology.bend, actor: bend },
+    ],
+    note: 'Scrub from the gathered stride to the extended flight. Check the shoulder and elbow in profile, then turn behind the animal to compare far-side footfalls.',
+    credit:
+      'Original gait study. The leg cycle is choreographed. Stride length and speed are illustrative.',
+    reference: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2696142/',
+  },
+  {
+    id: 'bill',
+    name: 'Crossed bill',
+    type: 'Feeding motion',
+    source: 'chase/cone.js',
+    layer: 'Wings and branch',
+    length: 26,
+    at: 20,
+    fit: 1.06,
+    inspect: bill,
+    uses: [
+      { ...ecology.bill, actor: bill },
+      { ...ecology.species, actor: worlds },
+    ],
+    note: 'Follow the lower tip under the gold scale. During closure it should still touch the scale, with the seed visible in the gap.',
+    credit: 'Schematic feeding stroke. The cone is enlarged.',
+    reference: 'https://www.allaboutbirds.org/guide/Red_Crossbill/overview',
   },
 ]
 

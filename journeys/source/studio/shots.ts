@@ -114,3 +114,11 @@ export const loss = {
   branch: moment(death, 'axon', 41, 23, 'Distal axon', 'Proximal axon'),
 }
 shots.j07 = Object.values(loss)
+import { story as chase } from '../../../collections/what-is-life/chase/story.ts'
+export const ecology = {
+  stride: moment(chase, 'chase', 12, 19, 'Following the hunter', 'Grassland'),
+  bend: moment(chase, 'chase', 56, 25, 'Turning circle', 'Running pair'),
+  bill: moment(chase, 'limits', 20, 20, 'Seed access', 'Wings and branch'),
+  species: moment(chase, 'worlds', 20, 20, 'With squirrels', 'Branch'),
+}
+shots.j09 = Object.values(ecology)
