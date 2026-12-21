@@ -85,6 +85,26 @@ python rbc/prepare.py
 
 Run these from `journeys/source`. Captures require FFmpeg with libx264. The ordinary tests use only Chrome and the installed project dependencies.
 
+### Compare one shot
+
+Use `--at` with one released film ID and playback seconds, to the nearest hundredth. For example, `npm run review -- j06 --at=381 --capture-only` shows the villus in *What Is Life?*. For Human Biology, the gut signal film is `incretin`. The development rehearsal is `glp1`.
+
+For a paired review, save the trusted export once before editing. Keep the same directory for each pass.
+
+```sh
+mkdir -p ../../.artifacts
+before=$(mktemp -d ../../.artifacts/lining.XXXXXXXX)
+cp ../A-message-from-the-gut.html "$before/"
+
+# After each edit to the lining
+node build.mjs incretin
+npm run review -- incretin --at=62 --capture-only --before="$before"
+```
+
+Open `../../.artifacts/journeys/incretin/at-62/index.html`. Check the clean silhouette, synchronized motion, paused labels, phone layout and orbit. Each time has its own working folder. The two versions share one video playhead. Near either end of a film the clip shortens to the available interval. After retiming, compare the same event at its two respective times. Omit `--capture-only` to build and run the film checks.
+
+### Review a film or collection
+
 | Command | Result |
 | --- | --- |
 | `npm run review -- cycle` | Build and test division, then open `../../.artifacts/journeys/cycle/index.html` for chapters, orbit, phone and a two-second motion sample. |
