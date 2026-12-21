@@ -7,21 +7,42 @@ type Camera = Frame["camera"];
 type Anchor = [number, number, number, number, number];
 // Display coordinates followed by label position as a share of the viewport.
 const positions: Record<string, Anchor> = {
-  brain: [0, 508, 34, 0.24, 0.095],
-  lungs: [-90, 198, 18, 0.155, 0.29],
-  heart: [37, 141, 48, 0.84, 0.345],
-  liver: [-83, 43, 55, 0.145, 0.465],
-  stomach: [47, 37, 41, 0.86, 0.49],
-  pancreas: [12, 12, 8, 0.85, 0.62],
+  brain: [-26, 524, 18, 0.24, 0.095],
+  lungs: [-78, 198, -6, 0.155, 0.29],
+  heart: [33, 141, 18, 0.84, 0.345],
+  liver: [-83, 43, 22, 0.145, 0.465],
+  stomach: [37, 61, 16, 0.86, 0.49],
+  pancreas: [-11, -16, 26, 0.85, 0.62],
   kidneys: [-70, -48, -8, 0.165, 0.64],
   marrow: [108, -268, -30, 0.82, 0.845],
-  circulation: [5, -59, -30, 0.2, 0.79],
+  circulation: [21, -59, -6, 0.2, 0.79],
 };
 export const bodyKeys = Object.keys(positions);
 
 function fallback() {
   // Operable without a GPU. This flat drawing uses the same label anchors.
-  const shell = "M56 -388Q76-307 188-288Q254-267 257-121L289 255L250 330L190 43L173 266L181 450H22L0 311";
+  const hemisphere =
+    path(
+      "M-2 38C-9 53-23 50-27 44Q-46 46-49 31Q-65 24-62 9Q-71-2-60-16Q-62-33-46-37Q-40-52-25-51Q-10-61-3-48Z",
+      "#ffcec3",
+      1.5,
+      "#df93a4",
+    ) +
+    path(
+      "M-3-26Q-13-19-24-26T-46-23M-60-16Q-51-10-54 5M-25-51Q-17-46-24-37M-38-25Q-34-13-42-9T-42 8Q-37 18-48 23M-3 3Q-15 3-18-7T-28-11M-28-1Q-33 13-16 16T-4 28M-27 44Q-21 38-27 32T-42 31",
+      "#9c566e",
+      3,
+    );
+  const brain = g(
+    0,
+    -525,
+    1,
+    path("M-8 43L-6 91H6L9 43Z", "#c87f91", 2, "#db91a1") +
+      ellipse(0, 45, 46, 19, "#c47e93", "#eba9ad", 2) +
+      hemisphere +
+      `<g transform="scale(-1 1)">${hemisphere}</g>`,
+  );
+  const shell = "M0 -410H54L56 -388Q76-307 188-288Q254-267 257-121L289 255L250 330L190 43L173 266L181 450H22L0 311";
   const half =
     path(shell, "#83c4d877", 3, "#548fa638") +
     repeat(8, (i) => path(`M0 ${-213 + i * 27} Q204 ${-285 + i * 30} 110 ${-165 + i * 28}`, "#94bdc745", 7)) +
@@ -31,17 +52,19 @@ function fallback() {
     "Schematic body, front view",
     g(
       390,
-      571,
+      612,
       1,
       half +
         `<g transform="scale(-1 1)">${half}</g>` +
         ellipse(0, -503, 89, 99, "#6499a946", sky, 2) +
-        ellipse(0, -514, 66, 61, paint("nucleus")) +
+        brain +
+        path("M111 226Q144 231 129 257L126 323Q119 343 112 318L107 256Q88 245 111 226Z", rose, 2, "#dd6466") +
+        path("M20-130Q6-234 47-204T21-108V65", "#dc7264", 15) +
         heart(25, -145, 0.6) +
         path("M-141-25Q-98-155 54-75L47-38Q-102 71-141-25Z", rose, 2, "#b36151") +
         path("M5-103L8-52Q76-112 63-25T-17-6Q25-29 5-103", "#f6c3ad", 2, paint("tissue")) +
         fade(0.94, kidney(-61, 41, 0.68) + kidney(93, 19, 0.64)) +
-        path("M-31 0Q-10-18 52-9L10 10Z", "#f7b86e", 14, "#bd7337"),
+        path("M-26 20Q-40-4 10-6L52-9Q40 4 6 8Q-4 25-26 20Z", "#f7b86e", 4, "#e89b4c"),
     ),
     780,
     1060,
@@ -68,7 +91,7 @@ export function bodyArt(landmarks: Landmark[], selected: string, hints = new Map
 }
 
 const color: Record<string, [number, number, number]> = {
-  brain: [0.84, 0.61, 0.76],
+  brain: [0.94, 0.63, 0.71],
   lungs: [0.94, 0.55, 0.53],
   heart: [1, 0.32, 0.3],
   liver: [0.73, 0.31, 0.22],
@@ -86,7 +109,6 @@ const color: Record<string, [number, number, number]> = {
 };
 function group(name: string) {
   if (name === "aorta") return "circulation";
-  if (name === "cranial_skin") return "skin";
   if (name.startsWith("lung")) return "lungs";
   if (name.startsWith("kidney")) return "kidneys";
   if (name.startsWith("brain")) return "brain";
@@ -123,7 +145,26 @@ function geometry(buffer: ArrayBuffer) {
         for (const p of [a, b, c]) normals[p + k] = normals[p + k]! + v;
       }
     }
-    meshes.push({ name, key: group(name), vertices, normals, triangles });
+    // Average neighboring unit normals on the small scan-derived surfaces.
+    // This softens contour banding without moving vessel walls or organ borders.
+    const key = group(name);
+    if (key !== "brain" && key !== "skin" && key !== "bone") {
+      const unit = new Float32Array(normals.length);
+      for (let i = 0; i < normals.length; i += 3) {
+        const length = Math.hypot(normals[i]!, normals[i + 1]!, normals[i + 2]!) || 1;
+        for (let k = i; k < i + 3; k++) unit[k] = normals[k]! / length;
+      }
+      normals.fill(0);
+      for (let i = 0; i < count; i += 3) {
+        for (let k = 0; k < 3; k++) {
+          const a = triangles[i + k]!,
+            b = triangles[i + ((k + 1) % 3)]!;
+          for (let j = 0; j < 3; j++)
+            normals[3 * a + j] = normals[3 * a + j]! + unit[3 * b + j]! + 0.5 * unit[3 * a + j]!;
+        }
+      }
+    }
+    meshes.push({ key, vertices, normals, triangles });
   }
   return meshes;
 }
@@ -132,33 +173,36 @@ const vert = `#version 300 es
 layout(location=0) in vec3 point;
 layout(location=1) in vec3 normal;
 uniform vec2 turn, zoom, center;
-out vec3 n;
+centroid out vec3 n;
 out vec3 p;
 void main(){
   mat3 r=mat3(turn.x,0.,-turn.y, 0.,1.,0., turn.y,0.,turn.x);
   p=r*point;
-  n=normalize(r*normal);
+  vec3 rotated=r*normal;
+  n=rotated*inversesqrt(max(dot(rotated,rotated),1e-12));
   gl_Position=vec4((p.xy-center)*zoom,-p.z/600.,1.);
 }`;
 const frag = `#version 300 es
 precision highp float;
-in vec3 n;
+centroid in vec3 n;
 in vec3 p;
 uniform vec3 tint;
 uniform float alpha;
 uniform float selected;
 out vec4 outColor;
 void main(){
-  vec3 v=normalize(n);
-  if(v.z<0.) v=-v;
-  float rim=pow(1.-max(0.,v.z),2.);
-  float light=max(0.,dot(v,normalize(vec3(-.6,.78,.63))));
-  float spec=pow(max(0.,dot(v,normalize(vec3(-.27,.34,1.)))),28.);
-  float hue=.48+.57*light+.07*p.z/110.;
-  vec3 rgb=tint*hue+vec3(.1,.18,.22)*rim+vec3(.28,.25,.21)*spec;
-  rgb+=selected*(vec3(.15,.07,.015)+vec3(.52,.38,.12)*rim);
+  // Keep the normal continuous around silhouettes and across shallow folds.
+  vec3 v=n*inversesqrt(max(dot(n,n),.00001));
+  float facing=clamp(v.z,0.,1.);
+  float rim=pow(1.-facing,2.);
+  float key=dot(v,normalize(vec3(-.45,.68,.75)));
+  float diffuse=smoothstep(-.65,1.,key);
+  float spec=pow(max(0.,dot(v,normalize(vec3(-.24,.37,1.)))),16.);
+  vec3 lit=tint*(.42+.61*diffuse+.065*p.z/110.);
+  lit+=vec3(.13,.105,.10)*spec+vec3(.035,.068,.08)*rim;
+  lit+=selected*vec3(.17,.11,.04)*rim;
   float edge=smoothstep(-402.,-336.,p.y);
-  outColor=vec4(rgb,edge*(alpha<0.?(.07+.50*rim):alpha));
+  outColor=vec4(lit,edge*(alpha<0.?(.055+.32*rim):alpha));
 }`;
 
 function renderer(canvas: HTMLCanvasElement, meshes: ReturnType<typeof geometry>) {
@@ -198,13 +242,20 @@ function renderer(canvas: HTMLCanvasElement, meshes: ReturnType<typeof geometry>
     }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, triangles, gl.STATIC_DRAW);
-    return { key, vao, count: triangles.length };
+    let low = Infinity,
+      high = -Infinity;
+    for (let i = 1; i < vertices.length; i += 3) {
+      low = Math.min(low, vertices[i]!);
+      high = Math.max(high, vertices[i]!);
+    }
+    return { key, vao, count: triangles.length, low, high };
   });
   gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.BLEND);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   return (width: number, height: number, angle: number, x: number, y: number, scale: number, active: string) => {
-    const ratio = Math.min(devicePixelRatio, 2);
+    // Resolve subpixel folds and fine vessels even on a 1× display.
+    const ratio = Math.max(1, Math.min(2, Math.sqrt(3_500_000 / (width * height))));
     if (canvas.width !== Math.round(width * ratio)) canvas.width = Math.round(width * ratio);
     if (canvas.height !== Math.round(height * ratio)) canvas.height = Math.round(height * ratio);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -212,21 +263,22 @@ function renderer(canvas: HTMLCanvasElement, meshes: ReturnType<typeof geometry>
     gl.uniform2f(turn, Math.cos(angle), Math.sin(angle));
     gl.uniform2f(center, x, y);
     gl.uniform2f(zoom, (scale * 2) / width, (scale * 2) / height);
-    // Four composited layers reveal structures behind the ribs. Each uses its
-    // own depth buffer. No cut plane or quantitative cross-section is implied.
-    for (const layer of ["organs", "bone", "skin", "focus"]) {
+    // Keep the skeleton as context behind the organs. Drawing translucent
+    // bones on top looks like bands across the liver and lungs during rotation.
+    for (const layer of ["bone", "organs", "skin", "focus"]) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
-      // Resolve depth first to avoid stacking translucent triangles from a
-      // single surface. Keep the organ silhouettes readable through the ribs.
-      for (const visible of [false, true]) {
+      // Only translucent layers need a prepass to prevent stacking.
+      const translucent = layer === "bone" || layer === "skin";
+      for (const visible of translucent ? [false, true] : [true]) {
         gl.colorMask(visible, visible, visible, visible);
-        gl.depthFunc(visible ? gl.EQUAL : gl.LESS);
-        for (const { key, vao, count } of surfaces) {
+        gl.depthFunc(translucent && visible ? gl.EQUAL : gl.LESS);
+        for (const { key, vao, count, low, high } of surfaces) {
+          if (low > y + height / (2 * scale) || high < y - height / (2 * scale)) continue;
           const on = key === active;
           if ((on ? "focus" : key === "skin" || key === "bone" ? key : "organs") !== layer) continue;
-          gl.uniform3fv(tint, on ? [1, 0.69, 0.27] : color[key]!);
+          gl.uniform3fv(tint, on ? [1, 0.65, 0.31] : color[key]!);
           gl.uniform1f(selected, on ? 1 : 0);
-          gl.uniform1f(alpha, on ? 1 : key === "bone" ? 0.18 : key === "skin" ? -1 : 0.96);
+          gl.uniform1f(alpha, on ? 1 : key === "bone" ? 0.16 : key === "skin" ? -1 : 1);
           gl.bindVertexArray(vao);
           gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
         }
@@ -279,9 +331,10 @@ export function mountBody(
     const project = ([x, , z]: Anchor) => x * Math.cos(angle) + z * Math.sin(angle);
     const target = positions[id]!;
     const shift = 1 - 1 / magnification;
-    const baseline = gpu ? 82 : 41;
+    const baseline = 82;
     const x = shift * project(target),
-      y = baseline + (target[1] - baseline) * shift;
+      // Leave room for the crown above the brain when zooming in.
+      y = baseline + (target[1] - baseline) * (id === "brain" ? Math.min(1, 1.5 * shift) : shift);
     if (gpu) {
       gpu.draw(w, h, angle, x, y, sc, id);
       tip.textContent = `${Math.abs(camera.yaw) < 2 ? "Front" : Math.abs(camera.yaw) > 178 ? "Back" : Math.round(camera.yaw) + "°"} · Drag to rotate`;

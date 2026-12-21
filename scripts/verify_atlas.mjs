@@ -60,6 +60,17 @@ async function walkthrough() {
   await go("orbit:plus");
   assert.equal((await frame()).camera.zoom, 1.5);
   await go("orbit:reset");
+  await go("land:brain", ".body-model");
+  for (let i = 0; i < 3; i++) await go("orbit:plus");
+  const canvas = page.locator(".body-model.ready canvas");
+  await canvas.press("ArrowRight");
+  assert.equal((await frame()).camera.zoom, 2.5);
+  // The brain previously stayed so close to the top that the crown was clipped.
+  const locator = await canvas.boundingBox();
+  const pin = await page.locator(".leaders .selected circle").boundingBox();
+  assert.ok(pin.y > locator.y + locator.height * 0.2 && pin.y < locator.y + locator.height * 0.7);
+  await shot(page, "brain-zoom");
+  await go("orbit:reset");
   await go("surface:desk");
   await go("land:report", ".desk-plate");
   await at("desk/report");

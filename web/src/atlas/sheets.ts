@@ -390,7 +390,7 @@ export function aboutSheet(view: WorldView) {
     <p>The notebook records visits in this browser. Saved and familiar marks shape suggestions. Recall reminders only appear here. Export is manual. There is no live agent or account.</p>
     <p>Educational illustrations with fictional inputs. No individual predictions or clinical interpretation.</p>
     <h3>Geometry & credits</h3>
-    <p>BodyParts3D © The Database Center for Life Science, v4.0. Jakob Wasserthal and the TotalSegmentator contributors, University Hospital Basel, v2.0.1, s1233. Cropped, simplified, fitted, quantized, tinted and rendered for teaching. The shell and organs use different sources. Brain and marrow details are illustrative.</p>
+    <p>BodyParts3D © The Database Center for Life Science, v4.0. Jakob Wasserthal and the TotalSegmentator contributors, University Hospital Basel, v2.0.1, s1233. Cropped, simplified, fitted, quantized, tinted and rendered for teaching. The brain and skin share the BodyParts3D frame. The brainstem ends at the model boundary. Torso organs are fitted separately. The marrow inset is illustrative.</p>
     <p><a href="/licenses/atlas.txt" target="_blank">Credits & modifications</a> · <a href="/licenses/workshop-notice.md" target="_blank">Workshop notice</a> · <a href="/licenses/CC-BY-4.0.txt" target="_blank">CC BY 4.0</a></p>
     <p>Coordinates from ${sourceLink("https://www.rcsb.org/structure/2DN1", "2DN1")} and ${sourceLink("https://www.rcsb.org/structure/6QZP", "6QZP")}. Rulers describe individual plates. Molecular movement and approach paths are illustrative.</p>
     <p>Atlas ${e(c.atlas.revision)}<br/>GLP-1 ${e(c.seed.world.revision)}</p>

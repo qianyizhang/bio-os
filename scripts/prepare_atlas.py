@@ -39,8 +39,18 @@ def checked(path: Path, fingerprint: str) -> bytes:
     return data
 
 
-def exterior(data: bytes, parts: tuple[int, ...], offset: tuple[int, int, int]):
-    """Read only selected exterior parts. Skip all textures and teaching inserts."""
+def selected_meshes(path: Path, names: tuple[str, ...], fingerprint: str):
+    """Pin just the meshes used here. Other film props can change independently."""
+    source = json.loads(path.read_bytes())
+    meshes = {name: source[name] for name in names}
+    payload = json.dumps(meshes, sort_keys=True, separators=(",", ":")).encode()
+    if sha256(payload).hexdigest() != fingerprint:
+        raise ValueError(f"Review changed teaching meshes before re-packing {path}")
+    return meshes
+
+
+def exterior(data: bytes, offset: tuple[int, int, int]):
+    """Read the pinned exterior scene in its source frame, ignoring materials."""
     (length,) = struct.unpack_from("<I", data, 12)
     doc = json.loads(data[20 : 20 + length])
 
@@ -53,13 +63,18 @@ def exterior(data: bytes, parts: tuple[int, ...], offset: tuple[int, int, int]):
         p = 28 + length + view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
         return struct.iter_unpack(dtype, data[p : p + stride * accessor["count"]])
 
-    for node in doc["nodes"]:
-        key = node.get("mesh")
-        if key not in parts:
-            continue
+    def walk(index, parent):
+        node = doc["nodes"][index]
         if node.keys() & {"rotation", "matrix", "scale"}:
             raise ValueError("Check exterior display transforms")
-        x, y, z = node.get("translation", [0, 0, 0])
+        position = tuple(a + b for a, b in zip(parent, node.get("translation", [0, 0, 0]), strict=True))
+        if "mesh" in node:
+            yield node["mesh"], position
+        for child in node.get("children", []):
+            yield from walk(child, position)
+
+    (root,) = doc["scenes"][doc.get("scene", 0)]["nodes"]
+    for key, (x, y, z) in walk(root, (0, 0, 0)):
         (part,) = doc["meshes"][key]["primitives"]
         vertices = read(part["attributes"]["POSITION"], 5126, "<3f")
         dx, dy, dz = offset
@@ -69,14 +84,51 @@ def exterior(data: bytes, parts: tuple[int, ...], offset: tuple[int, int, int]):
         yield key, points, indices
 
 
+def rounded_surface(points, indices):
+    """One Loop subdivision for coarse teaching surfaces. Preserve open boundaries."""
+    neighbors = [set() for _ in points]
+    opposites = {}
+    stream = iter(indices)
+    faces = list(zip(stream, stream, stream, strict=True))
+    for a, b, c in faces:
+        for u, v, w in ((a, b, c), (b, c, a), (c, a, b)):
+            neighbors[u].add(v)
+            neighbors[v].add(u)
+            opposites.setdefault((min(u, v), max(u, v)), []).append(w)
+    fixed = {i for edge, across in opposites.items() if len(across) != 2 for i in edge}
+    vertices = list(points)
+    for i, ring in enumerate(neighbors):
+        if i in fixed or len(ring) < 3:
+            continue
+        weight = 3 / 16 if len(ring) == 3 else 3 / (8 * len(ring))
+        vertices[i] = tuple(
+            x + weight * sum(points[j][k] - x for j in ring) for k, x in enumerate(points[i])
+        )
+    mid = {}
+    for (a, b), across in opposites.items():
+        mid[a, b] = mid[b, a] = len(vertices)
+        if len(across) == 2:
+            c, d = across
+            axes = zip(points[a], points[b], points[c], points[d], strict=True)
+            vertices.append(tuple((3 * (u + v) + w + z) / 8 for u, v, w, z in axes))
+        else:
+            vertices.append(tuple((u + v) / 2 for u, v in zip(points[a], points[b], strict=True)))
+    refined = []
+    for a, b, c in faces:
+        u, v, w = mid[a, b], mid[b, c], mid[c, a]
+        refined.extend((a, u, w, u, b, v, w, v, c, u, v, w))
+    return vertices, refined
+
+
 def anatomy() -> bytes:
     """Named local surfaces. Same source frame for all s1233 organs.
 
     Anterior view: X to subject left, Y superior, Z anterior. The skeleton,
-    surface, brain and marrow are separate display fits, never measurements.
+    skin, brain and marrow serve as display context, never measurements.
     """
-    overview = json.loads(
-        checked(FILMS / "assets/overview.json", "b4f62fb0bd79e07d5c86b6c25687a0018c2bcce4b3df2f808b35a4570d335051")
+    overview = selected_meshes(
+        FILMS / "assets/overview.json", ("spine", "ribs", "pelvis", "shoulders", "femur", "marrow"),
+        "ceab1d6f48e13c4165d248228acadd5a982f20238c8ba917cb186a596ddbad1e",
     )
     abdomen = json.loads(
         checked(
@@ -94,37 +146,56 @@ def anatomy() -> bytes:
             packed.extend(struct.pack("<hhh", *(round(p * 32) for p in point)))
         packed.extend(struct.pack(f"<{len(indices)}H", *indices))
 
-    for name in ("skin", "spine", "ribs", "pelvis", "shoulders", "femur", "marrow", *abdomen):
+    for name in (*overview, *abdomen):
         raw, faces = (abdomen if name in abdomen else overview)[name]
         divisor = 100 if name in abdomen else 32
         vertices = [tuple(t / divisor for t in xyz) for xyz in struct.iter_unpack("<hhh", base64.b64decode(raw))]
         indices = [i for (i,) in struct.iter_unpack("<H", base64.b64decode(faces))]
-        append(name, vertices, indices)
+        if name in abdomen or name == "marrow":
+            append(name, *rounded_surface(vertices, indices))
+        else:
+            append(name, vertices, indices)
     for name, fingerprint in ORGANS.items():
         mesh = json.loads(checked(RAW / f"{name}.json", fingerprint))
         if mesh["source_case"] != "s1233":
             raise ValueError("Check the shared coordinate frame")
         vertices = [(-r, s - 335, a - 175) for r, a, s in mesh["vertices"]]
-        append(name, vertices, [i for face in mesh["faces"] for i in face])
+        # X reflection reverses winding. Restore outward normals for lighting.
+        append(name, *rounded_surface(vertices, [i for face in mesh["faces"] for i in reversed(face)]))
+
+    # Both BodyParts3D exports use the same source frame, including the brain
+    # assembly's parent translation. Use the same display offset for both.
+    models = ROOT.parent / "med-assets/models"
+    offset = (0, -1050, -96)
     brain = checked(
-        WORKSHOP / "meshes/brain.glb", "51b7ddc3b0564f767bbd5842dee6e05ad0c0505665cc2c5670040af705b4afc5"
+        models / "brain/exports/teaching-economy-r02/brain-source-frame.glb",
+        "fbd8034279b9119ffb8e7ee5e99208c06c5851d18be753283e8a871a6f1aec3a",
     )
-    for key, points, indices in exterior(brain, (0, 2, 7, 9), (0, 95, -20)):
-        append(f"brain{key}", points, indices)
-    # Continue the cropped neck of the Journey torso in its own source frame.
+    # Batch the 49 parts without welding across anatomical boundaries.
+    vertices, faces = [], []
+    chunk = 0
+    for _, points, indices in exterior(brain, offset):
+        if len(vertices) + len(points) >= 65536:
+            append(f"brain{chunk}", vertices, faces)
+            vertices, faces = [], []
+            chunk += 1
+        faces.extend(i + len(vertices) for i in indices)
+        vertices.extend(points)
+    append(f"brain{chunk}", vertices, faces)
+
     envelope = checked(
-        ROOT.parent / "med-assets/models/skin/exports/teaching-economy-r01/skin_source_frame.glb",
+        models / "skin/exports/teaching-economy-r01/skin_source_frame.glb",
         "e89de0c33f094e76ba909ba1d5a46a46cf994c0850c080abbf4be43993600b9d",
     )
-    ((_, points, indices),) = exterior(envelope, (0,), (0, -1050, -96))
+    ((_, points, indices),) = exterior(envelope, offset)
     selected = [
         vertex
         for i in range(0, len(indices), 3)
-        if all(points[j][1] >= 365 for j in indices[i : i + 3])
+        if all(points[j][1] >= -480 for j in indices[i : i + 3])
         for vertex in indices[i : i + 3]
     ]
     remap = {v: i for i, v in enumerate(sorted(set(selected)))}
-    append("cranial_skin", [points[v] for v in remap], [remap[v] for v in selected])
+    append("skin", [points[v] for v in remap], [remap[v] for v in selected])
     return bytes(packed)
 
 
@@ -189,8 +260,9 @@ def structures() -> bytes:
         for j, (m, other, q) in enumerate(pocket[:i])
         if n == m and math.dist(p, q) < (2.11 if "FE" in (name, other) else 1.85)
     ]
-    model = json.loads(
-        checked(FILMS / "dna/models.json", "192afd9df7550a58df3c3654efea574e2cc6538e73133f5b6d808543ef7a3635")
+    model = selected_meshes(
+        FILMS / "dna/models.json", ("large", "small"),
+        "370aa4e53cbf2950a5e1850d5f106750e9cdfa133de3e9034665c831706cb64b",
     )
     clouds = []
     for key in ("large", "small"):

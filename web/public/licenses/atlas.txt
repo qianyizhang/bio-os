@@ -2,22 +2,25 @@ Bio OS · Atlas teaching geometry
 
 BodyParts3D © The Database Center for Life Science, version 4.0.
 https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
-Teaching editions of the exterior, skeleton and upper left femur, via med-assets
-and Bio OS red cell Journey. The marrow and bone inset are illustrative.
+The body envelope (teaching-economy-r01) and the 49-part brain exterior
+(teaching-economy-r02) use the BodyParts3D source frame via med-assets.
+The brainstem ends at the source crop. The skeleton and upper left femur
+come via the Bio OS red cell Journey. The marrow inset is illustrative.
 
 Jakob Wasserthal and the TotalSegmentator contributors, University Hospital Basel.
 TotalSegmentator v2.0.1, s1233, https://zenodo.org/records/10047263 .
 Thoracic and abdominal surfaces from Anatomy Workshop R1 and the s1233 r02
-liver, pancreas and portal region in med-assets. The brain is a separately
-authored teaching model. Retain workshop-notice.md with this notice.
+liver, pancreas and portal region in med-assets. Retain workshop-notice.md
+with this notice. Its procedural brain applies only to the original Workshop.
 Both anatomy sources are distributed under the Creative Commons Attribution
 4.0 International license. See CC-BY-4.0.txt and
 https://creativecommons.org/licenses/by/4.0/ . The underlying label-source
 license is also included as TotalSegmentator-v2.0.1-LICENSE.txt.
 
-Changes include selection, cropping, coordinate conversion, smoothing,
-simplification, fitting, quantization, calculated normals, new shading and
-teaching colors. The skin, skeleton, brain and organs are separate fits.
+Changes include selection, cropping, coordinate conversion, simplification,
+display fitting, quantization, Loop subdivision of coarse organ surfaces,
+smoothed normals, shading and teaching colors. The brain and skin share a
+frame. The torso organs and skeleton are separately fitted for display.
 This is an educational locator. Do not measure the assembled surfaces.
 No source endorsement is implied.
 

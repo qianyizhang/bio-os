@@ -106,7 +106,7 @@ Mechanism steps are ordinal. Their order is not an assertion about elapsed secon
 
 ## Interactive signal and anatomy
 
-The free atlas uses a rotating WebGL 2 locator and a flat schematic fallback with the same selectable landmarks. [Preparation](../scripts/prepare_atlas.py) selects pinned local geometry for the body and molecular plates. The full source checkout and its sibling med-assets repository are needed only to refresh those assets. Run `python3.12 scripts/prepare_atlas.py --check` to verify them against the source. Keep the [credits](../web/public/licenses/atlas.txt) with derivatives.
+The free atlas uses a rotating WebGL 2 locator and a flat schematic fallback with the same selectable landmarks. [Preparation](../scripts/prepare_atlas.py) selects pinned local geometry for the body and molecular plates. The brain and skin share their BodyParts3D frame. The locator rounds coarse organ surfaces for display and draws the skeleton behind the organs. The selected structure remains visible even when another would obscure it. These layers do not establish physical depth or tissue boundaries. The full source checkout and its sibling med-assets repository are needed only to refresh those assets. Run `python3.12 scripts/prepare_atlas.py --check` to verify them against the source. Keep the [credits](../web/public/licenses/atlas.txt) with derivatives.
 
 The GLP-1 bundle contains eight qualitative signal cases. Python evaluates the existing receptor, cAMP and secretion transitions. The cell view and Explorer read the same case. An optional `signal_case` in view state carries the choice into return frames, journal entries and question exports. Omitted choices use the original available exposure, available receptor and elevated glucose assumptions.
 
