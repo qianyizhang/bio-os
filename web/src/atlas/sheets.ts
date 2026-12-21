@@ -1,7 +1,8 @@
+import { explorationKey, importExploration } from "../lib/exploration.ts";
 import type { Catalog, Focus, Frame } from "./catalog.ts";
 import { scales, scaleChoices } from "./catalog.ts";
 import { maxText, queue } from "./journal.ts";
-import { search, suggestions } from "./questions.ts";
+import { packet, search, suggestions } from "./questions.ts";
 import { activeClaims, invitation, picture, questionLink, scene, thumbnail, titleOf, type WorldView } from "./views.ts";
 import { btn, e, icon, sourceLink, tool } from "./ui.ts";
 
@@ -157,7 +158,7 @@ export function matches(view: WorldView, input: string) {
   }
   const results = search(c, input);
   if (!results.length)
-    return '<p class="empty">No close match yet. Keep your question with this view or export it for Codex to investigate.</p>';
+    return '<p class="empty"><strong>No close match in this atlas.</strong> Save your question with this view. You can reopen it in Notebook or prepare it for Codex.</p>';
   return (
     `<h3>Related questions</h3>` +
     results
@@ -173,13 +174,29 @@ export function askSheet(view: WorldView, text = "") {
     `
     <form id="ask-form"><label for="query">Find a subject or bring a new question</label>
     <textarea id="query" autofocus rows="2" maxlength="${maxText}" placeholder="Why copy DNA if a red cell loses its nucleus?">${e(text)}</textarea>
-    <div class="buttons"><button class="primary" type="submit">Save question</button>
-    ${btn("handoff", icon("download", 16) + " Export for Codex", "secondary")}</div>
-    <label class="opt"><input type="checkbox" id="interests" /> Include related questions I marked familiar or saved</label>
-    <small>Local matching only. The export includes your question, this view, related examples and their limits. Review before sharing.</small></form>
-    <div id="matches">${matches(view, text)}</div>`,
+    <div id="matches" aria-live="polite">${matches(view, text)}</div>
+    <div class="buttons"><button class="primary" type="submit">Save to Notebook</button>
+    ${btn("preview", "Preview for Codex…", "secondary")}</div>
+    <section id="packet" hidden>
+      <label class="opt"><input type="checkbox" id="interests" /> Include related questions I marked familiar or saved</label>
+      <div id="payload"></div>
+      ${btn("handoff", icon("download", 16) + " Download for Codex", "primary")}
+      <p>Attach the JSON to your Codex chat in Bio OS. Nothing is sent automatically.</p>
+    </section></form>`,
     "From " + titleOf(view.c, view.frame.focus),
   );
+}
+
+export function previewPacket(view: WorldView, text: string, include: boolean) {
+  const data = packet(view.c, view.journal, view.frame, text, include);
+  const names = (rows: { id: string }[]) => rows.map((r) => e(view.c.question(r.id).title)).join(" · ") || "None";
+  return `<h3>Included in the download</h3>
+    <p>${e(data.question)}</p>
+    <p><b>Current view</b> · ${e(titleOf(view.c, view.frame.focus))} · ${e(view.frame.lens)}<br>
+    <b>Local matches</b> · ${names(data.matches)}<br>
+    <b>Personal marks</b> · ${names(data.interests)}</p>
+    <details><summary>View settings, examples and limits · JSON</summary>
+      <pre>${e(JSON.stringify(data, null, 2))}</pre></details>`;
 }
 
 export function noteSheet(view: WorldView) {
@@ -197,7 +214,7 @@ export function journalSheet(view: WorldView, notice: string, original: boolean,
   const visits = [...journal.visits].sort((a, b) => b.seen - a.seen);
   const saved = visits.filter((v) => v.saved || v.familiar || v.review);
   const due = queue(journal);
-  const next = suggestions(c, journal).slice(0, 3);
+  const next = suggestions(c, journal);
   function list(rows: typeof visits) {
     return rows
       .map((v) => {
@@ -231,13 +248,16 @@ export function journalSheet(view: WorldView, notice: string, original: boolean,
       ${btn("reconcile", "Back up and reopen notes", "primary")}`
         : ""
     }
+    <div class="buttons">
+      ${next.length ? btn("overview", icon("link") + " Connections · " + next.length, "primary") : ""}
+      ${btn("seed-notes", "GLP-1 notebook " + icon("arrow", 16), "secondary")}
+    </div>
     <section><h3>Recall</h3>${
       due.length
         ? btn("review:" + due[0]!.view.focus.id, icon("clock") + ` Practice · ${due.length} ready`, "primary")
         : "<p>Save a question or mark it familiar to practice here. You decide when to bring it back.</p>"
     }
       ${list(saved)}</section>
-    ${next.length ? "<h3>From your interests</h3>" + next.map((s) => "<small>" + e(s.reason + " · " + s.from.title) + "</small>" + invitation(view, s.from, s.edge)).join("") : ""}
     <h3>Questions and notes</h3>
     ${
       journal.entries.length
@@ -252,10 +272,81 @@ export function journalSheet(view: WorldView, notice: string, original: boolean,
     }
     <details class="recent"><summary>Recently explored · ${visits.length}</summary>
       <p>Opening a question only records a visit. You mark what feels familiar.</p>${list(visits)}</details>
-    <div class="buttons">${btn("download", icon("download", 16) + " Export notebook", "secondary")}
+    <div class="buttons">${btn("download", icon("download", 16) + " Export atlas notebook", "secondary")}
       ${btn("import", "Import…", "secondary")}</div>
     <small>Local to this browser. The GLP-1 explorer keeps its own notebook. Nothing is sent automatically.</small>`,
     "Personal · This device",
+  );
+}
+
+export function seedNotes(c: Catalog) {
+  let rows = "";
+  try {
+    const raw = localStorage.getItem(explorationKey(c.seed));
+    const entries = raw ? importExploration(JSON.parse(raw), c.seed).exploration.journal : [];
+    rows = entries
+      .reverse()
+      .map((entry) => {
+        const historical = entry.context.world_revision !== c.seed.world.revision;
+        const hash = new URLSearchParams({ entry: entry.id });
+        return `<article class="entry"><small>${e(entry.kind)} · ${e(entry.context.scenario_id)}
+        ${historical ? " · Historical context" : ""}</small>
+        <p>${e(entry.text)}</p><a href="/glp1/#${e(hash.toString())}">Open in GLP-1 notebook ${icon("arrow", 16)}</a></article>`;
+      })
+      .join("");
+    if (!rows) rows = "<p>No GLP-1 entries in this browser yet.</p>";
+  } catch {
+    rows = "<p>Can’t read this notebook. Open the GLP-1 explorer for recovery options.</p>";
+  }
+  return sheet(
+    "GLP-1 notebook",
+    `<div class="buttons">${btn("notes", icon("back") + " Atlas notebook", "secondary")}
+    <a href="/glp1/#notebook">Open GLP-1 explorer ${icon("arrow", 16)}</a></div>${rows}`,
+    "Separate notebook · Read only here",
+  );
+}
+
+export function connectionSheet(view: WorldView, page: number) {
+  const { c, journal } = view;
+  // Surface a different marked origin before repeating one.
+  const seen = new Set<string>();
+  const links = suggestions(c, journal)
+    .map((link) => {
+      const repeat = seen.has(link.from.id);
+      seen.add(link.from.id);
+      return { ...link, repeat };
+    })
+    .sort((a, b) => Number(a.repeat) - Number(b.repeat) || a.via.label.localeCompare(b.via.label));
+  const start = page * 2;
+  const pairs = links.slice(start, start + 2).map(({ from, target, edge, via }, i) => {
+    const source = journal.visits.find((v) => v.view.focus.id === from.id)!;
+    const to = c.study(target.id, edge.step);
+    const preview = (frame: Frame, prefix: string) => {
+      if (frame.focus.kind !== "question") return "";
+      return thumbnail(picture(scene({ ...view, frame }, frame.focus)).html, prefix + i, via.id);
+    };
+    const marked = [source.familiar && "✓ Familiar", source.saved && "◆ Saved"].filter(Boolean).join(" · ");
+    return `<article class="connection-pair">
+      ${btn("visit:" + from.id, `<small>${marked}</small>` + preview(source.view, "from") + e(from.title), "pair-art")}
+      ${btn("entity:" + via.id, `<small>Shared subject</small>${e(via.label)}`, "pair-via")}
+      ${btn(
+        "follow:" + from.id + ":" + target.id,
+        "<small>Unvisited</small>" + preview(c.move(source.view, to), "to") + e(target.title),
+        "pair-art",
+      )}
+      <div><p>${e(edge.reason)}</p>
+      ${btn("compare:" + from.id + ":" + target.id, "Compare views " + icon("arrow", 16), "plain")}</div>
+    </article>`;
+  });
+  return sheet(
+    "Your connections",
+    pairs.join("") +
+      `<div class="buttons">
+      ${btn("notes", icon("back") + " Notebook", "secondary")}
+      ${links.length ? `<span>${start + 1}–${start + pairs.length} of ${links.length}</span>` : "No unvisited connections yet."}
+      ${links.length > 2 ? btn("overview:" + (start + 2 < links.length ? page + 1 : 0), "Show another pair", "primary") : ""}
+    </div>`,
+    "From your notebook",
   );
 }
 
@@ -292,7 +383,7 @@ export function aboutSheet(view: WorldView) {
     <p class="lead">Pick an organ, drift through a vessel or open a fictional report. Each question lets you change what you see and follow the subject somewhere else.</p>
     <div class="buttons">${btn("ask", "Browse all questions", "primary")}${btn("journeys", "Browse Journeys", "secondary")}</div>
     <h3>One atlas, several ways to look</h3>
-    <p>Use Mechanism for a close-up, Place to recover your bearings and Time to compare stages. The scale control finds neighboring examples. Back restores your previous settings.</p>
+    <p>Use Mechanism for a close-up and Place for a site or regional locator. Time can show a curve, a comparison or the order of views. The scale control finds neighboring examples. Back restores your previous settings.</p>
     <p>In a Journey, Explore opens a paused moment with controls. Cinema plays quietly. Close the film to return to the atlas.</p>
     <p>Press <kbd>/</kbd> to find or save a question. <kbd>Esc</kbd> closes a panel or restores the notes beside a view.</p>
     <h3>Local and personal</h3>

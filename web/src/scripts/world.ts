@@ -5,7 +5,7 @@ import { signalFor, chooseInput, newSession, restoreSession, focusEncounter, mov
 import { effectContent, selectedSample, percent } from "../lib/learning-effects";
 import type { WorldBundle, Entity, Mechanism, Lens, Scale, Claim } from "../generated/world";
 import {
-  newExploration, importExploration, captureContext, questionPacket, questionMarkdown,
+  explorationKey, newExploration, importExploration, captureContext, questionPacket, questionMarkdown,
   type Exploration, type JournalEntry, type QuestionContext,
 } from "../lib/exploration";
 
@@ -32,7 +32,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const activeScenario = () => world.scenarios.find(s => s.id === exploration.view.scenario_id)!;
 const entityName = (id: string) => entityById.get(id)?.label ?? pretty(id);
 const currentEntity = () => entityById.get(exploration.view.selected_entity_id)!;
-const storageKey = () => `bio-os:exploration:${world.world.id}:v1`;
+const storageKey = () => explorationKey(world);
 const sourceUrl = (value: string) => {
   try { const url = new URL(value); return ["https:", "http:"].includes(url.protocol) ? url.href : "#"; }
   catch { return "#"; }
@@ -871,6 +871,23 @@ async function start() {
     }
     exploration.view = learning.view;
     shell(); bindEvents(); render(); save();
+    const entryId = new URLSearchParams(location.hash.slice(1)).get("entry");
+    if (entryId || location.hash === "#notebook") {
+      showJournal();
+      if (entryId) {
+        const index = [...exploration.journal].reverse().findIndex(item => item.id === entryId);
+        const row = $("journal-dialog").querySelectorAll<HTMLElement>(".journal-entry")[index];
+        if (row) {
+          row.tabIndex = -1;
+          row.focus();
+          row.scrollIntoView({ block: "center" });
+        } else {
+          const missing = document.createElement("p");
+          missing.textContent = "This entry is no longer available in the notebook.";
+          $("journal-title").after(missing);
+        }
+      }
+    }
     if (message) notify(message);
   } catch (error) {
     app.setAttribute("aria-busy", "false");

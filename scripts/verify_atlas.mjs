@@ -27,7 +27,11 @@ const shot = async (page, key) => {
 };
 
 async function openPage(width = 1360, height = 864) {
-  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce", acceptDownloads: true });
+  const page = await browser.newPage({
+    viewport: { width, height },
+    reducedMotion: "reduce",
+    acceptDownloads: true,
+  });
   page.setDefaultTimeout(7500);
   page.on("pageerror", (err) => errors.push(err.message));
   page.on("request", (req) => {
@@ -116,6 +120,7 @@ async function walkthrough() {
   await page.fill("#query", "Why does a red cell copy DNA if it loses the nucleus?");
   assert.equal(await page.locator("#matches .question-link").first().getAttribute("data-go"), "q:division");
   await page.fill("#query", "HbA1c after a week at a different altitude?");
+  await sheet("preview");
   await page.check("#interests");
   const exported = page.waitForEvent("download");
   await sheet("handoff");
@@ -144,6 +149,126 @@ async function walkthrough() {
   await page.close();
   console.log(
     "PASS  Desk → body → blood → cell age → donor study → exact return, notebook, recall and private handoff",
+  );
+}
+
+async function discovery() {
+  const { page, jump, go, sheet, frame, journal } = await openPage(1380, 878);
+  await jump("q/routes/injection");
+  await go("lens:place");
+  assert.match(await page.locator(".entry-site[aria-pressed=true]").innerText(), /Under the skin/);
+  assert.equal(await page.locator(".pin").count(), 0);
+  await shot(page, "entry-sites");
+  await go("step:oral", ".time-view");
+  assert.equal((await frame()).settings.route, "oral");
+  await jump("q/kidney_signal/sense");
+  await go("lens:place");
+  await go("step:travel", ".place-trail");
+  assert.equal(await page.locator(".body-model").getAttribute("data-selected"), "circulation");
+  await jump("q/a1c/cell");
+  await go("lens:place");
+  await go("step:pool", ".steps");
+  assert.equal((await frame()).lens, "place");
+  await jump("q/prediction/drug");
+  await go("lens:place");
+  assert.equal(await page.locator(".body-model").count(), 0);
+  await jump("q/persistence/start");
+  await go("lens:time");
+  await go("day:7");
+  assert.equal((await frame()).settings.day, 7);
+  await go("route:native");
+  assert.equal(await page.locator(".scrub").count(), 0);
+  await jump("q/interaction/path");
+  await go("pair:alone");
+  assert.match(await page.locator(".viewport").innerText(), /Reference/);
+  await go("pair:together");
+  assert.match(await page.locator(".viewport").innerText(), /Can rise/);
+  await shot(page, "drug-pair");
+  await go("claim:c_interaction", ".viewport");
+  assert.match(await page.locator(".source a").first().getAttribute("href"), /dailymed/);
+  await sheet("close");
+  await jump("q/a1c/cell");
+  await go("lens:time");
+  await go("age:old");
+  const [young, old] = await page
+    .locator(".cell-age svg")
+    .evaluateAll((cells) => cells.map((cell) => cell.querySelectorAll('path[fill$="-sugar)"]').length));
+  assert.ok(young > 0 && old > young, "Age contrast needs visible glucose attachments");
+  await shot(page, "age-time");
+  await go("familiar");
+  await jump("q/donation/before");
+  await go("save");
+  await jump("body/circulation");
+  await go("connections");
+  await page.locator(".body-model.ready").waitFor();
+  await shot(page, "my-connections");
+  for (const width of [320, 390, 591, 720, 791, 851, 941, 1111, 1151, 1200, 1291, 1380]) {
+    await page.setViewportSize({ width, height: 878 });
+    const fits = await page.evaluate(() => {
+      const buttons = Array.from(document.querySelectorAll(".top button"), (b) => b.getBoundingClientRect());
+      return (
+        document.documentElement.scrollWidth <= innerWidth &&
+        buttons.every((a, i) =>
+          buttons
+            .slice(i + 1)
+            .every((b) => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom),
+        )
+      );
+    });
+    assert.ok(fits, "Header controls overlap at " + width);
+  }
+  await go("overview");
+  assert.equal(await page.locator(".connection-pair").count(), 2);
+  await shot(page, "notebook-pairs");
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.locator("#sheet").evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  await sheet("overview:1");
+  await page.locator(".connection-pair .plain").first().click();
+  assert.equal(await page.locator(".compare-side").count(), 2);
+  await sheet("close");
+  await page.setViewportSize({ width: 1380, height: 878 });
+  await go("ask");
+  const query = "What gives a chameleon its colours?";
+  await page.fill("#query", query);
+  await page.locator("#matches .empty").waitFor();
+  await shot(page, "no-match");
+  await page.click("#ask-form button[type=submit]");
+  await go("notes");
+  await sheet("reask:0");
+  await sheet("preview");
+  const data = JSON.parse(await page.locator("#payload pre").textContent());
+  assert.deepEqual(inspectPacket(c, data).matches, []);
+  assert.equal(data.question, query);
+  const download = page.waitForEvent("download");
+  await sheet("handoff");
+  const bytes = await readFile(await (await download).path(), "utf8");
+  assert.deepEqual(JSON.parse(bytes), data);
+  await sheet("close");
+  await go("journeys");
+  await shot(page, "collections");
+  const editions = await page.locator(".editions a").evaluateAll((links) => links.map((a) => a.href));
+  for (const url of editions) {
+    const response = await page.request.get(url);
+    assert.ok(response.ok(), url);
+    assert.match(await response.text(), /<title>/i);
+  }
+  await sheet("close");
+  const before = await journal();
+  await page.goto(base + "glp1/#notebook");
+  await page.fill("#notebook-note", "Remember the signal case");
+  await page.click("#note-form button[type=submit]");
+  await jump("desk/report");
+  await go("notes");
+  await sheet("seed-notes");
+  await page.locator("#sheet article a").first().click();
+  await page.waitForSelector("#journal-dialog[open] .journal-entry:focus");
+  assert.match(await page.locator(".journal-entry:focus").innerText(), /Remember the signal case/);
+  assert.deepEqual(await journal(), before);
+  await page.close();
+  console.log(
+    "PASS  Adaptive lenses, personal connections, open questions, GLP-1 entry and",
+    editions.length,
+    "public editions",
   );
 }
 
@@ -445,7 +570,7 @@ async function recovery() {
 }
 
 try {
-  for (const fn of [walkthrough, experiments, journeys, narrow, recovery]) {
+  for (const fn of [walkthrough, discovery, experiments, journeys, narrow, recovery]) {
     if (!process.argv[4] || process.argv[4] === fn.name) await fn();
   }
   assert.deepEqual(errors, []);

@@ -21,6 +21,8 @@ import {
   aboutSheet,
   askSheet,
   comparison,
+  connectionSheet,
+  previewPacket,
   confirmImport,
   entitySheet,
   evidenceSheet,
@@ -30,6 +32,7 @@ import {
   pathSheet,
   reviewSheet,
   scaleSheet,
+  seedNotes,
 } from "./sheets.ts";
 import { download, e } from "./ui.ts";
 import { picture, renderWorld, scene, titleOf, type WorldView } from "./views.ts";
@@ -65,11 +68,12 @@ async function start() {
     location.replace("/glp1/#persistence");
     return;
   }
-  const [atlas, seed, structures, available] = await Promise.all([
+  const [atlas, seed, structures, available, editions] = await Promise.all([
     local<AtlasBundle>("/worlds/atlas.json"),
     local<WorldBundle>("/worlds/glp1.json"),
     local<Structures>("/anatomy/structures.json"),
     local<unknown>("/films/index.json").catch(() => ({})),
+    local<unknown>("/editions/index.json").catch(() => []),
   ]);
   const c = catalog(atlas, seed);
   const films = filmList(c, available);
@@ -99,6 +103,7 @@ async function start() {
     journal,
     structures,
     films,
+    editions: Array.isArray(editions) ? editions : [],
     frame: c.initial(),
     quiet: reduced.matches,
     expanded: false,
@@ -368,6 +373,7 @@ async function start() {
         show(aboutSheet(view));
         break;
       case "age":
+      case "pair":
       case "scar":
       case "route":
         setting({ [op]: arg });
@@ -425,6 +431,17 @@ async function start() {
       case "note":
         show(noteSheet(view));
         break;
+      case "connections":
+        view.connections = !view.connections;
+        draw();
+        break;
+      case "overview":
+        show(connectionSheet(view, Number(arg)));
+        dialog.classList.add("wide");
+        break;
+      case "seed-notes":
+        show(seedNotes(c));
+        break;
       case "notes":
         notes();
         break;
@@ -475,6 +492,7 @@ async function start() {
         );
         break;
       }
+      case "preview":
       case "handoff": {
         const field = dialog.querySelector<HTMLTextAreaElement>("#query")!;
         if (!field.value.trim()) {
@@ -484,6 +502,14 @@ async function start() {
           break;
         }
         const include = dialog.querySelector<HTMLInputElement>("#interests")!.checked;
+        if (op === "preview") {
+          const section = dialog.querySelector<HTMLElement>("#packet")!;
+          section.hidden = false;
+          dialog.querySelector("#payload")!.innerHTML = previewPacket(view, field.value, include);
+          dialog.querySelector<HTMLInputElement>("#interests")!.focus();
+          section.scrollIntoView({ block: "nearest" });
+          break;
+        }
         download(
           "bio-os-atlas-question.json",
           JSON.stringify(packet(c, journal, frame, field.value, include), null, 2),
@@ -594,8 +620,13 @@ async function start() {
     if (ev.clientX < b.left || ev.clientX > b.right || ev.clientY < b.top || ev.clientY > b.bottom) close();
   });
   dialog.addEventListener("input", (ev) => {
+    if (ev.target instanceof HTMLInputElement && ev.target.id === "interests") {
+      const query = dialog.querySelector<HTMLTextAreaElement>("#query")!;
+      dialog.querySelector("#payload")!.innerHTML = previewPacket(view, query.value, ev.target.checked);
+    }
     if (ev.target instanceof HTMLTextAreaElement && ev.target.id === "query") {
       ev.target.setCustomValidity("");
+      dialog.querySelector<HTMLElement>("#packet")!.hidden = true;
       dialog.querySelector("#matches")!.innerHTML = matches(view, ev.target.value);
     }
   });
@@ -607,6 +638,7 @@ async function start() {
       annotate(view.journal, view.frame, field.value, form.id === "note-form" ? "note" : "question");
       persist();
       close();
+      draw();
       tell(
         inMemory ? "Saved for this tab. Export your notebook to keep it." : "Saved with this view in your notebook.",
       );

@@ -38,7 +38,11 @@ The ZIP includes a snapshot. For a fresh Git checkout, follow [Develop with Code
 | [Bloodstream](http://127.0.0.1:4321/#blood/cargo) | Open **Does a fit mean binding?** | Rotate hemoglobin, find a pocket, then inspect the iron–oxygen distance. |
 | [One carrier](http://127.0.0.1:4321/#q/readings/amount) | Compare amount, saturation and glucose exposure. | Three illustrations work together with their own controls, units and evidence. |
 
-Use **Ask or find** or press `/`. Matching runs locally. **Compare** shows two connected views side by side. Mark a question familiar or save it to influence nearby suggestions and practice recall. A visit alone only records where you have been. Export a question to give Codex the context for a [new investigation](docs/extending-worlds.md#extend-the-atlas).
+Use **Ask or find** or press `/`. Matching runs locally. If nothing fits, **Save to Notebook** keeps your question with the current view. **Preview for Codex** shows the exact JSON before download. Related personal marks are optional. Attach the file in Codex for a [new investigation](docs/extending-worlds.md#extend-the-atlas).
+
+Save a question or mark it familiar, then turn on **My connections** in Body, Bloodstream or Desk. **Notebook → Connections** pairs marked questions with unvisited ones through a shared subject. **Compare views** opens both illustrations. Visiting alone records only where you have been.
+
+In a full build, **Journeys** also links to the standalone Human Biology and What Is Life? collections when their public files are present. The starter ZIP keeps only the atlas film picker. **Notebook → GLP-1 notebook** opens an index of entries on this browser and links to the originals. Each notebook keeps its own import and export controls.
 
 ### Original GLP-1 explorer
 

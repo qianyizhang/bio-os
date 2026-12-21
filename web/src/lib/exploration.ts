@@ -1,5 +1,7 @@
 import type { WorldBundle, Lens, Scale } from "../generated/world";
 
+export const explorationKey = (world: WorldBundle) => `bio-os:exploration:${world.world.id}:v1`;
+
 /** Learner state is never imported into the scientific world definition. */
 export interface ViewState {
   lens: Lens;

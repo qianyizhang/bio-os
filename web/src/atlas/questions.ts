@@ -42,7 +42,7 @@ function searchIndex(c: Catalog) {
     const context = new Set(words([q.action, ...terms].join(" ")));
     const all = new Set([...title, ...aliases, ...context]);
     for (const word of all) frequency.set(word, (frequency.get(word) ?? 0) + 1);
-    return { q, names, terms, title, aliases, context };
+    return { q, names, terms, title, aliases, context, subjects: new Set(words(terms.join(" "))) };
   });
   return { rows, frequency };
 }
@@ -60,12 +60,26 @@ export function search(c: Catalog, input: string) {
       ? text.includes(s)
       : (s.includes(" ") || s.length < 3) && (" " + text + " ").includes(" " + s + " "));
   return index.rows
-    .map(({ q, names, terms, title, aliases, context }) => {
+    .map(({ q, names, terms, title, aliases, context, subjects: subjectWords }) => {
       const named = unique(names.filter((s) => s === text || phrase(s)));
       const subjects = unique(terms.filter((s) => s === text || phrase(s)));
       const matches = tokens.filter((t) => title.has(t) || aliases.has(t) || context.has(t));
       const exact = names.includes(text);
-      const prefix = text.length >= 3 && names.some((s) => s.startsWith(text));
+      const prefix = tokens.length === 1 && text === tokens[0] && names.some((s) => s.startsWith(text));
+      // A single incidental word in explanatory prose is weak evidence, even
+      // when rare. Longer queries need a named subject, alias or corroboration.
+      const anchored = matches.some(
+        (t) =>
+          subjectWords.has(t) ||
+          (aliases.has(t) && !["new", "high", "low", "point", "one", "test", "unknown", "general"].includes(t)),
+      );
+      const supported =
+        named.length ||
+        subjects.length ||
+        anchored ||
+        matches.length >= 2 ||
+        prefix ||
+        (tokens.length === 1 && matches.some((t) => title.has(t)) && !text.includes(" "));
       let score = exact ? 1000 : prefix ? 4 : 0;
       if (named.length) score += 5;
       if (subjects.length) score += 2;
@@ -74,19 +88,20 @@ export function search(c: Catalog, input: string) {
         const rarity = 1 + Math.log((index.rows.length + 1) / ((index.frequency.get(term) ?? 0) + 1));
         score += weight * rarity;
       }
-      return { q, score, matched: unique([...named, ...subjects, ...matches]).slice(0, 4) };
+      return { q, score: supported ? score : 0, matched: unique([...named, ...subjects, ...matches]).slice(0, 4) };
     })
     .filter((row) => row.score > 0)
     .sort((a, b) => b.score - a.score);
 }
 
 /** Recommendations carry a visible, authored reason. Only explicit learner choices supply interests. */
-export function suggestions(c: Catalog, j: Journal, from?: Focus) {
+export function suggestions(c: Catalog, j: Journal, from?: Focus, originsHere?: string[]) {
   const visited = new Set(j.visits.map((v) => v.view.focus.id));
   const local = from?.kind === "question" ? [from.id] : from ? c.mark(from.id).investigations : [];
   const marked = [...j.visits].filter((v) => v.familiar || v.saved).sort((a, b) => b.seen - a.seen);
   const origins = unique([...marked.map((v) => v.view.focus.id), ...local]);
   const results = origins
+    .filter((id) => !originsHere || originsHere.includes(id))
     .flatMap((id) => {
       const q = c.question(id);
       const v = marked.find((item) => item.view.focus.id === id);
@@ -160,6 +175,7 @@ export function context(c: Catalog, frame: Frame) {
     ...(scene === "beta" ? { signal: settings.signal } : {}),
     ...(scene === "persistence" ? { day: settings.day } : {}),
     ...(scene === "codon" ? { codon: settings.codon } : {}),
+    ...(scene === "interaction" && settings.pair ? { pair: settings.pair } : {}),
     ...(scene === "age" ? { age: settings.age } : {}),
     ...(scene === "fibrosis" ? { scar: settings.scar } : {}),
   };

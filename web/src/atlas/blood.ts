@@ -143,9 +143,19 @@ function ageCell(x: number, y: number, age: number, s: number, replacement = fal
       repeat(4, (i) => hb(-17 + (i % 2) * 33, -16 + Math.floor(i / 2) * 32, 0.62, i < age)),
   );
 }
+export function cellInset(age: "young" | "mixed" | "old"): string {
+  const n = { young: 1, mixed: 4, old: 7 }[age];
+  return (
+    dot(376, 250, 123, "#441b30", "#ff9785", 3) +
+    repeat(8, (i) => {
+      const r = i === 0 ? 0 : 78,
+        a = (i * Math.PI * 2) / 7;
+      return hb(376 + r * Math.sin(a), 250 + r * Math.cos(a), 1.05, i < n);
+    })
+  );
+}
 export const age: Painter = ({ frame, index }) => {
   const age = frame.settings.age;
-  const n = { young: 1, mixed: 4, old: 7 }[age];
   const fixed =
     text(382, 43, "Same glucose level", gold, 21, "middle", 620) +
     repeat(10, (i) => drift(glucose(128 + i * 56, 82 + 5 * Math.sin(i * 4), 0.72), 5 + i, i));
@@ -165,18 +175,11 @@ export const age: Painter = ({ frame, index }) => {
         ),
     };
   }
-  const inset =
-    dot(376, 250, 123, "#441b30", "#ff9785", 3) +
-    repeat(8, (i) => {
-      const r = i === 0 ? 0 : 78,
-        a = (i * Math.PI * 2) / 7;
-      return hb(376 + r * Math.sin(a), 250 + r * Math.cos(a), 1.05, i < n);
-    });
   return {
     art:
       fixed +
       inspect("red_cell", "red cell", rbc(374, 248, 2.91, -8)) +
-      inspect("hemoglobin", "hemoglobin", inset + callout(313, 211, 173, 168, "Hemoglobin", mint)) +
+      inspect("hemoglobin", "hemoglobin", cellInset(age) + callout(313, 211, 173, 168, "Hemoglobin", mint)) +
       evidence("turnover", "cell age", callout(402, 231, 586, 186, "Attachment", gold)) +
       text(
         374,

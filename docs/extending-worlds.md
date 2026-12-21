@@ -52,6 +52,8 @@ The compiler checks that the original step exists, the named subject participate
 
 Give the investigation an entrance in [landmarks.yaml](../knowledge/atlas/landmarks.yaml) or another question's `nearby` list. Name the shared participant, the reason for the detour, supporting claims and an optional destination step. A return through browser history requires no reciprocal biological assertion.
 
+For two study groups, `scene: trial` takes one step with a reported `comparison` and one step explaining its limits. Give each step its own leading evidence claim. The renderer reads the two step IDs, the subject, the labels and the observation window from the records. For a sequence across compartments, use the step’s `place_id`. The Place selector in the kidney signal and oxygen exchange examples uses the same site labels. Never add a landmark to make a missing biological location appear resolved.
+
 For a new drawing, use a named renderer in [views.ts](../web/src/atlas/views.ts) with the existing evidence controls. Keep behavior and numerical assumptions in Python. For a new film, add its local filename, title and duration to [films.yaml](../knowledge/atlas/films.yaml), then attach offsets in playback seconds to participating subjects. Build the film separately using its own authoring instructions.
 
 Run `uv run python scripts/check.py`. Check direct entry, the relevant evidence, visible limits and return after a detour. The [verification guide](verification.md#atlas-browser-check) covers the browser path.

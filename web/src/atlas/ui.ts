@@ -22,6 +22,7 @@ export const glyphs = {
   expand: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
   shrink: "M9 3v6H3m12-6v6h6m0 6h-6v6M9 21v-6H3",
   search: "M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5",
+  pencil: "M15 5l4 4M4 16l12-12q2-2 4 0t0 4L8 20l-5 1z",
   notes: "M6 3h14v18H6ZM3 7h5M3 12h5M3 17h5M12 8h4m-4 4h4",
   save: "M6 3h12v18l-6-4-6 4Z",
   check: "m4 12 5 5L20 6",

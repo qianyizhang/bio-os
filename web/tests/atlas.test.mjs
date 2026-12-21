@@ -289,3 +289,55 @@ test("specific questions outrank the name of an organ, assay or medicine in the 
     assert.equal(search(c, query)[0]?.q.id, expected, query);
   }
 });
+
+test("Place uses only authored sites, even with a navigable neighbor", () => {
+  for (const q of atlas.investigations) {
+    for (const step of q.steps) {
+      const frame = c.move(c.initial(), c.study(q.id, step.id), "place");
+      const html = renderWorld(view(frame));
+      if ((step.place_id ?? q.place_id) === "body" || ["trial", "routes"].includes(q.scene))
+        assert.ok(!html.includes("data-selected="), q.id + "/" + step.id);
+      const before = structuredClone(frame);
+      for (const lens of ["place", "time"]) {
+        const visual = renderWorld(view({ ...frame, lens }));
+        for (const target of q.steps) assert.ok(visual.includes('data-go="step:' + target.id + '"'), q.id + "/" + lens);
+        assert.ok(!/undefined|NaN|Infinity/.test(visual), q.id + "/" + step.id + "/" + lens);
+        assert.deepEqual(frame, before);
+      }
+    }
+  }
+  for (const [id, step, pin] of [
+    ["kidney_signal", "travel", "circulation"],
+    ["kidney_signal", "respond", "marrow"],
+    ["breath", "air", "lungs"],
+    ["breath", "carry", "circulation"],
+  ]) {
+    const html = renderWorld(view(c.move(c.initial(), c.study(id, step), "place")));
+    assert.ok(html.includes('data-selected="' + pin + '"'));
+  }
+});
+
+test("incidental words leave the browser, CLI and export with no match", () => {
+  const frame = c.initial("#body/circulation");
+  for (const query of ["What gives a chameleon its colours?", "How do octopuses coordinate their chromatophores?"]) {
+    assert.deepEqual(search(c, query), []);
+    assert.deepEqual(run(c, parseCommand(["search", query])).matches, []);
+    const data = packet(c, blank(c), frame, query, false);
+    assert.deepEqual(inspectPacket(c, data).matches, []);
+    assert.equal(data.context.landmark, "circulation");
+  }
+});
+
+test("the drug comparison preserves the warning and round-trips its condition", () => {
+  const frame = c.initial("#q/interaction/path");
+  for (const pair of ["alone", "together"]) {
+    frame.settings.pair = pair;
+    const data = packet(c, blank(c), frame, "Simvastatin", false);
+    assert.equal(inspectPacket(c, data).context.pair, pair);
+    const html = picture(scene(view(frame), frame.focus)).html;
+    assert.match(html, /contraindicated/);
+    assert.equal(html.includes("Can rise"), pair === "together");
+  }
+  frame.settings.pair = "safe";
+  assert.throws(() => c.parseFrame(frame));
+});

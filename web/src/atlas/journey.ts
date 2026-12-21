@@ -36,16 +36,27 @@ export function directory(view: WorldView) {
   const related = nearby.filter((m) => films[m.film]);
   if (focus.kind === "question") related.sort((a, b) => Number(b.step === focus.step) - Number(a.step === focus.step));
   const keys = c.atlas.films.map((f) => f.id).filter((k) => films[k]);
-  if (!keys.length)
+  const library = [
+    ["human", "Human Biology"],
+    ["life", "What Is Life?"],
+  ]
+    .filter(([key]) => view.editions?.includes(key!))
+    .map(
+      ([key, label]) =>
+        `<a href="/editions/${key}/index.html" target="_blank" rel="noopener">${label} ${icon("arrow", 16)}</a>`,
+    )
+    .join("");
+  if (!keys.length && !library)
     return sheet(
       "Journeys unavailable",
       "<p>This copy has no offline films. All atlas experiments are still available.</p>",
     );
   return sheet(
-    "Open a Journey",
-    `<p>Explore pauses at the selected moment. Cinema starts playing with the controls tucked away.</p>
+    "Journeys",
+    `${library ? `<nav class="editions" aria-label="Open standalone collections">${library}</nav>` : ""}
+    ${keys.length ? "<p>Explore pauses at the selected moment. Cinema starts playing with the controls tucked away.</p>" : ""}
     ${related.length ? "<h3>From this selection</h3>" + related.map((m) => row(m.film, m.seconds, m.label)).join("") : ""}
-    <h3>All films</h3>${keys.map((key) => row(key, 0)).join("")}`,
+    ${keys.length ? `<h3>Human Biology · ${keys.length} films</h3>` : ""}${keys.map((key) => row(key, 0)).join("")}`,
     titleOf(c, focus),
   );
 }

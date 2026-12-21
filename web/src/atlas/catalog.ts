@@ -15,6 +15,7 @@ export interface Frame {
     read: number;
     rotation: number;
     age: "young" | "mixed" | "old";
+    pair?: "alone" | "together";
     scar: "local" | "bridges";
     signal: string;
     route: "injection" | "oral" | "native";
@@ -154,6 +155,7 @@ export function catalog(atlas: AtlasBundle, seed: WorldBundle) {
           ? study(focus.id, focus.step)
           : fail();
     const { transport, codon, read, signal: caseId, age, scar, route, day } = s;
+    const pair = s.pair;
     const rotation = s.rotation === undefined ? 0 : s.rotation;
     const { yaw, zoom } = camera;
     if (
@@ -167,6 +169,7 @@ export function catalog(atlas: AtlasBundle, seed: WorldBundle) {
       !Number.isInteger(read) ||
       typeof caseId !== "string" ||
       !cases.some((c) => c.id === caseId) ||
+      (pair !== undefined && pair !== "alone" && pair !== "together") ||
       !(age === "young" || age === "mixed" || age === "old") ||
       !(scar === "local" || scar === "bridges") ||
       !(route === "oral" || route === "native" || route === "injection") ||
@@ -181,7 +184,18 @@ export function catalog(atlas: AtlasBundle, seed: WorldBundle) {
       focus: target,
       lens: lens as Lens,
       camera: { yaw, zoom },
-      settings: { transport, codon, read, rotation, signal: caseId, age, scar, route, day },
+      settings: {
+        transport,
+        codon,
+        read,
+        rotation,
+        ...(pair ? { pair } : {}),
+        signal: caseId,
+        age,
+        scar,
+        route,
+        day,
+      },
     };
   }
 

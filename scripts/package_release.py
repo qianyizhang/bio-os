@@ -40,6 +40,8 @@ def included(path: Path, root: Path) -> bool:
     relative = path.relative_to(root)
     if relative.parts[0] not in ROOT_ITEMS or any(part in EXCLUDED_PARTS for part in relative.parts):
         return False
+    if relative.parts[:3] == ("web", "dist", "editions"):
+        return False  # The starter contains only the atlas film picker.
     name = relative.name
     return not (
         name.startswith((".env", "codex-context", "codex-task", "bio-os-journal"))
@@ -120,6 +122,7 @@ def main() -> int:
         if path.is_file():
             data = path.read_bytes()
             payloads.append((path.relative_to(root).as_posix(), data, data.startswith(b"#!/")))
+    payloads.append(("web/dist/editions/index.json", b"[]", False))
     manifest = {
         "release": "0.1.0",
         "world_id": world["id"],

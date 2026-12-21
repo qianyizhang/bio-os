@@ -166,24 +166,34 @@ const intestine = path(
   "#ffac8f",
   15,
 );
-export const routes: Painter = ({ index }) => {
-  const src = [
-    intestine,
-    path("M-70-16H70", rose, 14) +
+const sites: Record<string, { label: string; entity: string; art: string }> = {
+  gut_site: { label: "Intestine", entity: "gut", art: intestine },
+  subcutaneous_site: {
+    label: "Under the skin",
+    entity: "subcutaneous_space",
+    art:
+      path("M-70-16H70", rose, 14) +
       path("M-70 10H70", gold, 27) +
       path("M-25-94L23-4M-35-89L11-9", sky, 6) +
       dot(26, 21, 10, gold),
-    stomachShape(0, 0, 0.78),
-  ][index]!;
+  },
+  stomach_site: { label: "Stomach", entity: "stomach", art: stomachShape(0, 0, 0.78) },
+};
+
+export function entrySite(place: string) {
+  const site = sites[place];
+  if (!site) throw new Error("No entry illustration for " + place);
+  return site;
+}
+
+export const routes: Painter = ({ step, q }) => {
+  const site = entrySite(step.place_id ?? q.place_id);
+  const native = step.id === "native";
   return {
     art:
-      inspect(
-        ["gut", "subcutaneous_space", "stomach"][index]!,
-        "entry site",
-        g(125, 194, 1, src) + text(125, 324, ["Intestine", "Under skin", "Stomach"][index]!, white, 23),
-      ) +
-      evidence(
-        ["native_release", "sc_absorption", "oral_absorption"][index]!,
+      inspect(site.entity, "entry site", g(125, 194, 1, site.art) + text(125, 324, site.label, white, 23)) +
+      hit(
+        "claim:" + step.claim_ids[0],
         "entry into circulation",
         arrow("M202 197H300", gold) + flow("M204 197H299", gold, 3.5),
       ) +
@@ -192,7 +202,7 @@ export const routes: Painter = ({ index }) => {
         "See the post-entry tail",
         rect(314, 71, 137, 212, "#63283c", 52, "#d47677") +
           rbc(390, 119, 0.64, 25) +
-          drift(ligand(378, 192, 0.76, index === 0)) +
+          drift(ligand(378, 192, 0.76, native)) +
           rbc(369, 242, 0.58, -29) +
           text(382, 324, "Blood"),
       ) +
@@ -207,8 +217,8 @@ export const routes: Painter = ({ index }) => {
       text(
         380,
         403,
-        ["Native GLP-1", "Semaglutide", "Semaglutide · Tablet with SNAC"][index]!,
-        index === 0 ? mint : gold,
+        native ? "Native GLP-1" : step.id === "oral" ? "Semaglutide · Tablet with SNAC" : "Semaglutide",
+        native ? mint : gold,
         22,
       ),
     credit: "Routes · Selected target only",
@@ -271,9 +281,14 @@ export const persistence: Painter = ({ c, frame }) => {
 };
 
 export const trial: Painter = ({ q, index, c }) => {
-  const renal = q.id === "kidney_outcome";
-  const chart = q.steps[0]!.comparison!;
-  const obs = c.observation(q.observation_ids![0]!);
+  const reported = q.steps.find((s) => s.comparison);
+  if (!reported || q.steps.length !== 2 || q.steps.every((s) => s.comparison))
+    throw new Error("A trial needs one reported comparison and one limit.");
+  const chart = reported.comparison!;
+  const step = q.steps[index]!;
+  const limit = step !== reported;
+  const other = limit ? reported : q.steps.find((s) => s !== reported)!;
+  const subject = c.entity(q.subject_id);
   const groups = (x: number, y: number, name: string, n: string, tone: string) =>
     g(
       x,
@@ -283,73 +298,102 @@ export const trial: Painter = ({ q, index, c }) => {
         text(0, -15, name, white, 21) +
         text(0, 26, n, tone, 26, "middle", 630),
     );
-  const icon = renal
-    ? kidney(595, 206, 1.42)
-    : ellipse(587, 214, 90, 76, paint("nucleus"), "#bcafd7", 2) +
-      repeat(7, (i) => path(`M${524 + i * 18} 194q-20 45 3 65`, "#dfbded", 5));
+  const symbols: Record<string, () => string> = {
+    kidney: () => kidney(595, 206, 1.42),
+    brain: () =>
+      ellipse(587, 214, 90, 76, paint("nucleus"), "#bcafd7", 2) +
+      repeat(7, (i) => path(`M${524 + i * 18} 194q-20 45 3 65`, "#dfbded", 5)),
+  };
   return {
     art:
-      (index
-        ? evidence(
-            renal ? "kidney_mechanism_unresolved" : "appetite_observation",
-            "the limit of the observation",
-            ligand(140, 203, 1.18) +
-              text(142, 320, "Semaglutide", gold) +
-              dashed("M227 204H475", dim, 3) +
-              dot(355, 204, 41, ink, gold, 2) +
-              text(355, 219, "?", gold, 40) +
-              icon +
-              text(590, 320, renal ? "Kidney" : "Appetite circuit", white),
-          )
-        : evidence(
-            renal ? "kidney_trial" : "appetite_observation",
-            "trial groups",
-            text(380, 69, chart.heading, white, 24) +
+      hit(
+        "claim:" + step.claim_ids[0],
+        "Evidence for " + step.label,
+        limit
+          ? rect(52, 156, 205, 96, "#1b3b4e", 18, mint) +
+              text(154, 212, "Observation", mint, 23) +
+              dashed("M257 204H475", dim, 3) +
+              dot(366, 204, 41, ink, gold, 2) +
+              text(366, 219, "?", gold, 40) +
+              (symbols[subject.id]?.() ?? dot(590, 204, 65, "#1b3b4e", sky)) +
+              text(590, 320, subject.label, white) +
+              text(380, 76, "Does the study establish a mechanism?", white, 24)
+          : text(380, 69, chart.heading, white, 24) +
               groups(204, 217, chart.left_label, chart.left_value, mint) +
               groups(554, 217, chart.right_label, chart.right_value, sky) +
               text(380, 351, chart.summary, mint, 21),
-          )) +
+      ) +
       hit(
-        index ? "step:outcome" : "step:limit",
+        "step:" + other.id,
         "Compare observation and mechanism",
-        text(380, 424, index ? "The route remains open" : "What connects these observations? →", gold, 20),
+        text(380, 424, limit ? "Return to study groups →" : "What explains the difference? →", gold, 20),
       ),
-    status: index ? q.boundary : obs.description,
-    credit: renal ? "FLOW · Group comparison" : "Group comparison · 12-week periods",
+    status: limit ? q.boundary : reported.detail,
+    credit: ["Group comparison", reported.time].filter(Boolean).join(" · "),
   };
 };
 
-export const interaction: Painter = ({ index }) => ({
-  art:
-    inspect(
-      "clarithromycin",
-      "clarithromycin",
-      rect(44, 98, 224, 72, "#225468", 14, sky) + text(156, 141, "Clarithromycin", white, 22),
-    ) +
-    evidence(
-      "interaction",
-      "CYP3A inhibition",
-      path("M275 134H375M375 108V160", gold, 5) +
-        text(323, 95, "Inhibits", gold, 18) +
-        ellipse(495, 133, 103, 51, "#413862", "#ccb5ef", 2) +
-        text(495, 141, "CYP3A", white, 24),
-    ) +
-    inspect(
-      "simvastatin",
-      "simvastatin",
-      text(82, 246, "Simvastatin exposure", white, 22, "start") +
-        arrow("M324 242H434", gold) +
-        text(520, 249, "Can rise", gold, 23),
-    ) +
-    hit(
-      index ? "claim:c_interaction" : "step:warning",
-      "Inspect the label",
-      rect(61, 313, 640, 99, "#482b3b", 16, rose) +
-        text(380, 354, "Contraindicated combination", rose, 23, "middle", 650) +
-        text(380, 386, index ? "Increased risk of muscle injury" : "Read the label evidence →", white, 19),
+export const interaction: Painter = ({ frame, index, step }) => {
+  const together = frame.settings.pair !== "alone";
+  const result = together ? "Can rise" : "Reference";
+  return {
+    art:
+      inspect(
+        "clarithromycin",
+        "clarithromycin",
+        rect(46, 48, 254, 67, "#173c4c", 30, together ? sky : dim) +
+          text(173, 89, together ? "Clarithromycin" : "No clarithromycin", together ? white : dim, 21),
+      ) +
+      evidence(
+        "interaction",
+        "CYP3A inhibition",
+        (together ? path("M303 81H386V146M350 146H422", gold, 5) + text(468, 88, "Inhibits", gold, 20) : "") +
+          path(
+            "M327 213C320 150 453 144 453 215C453 270 399 279 354 258L372 229Q378 199 327 213Z",
+            "#ceb9ef",
+            2,
+            "#58487c",
+          ) +
+          text(397, 226, "CYP3A", white, 20) +
+          text(388, 302, together ? "Less activity" : "Reference", together ? gold : dim, 20),
+      ) +
+      inspect(
+        "simvastatin",
+        "simvastatin",
+        dot(141, 216, 32, mint) +
+          text(141, 225, "S", ink, 25) +
+          text(141, 302, "Simvastatin", white, 21) +
+          arrow("M181 216H311", sky) +
+          arrow("M465 216H555", together ? gold : dim) +
+          text(648, 194, "Exposure", white, 21) +
+          text(648, 238, result, together ? gold : white, 28, "middle", 640),
+      ) +
+      hit(
+        "claim:" + step.claim_ids[0],
+        "Read the label evidence",
+        rect(41, 341, 678, 98, "#482b3b", 16, rose) +
+          text(380, 379, "The combination is contraindicated", rose, 23, "middle", 650) +
+          text(
+            380,
+            413,
+            index ? "Increased risk of muscle injury · Evidence →" : "Read the label evidence →",
+            white,
+            19,
+          ),
+      ),
+    controls: pillGroup(
+      "Simvastatin",
+      "pair",
+      [
+        ["alone", "Alone"],
+        ["together", "With clarithromycin"],
+      ],
+      frame.settings.pair ?? "together",
     ),
-  credit: "Named pair · Label evidence",
-});
+    status: "Simvastatin exposure · " + result + ". The combination is contraindicated.",
+    credit: "Named pair · No individual risk estimate",
+  };
+};
 
 export const prediction: Painter = ({ index }) => {
   const pair = (x: number, y: number, a: string, b: string) =>

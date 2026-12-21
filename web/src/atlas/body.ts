@@ -49,14 +49,14 @@ function fallback() {
   );
 }
 
-export function bodyArt(landmarks: Landmark[], selected: string) {
+export function bodyArt(landmarks: Landmark[], selected: string, hints = new Map<string, string>()) {
   return `<div class="body-model" data-selected="${e(selected)}">
     ${fallback()}
     <svg class="leaders" aria-hidden="true"></svg>
     ${landmarks
       .map((m) => {
         const [, , , u, v] = positions[m.id]!;
-        return `<button class="pin" style="left:${u * 100}%;top:${v * 100}%" data-go="land:${m.id}" aria-pressed="${m.id === selected}">${e(m.label)}</button>`;
+        return `<button class="pin" style="left:${u * 100}%;top:${v * 100}%" data-go="land:${m.id}" aria-pressed="${m.id === selected}">${e(m.label)}${hints.has(m.id) ? `<small>${e(hints.get(m.id)!)}</small>` : ""}</button>`;
       })
       .join("")}
     <div class="orbit" aria-label="Rotate and zoom" hidden>

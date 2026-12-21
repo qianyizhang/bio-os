@@ -1,5 +1,5 @@
 import type { Connection, Investigation, Landmark } from "../generated/atlas";
-import { age, altitude, breath, donation, signal } from "./blood.ts";
+import { age, cellInset, altitude, breath, donation, signal } from "./blood.ts";
 import { bodyArt } from "./body.ts";
 import {
   lenses,
@@ -12,11 +12,11 @@ import {
   type Study,
   type Surface,
 } from "./catalog.ts";
-import { plate, type Painter, type Scene, type Structures } from "./drawing.ts";
+import { plate, g, rbc, type Painter, type Scene, type Structures } from "./drawing.ts";
 import { delivery, echo, pump } from "./heart.ts";
 import { queue, type Journal } from "./journal.ts";
 import { binding, division, globin } from "./molecules.ts";
-import { beta, interaction, persistence, prediction, routes, trial } from "./pharmacology.ts";
+import { beta, entrySite, interaction, persistence, prediction, routes, trial } from "./pharmacology.ts";
 import { suggestions } from "./questions.ts";
 import { bloodArt, deskArt } from "./surfaces.ts";
 import { emesis, fibrosis } from "./tissues.ts";
@@ -52,8 +52,10 @@ export type WorldView = {
   journal: Journal;
   structures: Structures;
   films: Films;
+  editions?: string[];
   quiet: boolean;
   expanded: boolean;
+  connections?: boolean;
   trail: Frame[];
   pausedFilm?: { key: string; seconds: number; subject: string };
 };
@@ -84,7 +86,7 @@ function header({ c, frame, journal, trail }: WorldView) {
       .map((key) => btn("surface:" + key, icon(key) + e(surfaces[key]), "peer", surface === key))
       .join("")}</nav>
     <div class="global-actions">
-      ${tool("journeys", "study", "Browse Journeys")}
+      ${btn("journeys", icon("study") + "<span>Journeys</span>", "notebook journeys", undefined, "Browse Journeys")}
       ${btn("ask", icon("search") + "<span>Ask or find</span><kbd>/</kbd>", "ask", undefined, "Ask or find a question")}
       ${btn("notes", icon("notes") + "<span>Notebook</span>" + (due ? '<b class="badge">' + due + "</b>" : ""), "notebook", undefined, "Notebook")}
     </div>
@@ -102,12 +104,41 @@ const stageCredits = {
   blood: "Schematic · Molecules enlarged",
   desk: "Fictional examples · Select an object",
 };
-function surface(view: WorldView, m: Landmark) {
+function personalPath({ c, journal, connections }: WorldView, mark: Landmark) {
+  if (!connections) return;
+  const local = journal.visits.filter((v) => (v.saved || v.familiar) && mark.investigations.includes(v.view.focus.id));
+  const idea = suggestions(c, journal, undefined, mark.investigations)[0];
+  const hints = new Map<string, string>();
+  if (local.length) hints.set(mark.id, local.length + (local.length === 1 ? " marked question" : " marked questions"));
+  if (idea) {
+    const target = c
+      .anchors(mark.surface)
+      .find((m) => m.id !== mark.id && m.entity_id === idea.via.id && m.investigations.includes(idea.target.id));
+    if (target) hints.set(target.id, "○ Nearby question");
+  }
+  return { local, idea, hints };
+}
+
+type PersonalPath = ReturnType<typeof personalPath>;
+
+function surface(view: WorldView, m: Landmark, path: PersonalPath) {
   const { c } = view;
   const list = c.anchors(m.surface);
   const art =
-    m.surface === "body" ? bodyArt(list, m.id) : m.surface === "blood" ? bloodArt(list, m.id) : deskArt(list, m.id);
-  return `<div class="stage-heading"><span class="eyebrow">${icon("mark", 16)} ${stageLabels[m.surface]}</span>${stageTools(view)}</div>
+    m.surface === "body"
+      ? bodyArt(list, m.id, path?.hints)
+      : m.surface === "blood"
+        ? bloodArt(list, m.id)
+        : deskArt(list, m.id);
+  const toggle = view.journal.visits.some((v) => v.saved || v.familiar)
+    ? btn(
+        "connections",
+        icon(view.connections ? "check" : "link", 16) + "My connections",
+        "lens connections",
+        !!view.connections,
+      )
+    : "";
+  return `<div class="stage-heading"><span class="eyebrow">${icon("mark", 16)} ${stageLabels[m.surface]}</span>${toggle}${stageTools(view)}</div>
     <div class="viewport ${m.surface}">${art}</div>
     <div class="land-list" role="group" aria-label="Select a landmark" ${m.surface === "body" ? "hidden" : ""}>${list
       .map((mark) => btn("land:" + mark.id, e(mark.label), "land", mark.id === m.id))
@@ -207,12 +238,12 @@ function travel(view: WorldView, from: Focus) {
     .join("")}</nav>`;
 }
 
-function landmarkRail(view: WorldView, mark: Landmark) {
+function landmarkRail(view: WorldView, mark: Landmark, path: PersonalPath) {
   const { c, journal, frame } = view;
-  const idea = suggestions(c, journal, frame.focus).find((s) => s.reason !== "From here");
+  const { local, idea } = path ?? { local: [], idea: undefined };
   const report = mark.sample_value;
   return `<div class="rail-top"><span class="eyebrow">${e(surfaces[mark.surface])} · ${report ? "Sample" : "Selected"}</span>
-      ${tool("note", "notes", "Leave a note here")}</div>
+      ${btn("note", icon("pencil", 16) + "Add note", "plain", undefined, "Add note here")}</div>
     <h1 tabindex="-1">${e(mark.label)}${report ? " <em>" + e(report) + "</em>" : ""}</h1>
     <p class="lead">${e(mark.summary)}</p>
     ${travel(view, frame.focus)}
@@ -227,9 +258,23 @@ function landmarkRail(view: WorldView, mark: Landmark) {
         : ""
     }
     ${
-      idea
-        ? `<section class="inspired"><h2 class="section-title">${icon("link", 15)} ${e(idea.reason)} · ${e(idea.from.title)}</h2>
-       ${invitation(view, idea.from, idea.edge)}</section>`
+      view.connections && journal.visits.some((v) => v.saved || v.familiar)
+        ? `<section class="inspired"><h2 class="section-title">${icon("link", 15)} My connections</h2>
+        ${local
+          .map((v) =>
+            btn(
+              "visit:" + v.view.focus.id,
+              `<span><small>${v.familiar ? "✓ Familiar " : ""}${v.saved ? "◆ Saved" : ""}</small>${e(c.question(v.view.focus.id).title)}</span>`,
+              "question-link",
+            ),
+          )
+          .join("")}
+        ${
+          idea
+            ? `<small>Unvisited · From ${e(idea.from.title)}</small>${invitation(view, idea.from, idea.edge)}`
+            : `<p>${local.length ? "No unvisited connections here." : "No marked questions here yet."}</p>`
+        }
+        ${btn("overview", "All connections " + icon("arrow", 15), "plain")}</section>`
         : ""
     }
     <section><h2 class="section-title">Questions here</h2>
@@ -295,31 +340,117 @@ export function thumbnail(html: string, prefix: string, highlight?: string) {
     .replaceAll("url(#", "url(#" + prefix + "-");
 }
 
+function choices(title: string, hint: string, items: string[]) {
+  return `<section class="time-view"><h2>${e(title)}</h2><p>${e(hint)}</p>
+    <div class="time-grid">${items.join("")}</div></section>`;
+}
+
+function entryView({ q, step }: Scene) {
+  return choices(
+    "Where does each route begin?",
+    "Selected entry sites · Schematic",
+    q.steps.map((s, i) => {
+      const site = entrySite(s.place_id ?? q.place_id);
+      return btn(
+        "step:" + s.id,
+        thumbnail(plate(s.label, g(120, 119, 1, site.art), 240, 210), "entry" + i) +
+          `<span>${s.id === step.id ? "✓ " : ""}${e(s.label)}</span><strong>${e(site.label)}</strong>`,
+        "moment-card entry-site",
+        s.id === step.id,
+      );
+    }),
+  );
+}
+
+function ageView({ frame }: Scene) {
+  return choices(
+    "What changes with time in blood?",
+    "Same glucose level · Gold marks show attachments to hemoglobin.",
+    (["young", "old"] as const).map((age) => {
+      const label = age === "young" ? "Younger red cell" : "Older red cell";
+      const cell = g(-131, -59, 1, rbc(374, 248, 2.91, -8) + cellInset(age));
+      return btn(
+        "age:" + age,
+        thumbnail(plate(label, cell, 490, 375), age) +
+          `<strong>${label}</strong><span>${age === "young" ? "Less" : "More"} time for attachment</span>`,
+        "moment-card cell-age",
+        frame.settings.age === age,
+      );
+    }),
+  );
+}
+
 function timeView(state: Scene) {
-  const { q, step } = state;
-  const ordered = q.steps.some((s) => s.time);
-  const label = ordered ? "Time and sequence" : "Views in this explanation";
-  return `<section class="time-view">
-    <h2>${e(label)}</h2>
-    <p>${
-      ordered
-        ? "Intervals and examples are shown in words. Spacing is illustrative."
-        : "Use the order to compare views. No elapsed time is assigned."
-    }</p>
-    <div class="time-grid">${q.steps
-      .map((s, i) => {
-        const { html } = picture({ ...state, step: s, index: i });
-        // Each thumbnail is one button. Namespace gradients and remove the
-        // original hotspots so the illustrated button has a single action.
-        const thumb = thumbnail(html, "t" + i);
-        return btn(
-          "step:" + s.id,
-          `<span>${e(s.time ?? "View " + (i + 1))}</span>${thumb}<strong>${e(s.label)}</strong>`,
-          "moment-card",
-          s.id === step.id,
-        );
-      })
-      .join("")}</div></section>`;
+  const { q, step, c, frame } = state;
+  const timed = q.steps.some((s) => s.time);
+  return choices(
+    timed ? "Time and sequence" : "Views in this explanation",
+    timed
+      ? "Spacing is illustrative. Only labeled intervals have a duration."
+      : "View order only. No elapsed time is assigned.",
+    q.steps.map((s, i) => {
+      const at = c.move(frame, c.study(q.id, s.id));
+      const { html } = picture({ ...state, frame: at, step: s, index: i });
+      return btn(
+        "step:" + s.id,
+        `<span>${e(s.time ?? "View " + (i + 1))}</span>${thumbnail(html, "t" + i)}<strong>${e(s.label)}</strong>`,
+        "moment-card",
+        s.id === step.id,
+      );
+    }),
+  );
+}
+
+// Site changes follow authored steps. The order locates a view, without
+// implying transfer rates, elapsed time or a causal link between sites.
+function placeTrail({ c, q, step }: Scene) {
+  const sites = q.steps.map((s) => s.place_id ?? q.place_id);
+  if (new Set(sites).size < 2) return;
+  return `<div class="place-trail" role="group" aria-label="Places in this explanation">${q.steps
+    .map((s, i) =>
+      btn("step:" + s.id, `<small>${e(s.label)}</small>${e(c.place(sites[i]!).label)}`, "lens", s === step),
+    )
+    .join("")}</div>`;
+}
+
+type Visual = {
+  html: string;
+  kind: "sequence" | "body" | "illustration";
+  cue?: string;
+  trail?: string;
+  credit?: string;
+  controls?: string;
+  status?: string;
+};
+function studyVisual(state: Scene, place: string): Visual {
+  const { c, frame, q, step } = state;
+  if (frame.lens === "place") {
+    if (q.scene === "routes")
+      return { html: entryView(state), kind: "sequence", credit: "Conceptual sites · No injection guidance" };
+    const pin = siteMark[place];
+    if (pin && q.scene !== "trial")
+      return {
+        html: bodyArt(c.anchors("body"), pin),
+        kind: "body",
+        credit: "Regional locator · Fitted teaching anatomy",
+        cue: c.place(place).label,
+        trail: placeTrail(state),
+      };
+    return { ...picture(state), kind: "illustration", cue: "No specific site established in this view" };
+  }
+  if (frame.lens === "time") {
+    if (q.scene === "age" && state.index === 0)
+      return { html: ageView(state), kind: "sequence", credit: "Symbolic attachments · No rate or percentage" };
+    if (q.scene === "persistence") return { ...picture(state), kind: "illustration", cue: "After systemic entry" };
+    if (q.scene === "age" || q.scene === "trial" || (!q.steps.some((s) => s.time) && q.steps.length <= 2))
+      return {
+        ...picture(state),
+        kind: "illustration",
+        cue: step.time ?? "Comparison only · No elapsed time assigned",
+      };
+    return { html: timeView(state), kind: "sequence", credit: "Sequence · No playback clock" };
+  }
+  return { ...picture(state), kind: "illustration" };
 }
 
 function studyStage(view: WorldView, f: Study) {
@@ -327,15 +458,7 @@ function studyStage(view: WorldView, f: Study) {
   const state = scene(view, f),
     { q, step, index } = state;
   const { scale, place } = c.current(f);
-  const isPlace = frame.lens === "place";
-  const isTime = frame.lens === "time";
-  const diagram = !isPlace && !isTime ? picture(state) : null;
-  const local = siteMark[place.id];
-  const visual = isPlace
-    ? bodyArt(c.anchors("body"), local ?? c.destination("body", f).id)
-    : isTime
-      ? timeView(state)
-      : diagram!.html;
+  const diagram = studyVisual(state, place.id);
   const advance = q.steps[index + 1];
   return `<div class="stage-heading study-tools">
     <div class="lens-tools" role="group" aria-label="Lens">${Object.entries(lenses)
@@ -344,14 +467,17 @@ function studyStage(view: WorldView, f: Study) {
     ${btn("scales", icon("layers", 16) + e(scales[scale]), "scale", undefined, "Choose a scale · " + scales[scale])}
     ${stageTools(view)}
     </div>
-    ${isPlace ? `<div class="site-label">${e(place.label)} · ${local ? "Regional locator" : "Related landmark"}</div>` : ""}
-    <div class="viewport ${isPlace ? "body" : isTime ? "sequence" : "illustration"}">${visual}</div>
-    ${diagram?.controls ? `<div class="experiment ${q.scene}">${diagram.controls}</div>` : ""}
-    ${diagram?.status ? `<span class="sr" role="status">${e(diagram.status)}</span>` : ""}
+    ${diagram.cue ? `<div class="site-label">${e(diagram.cue)}</div>` : ""}
+    <div class="viewport ${diagram.kind}">${diagram.html}</div>
+    ${diagram.controls ? `<div class="experiment ${q.scene}">${diagram.controls}</div>` : ""}
+    ${diagram.status ? `<span class="sr" role="status">${e(diagram.status)}</span>` : ""}
     <div class="step-line">
-      <nav class="steps" aria-label="Choose a view of this question">${q.steps
-        .map((s, i) => btn("step:" + s.id, "<i>" + (i + 1) + "</i>" + e(s.label), "step", s.id === step.id))
-        .join("")}</nav>
+      ${
+        diagram.trail ??
+        `<nav class="steps" aria-label="Choose a view of this question">${q.steps
+          .map((s, i) => btn("step:" + s.id, "<i>" + (i + 1) + "</i>" + e(s.label), "step", s.id === step.id))
+          .join("")}</nav>`
+      }
       ${
         advance
           ? tool("step:" + advance.id, "forward", "Next · " + advance.label)
@@ -360,14 +486,7 @@ function studyStage(view: WorldView, f: Study) {
     </div>
     <div class="stage-foot">${btn(
       "limit",
-      icon("info", 15) +
-        e(
-          isPlace
-            ? "Fitted teaching anatomy"
-            : isTime
-              ? "Sequence · No playback clock"
-              : (diagram?.credit ?? "Schematic · Illustrative motion"),
-        ),
+      icon("info", 15) + e(diagram.credit ?? "Schematic · Illustrative motion"),
       "credit",
     )}
       ${btn("evidence", "Sources & limits " + icon("arrow", 15), "credit")}</div>`;
@@ -379,13 +498,14 @@ function studyRail(view: WorldView, f: Study) {
   const visit = journal.visits.find((v) => v.view.focus.id === q.id);
   const moments = (q.moments ?? []).filter((m) => films[m.film]);
   const resume = view.pausedFilm?.subject === q.id ? view.pausedFilm : undefined;
-  const current = frame.lens === "place" ? place.label : step.label;
-  const text = frame.lens === "place" ? place.description + " " + step.detail : step.detail;
+  const located = frame.lens === "place" && place.id !== "body" && q.scene !== "trial";
+  const current = located ? place.label : step.label;
+  const text = located ? place.description + " " + step.detail : step.detail;
   const glp = q.mechanism_ids?.length || q.id === "kidney_outcome";
   return `<div class="rail-top">
     <span class="eyebrow">${e(q.title)}</span>
     <div class="tools">${tool("save", "save", visit?.saved ? "Unsave" : "Save for recall", !!visit?.saved)}
-    ${tool("note", "notes", "Leave a note here")}</div></div>
+    ${btn("note", icon("pencil", 16) + "Add note", "plain", undefined, "Add note here")}</div></div>
     <h1 tabindex="-1">${e(q.question)}</h1>
     <div class="status-line">${btn("familiar", icon("check", 14) + (visit?.familiar ? "Familiar" : "Mark familiar"), "flag", !!visit?.familiar)}
       ${btn("review:" + q.id, "Try recall", "plain")}</div>
@@ -428,8 +548,9 @@ export function renderWorld(view: WorldView) {
     frame: { focus },
   } = view;
   const study = focus.kind === "question";
-  const rail = study ? studyRail(view, focus) : landmarkRail(view, c.mark(focus.id));
-  const visual = study ? studyStage(view, focus) : surface(view, c.mark(focus.id));
+  const path = study ? undefined : personalPath(view, c.mark(focus.id));
+  const rail = study ? studyRail(view, focus) : landmarkRail(view, c.mark(focus.id), path);
+  const visual = study ? studyStage(view, focus) : surface(view, c.mark(focus.id), path);
   return (
     header(view) +
     `<main id="explore" class="${study ? "study-layout" : "free-layout"}">
