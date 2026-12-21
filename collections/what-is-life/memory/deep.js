@@ -186,6 +186,7 @@ export function ancient(root) {
       ]),
       marks: { earth: V(0, 0.11, 2.44) },
       strip: 'Ancient Earth · invented geography',
+      dust: false,
       tint: '#081526',
     }
   }
@@ -332,7 +333,7 @@ export function flows(root) {
         lineage: world(g, [0, 1.5, 0]),
         crossing: cells[2].p,
       },
-      strip: 'Amber · energy     Mint · descent',
+      strip: 'Amber · energy | Mint · descent',
       tint: '#0d303e',
     }
   }

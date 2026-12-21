@@ -42,7 +42,12 @@ function savanna(parent) {
   )
   floor.rotation.x = -PI / 2
   const terrain = group(g)
-  const straw = instances(terrain, rod, 9200)
+  const blade = new T.CylinderGeometry(0.04, 1, 1, 4, 3)
+  const vertices = blade.attributes.position
+  for (let i = 0; i < vertices.count; i++)
+    vertices.setX(i, vertices.getX(i) + 2.5 * (vertices.getY(i) + 0.5) ** 2)
+  blade.computeVertexNormals()
+  const straw = instances(terrain, blade, 9200)
   for (let j = 0; j < 2200; j++) {
     const x = rng() * 54 - 27,
       z = rng() * 19 - 15
@@ -50,7 +55,7 @@ function savanna(parent) {
     for (let k = 0; k < 4; k++)
       straw.stick(
         [x, 0.004, z],
-        [x + 0.093 * (rng() - 0.25), h * (0.5 + 0.58 * rng()), z + 0.112 * (rng() - 0.5)],
+        [x + h * (0.92 * rng() - 0.35), h * (0.5 + 0.58 * rng()), z + h * (rng() - 0.5)],
         0.009 + 0.008 * rng(),
         k % 2 ? '#bd843e' : '#deaf5b',
       )
@@ -89,16 +94,18 @@ function savanna(parent) {
   plants.flush()
   const tiles = [terrain, terrain.clone(), terrain.clone()]
   g.add(...tiles.slice(1))
-  const ranges = instances(g, bead, 34)
-  for (let i = 0; i < 34; i++)
-    ranges.addAt(
-      [rng() * 76 - 38, -1.12, -14 - 8 * rng()],
-      '#493338',
-      3 + 5 * rng(),
-      3.07 + 2.11 * rng(),
-      3.83,
-    )
-  ranges.flush()
+  // Layered ridgelines remain fixed beyond the scrolling foreground.
+  for (let i = 0; i < 3; i++) {
+    const ridge = new T.PlaneGeometry(96, 1, 240, 1)
+    const p = ridge.attributes.position
+    for (let j = 0; j < p.count; j++) {
+      const x = p.getX(j) + 8.2 * i
+      const h = 1.3 + 0.73 * i + 0.72 * sin(x * 0.27) + 0.34 * cos(0.71 * x) +
+        0.12 * sin(x * 1.44) + rng() * 0.11
+      p.setY(j, p.getY(j) > 0 ? h : -2)
+    }
+    mesh(g, ridge, new T.MeshBasicMaterial({ color: ['#513332', '#7d4640', '#9e5844'][i] }), [0, 0, -13 - i * 3])
+  }
   light(g, '#ffb552', 27, [-3, 3.7, -8], 0.73)
   const sun = ell(
     g,
@@ -130,7 +137,7 @@ export function nature(root) {
     m.g.scale.setScalar(i > 1 ? 0.88 : 1)
     return m
   })
-  const grass = instances(root, rod, 121)
+  const grass = instances(root, new T.CylinderGeometry(0.06, 1, 1, 5), 121)
   const rng = seed(1788)
   for (let i = 0; i < 121; i++) {
     const x = 1.03 * rng() - 0.68,
@@ -161,6 +168,7 @@ export function nature(root) {
       ]),
       marks: { herd: herd[0].head, grass: V(0.16, 0.34, 0.51), rival: herd[1].head },
       strip: 'Grassland · an imagined encounter',
+      dust: false,
       tint: '#82502e',
     }
   }
@@ -197,6 +205,7 @@ export function chase(root) {
       marks: { cat: cat.head, prey: prey.head, stride: world(cat.g, [0.12, 1.46, 0.21]) },
       depth: 2.48,
       strip: 'A pursuit in slow motion · invented path',
+      dust: false,
       tint: '#885632',
     }
   }
@@ -268,7 +277,8 @@ export function bend(root) {
         [32, [0, 0, -0.71], 12.22, 0.18, 1.18],
       ]),
       marks: { turn: avg },
-      strip: 'Green · gazelle    Amber · cheetah',
+      strip: 'Green · gazelle | Amber · cheetah',
+      dust: false,
       tint: '#203238',
     }
   }
@@ -338,6 +348,7 @@ export function response(root) {
       ]),
       marks: { earth: a, feedback: pulse, prey: b, cat: a },
       strip: live ? 'Reciprocal selection · a possibility' : 'Daily light cycle · external cue',
+      dust: false,
       tint: '#0e2941',
     }
   }

@@ -95,6 +95,16 @@ try {
     index,
     passages.map((p) => p.id),
   )
+  // A tall list of related chapters must not stretch the target accent below the text.
+  await p.setViewportSize({ width: 1440, height: 850 })
+  assert(await p.locator('.passage .text').evaluateAll((blocks) =>
+    blocks.every((block) => {
+      const last = block.lastElementChild
+      return block.getBoundingClientRect().bottom <=
+        last.getBoundingClientRect().bottom + parseFloat(getComputedStyle(last).marginBottom) + 1
+    }),
+  ))
+  await p.setViewportSize({ width: 1270, height: 800 })
   const extensions = catalogue.flatMap((j) => j.chapters.filter((ch) => ch.extra))
   assert.equal(await p.locator('.jump em').count(), extensions.flatMap((ch) => ch.refs).length)
   const links = await p

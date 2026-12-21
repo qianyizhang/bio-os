@@ -400,13 +400,13 @@ export const story = journey({
       scene: 'photon',
       short: 'Arrival',
       place: 'Sun to leaf',
-      scale: 'Landscape',
+      scale: 'Solar system',
       seconds: 48,
       sources: 'sun earth leaf',
       mechanism: ['A leaf in daylight', 'Light reaching the surface', 'An absorption event'],
       scope:
         'The solar disk, Earth and leaf have independent scales. The pulse stands for a selected photon. Its travel time is compressed and its path omits scattering.',
-      takes: [{ at: 19, scene: 'blade' }],
+      takes: [{ at: 19, scene: 'blade', scale: 'Leaf' }],
       cues: [
         cue(
           0,

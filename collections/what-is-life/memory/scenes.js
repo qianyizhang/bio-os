@@ -38,6 +38,7 @@ export function today(root) {
       ]),
       marks: { earth: V(-0.48, 0.33, 2.28) },
       strip: 'Earth · today',
+      dust: false,
       tint: '#061526',
     }
   }
@@ -58,6 +59,7 @@ export function returnHome(root) {
       ...pose,
       marks: { kite: coast.paper.g, person: coast.adult.head, hand: coast.adult.knot },
       strip: 'Back at the shore',
+      dust: false,
       tint: '#61344a',
     }
   }

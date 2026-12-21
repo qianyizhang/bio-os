@@ -333,6 +333,8 @@ export function directedFilm(filmData, builders, prepare, presentation) {
       c = cue(),
       test = experiment && b.compare,
       choice = test && test.options[variant]
+    // Every take starts on a cue. Keep the scale in sync on seeks and detours too.
+    const scale = b.takes?.findLast((take) => take.at <= c.at)?.scale ?? b.scale
     const frame = view.render(
       b,
       sec,
@@ -362,7 +364,7 @@ export function directedFilm(filmData, builders, prepare, presentation) {
         term ? terms[term].description : choice ? choice.result : c.text,
       )
       $('back').hidden = !term && !test
-      ruler(b.scale, '')
+      ruler(scale, '')
       $('scaleCaption').textContent = test
         ? test.limit
         : 'Schematic · ' + (term ? 'inspection' : 'select for evidence')
@@ -385,7 +387,7 @@ export function directedFilm(filmData, builders, prepare, presentation) {
         $('scaleCaption').textContent = 'Protein · model at focus'
       }
     } else if (!$('ticks').hidden) {
-      ruler(b.scale, '')
+      ruler(scale, '')
       $('scaleCaption').textContent = 'Schematic · select for evidence'
     }
     const tail = frame.strip || ''

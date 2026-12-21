@@ -4,8 +4,6 @@ import {
   group,
   mesh,
   ell,
-  bar,
-  tube,
   ring,
   light,
   world,
@@ -16,7 +14,6 @@ import {
   seed,
   appear,
   PI,
-  tau,
   cos,
   sin,
   span,
@@ -26,6 +23,9 @@ import {
   sky,
   violet,
 } from '../../../journeys/source/metabolism/art.js'
+import { staticBand } from '../../../journeys/source/shared/forms.js'
+import { residue as sideGroup } from '../../../journeys/source/dna/message.js'
+import { sweep } from '../art/body.js'
 import { nucleotide } from '../art/energy.js'
 import { factor } from '../art/strand.js'
 import { kaiC, dial } from './actors.js'
@@ -142,22 +142,25 @@ function residue(root, left) {
   const x = left ? -1.12 : 1.12
   const c = left ? violet : sky
   const body = group(root, x, 0, 0)
-  ell(body, tissue(c, { texture: 2.67, rim: 0.6, shine: 29 }), V(), 0.54)
-  bar(body, c, [0, 0, 0], [0, 0.95, 0], 0.12)
-  ell(body, c, [0, 0.95, 0], 0.241)
-  if (!left) {
-    bar(body, c, [0, 0.41, 0], [0.53, 0.76, 0.15], 0.107)
-    ell(body, c, [0.53, 0.76, 0.15], 0.284)
-  }
-  const mark = group(body, 0, 1.48, 0)
-  ell(mark, tissue(gold, { glow: 0.36 }), V(), 0.324)
-  bar(mark, '#fcd488', [0, 0, 0], [0, -0.38, 0], 0.09)
-  for (let j = 0; j < 3; j++) {
-    const a = (j * tau) / 3
-    ell(mark, '#ffdc7c', [0.34 * cos(a), 0.21, 0.34 * sin(a)], 0.149)
-  }
-  light(mark, gold, 2.61, V(), 0.64)
-  return { body, mark }
+  const material = tissue(c, { texture: 2.67, rim: 0.41, soft: true })
+  const lean = left ? -0.16 : 0.13
+  sweep(body, material, [
+    [0, -0.33, 0, 0.01],
+    [0, 0.04, 0, 0.47, 0.36],
+    [lean, 0.46, 0.09, 0.31, 0.29],
+    [lean * 0.65, 0.91, 0.18, 0.21],
+    [0, 1.06, 0.19, 0.12],
+    [0, 1.1, 0.19, 0.01],
+  ])
+  if (!left)
+    ell(body, material, [0.42, 0.56, 0.21], 0.52, 0.47, 0.48, sideGroup).rotation.z = 0.57
+  // A single lobed gold mark represents the whole phosphate in this diagram.
+  const mark = group(body, 0, 1.02, 0.19)
+  const cap = tissue(gold, { glow: 0.18, rim: 0.5 })
+  const label = group(mark, 0, 0.34, 0)
+  ell(label, cap, V(), 0.64, 0.73, 0.68, sideGroup).rotation.z = 0.46
+  light(label, gold, 1.5, V(), 0.54)
+  return { body, mark, label }
 }
 
 export function forms(root) {
@@ -165,17 +168,24 @@ export function forms(root) {
   const sideChains = group(fiber)
   const a = residue(fiber, true),
     b = residue(fiber, false)
-  bar(fiber, '#a3b3ca', [-1.12, 0, 0], [1.12, 0, 0], 0.136)
+  // Carry the ribbon silhouette through the switch from 1TF7 to the enlarged pair.
+  const ribbon = tissue('#6983aa', { side: T.DoubleSide, rim: 0.44, soft: true })
+  staticBand(
+    fiber, ribbon, [a.body.position, V(0, -0.19, -0.15), b.body.position],
+    0.21, 0.08, 32, 0.055,
+  )
   for (const side of [-1, 1]) {
     const line = [
-      [side * 1.12, 0, 0],
-      [side * 2.28, -0.34, -0.03],
-      [side * 3.08, -0.07, -0.6],
-      [side * 4.21, -0.4, -1.4],
-      [side * 4.7, -1.65, -2.64],
+      V(side * 1.12, 0, 0),
+      V(side * 2.28, -0.34, -0.13),
+      V(side * 3.08, -0.07, -0.6),
+      V(side * 4.21, -0.4, -1.4),
+      V(side * 4.7, -1.65, -2.64),
+      V(side * 3.11, -2.4, -3.7),
+      V(side * 2.1, -3.4, -4.3),
+      V(side * 3.6, -6.7, -5.3),
     ]
-    tube(sideChains, '#627790', line, 0.134)
-    for (const p of line.slice(1)) ell(sideChains, '#607592', p, 0.31)
+    staticBand(sideChains, ribbon, line, 0.26, 0.09, 75, side * 0.075)
   }
   const arc = dial(root, mint)
   arc.g.position.set(0, -1.12, -0.64)
@@ -201,8 +211,14 @@ export function forms(root) {
     ])
     return {
       ...view,
-      marks: { pair: V(), thr: b.body, ser: a.body, phosphate: b.mark, phase: arc.g },
-      strip: 'S431 · serine     T432 · threonine',
+      marks: {
+        pair: V(),
+        thr: b.body,
+        ser: a.body,
+        phosphate: ser > 0 ? a.label : b.label,
+        phase: arc.g,
+      },
+      strip: 'S431 · serine | T432 · threonine',
       tint: '#302049',
     }
   }
@@ -275,6 +291,7 @@ function worldView(root) {
         [35, [0, 0, 0], 13.38, 0.16, 0.23],
       ]),
       marks: { planet: V(-0.7, 0.12, 2.34), edge: V(0.48, 0, 2.4) },
+      dust: false,
       tint: '#061427',
       strip: 'Earth · a recurring cycle',
     }

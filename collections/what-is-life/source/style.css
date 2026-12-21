@@ -452,6 +452,9 @@ footer {
   gap: 4%;
   scroll-margin-top: 12vh;
 }
+.passage .text {
+  align-self: start;
+}
 .passage:target .text {
   position: relative;
 }
@@ -485,9 +488,23 @@ footer {
   flex: none;
   margin-top: 2px;
 }
+@media (min-width: 1101px) {
+  .guide .passage {
+    grid-template-columns: 1.2fr 1fr;
+  }
+  .guide .passage aside {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(172px, 1fr));
+    column-gap: 18px;
+    align-content: start;
+  }
+}
 @media (max-width: 1100px) {
   .passage {
     display: block;
+  }
+  .passage .jump {
+    border-top: 0;
   }
   .passage aside {
     padding: 0 0 20px;

@@ -34,12 +34,14 @@ export function carrier(root) {
       [0, [5, 0.07, 0.51], 16.19, 0.22, 0.16],
       [10, [3.54, -1.04, 1.17], 11.73, -0.27, -0.19],
       [17, [2.51, -1.66, 1.83], 7.02, -0.12, -0.18],
-      [25, [5, -2.59, 1.92], 6.68, 0.11, -0.08],
+      [25, [4.42, -2.59, 1.92], 6.68, 0.11, -0.08],
       [33, [7.92, -1.03, 1.09], 8.94, 0.19, 0.12],
       [41, [7.46, -1.32, 1.18], 9.65, -0.11, -0.19],
       [53, [5.23, -2.72, 1.77], 6.73, 0.09, -0.1],
     ])
     pose.target.lerp(world(cy), 0.48 * (span(t, 14.51, 20, 25.19, 30.81) + ease(t, 41.2, 46.9)))
+    // Leave space for the chapter locator as the carrier passes between complexes.
+    pose.target.x -= 1.22 * span(t, 18, 23, 26, 31)
     return {
       ...pose,
       marks: { inner: V(4.8, 0.09, 1.19), three: r.points.three, four: r.points.four, cyt: cy },

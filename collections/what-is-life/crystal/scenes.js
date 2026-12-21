@@ -5,7 +5,6 @@ import {
   mesh,
   ell,
   group,
-  bar,
   instances,
   rod,
   cube,
@@ -257,9 +256,10 @@ function message(root) {
 
 // As in the human beta-globin film, pull decoding in front of the interface.
 // Hand the peptide across *before* the carriers advance a single triplet.
-import { large, small, trna } from '../../../journeys/source/dna/models.json'
+import { large, small, trna } from './reader.json'
+import { basePlate, band } from '../../../journeys/source/shared/forms.js'
 import { surfaceGeometry } from '../../../journeys/source/shared/density.js'
-import { anticodonY, linkLength, peptideY } from '../../../journeys/source/dna/message.js'
+import { anticodonY, linkLength, messageAt, peptideY, residue } from '../../../journeys/source/dna/message.js'
 export function translation(root) {
   const rib = group(root, 0, 0, -1.78)
   for (const [packed, c, y] of [
@@ -272,35 +272,42 @@ export function translation(root) {
       0,
     ]).scale.setScalar(0.022)
   }
-  const line = group(root),
-    colors = ['#ffbf56', '#ce732e', '#ffd285']
-  for (let k = -5; k <= 14; k++)
-    for (const n of [-1, 0, 1]) {
-      const c = colors[(k + 6) % 3],
-        x = k * 1.08 + n * 0.36
-      ell(line, c, [x, -0.93, 1.52], 0.173)
-      bar(line, c, [x, -0.93, 1.52], [x, -0.63, 1.52], 0.075)
-    }
+  const rail = band(root, tissue('#da7839'), 59)
+  const bases = instances(root, basePlate(), 60)
+  const colors = ['#ffbf56', '#ce732e', '#ffd285']
   const shades = ['#fb765a', '#ffaca0']
   const carriers = Array.from({ length: 3 }, () => {
     const g = group(root)
     const adapter = mesh(g, surfaceGeometry(trna), tissue(mint, { rim: 0.34 }))
     adapter.scale.setScalar(0.021)
     adapter.rotation.y = PI - 0.55
-    const cargo = ell(g, shades[0], [0, linkLength, 0], 0.207)
+    const cargo = ell(g, shades[0], [0, linkLength, 0], 0.29, 0.27, 0.25, residue)
     return { g, cargo }
   })
-  const peptide = instances(root, bead, 12),
-    links = instances(root, rod, 12)
+  const peptide = instances(root, residue, 12)
+  const links = band(root, tissue('#eb7468'), 48)
   return (t, { settings }) => {
     const f = clamp((t - 1) / 4.65, 0, 6.999),
       k = Math.floor(f),
       u = f - k
     const join = ease(u, 0.43, 0.63),
+      joined = join === 1,
       advance = ease(u, 0.72, 1),
       enter = 1 - ease(u, 0.01, 0.37),
       exit = ease(u, 0, 0.27)
-    line.position.x = -0.54 - (k + advance) * 1.08
+    // The message slides through the decoding site in groups of three.
+    bases.count = 0
+    const points = []
+    for (let i = 0; i < 60; i++) {
+      const x = -0.54 - (k + advance) * 1.08 + (i - 16) * 0.36
+      const point = messageAt(x)
+      points.push(point)
+      const tilt = 0.32 * sin(x * 1.51)
+      const center = point.clone().add(V(0, 0.18 * Math.cos(tilt), 0.18 * sin(tilt)))
+      bases.addAt(center, colors[Math.floor(i / 3) % 3], 0.279, 0.39, 0.107, [tilt, 0.36 * sin(i * 2), 0])
+    }
+    bases.flush()
+    rail.trace(points, 0.079, 0.061)
     rib.visible = settings.anatomy
     carriers.forEach(({ g, cargo }, i) => {
       const slot = ((i - k + 4 * 3 + 1) % 3) - 1 // -1 leaving, 0 carrying, +1 arriving
@@ -312,12 +319,14 @@ export function translation(root) {
       )
       g.rotation.z = -slot * 0.42 * d
       appear(g, slot < 0 ? (k ? 1 - ease(u, 0.12, 0.27) : 0) : slot > 0 ? ease(u, 0, 0.086) : 1)
-      cargo.visible = slot > 0 && join === 0
+      cargo.visible = slot > 0 && !joined
+      cargo.rotation.set(0, (k + 1) * 2.4, 0.18 * sin(k + 1))
       cargo.material.color.set(shades[(k + 1) % 2])
     })
-    peptide.count = links.count = 0
-    let first, prev
-    for (let j = 0; j <= k + (join > 0 ? 1 : 0); j++) {
+    peptide.count = 0
+    const chain = []
+    // Keep the incoming residue on its adapter until the chain reaches it.
+    for (let j = 0; j <= k + (joined ? 1 : 0); j++) {
       const h = k - j + join
       const p =
         j > k
@@ -327,13 +336,15 @@ export function translation(root) {
               peptideY + 0.331 * h + 0.16 * sin(PI * join),
               1.52 + 0.169 * sin(1.6 * h) + 0.18 * sin(PI * join),
             )
-      if (!j) first = p.clone()
-      if (prev && j <= k) links.stick(prev, p, 0.085, '#eb7468')
-      peptide.addAt(p, shades[j % 2], 0.207)
-      prev = p
+      chain.push(p)
+      peptide.addAt(p, shades[j % 2], 0.29, 0.27, 0.25, [0, j * 2.4, 0.18 * sin(j)])
     }
     peptide.flush()
-    links.flush()
+    links.visible = chain.length > 1
+    if (links.visible) {
+      const path = new T.CatmullRomCurve3(chain).getPoints((chain.length - 1) * 6)
+      links.trace(path, 0.09, 0.066, null, 0.04)
+    }
     return {
       ...shot(t, [
         [0, [0, 0, 0], 11.8, -0.22, 0.11],
@@ -343,7 +354,7 @@ export function translation(root) {
         [35, [0, 0.37, 0.5], 12.3, -0.2, 0.09],
       ]),
       tint: '#28203b',
-      marks: { message: V(-1.69, -0.9, 1.52), reader: world(rib, [1.4, 1.95, 1.35]), chain: first },
+      marks: { message: messageAt(-1.69), reader: world(rib, [1.4, 1.95, 1.35]), chain: chain[0] },
       strip: 'Decoding enlarged · one triplet per step',
     }
   }

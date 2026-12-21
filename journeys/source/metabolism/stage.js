@@ -209,7 +209,7 @@ export function stage(canvas, builders, prepare = []) {
     scene.fog.color.copy(tint).multiplyScalar(0.44)
     scene.fog.near = distance * 1.06
     scene.fog.far = distance * (frame.depth || 1.86)
-    dust.visible = state.settings.activity
+    dust.visible = state.settings.activity && frame.dust !== false
     dust.scale.setScalar(span)
     dust.position.copy(center).add(V(0, 0, -span * 0.25).applyQuaternion(rotation))
     dust.quaternion.copy(rotation)

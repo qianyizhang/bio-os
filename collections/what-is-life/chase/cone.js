@@ -232,6 +232,7 @@ export function limits(root) {
         seed: cone.seed,
       },
       strip: 'Crossbill and lodgepole pine · enlarged cone',
+      dust: false,
       tint: '#203927',
     }
   }
@@ -308,6 +309,7 @@ export function worlds(root) {
       ]),
       marks: { bird: animal.head, cone: cone.focus, squirrel: head },
       strip: 'Compare places · community context',
+      dust: false,
       tint: '#233b2a',
     }
   }

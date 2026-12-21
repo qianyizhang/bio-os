@@ -35,7 +35,7 @@ export type Chapter = {
   sources: string
   cues: Cue[]
   compare?: Comparison
-  takes?: { at: number; scene: string; offset?: number }[]
+  takes?: { at: number; scene: string; offset?: number; scale?: string }[]
   offset?: number
   resistant?: boolean
   dissolve?: number

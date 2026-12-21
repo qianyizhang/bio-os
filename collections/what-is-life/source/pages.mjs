@@ -74,7 +74,7 @@ export function reader(style, script, local) {
     .join('\n')
   return shell(
     `
-    <main id="reader">
+    <main id="reader"${local ? '' : ' class="guide"'}>
     <nav aria-label="文章目录" id="outline"><a id="return" hidden></a><details open><summary>目录</summary>${nav}</details></nav>
     <article>
       <div class="intro"><span class="kicker">${local ? '本地阅读版 · 文章正文' : 'Bio OS · 中文导读'}</span>

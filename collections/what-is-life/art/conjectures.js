@@ -176,6 +176,7 @@ export function conjectures(root) {
         cloud: V(-1.54, 1.33, -3.2),
         cycle: world(pile.near, [-0.363, -0.11, 0]),
       },
+      dust: false,
       tint: '#214956',
       depth: 1.98,
       backdrop: pile.back,

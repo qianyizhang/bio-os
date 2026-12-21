@@ -11,7 +11,6 @@ import {
   tissue,
   grid,
   light,
-  world,
   shot,
   seed,
   mix,
@@ -41,7 +40,9 @@ function ear(parent, d, calf) {
     const x = -u * (1.19 + 0.26 * sin(a)) * Math.pow(Math.max(0, len), 0.34) - 0.08 * v
     const y = 0.21 * u + 0.37 * u * sin(a) - v * (calf ? 1.29 : 1.72)
     const z = d * (0.31 * u + 0.29 * sin(PI * u) + 0.26 * sin(v * PI) + 0.055 * sin(11 * a) * u * u)
-    return V(x, y, z)
+    // Roll the leading edge into the cheek and cup the free edge over the shoulder.
+    const fold = sin(v * PI) * sin(PI * u)
+    return V(x + 0.13 * fold, y - 0.1 * fold, z + d * (0.13 * fold - 0.085 * u ** 5))
   }
   const skin = tissue('#7c7180', {
     side: T.DoubleSide,
@@ -94,21 +95,24 @@ function nose(root, m, calf) {
     sides: 24,
     skin: (a, v) => 1 + 0.036 * sin(v * 294 + 0.5 * cos(2 * a)) + 0.017 * cos(5 * a),
   })
+  const shaft = group(root)
   const end = group(root)
   ell(end, m, V(), 0.101, 0.109, 0.102)
   for (const d of [-1, 1]) {
     ell(end, m, [d * 0.071, 0.088, 0], 0.027, 0.073, 0.053)
     ell(end, '#443438', [0, 0.081, 0.041 * d], 0.048, 0.026, 0.026)
   }
-  return (t) => {
+  function pose(t) {
     const next = rows(t)
     if (calf) for (let i = 3; i < next.length; i++) next[i][1] *= 0.81
     trunk.pose(next)
+    shaft.position.fromArray(next[4])
     const [x, y, z] = next.at(-1),
       [u, v] = next.at(-2)
     end.position.set(x, y, z)
     end.rotation.z = Math.atan2(y - v, x - u) - PI / 2
   }
+  return { shaft, pose }
 }
 export function elephant(root, calf = false) {
   const g = group(root),
@@ -148,13 +152,15 @@ export function elephant(root, calf = false) {
   const blink = []
   const earRig = group(head)
   for (const d of [-1, 1]) {
-    const eye = group(head, 0.522, 0.02, d * 0.693)
-    eye.rotation.y = 0.34 * d
-    ell(eye, skin, [0, 0.059, 0], 0.192, 0.147, 0.105)
-    const lid = group(eye, 0.05, 0, 0.083 * d)
-    ell(lid, '#382927', V(), 0.093, 0.075, 0.078)
-    ell(lid, '#090f1d', [0.031, 0.012, d * 0.044], 0.056)
-    ell(lid, '#dfd9c0', [0.041, 0.027, d * 0.093], 0.016)
+    const eye = group(head, 0.51, 0.032, d * 0.65)
+    eye.rotation.y = 0.54 * d
+    ell(eye, skin, [0, 0.056, 0], 0.19, 0.123, 0.082)
+    ell(eye, skin, [0, -0.047, 0], 0.149, 0.078, 0.07)
+    const lid = group(eye, 0.022, 0, 0.072 * d)
+    ell(lid, '#352627', V(), 0.076, 0.038, 0.024)
+    ell(lid, '#14121a', [0.009, 0, d * 0.015], 0.032, 0.031, 0.014)
+    ell(lid, '#d9c9ac', [0.017, 0.009, d * 0.028], 0.007)
+    tube(eye, skin, [[-0.092, 0, 0.068 * d], [0.02, 0.046, 0.084 * d], [0.112, 0, 0.065 * d]], 0.017)
     blink.push(lid)
     ears.push({ d, o: ear(earRig, d, calf) })
     if (!calf) tusk(head, d)
@@ -214,12 +220,12 @@ export function elephant(root, calf = false) {
     head.rotation.z = 0.014 + 0.045 * sin(time * 0.62)
     head.rotation.y = -0.042 - 0.081 * sin(time * 0.32)
     tail.rotation.x = 0.33 * sin(time * 1.26)
-    trunk(time)
+    trunk.pose(time)
     for (const { d, o } of ears)
-      o.rotation.y = d * (0.11 + 0.32 * sin(time * 1.45) + 0.09 * sin(time * 2))
+      o.rotation.y = d * (0.18 + 0.21 * sin(time * 1.45) + 0.06 * sin(time * 2))
     for (const o of blink) o.scale.y = 1 - 0.96 * span(loop(time / 6.5), 0.86, 0.883, 0.89, 0.92)
   }
-  return { g, head, ears: earRig, pose }
+  return { g, head, ears: earRig, trunk: trunk.shaft, pose }
 }
 
 function prairie(root) {
@@ -281,9 +287,12 @@ export function opening(root) {
       marks: {
         elephant: adult.head,
         calf: young.head,
-        trunk: world(adult.head, [1.03, -0.85, 0.091]),
+        trunk: adult.trunk,
       },
+      // Leave the calf's face clear during the adult trunk close-up.
+      labelRow: t >= 9 && t < 30 ? 0.48 : undefined,
       strip: 'African elephant · parent and calf',
+      dust: false,
       tint: '#794735',
     }
   }

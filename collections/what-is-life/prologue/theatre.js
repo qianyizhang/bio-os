@@ -221,6 +221,7 @@ export function dublin(root) {
         [42, [0, 3.22, -0.51], 6.41, 0.034, 0.113],
       ]),
       marks: { board: stage.board, hall: world(stage.table, [-0.54, 1.67, 0]), chalk: stage.stick },
+      dust: false,
       tint: '#413334',
       strip: 'Trinity College · an imagined theatre',
     }

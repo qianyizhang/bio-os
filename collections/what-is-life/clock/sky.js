@@ -43,6 +43,7 @@ export function planet(root) {
         [42, [-0.53, 0.33, 1], 5.74, -0.24, 0.19],
         [48, [0.13, 0.11, 2.26], 1.93, -0.09, 0.06],
       ]),
+      dust: false,
       tint: '#071427',
       marks: { planet: V(-0.7, 0.16, 2.36), edge: V(0.48, 0.04, 2.44) },
       strip: 'Earth · rotation accelerated',
@@ -171,7 +172,7 @@ export function setting(root) {
       ]),
       marks: { period: a.g, phase: b.tip, adp: symbol.g },
       tint: '#14293a',
-      strip: t < 10 ? 'One reference · one clock' : 'Blue · reference     Green · oscillator',
+      strip: t < 10 ? 'One reference · one clock' : 'Blue · reference | Green · oscillator',
     }
   }
 }

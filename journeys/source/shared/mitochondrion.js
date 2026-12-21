@@ -48,27 +48,30 @@ function foldedMitochondrion() {
     })
     edges.push(new T.TubeGeometry(curve(...line), 96, 0.067, 10))
   }
+  const sections = 36
   for (let j = 0; j < 13; j++) {
     const mid = -2.59 + j * 0.427,
       side = j % 2 ? -1 : 1
-    const lip = []
     const shape = (u, v) => {
       const a = u * PI
-      const x = mid + 0.14 * cos(a) + 0.068 * sin(a * 2 + mid) * sin(a) - 0.082 * v
-      const h = side * (0.94 - (1.29 + 0.24 * sin(4.16 * j)) * Math.pow(sin(a), 0.44))
-      const y = curveY(x) + h * radius(x) * (1 - 0.19 * v)
-      const z = 0.1 * cos(a * 2) - v * 0.71 * Math.sqrt(Math.max(0.1, 1 - h * h))
+      // Bend the cut edge with the sheet. Keep both roots on the inner wall
+      // and leave the open matrix between neighboring crests.
+      const reach = Math.pow(sin(a), 0.44)
+      const bend = 0.054 * sin(4.3 * reach + 1.86 * j + v) * reach
+      const width = 0.124 + 0.015 * cos(j * 2.7) + 0.019 * sin(reach * 7 + j)
+      const x = mid + width * cos(a) + bend - 0.072 * v
+      const depth = 1.23 + 0.22 * sin(4.16 * j) + 0.07 * sin(5 * v + j)
+      const wall = radius(x) * 0.96
+      const z = wall * (0.08 * cos(2 * a) + reach * 0.085 * sin(5 * a + j) - v * 0.72)
+      const y = curveY(x) + side * (1 - (depth / 0.96) * reach) * Math.sqrt(wall ** 2 - z ** 2)
       return V(x, y, z)
     }
-    pleats.push(grid(22, 10, shape))
-    for (let k = 0; k < 18; k++) {
-      const p = shape(k / 17, 0)
-      lip.push(p)
-    }
-    rims.push(new T.TubeGeometry(curve(...lip), 48, 0.041, 7))
+    pleats.push(grid(sections, 10, shape))
+    const lip = Array.from({ length: sections + 1 }, (_, k) => shape(k / sections, 0))
+    rims.push(new T.TubeGeometry(curve(...lip), 60, 0.019, 7))
   }
   merge(g, tissue('#ffb578', { shine: 44 }), edges).name = 'edges'
   merge(g, tissue('#e9624a', { side: T.DoubleSide, texture: 4 }), pleats).name = 'folds'
-  merge(g, '#ff9461', rims).name = 'rim'
+  merge(g, '#f8885e', rims).name = 'rim'
   return g
 }

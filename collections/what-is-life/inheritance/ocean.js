@@ -51,6 +51,7 @@ export function skyView(early, arrival) {
         strip: early
           ? 'Early Earth · imagined geography'
           : 'Present-day coastlines · Natural Earth',
+        dust: false,
         tint: '#081324',
       }
     }

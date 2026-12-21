@@ -105,15 +105,15 @@ function face(root, cat) {
         18,
         6,
       )
-      for (let i = 0; i < 15; i++) {
-        const a = 0.11 + i * 2.4,
-          h = 0.05 + (0.057 * i) / 15
-        const x = 0.081 + 0.159 * cos(a),
-          y = 0.07 + h * sin(a)
-        const z =
-          0.301 * Math.sqrt(Math.max(0, 1 - ((x - 0.03) / 0.32) ** 2 - ((y - 0.02) / 0.32) ** 2))
-        if (x > 0.16 && y < 0.11) continue
-        ell(g, dark, [x, y, z * side], 0.026, 0.026, 0.016)
+      // Flatten the irregular spots against the cheek rather than adding bumps.
+      const spots = seed(473 + side)
+      for (let i = 0; i < 19; i++) {
+        const x = -0.17 + (i % 5 + spots() * 0.69) * 0.076
+        const y = -0.123 + (Math.floor(i / 5) + spots() * 0.78) * 0.091
+        if (x > 0.11 && y < 0.12) continue
+        const z = side * 0.304 * Math.sqrt(1 - ((x - 0.03) / 0.316) ** 2 - ((y - 0.02) / 0.31) ** 2)
+        const spot = ell(g, dark, [x, y, z], 0.014 + 0.013 * spots(), 0.012 + 0.009 * spots(), 0.004)
+        spot.quaternion.setFromUnitVectors(V(0, 0, 1), V(x - 0.03, y - 0.02, z).normalize())
       }
     }
     ell(g, dark, [0.401, -0.014, 0], 0.067, 0.042, 0.091)
@@ -229,7 +229,6 @@ function leg(root, front, d, cat) {
   const tan = cat
     ? coat('limb')
     : tissue('#c78a54', { soft: true, texture: 9, rim: 0.22, shine: 6 })
-  const joint = ell(layer, tan, V(), 0.18, 0.28, 0.151)
   const long = sweep(
     layer,
     tan,
@@ -237,7 +236,7 @@ function leg(root, front, d, cat) {
       [0, 0, 0, 0.09],
       [0, 1, 0, 0.09],
     ],
-    { steps: 29, sides: 12 },
+    { steps: 42, sides: 18 },
   )
   const distal = sweep(
     layer,
@@ -284,20 +283,22 @@ function leg(root, front, d, cat) {
     knee.addScaledVector(V(ankle.y - anchor.y, anchor.x - ankle.x, 0).normalize(), sign * bend)
     knee.y = Math.min(knee.y, anchor.y - 0.31)
     knee.z = z + 0.043 * d
-    joint.position.copy(anchor).lerp(knee, 0.24)
     const bulk = cat ? 1 : 0.79
-    joint.scale.set((front ? 0.222 : 0.265) * bulk, 0.31 * bulk, 0.201 * bulk)
-    joint.rotation.z = Math.atan2(knee.x - anchor.x, anchor.y - knee.y)
     const line = (p, w) => [p.x, p.y, p.z, w * bulk, w * 0.88 * bulk]
     long.pose([
-      line(anchor, 0.166),
-      line(anchor.clone().lerp(knee, 0.39), front ? 0.193 : 0.211),
-      line(knee, 0.108),
-      line(knee.clone().lerp(ankle, 0.39), 0.093),
-      line(ankle, 0.066),
+      line(anchor.clone().add(V(0, 0.18, -0.12 * d)), 0.082),
+      line(anchor, front ? 0.19 : 0.22),
+      line(anchor.clone().lerp(knee, 0.34), front ? 0.203 : 0.248),
+      line(anchor.clone().lerp(knee, 0.76), 0.145),
+      line(knee, 0.109),
+      line(knee.clone().lerp(ankle, 0.35), 0.094),
+      line(knee.clone().lerp(ankle, 0.83), 0.068),
+      line(ankle, 0.074),
+      line(ankle.clone().lerp(foot, 0.22), 0.064),
     ])
     distal.pose([
-      line(ankle, 0.074),
+      line(ankle, 0.061),
+      line(ankle.clone().lerp(foot, 0.22), 0.064),
       line(ankle.clone().lerp(foot, 0.63), cat ? 0.068 : 0.039),
       line(foot, 0.059),
     ])

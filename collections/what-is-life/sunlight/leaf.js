@@ -134,6 +134,7 @@ export function blade(root) {
       ...pose,
       marks: { leaf: path, photon: hit },
       strip: 'Green leaf · a single absorption',
+      dust: false,
       tint: '#193735',
     }
   }

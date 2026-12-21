@@ -103,6 +103,7 @@ void main(){
   float clouds=smoothstep(.48,.72,streaks);
   if(atmosphere) color=mix(color,vec3(.78,.9,1.),clouds*.84);
   float glint=pow(max(0.,dot(n,normalize(view+sun))),75.)*(1.-coast)*(1.-clouds);
+  if(ancient) glint*=.32;
   vec3 dusk=mix(vec3(.37,.42,.81),vec3(1.,.68,.44),smoothstep(-.17,.14,light));
   vec3 glow=ancient?vec3(.97,.28,.094):vec3(.157,.57,1.);
   vec3 result=color*(.048+lit*(.18+1.34*max(light,0.)))+glint*vec3(.81,.87,.98);

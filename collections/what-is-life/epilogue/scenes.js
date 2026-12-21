@@ -44,6 +44,7 @@ function shore(root) {
       ]),
       marks: { person: coast.adult.head, string },
       strip: 'An observer on the shore',
+      dust: false,
       tint: '#48223a',
     }
   }
@@ -63,6 +64,7 @@ function release(root) {
       ...view,
       marks: { kite: coast.paper.g, person: coast.adult.head },
       strip: 'The last evening · an open question',
+      dust: false,
       tint: '#532840',
     }
   }

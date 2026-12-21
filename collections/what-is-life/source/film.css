@@ -8,11 +8,23 @@
 .brand:hover {
   color: var(--a);
 }
+/* Follow the controls' actual height, including short landscape windows.
+   Cinema hides the header and its shading together. */
+#film header::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -5vh -5vw -32px;
+  background: linear-gradient(#050e19bf calc(100% - 32px), transparent);
+}
 #film .brand svg {
   width: 20px;
 }
 #film #map svg {
   width: 110px;
+  background: #051221e6;
+  border-radius: 12px;
 }
 #film #map {
   top: 13%;

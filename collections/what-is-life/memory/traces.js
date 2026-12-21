@@ -154,7 +154,7 @@ export function cell(root) {
         [61, [0, 0, 0], 8.1, 0.18, 0.11],
       ]),
       marks: { cell: subject.core, turnover: focus, read: subject.rough },
-      strip: 'Gold · earlier copies     Mint · later copies',
+      strip: 'Gold · earlier copies | Mint · later copies',
       tint: '#0c383d',
     }
   }

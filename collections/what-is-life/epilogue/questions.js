@@ -52,6 +52,7 @@ export function abundance(root) {
         [18, [0, 0, -1.13], 11.37, 0.32, 0.21, -0.134],
       ]),
       marks: { card: deck.near },
+      dust: false,
       tint: '#154253',
       strip: 'The card from the prologue',
       backdrop: deck.back,
@@ -194,6 +195,7 @@ export function conversation(root) {
       ]),
       marks: { human: pair[0].g, other: pair[1].g },
       strip: 'Imagined dialogue · scripted',
+      dust: false,
       tint: '#223040',
     }
   }
@@ -258,6 +260,7 @@ export function next(root) {
       ]),
       marks: { pencil: stylus, note: tip },
       strip: 'One question for the next reader',
+      dust: false,
       tint: '#352631',
     }
   }

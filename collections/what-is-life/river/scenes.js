@@ -85,7 +85,7 @@ export function turnover(root) {
       strip:
         t < 7
           ? 'Mouse liver · a different specimen'
-          : 'Gold · earlier copies     Mint · later copies',
+          : 'Gold · earlier copies | Mint · later copies',
     }
   }
 }

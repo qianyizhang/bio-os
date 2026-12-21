@@ -93,7 +93,8 @@ export function motor(root, leaf = false) {
   light(vane, gold, 31)
   const shaft = group(rotor, 0, 50, 0)
   const head = group(g, 0, 121, 0)
-  const fixed = group(g, leaf ? 0 : -41, 52, leaf ? -60 : 14)
+  // In the bovine view, follow the peripheral stalk at a 6ZPO entity 11 trace point.
+  const fixed = leaf ? group(g, 0, 52, -60) : group(find('stator'), -54, 52.1, 17.9)
   const clampSite = group(g, -8, 86, 25)
   const gate = group(g, leaf ? 0 : -20, 0, leaf ? -31 : 7)
   function pose(angle, reference = false) {

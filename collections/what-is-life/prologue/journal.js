@@ -96,6 +96,7 @@ export function unease(root) {
         pulse: V(0.755, -0.75, 0.031),
       },
       strip: 'Two predictions · illustrative traces',
+      dust: false,
       tint: '#452c2d',
     }
   }
@@ -152,6 +153,7 @@ export function margin(root) {
       ]),
       marks: { reader: stylus, question: V(-1.41, -0.41, 0) },
       strip: 'A pattern · the parts',
+      dust: false,
       tint: '#3c222b',
     }
   }

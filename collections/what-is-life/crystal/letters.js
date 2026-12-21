@@ -140,7 +140,7 @@ export function tiles(root) {
         [32, [0, 0, 0], 11.21, 0.13, 0.09],
       ]),
       marks: { bases: a.units[5], pair: spot, rail: a.rail },
-      strip: 'Top · 5′ → 3′     Bottom · 3′ → 5′',
+      strip: 'Top · 5′ → 3′ | Bottom · 3′ → 5′',
       tint: '#19324b',
     }
   }
@@ -176,7 +176,7 @@ export function copy(root) {
       ]),
       marks: { parent: a.rail, copy: c.rail },
       tint: '#20374a',
-      strip: t < 17 ? 'Blue · parental strands' : 'Blue · parental     Gold · new',
+      strip: t < 17 ? 'Blue · parental strands' : 'Blue · parental | Gold · new',
     }
   }
 }
@@ -226,7 +226,7 @@ export function repair(root) {
           ? 'After correction · A–T'
           : replace > 0.9
             ? 'Descendant of C · G–C'
-            : 'First strand · A     Mismatch · C',
+            : 'First strand · A | Mismatch · C',
     }
   }
 }
@@ -267,7 +267,7 @@ export function bands(root) {
       tint: '#112e42',
       strip:
         t < 11
-          ? 'Left · heavy DNA     Center · first generation'
+          ? 'Left · heavy DNA | Center · first generation'
           : 'Right · second generation · lighter above',
     }
   }

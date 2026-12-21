@@ -89,6 +89,7 @@ export function planet(root) {
       },
       strip:
         t < 28 ? 'Sunlight · incident and reflected' : 'Shortwave in · longwave out · reflection',
+      dust: false,
       tint: '#07121e',
     }
   }
@@ -167,6 +168,7 @@ export function photon(root) {
       ]),
       marks: { planet: globe.g, photon: pulse },
       strip: 'Solar surface to Earth · about 8 minutes',
+      dust: false,
       tint: '#0f1723',
     }
   }

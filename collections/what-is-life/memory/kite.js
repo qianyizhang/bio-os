@@ -336,11 +336,16 @@ export function moment(root) {
       [44, [-1.21, 3.11, 1.22], 4.38, -0.27, -0.09],
       [57, [0.15, 3.33, 0], 10.83, 0.13, 0.08],
     ])
-    pose.target.lerp(world(scene.paper.g), span(t, 9, 18, 26, 35) * 0.92)
+    // Follow the cloth below the crossbar through the recollection.
+    const detail = span(t, 13, 20, 29, 35)
+    const cloth = world(scene.paper.g, [-0.36 * detail, -1.07 * detail, 0])
+    pose.target.lerp(cloth, span(t, 9, 18, 29, 35) * 0.96)
+    pose.span += 1.69 * detail
     return {
       ...pose,
       marks: { kite: scene.paper.g, hand: scene.adult.knot, person: scene.adult.head },
-      strip: 'An imagined evening · a memory',
+      strip: t >= 20 && t < 30 ? '' : 'An imagined evening · a memory',
+      dust: false,
       tint: '#392a40',
     }
   }

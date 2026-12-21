@@ -90,6 +90,10 @@ async function check(story, extra, edition) {
             const t = b.start + offset
             await seek(t)
             assert.equal(await p.textContent('#heading'), c.title)
+            if (b.takes?.some((take) => take.scale)) {
+              const take = b.takes.findLast((take) => take.at <= offset)
+              assert.equal(await p.textContent('#dimension'), take?.scale ?? b.scale)
+            }
             await layout(p, [width, t])
             assert(
               await p.locator('.tag:visible[data-key="' + tag + '"]').isVisible(),
