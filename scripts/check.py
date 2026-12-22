@@ -16,6 +16,14 @@ def main() -> int:
     parser.add_argument("--journeys", action="store_true", help="Also build and check offline films and the GLP-1 rehearsal")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
+    # A checkout without Git LFS can silently ship pointer text as a mesh or film.
+    for pattern in ("web/public/anatomy/*.bin", "journeys/source/*/*.gz",
+                    "journeys/previews/*.mp4", "collections/what-is-life/site/*.mp4"):
+        for asset in root.glob(pattern):
+            with asset.open("rb") as stream:
+                if stream.read(64).startswith(b"version https://git-lfs.github.com/spec/v1"):
+                    print(f"Missing asset {asset.name}. Install Git LFS and run git lfs pull.", file=sys.stderr)
+                    return 1
     npm = shutil.which("npm")
     if npm is None:
         print("npm is required for the web checks. Install Node.js 24, then run npm --prefix web ci.", file=sys.stderr)

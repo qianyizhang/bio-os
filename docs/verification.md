@@ -13,6 +13,13 @@ Run `uv run python scripts/check.py --journeys` in the full checkout for both co
 
 Automated coverage checks links, timing and rendered interaction. Review the underlying science, readability and learning value separately. A comparison of selected frames cannot rule out brief occlusions between samples.
 
+## Media and review evidence
+
+- Run `git lfs pull` before building from Git. [Git LFS](../.gitattributes) stores published MP4 previews, binary anatomy meshes and compressed molecular structures. Keep the preview exceptions in [the ignore rules](../.gitignore) aligned with the offline collections.
+- Prefer WebP for raster images. JPEG works well for photographs and review frames. Use lossless WebP for fine text or transparency and PNG when a consumer requires it.
+- Keep working captures in `.artifacts/`. Publish selected before/after images, comparison videos and reports as [pull request artifacts](https://docs.github.com/en/pull-requests/reference/pull-request-artifacts) on the relevant PR at the full tested commit. Match the shot, time and viewport. Summarize the result and limitations in the PR and verify the attachment opens.
+- Keep original evidence needed for future review independently of the PR. If there is no PR, keep comparisons local. Exclude private material from shared artifacts.
+
 ## Atlas browser check
 
 Run `uv run python scripts/check.py` from the repository root. In the full checkout with Chrome and the Journey test dependencies installed, serve the generated preview in one terminal and exercise it from another.

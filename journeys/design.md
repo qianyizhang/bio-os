@@ -73,14 +73,14 @@ At every handoff, name what persists and what takes over. The cell carries hemog
 
 At **4:50** in the [red cell film](RBC-lifecycle.html), the cell passes behind a moving valve. Its red outline stays visible through the leaflet. Watch the chamber edge while the cell moves away. The edge beats with the heart and stays attached to the same tissue.
 
-[Compare the earlier and updated views](prototypes/heart/motion/main.mp4) or [pause and orbit the heart](prototypes/heart/Heart-review.html). The updated view starts with all three controls on. In the effect clips, **Off is left** and **On is right**.
+[Open the heart study](prototypes/heart/Heart-review.html) and switch between **Earlier film** and **Updated film** at the [same point in each passage](prototypes/heart/README.md). The updated view starts with all three controls on. Toggle one at a time to isolate its effect.
 
 | Default | Direction | Visible check |
 | --- | --- | --- |
 | Anchor the opening to anatomy | Start with the intact exterior. Define the section in the coordinates of the chamber, pore or binding site. Move and deform it with that structure. | A landmark stays on the same edge as the subject moves independently. No bright halo or hole travels with the subject. |
-| [See through obstructions](prototypes/heart/motion/occlusion.mp4) | Keep real depth, shared light and a subdued trail. Let a foreground leaflet, membrane or vessel become translucent where necessary. Preserve its contour and the wall behind the action. | At 4:50 the valve still moves. At 7:25 the blue vessel remains connected across the aorta. Turn this layer off to inspect what blocks the view. |
-| [Interior detail](prototypes/heart/motion/interior.mp4) | For solid tissue, show thickness, a lit cut face, cavity shading and one useful internal landmark. Use local transparency for thin structures. | Cords connect the moving valve to the cavity. The far wall stays visible through the opening. |
-| [Open ahead](prototypes/heart/motion/timing.mp4) | Expose the next space before arrival, hold it through the crossing, then close behind. Derive the state from the current shot and pose. | Pause, seek backward, then return. The same areas should be open, even in steady mode. |
+| See through obstructions | Keep real depth, shared light and a subdued trail. Let a foreground leaflet, membrane or vessel become translucent where necessary. Preserve its contour and the wall behind the action. | At 4:50 the valve still moves. At 7:25 the blue vessel remains connected across the aorta. Turn this layer off to inspect what blocks the view. |
+| Interior detail | For solid tissue, show thickness, a lit cut face, cavity shading and one useful internal landmark. Use local transparency for thin structures. | Cords connect the moving valve to the cavity. The far wall stays visible through the opening. |
+| Open ahead | Expose the next space before arrival, hold it through the crossing, then close behind. Derive the state from the current shot and pose. | Pause, seek backward, then return. The same areas should be open, even in steady mode. |
 
 **Apply the principle at the right scale.** At 3:08 in the gene film, the amber message passes through a channel anchored to the pore. At 6:14 the view opens onto iron in the folded protein. In the blood film, inspect the narrowing neck of the precursor at 2:52, oxygen entering the disc at 5:46 and the binding pockets at 6:22. A molecule can leave while its pocket stays in place.
 

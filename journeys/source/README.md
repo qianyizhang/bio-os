@@ -2,6 +2,8 @@
 
 [Open the collection](../index.html). **The red cell** contains journeys 01–03. **Metabolism** contains [the meal](meal/README.md), [insulin](beta/README.md), [diabetes](diabetes/README.md) and [GLP-1](incretin/README.md). The previews of [The red cell](../previews/The-red-cell.mp4) and [Metabolism](../previews/Metabolism.mp4) are silent montages of accelerated passages. Use the interactive films to judge timing.
 
+Before building from Git, [fetch the Git LFS assets](../../README.md#develop-with-codex). Follow [Media and review evidence](../../docs/verification.md#media-and-review-evidence) when sharing comparisons.
+
 To change the time spent watching a valve, edit its shot duration in [the timeline](shared/timeline.ts), rebuild, then inspect the chamber, locator and caption together. In the first two films, playback seconds are derived from cumulative shot durations. The division film uses one 810-second clock for its stage and cues. The reduced division scene maps the same poses onto a shorter interval. Experimental rates remain separate.
 
 The [gut signal film](incretin/README.md) reads the compiled GLP-1 world. After a model change, run `uv run bio-os build` at the repository root first. Then, from this directory with Node.js 22.18 or a newer long-term support release, npm and Google Chrome installed, run

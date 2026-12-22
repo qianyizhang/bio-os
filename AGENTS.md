@@ -21,7 +21,7 @@ The root is a free explorer. Body, Bloodstream, Desk and direct question links a
 
 ## Offline journeys
 
-When `journeys/` is present, use `journeys/design.md` for direction and `journeys/source/README.md` for authoring and checks. Edit film source and rebuild the standalone HTML. Use the affected film's browser suite during iteration. For shared changes, run `uv run python scripts/check.py --journeys` and compare the affected shots in motion. Keep working captures in `.artifacts/`.
+When `journeys/` is present, use `journeys/design.md` for direction and `journeys/source/README.md` for authoring and checks. Edit film source and rebuild the standalone HTML. Use the affected film's browser suite during iteration. For shared changes, run `uv run python scripts/check.py --journeys` and compare the affected shots in motion. Follow [Media and review evidence](docs/verification.md#media-and-review-evidence) for image formats, Git LFS and PR artifacts.
 
 For 3D polish in either collection, the full checkout includes `$journey-polish` in `.agents/skills/`. Use it to diagnose a shot and compare the same action before and after.
 

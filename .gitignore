@@ -27,3 +27,9 @@ bio-os-*-exploration.json
 
 # Local visual review bundles.
 .artifacts/
+
+# Only the offline collection previews ship with the source.
+*.mp4
+!/journeys/previews/The-red-cell.mp4
+!/journeys/previews/Metabolism.mp4
+!/collections/what-is-life/site/preview.mp4

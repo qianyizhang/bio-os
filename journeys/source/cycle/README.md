@@ -4,8 +4,6 @@ Open [Cell division](../../Cell-division.html) offline. Follow a gold chromosome
 
 ![Chromatin, a human nucleosome, the spindle and two daughter cells, from the offline player.](sequence.webp)
 
-[Watch the 44-second preview](../../previews/Cell-division.mp4). This silent montage samples seven accelerated passages from the clean view at 24 frames per second.
-
 ## Follow or explore
 
 | Time | What to look for |
