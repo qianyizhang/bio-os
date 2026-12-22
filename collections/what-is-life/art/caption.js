@@ -1,9 +1,11 @@
+import { sceneText } from '../source/scene-text.js'
 import { T, V } from '../../../journeys/source/metabolism/art.js'
 
 // A label that belongs to a 3D diagram, placed in the same world coordinates
 // as the marked object. Every scientific value is also in the HTML captions.
 const cache = new Map()
 export function caption(parent, text, location, h = 0.32, color = '#def5f9') {
+  text = sceneText(text)
   const key = text + color
   let texture = cache.get(key)
   if (!texture) {

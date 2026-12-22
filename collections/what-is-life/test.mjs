@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { releases, catalogue, siteFiles } from './source/releases.mjs'
 import { clips, previewLength } from './source/preview.mjs'
 import { readPlan } from './source/plan.mjs'
+import prompts from './source/guide.en.json' with { type: 'json' }
 import { passages } from './source/passages.mjs'
 import { check } from '../../journeys/source/metabolism/check.cjs'
 
@@ -51,6 +52,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true })
 try {
   const p = await browser.newPage({
     offline: true,
+    locale: 'en-US',
     viewport: { width: 1270, height: 800 },
     reducedMotion: 'reduce',
   })
@@ -88,7 +90,7 @@ try {
   } else
     assert.deepEqual(
       contents,
-      passages.map((p) => p.prompt),
+      passages.map((p) => prompts[p.id]),
     )
   const index = await p.locator('.passage').evaluateAll((divs) => divs.map((d) => d.id))
   assert.deepEqual(
@@ -314,6 +316,60 @@ try {
     })
     assert.equal(issue, '', film + ' at ' + width)
   }
+  // Exercise real offline navigation, including file: origins with separate storage.
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.goto(html('index').href)
+  await p.click('#language')
+  await p.waitForSelector('html[lang="zh-Hans"]')
+  assert.equal(await p.textContent('.lead h1'), '生命是什么？')
+  await p.click('#watch')
+  await p.waitForSelector('#current-film:not(:empty)')
+  assert.match(await p.textContent('#current-film'), /序章/)
+  assert.match(await p.getAttribute('#enter', 'href'), /lang=zh#chapter=/)
+  await p.keyboard.press('Escape')
+  await p.click('.buttons a[href^="essay.html"]')
+  await p.waitForSelector('#reader')
+  assert.deepEqual(
+    await p.locator('.text p').allTextContents(),
+    local ? contents : passages.map((p) => p.prompt),
+  )
+  await p.click('a.jump[href^="j04.html?lang=zh#chapter=genome"]')
+  await p.waitForSelector('#heading:not(:empty)')
+  assert.match(await p.textContent('#copy'), /[一-鿿]/)
+  await p.locator('#scrub').evaluate((el) => {
+    el.value = '11.35'
+    el.dispatchEvent(new Event('input'))
+  })
+  await p.click('#sources')
+  assert.match(await p.textContent('#notes h2'), /来源/)
+  assert.match(await p.getAttribute('.passage-links a', 'href'), /lang=zh#/)
+  await p.click('#close')
+  await p.click('#companion')
+  await p.waitForSelector('#return:visible')
+  await p.locator('.passage').nth(18).evaluate((a) => a.scrollIntoView())
+  await p.click('#language')
+  await p.waitForSelector('html[lang=en] #return:visible')
+  await p.click('#language')
+  await p.waitForSelector('html[lang="zh-Hans"] #return:visible')
+  await p.click('#return')
+  await p.waitForSelector('#heading:not(:empty)')
+  assert.equal(await p.inputValue('#scrub'), '11.35')
+  await p.click('#language')
+  await p.waitForSelector('html[lang=en] #heading:not(:empty)')
+  assert.equal(await p.inputValue('#scrub'), '11.35')
+  assert.match(await p.textContent('#heading'), /nucleus/)
+  await p.goto(html('j07').href + '?lang=en#chapter=aging&compare=1')
+  await p.click('#choices button:nth-child(2)')
+  const at = await p.inputValue('#scrub')
+  await p.click('#language')
+  await p.waitForSelector('html[lang="zh-Hans"] #trial:visible')
+  assert.equal(await p.inputValue('#scrub'), at)
+  assert.equal(await p.getAttribute('#choices button:nth-child(2)', 'aria-pressed'), 'true')
+  await p.click('#back')
+  await p.click('#glossary')
+  await p.fill('#filter', 'MLKL')
+  await p.waitForSelector('.def')
+  assert.match(await p.textContent('.def p'), /[一-鿿]/)
   assert.deepEqual(errors, [])
   console.log(
     'Offline preview, reader, chapter links, return offset and stale link recovery passed.',

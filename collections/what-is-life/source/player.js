@@ -1,32 +1,44 @@
 import { directedFilm } from '../../../journeys/source/shared/directed.js'
 
+import { zh, link, choose } from './language.js'
+import { text, filmLanguage } from './film-language.js'
+import { localize } from './localize.mjs'
+
 // Chapter offsets are relative to their own cut. Read and Explore carry only
 // resolved local destinations. A comparison is a detour, never a saved claim.
-export function play(story, builders, plan) {
+export function play(original, builders, editorial, locale) {
+  const plan = zh ? editorial.zh : editorial
+  const story = zh ? { ...localize(original, locale), title: plan.title, number: plan.id } : original
   addEventListener('hashchange', () => location.reload())
   const params = new URLSearchParams(location.hash.slice(1))
   const back = params.get('read')
+  let current
   const title = document.getElementById('companion')
+  const button = document.createElement('button')
+  button.id = 'language'
+  title.before(button)
+  filmLanguage(story, () => current(), back)
   title.innerHTML =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c4-1 8-1 10 1 2-2 6-2 10-1V5c-3-1-7-1-10 1v14"/></svg><span>Essay</span>'
-  title.setAttribute('aria-label', 'Read this passage')
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c4-1 8-1 10 1 2-2 6-2 10-1V5c-3-1-7-1-10 1v14"/></svg><span>' + choose('Essay', '阅读') + '</span>'
+  title.setAttribute('aria-label', choose('Read this passage', '阅读本段'))
   const beats = story.beats.map((b, i) => ({ ...b, ...plan.chapters[i] }))
   function essay(b, sec, anchor) {
     const query = new URLSearchParams({
       back: story.id + '.html#chapter=' + b.key,
       offset: String(Math.max(0, sec - b.start)),
     })
-    return 'essay.html?' + query + '#' + anchor
+    return link('essay.html?' + query + '#' + anchor)
   }
   const cover = document.querySelector('.brand')
   const onward = document.createElement('a')
   onward.id = 'onward'
-  onward.href = plan.next ? plan.next.stem + '.html' : 'essay.html#10.ai'
+  onward.href = link(plan.next ? plan.next.stem + '.html' : 'essay.html#10.ai')
   onward.textContent = plan.next
     ? plan.next.id + ' · ' + plan.next.title + ' →'
-    : 'Return to the closing passage →'
+    : choose('Return to the closing passage →', '回到结尾的段落 →')
   document.getElementById('story').append(onward)
   function connect({ seek, state, play }) {
+    current = state
     title.onclick = () => {
       play(false)
       const { chapter, sec } = state()
@@ -46,36 +58,47 @@ export function play(story, builders, plan) {
     return true
   }
   const credits =
-    '<details><summary>Geometry & credits</summary><p>' +
+    '<details><summary>' + choose('Geometry & credits', '模型与致谢') + '</summary><p>' +
     story.credits +
-    ' Three.js is bundled with its license.</p></details>'
+    choose(' Three.js is bundled with its license.', '影片附有 Three.js 及其许可。') + '</p></details>'
   directedFilm({ ...story, beats }, builders, story.prepare ?? [], {
     connect,
+    text,
+    onReady({ inspect, selectOption }) {
+      if (!document.getElementById('stale').hidden) return
+      if (params.get('compare') === '1') selectOption(Number(params.get('choice')))
+      else if (params.has('inspect')) inspect(params.get('inspect'))
+    },
     heading: plan.series,
     locator: 'Chapter locator',
     levels: false,
     credits,
     environment: false,
-    scaleNote:
+    scaleNote: choose(
       'The views change scale. Colors, counts and layout are schematic unless a measurement is identified. ',
+      '画面会切换尺度。除明确标注的测量值外，颜色、数量和布局均为示意。',
+    ),
     pin: (b) => [9 + 10 * b.index, 10],
     onCue(b, c) {
       onward.hidden = b !== beats.at(-1) || c !== b.cues.at(-1)
       const destination = b.refs.includes(back) ? back : b.refs[0]
-      title.title = 'Read · ' + plan.passageLabels[destination]
+      title.title = choose('Read · ', '阅读 · ') + plan.passageLabels[destination]
       title.setAttribute('aria-label', title.title)
       document
         .getElementById('map')
         .setAttribute(
           'aria-label',
-          'Chapter ' + (b.index + 1) + ' · ' + b.title + '. Open the route map',
+          choose('Chapter ' + (b.index + 1) + ' · ' + b.title + '. Open the route map',
+            '第 ' + (b.index + 1) + ' 章 · ' + b.title + '。打开章节列表'),
         )
     },
     onNotes(notes, b, sec) {
       const box = document.createElement('p')
       box.className = 'passage-links'
       const label = document.createElement('small')
-      label.textContent = b.extra ? 'Beyond the essay · starting point' : 'Related reading'
+      label.textContent = b.extra
+        ? choose('Beyond the essay · starting point', '延伸 · 原文起点')
+        : choose('Related reading', '相关阅读')
       box.append(label)
       for (const id of b.refs) {
         const a = document.createElement('a')

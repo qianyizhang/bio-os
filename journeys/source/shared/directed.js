@@ -31,7 +31,7 @@ const locations = {
   arm: [81, 61],
   brain: [51, 11],
 }
-function button(id, label, path, action, caption = '') {
+function setButton(id, label, path, action, caption = '') {
   const b = $(id)
   b.title = label
   b.setAttribute('aria-label', label)
@@ -42,6 +42,9 @@ function button(id, label, path, action, caption = '') {
 export function directedFilm(filmData, builders, prepare, presentation) {
   const { id, beats, terms, targets, refs, duration, scope } = filmData
   const film = $('film')
+  const t = presentation.text ?? ((label) => label)
+  const button = (id, label, path, action, caption) =>
+    setButton(id, t(label), path, action, caption && t(caption))
   let view
   try {
     view = stage($('world'), builders, prepare)
@@ -126,7 +129,7 @@ export function directedFilm(filmData, builders, prepare, presentation) {
     ui.close(false)
     if (n && (term || experiment)) ui.resume()
     mode = n
-    cinemaMode(n)
+    cinemaMode(n, t)
     resize()
   }
   function inspect(key, time) {
@@ -187,7 +190,7 @@ export function directedFilm(filmData, builders, prepare, presentation) {
       b.place +
       ' · ' +
       fmt(sec) +
-      '</small><h2>Sources & limits</h2>' +
+      '</small><h2>' + t('Sources & limits') + '</h2>' +
       '<h3>' +
       (term ? terms[term].name : experiment ? b.compare.name : c.title) +
       '</h3><p>' +
@@ -195,11 +198,11 @@ export function directedFilm(filmData, builders, prepare, presentation) {
       '</p>' +
       (experiment ? '<p>' + b.compare.limit + '</p>' : '') +
       [...new Set(keys)].map((k) => sourceLink(refs[k])).join('') +
-      '<details><summary>Film scope & controls</summary><p>' +
+      '<details><summary>' + t('Film scope & controls') + '</summary><p>' +
       scope +
-      '</p><p>Playback seconds are editorial. ' +
+      '</p><p>' + t('Playback seconds are editorial. ') +
       presentation.scaleNote +
-      'Dots and paths are illustrative. Use Space to play or pause, G for the glossary, D for layers, M for a steady view, L for labels and C for cinema. Escape returns one step.</p></details>' +
+      t('Dots and paths are illustrative. Use Space to play or pause, G for the glossary, D for layers, M for a steady view, L for labels and C for cinema. Escape returns one step.') + '</p></details>' +
       presentation.credits
     presentation.onNotes?.($('notes'), b, sec)
     filmData.modelNotes?.($('notes'), b, c, experiment ? variant : null)
@@ -207,7 +210,7 @@ export function directedFilm(filmData, builders, prepare, presentation) {
     $('info').scrollTop = 0
   }
   $('close').onclick = () => $('info').close()
-  $('scale').title = 'Evidence, scale and model limits'
+  $('scale').title = t('Evidence, scale and model limits')
   $('scale').onclick = sources
   $('rate').onclick = compare
   function resize() {
@@ -228,6 +231,7 @@ export function directedFilm(filmData, builders, prepare, presentation) {
     refresh,
     cinema,
     route: {
+      text: t,
       heading: '<small>' + presentation.heading + '</small><h2>' + filmData.title + '</h2>',
       places: beats.map((b) => b.place),
       locator: presentation.locator,
@@ -250,7 +254,7 @@ export function directedFilm(filmData, builders, prepare, presentation) {
       },
       details(panel) {
         const d = document.createElement('details')
-        d.innerHTML = '<summary>What is schematic?</summary><p>' + chapter().scope + '</p>'
+        d.innerHTML = '<summary>' + t('What is schematic?') + '</summary><p>' + chapter().scope + '</p>'
         panel.append(d)
       },
     },
@@ -325,7 +329,7 @@ export function directedFilm(filmData, builders, prepare, presentation) {
           : clamp(y + h * 0.17, h * 0.57, h * (experiment ? 0.55 : 0.673))
       placeLabel(b, l, x, y, bx, frame.labelRow && !small ? frame.labelRow * h : by, w, h, size)
     }
-    updateTip(active.length > 0)
+    updateTip(active.length > 0, false, t)
   }
   let lastCue = null
   function draw() {
@@ -356,7 +360,7 @@ export function directedFilm(filmData, builders, prepare, presentation) {
       presentation.onCue?.(b, c)
       lastCue = caption
       $('eyebrow').textContent =
-        (term ? 'Inspect' : test ? 'Compare' : String(index + 1).padStart(2, '0')) +
+        (term ? t('Inspect') : test ? t('Compare') : String(index + 1).padStart(2, '0')) +
         '  /  ' +
         b.place
       $('heading').textContent = term ? terms[term].name : test ? test.question : c.title
@@ -367,13 +371,13 @@ export function directedFilm(filmData, builders, prepare, presentation) {
       ruler(scale, '')
       $('scaleCaption').textContent = test
         ? test.limit
-        : 'Schematic · ' + (term ? 'inspection' : 'select for evidence')
+        : t(term ? 'Schematic · inspection' : 'Schematic · select for evidence')
       const available = b.compare && !term && !experiment
       $('rate').classList.toggle('gated', !!available)
       $('rate').innerHTML = available
         ? icon('M3 5h7v14H3zM14 5h7v14h-7z') + b.compare.name
-        : icon('M4 4h16v16H4zM8 8h8M8 12h5') + 'Sources & limits'
-      $('rate').title = available ? 'Compare the same scene' : 'Sources & limits'
+        : icon('M4 4h16v16H4zM8 8h8M8 12h5') + t('Sources & limits')
+      $('rate').title = available ? t('Compare the same scene') : t('Sources & limits')
       $('prev').disabled = !index
       $('next').disabled = index === beats.length - 1
       buttons.forEach((el, i) => el.setAttribute('aria-current', String(index === i)))
@@ -384,13 +388,13 @@ export function directedFilm(filmData, builders, prepare, presentation) {
         .at(-1)
       if (bar) {
         ruler(bar + ' nm', '', frame.pxPerNm * bar)
-        $('scaleCaption').textContent = 'Protein · model at focus'
+        $('scaleCaption').textContent = t('Protein · model at focus')
       }
     } else if (!$('ticks').hidden) {
       ruler(scale, '')
-      $('scaleCaption').textContent = 'Schematic · select for evidence'
+      $('scaleCaption').textContent = t('Schematic · select for evidence')
     }
-    const tail = frame.strip || ''
+    const tail = t(frame.strip || '')
     $('strip').hidden = !tail || !!term || !!test
     if ($('strip').textContent !== tail) $('strip').textContent = tail
     buttons[index].style.setProperty('--progress', (100 * (sec - b.start)) / b.seconds + '%')
@@ -400,6 +404,7 @@ export function directedFilm(filmData, builders, prepare, presentation) {
     dirty = false
   }
   player({
+    text: t,
     button,
     play,
     cinema,
@@ -437,7 +442,7 @@ export function directedFilm(filmData, builders, prepare, presentation) {
     ui,
     seek,
     play,
-    state: () => ({ sec, zoom, yaw, pitch, reduce, chapter: chapter() }),
+    state: () => ({ sec, zoom, yaw, pitch, reduce, playing, term, experiment, variant, chapter: chapter() }),
     restore(s) {
       ;({ zoom, yaw, pitch, reduce } = s)
     },
@@ -449,6 +454,16 @@ export function directedFilm(filmData, builders, prepare, presentation) {
   // Back goes to the same shot, with no extra state in browser storage.
   const visit = new URLSearchParams(location.hash.slice(1))
   if (linked && visit.get('compare') === '1' && chapter().compare && !visit.has('from')) compare()
+  presentation.onReady?.({
+    inspect(key) {
+      if (!Object.hasOwn(terms, key) || !chapter().vocab.split(' ').includes(key)) return
+      ui.enter()
+      inspect(key)
+    },
+    selectOption(i) {
+      if (experiment && Number.isInteger(i) && chapter().compare.options[i]) variant = i
+    },
+  })
   function tick(now) {
     if (playing) {
       if (settle) ({ yaw, pitch, zoom, settle } = guidedView(settle, now, 740, reduce))

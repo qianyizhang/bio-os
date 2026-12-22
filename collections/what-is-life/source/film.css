@@ -417,3 +417,39 @@
     gap: 2px;
   }
 }
+
+#film #language {
+  color: var(--a);
+  border: 1px solid #9fd6cf66;
+  font-size: 13px;
+  min-width: 38px;
+  justify-content: center;
+}
+html:lang(zh-Hans) #film #story h1 {
+  font-family: 'Songti SC', 'Noto Serif CJK SC', serif;
+  letter-spacing: 0;
+  line-height: 1.23;
+}
+html:lang(zh-Hans) #film #copy {
+  line-height: 1.55;
+  word-break: normal;
+}
+html:lang(zh-Hans) #film #eyebrow {
+  letter-spacing: .08em;
+}
+@media (max-width: 930px) {
+  #film header .tools span { display: none; }
+}
+@media (max-width: 410px) {
+  #film .brand { font-size: 12px; gap: 2px; }
+  #film #language { min-width: 33px; font-size: 12px; }
+}
+@media (max-width: 355px) {
+  #film .brand svg { display: none; }
+}
+@media (max-width: 720px) and (max-height: 690px) and (orientation: portrait) {
+  /* Leave space for the second leader when pausing a close-up. */
+  #film:not(.nolabel):has(.tag:not([hidden]) + .tag:not([hidden])) #strip {
+    display: none;
+  }
+}

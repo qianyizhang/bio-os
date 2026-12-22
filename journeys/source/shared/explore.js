@@ -30,6 +30,7 @@ export function exploration({
   refresh,
   cinema,
 }) {
+  const t = route?.text ?? ((label) => label)
   const settings = {
     anatomy: true,
     surface: true,
@@ -73,7 +74,7 @@ export function exploration({
       film.classList.toggle(cls, !settings[item])
   }
   function controls() {
-    $('back').textContent = history.depth > 1 ? '← Back' : '← Back to film'
+    $('back').textContent = history.depth > 1 ? t('← Back') : t('← Back to film')
     $('resume').hidden = !history.depth
     film.dataset.activity = history.mode
   }
@@ -145,7 +146,7 @@ export function exploration({
   // point to a timed insert that has no selectable actor in a chapter.
   function target(key, index) {
     const insert = route.termTarget?.(key)
-    if (insert) return { ...insert, label: 'See in ' + insert.title + ' →' }
+    if (insert) return { ...insert, label: t('See in ') + insert.title + ' →' }
     const { labels } = terms[key]
     const matches = (i) =>
       get()
@@ -158,7 +159,7 @@ export function exploration({
       label:
         chapter === index && !route.current
           ? 'Inspect model →'
-          : 'See in ' + beats[chapter].short + ' →',
+          : t('See in ') + beats[chapter].short + ' →',
     }
   }
   function follow(key, dest) {
@@ -172,7 +173,9 @@ export function exploration({
     panel.innerHTML =
       '<small>' +
       scene.short +
-      '</small><h2>Glossary</h2><nav></nav><input id=filter type=search autocomplete=off aria-label="Search terms" placeholder="Find a term"><section></section>'
+      '</small><h2>' + t('Glossary') + '</h2><nav></nav>' +
+      '<input id=filter type=search autocomplete=off aria-label="' + t('Search terms') +
+      '" placeholder="' + t('Find a term') + '"><section></section>'
     const nav = panel.querySelector('nav'),
       list = panel.querySelector('section')
     let all = false
@@ -180,17 +183,17 @@ export function exploration({
       const search = normalize($('filter').value.trim())
       const matches = (k) => {
         const { name, description, label } = terms[k]
-        const text = normalize([name, label, description, k].join(' '))
+        const text = normalize([name, label, description, terms[k].alias, k].join(' '))
         return text.includes(search) || text.replaceAll('ribonucleic acid', 'rna').includes(search)
       }
       let names = Object.keys(terms)
       const thisScene = scene.vocab.split(' ')
       const known = new Set(beats.slice(0, index).flatMap((x) => x.vocab.split(' ')))
       let groups = all
-        ? [['All terms', names.sort((a, b) => terms[a].name.localeCompare(terms[b].name))]]
+        ? [[t('All terms'), names.sort((a, b) => terms[a].name.localeCompare(terms[b].name))]]
         : [
-            ['New here', thisScene.filter((x) => !known.has(x))],
-            ['Seen earlier', thisScene.filter((x) => known.has(x))],
+            [t('New here'), thisScene.filter((x) => !known.has(x))],
+            [t('Seen earlier'), thisScene.filter((x) => known.has(x))],
           ]
       list.replaceChildren()
       for (let [title, ids] of groups) {
@@ -216,7 +219,7 @@ export function exploration({
           link.href = refs[ref].url
           link.target = '_blank'
           link.rel = 'noopener'
-          link.textContent = 'Source ↗'
+          link.textContent = t('Source ↗')
           d.append(link)
           list.append(d)
         }
@@ -229,7 +232,7 @@ export function exploration({
           return
         }
         if (elsewhere.length) {
-          const btn = goButton('Search all scenes (' + elsewhere.length + ' more) →', () => {
+          const btn = goButton(t('Search all scenes ({n} more) →').replace('{n}', elsewhere.length), () => {
             all = true
             results()
           })
@@ -237,13 +240,13 @@ export function exploration({
         }
       }
       if (!list.childElementCount)
-        list.textContent = all ? 'No matching terms.' : 'No match in this scene. Try All terms.'
+        list.textContent = all ? t('No matching terms.') : t('No match in this scene. Try All terms.')
       for (let [i, b] of [...nav.children].entries())
         b.setAttribute('aria-pressed', String(Boolean(i) === all))
     }
     nav.append(
       goButton(
-        'This scene',
+        t('This scene'),
         () => {
           all = false
           results()
@@ -251,7 +254,7 @@ export function exploration({
         'tab',
       ),
       goButton(
-        'All terms',
+        t('All terms'),
         () => {
           all = true
           results()
@@ -292,9 +295,9 @@ export function exploration({
     panel.innerHTML =
       '<small>' +
       b.place +
-      '</small><h2>Layers</h2><div class=readout>' +
+      '</small><h2>' + t('Layers') + '</h2><div class=readout>' +
       ['Who', 'Input', 'Output']
-        .map((k, i) => '<span>' + k + '</span><p>' + (b.mechanism ?? mechanism[index])[i] + '</p>')
+        .map((k, i) => '<span>' + t(k) + '</span><p>' + (b.mechanism ?? mechanism[index])[i] + '</p>')
         .join('') +
       '</div>'
     const key = route.closeUp
@@ -303,7 +306,7 @@ export function exploration({
       const info = document.createElement('details')
       info.className = 'closeUp'
       info.innerHTML =
-        '<summary>Look closer · <strong class="' +
+        '<summary>' + t('Look closer') + ' · <strong class="' +
         color +
         '">' +
         name +
@@ -350,7 +353,7 @@ export function exploration({
       ['code', route?.overlay || 'Sequence strip'],
     ]) {
       let l = document.createElement('label')
-      l.textContent = name
+      l.textContent = t(name)
       let input = document.createElement('input')
       input.type = key === 'opacity' ? 'range' : 'checkbox'
       if (input.type === 'range') {
@@ -370,7 +373,7 @@ export function exploration({
     }
     route?.details(panel, index)
     panel.append(
-      goButton('Sources & model limits ↗', () => {
+      goButton(t('Sources & model limits ↗'), () => {
         close()
         sources()
       }),

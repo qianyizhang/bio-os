@@ -222,10 +222,10 @@ export function inversion(root) {
           const pos = V(p.x * cos(angle), p.y, p.x * sin(angle))
           if (settings.anatomy && sin(angle) > 0.39 && Math.abs(cos(angle)) < 0.87) continue
           const q = new T.Quaternion().setFromUnitVectors(X, normal)
-          const r = clamp(((p.x * tau) / (4 * count)) * 0.56, 0.061, 0.206)
-          cells.addAt(pos, j % 2 ? '#5bb995' : '#75c09b', r, 0.119, 0.17, q)
-          const apex = pos.clone().addScaledVector(normal, 0.17)
-          poles.addAt(apex, '#ffdd88', 0.054)
+          const r = clamp(((p.x * tau) / (4 * count)) * 0.62, 0.061, 0.225)
+          cells.addAt(pos, j % 2 ? '#5bb995' : '#75c09b', r, 0.148, 0.115, q)
+          const apex = pos.clone().addScaledVector(normal, 0.115)
+          poles.addAt(apex, '#ffdd88', r * 0.81, 0.035, 0.026, q)
           if (j === 2 && k === 21 && i === Math.floor(count / 2)) selected.position.copy(apex)
         }
     }

@@ -1,3 +1,13 @@
+import { choose, zh, link } from './language.js'
+import { pageLanguage } from './page-locale.js'
+
+pageLanguage()
+if (zh) {
+  document.getElementById('alternate-title').lang = 'en'
+  const cover = document.querySelector('.cover img')
+  cover.alt = cover.dataset.zhAlt
+}
+
 // Keep one ordinary video link for browsers without dialog support. The
 // chapter link follows the current frame even when the preview is paused.
 const preview = document.getElementById('preview')
@@ -16,8 +26,8 @@ const cuts = Array.from(preview.querySelectorAll('[data-start]')).map((button) =
   end: Number(button.dataset.end),
   from: Number(button.dataset.from),
   to: Number(button.dataset.to),
-  link: button.dataset.link,
-  film: button.dataset.film,
+  link: link(button.dataset.link),
+  film: choose(button.dataset.film, button.dataset.filmZh),
   button,
 }))
 let last
@@ -66,7 +76,7 @@ for (const cut of cuts)
   }
 movie.ontimeupdate = movie.onseeking = movie.onseeked = sync
 movie.onplay = movie.onpause = () => {
-  toggle.setAttribute('aria-label', movie.paused ? 'Play preview' : 'Pause preview')
+  toggle.setAttribute('aria-label', movie.paused ? choose('Play preview', '播放预告') : choose('Pause preview', '暂停预告'))
   icon.setAttribute('d', movie.paused ? playIcon : 'M1 2h4v12H1zM9 2h4v12H9z')
   sync()
 }
@@ -83,7 +93,7 @@ movie.onclick = toggle.onclick = () => {
 }
 function fit(on) {
   preview.classList.toggle('fit', on)
-  expand.setAttribute('aria-label', on ? 'Restore preview' : 'Full screen')
+  expand.setAttribute('aria-label', on ? choose('Restore preview', '退出全屏') : choose('Full screen', '全屏'))
 }
 expand.onclick = async () => {
   if (document.fullscreenElement === screenArea) return document.exitFullscreen()

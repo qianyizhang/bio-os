@@ -57,8 +57,8 @@ export function oocyteScene(root) {
     const a = (tau * i) / 32
     const o = group(support, 3.28 * cos(a), 3.28 * sin(a), 0.13 * sin(a * 4))
     o.rotation.z = a
-    ell(o, tissue('#4d92a6', { texture: 3, soft: true, rim: 0.49 }), V(), 0.366, 0.354, 0.51)
-    ell(o, '#6ec6ce', [0, 0, 0.39], 0.139)
+    ell(o, tissue('#4d92a6', { texture: 3, soft: true, rim: 0.49 }), V(), 0.366, 0.447, 0.51)
+    ell(o, '#63a7b5', [0, 0, 0.46], 0.09, 0.166, 0.059)
   }
   const cal = group(root)
   ring(cal, '#376994', V(), 4.13, 0.021)

@@ -75,17 +75,18 @@ export function egg(parent) {
   layer.renderOrder = 3
   ell(cortex, tissue('#ad5a45', { texture: 3, rim: 0.26, soft: true, side: T.BackSide }), V(), 2.64)
   const rng = seed(72)
-  const dots = instances(cortex, bead, 890)
-  for (let j = 0; j < 890; j++) {
+  const count = 135
+  const dots = instances(cortex, bead, count, tissue('#ffddce', { opacity: 0.48, soft: true }))
+  for (let j = 0; j < count; j++) {
     const a = 2.39996 * j,
-      h = (2 * (j + 0.5)) / 890 - 1,
+      h = (2 * (j + 0.5)) / count - 1,
       r = Math.sqrt(1 - h * h)
     const point = V(r * cos(a), h, r * sin(a)).multiplyScalar(j % 3 ? 1.4 + 1.11 * rng() : 2.57)
     if (point.z > 0 && Math.abs(point.y) < 0.94 && Math.abs(point.x) < 1.4) continue
     dots.addAt(
       point,
       ['#ffc17e', '#ed957e', '#8bc4c7', '#fde7b1'][j % 4],
-      0.028 + 0.074 * rng() ** 2,
+      0.024 + 0.043 * rng() ** 2,
     )
   }
   dots.flush()

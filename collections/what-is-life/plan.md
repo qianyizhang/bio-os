@@ -142,7 +142,7 @@ The [build](build.mjs) reads these tables. Preserve existing keys when changing 
 | Key | Chapter | Read | Direction |
 | --- | --- | --- | --- |
 | planet | A rotating planet | 07.day | Follow sunrise around Earth. |
-| anticipation | Anticipating sunrise | 07.day | Distinguish following a cue from anticipating it. |
+| anticipation | Anticipating nightfall | 07.day | Distinguish following a cue from anticipating it. |
 | constant | Take away the Sun | 07.day | Ask what persists under constant conditions. |
 | tube | Take away the cell | 07.tube | Encounter the reconstituted cyanobacterial clock. |
 | forms | Four molecular states + | 07.tube 09.histories | Compare the two singly phosphorylated forms of KaiC. |

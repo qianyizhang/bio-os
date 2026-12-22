@@ -61,19 +61,34 @@ export function volvox(root) {
     outer = group(g),
     inside = group(g)
   const n = 2000
-  const bodies = instances(outer, bead, n, tissue('#d7ffa5', { texture: 5, soft: true, rim: 0.45 }))
-  const dots = instances(outer, bead, n, tissue('#ffffff'))
+  const bodies = instances(outer, bead, n, tissue('#b1ddc5', { soft: true, rim: 0.14, specular: 0x0a1614 }))
+  const dots = instances(outer, bead, n, tissue('#ffffff', { opacity: 0.35 }))
   const coat = ell(
     outer,
-    tissue('#5ca780', { opacity: 0.125, rim: 1.61, soft: true, texture: 4 }),
+    tissue('#438f69', { side: T.DoubleSide, rim: 0.53, soft: true, texture: 2.2 }),
     V(),
-    2.54,
+    2.48, 2.48, 2.48, new T.SphereGeometry(1, 112, 80),
   )
-  coat.renderOrder = 4
   const waves = flagella(outer, n * 2)
   // One cap controls the bodies, eyespots and moving flagella, in world
   // space. The cut is a viewing aid. Keep the interior independently visible.
   const cap = { value: 1.1 }
+  // The matrix fills the gaps between the somatic cells. Clip the same
+  // rotating cap in the matrix so the interior stays visible in section.
+  const matrix = coat.material
+  const prepareMatrix = matrix.onBeforeCompile
+  matrix.customProgramCacheKey = () => 'volvox-matrix'
+  matrix.onBeforeCompile = (shader, renderer) => {
+    prepareMatrix(shader, renderer)
+    shader.uniforms.cap = cap
+    shader.vertexShader = 'varying float latitude;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\n latitude = normalize(mat3(modelMatrix) * position).z;',
+    )
+    shader.fragmentShader = 'uniform float cap; varying float latitude;\n' +
+      shader.fragmentShader.replace('#include <clipping_planes_fragment>',
+        '#include <clipping_planes_fragment>\n if(latitude > cap) discard;')
+  }
   for (const { material } of [bodies, dots, waves.mesh]) {
     const key = material.customProgramCacheKey()
     const prepare = material.onBeforeCompile
@@ -105,10 +120,10 @@ export function volvox(root) {
     const p = dir.clone().multiplyScalar(2.48)
     const q = new T.Quaternion().setFromUnitVectors(axis, dir)
     const radial = 0.054 + 0.023 * rng()
-    bodies.addAt(p, i % 4 ? '#66c974' : '#319955', radial, radial, radial * 1.29, q)
+    bodies.addAt(p, i % 4 ? '#79bb86' : '#71be8e', radial * 1.23, radial * 0.74, 0.018, q)
     dots.addAt(
-      p.clone().addScaledVector(dir, 0.071).addScaledVector(tangent, 0.026),
-      i < 1100 ? '#ffba41' : '#b8ed69',
+      p.clone().addScaledVector(dir, 0.018).addScaledVector(tangent, 0.026),
+      i < 1100 ? '#c9bc6a' : '#98c879',
       0.015 + (0.013 * (1 + y)) / 2,
     )
     for (const [j, d] of [-1, 1].entries()) {
@@ -118,7 +133,7 @@ export function volvox(root) {
         .normalize()
       cursor.position
         .copy(p)
-        .addScaledVector(dir, 0.067)
+        .addScaledVector(dir, 0.016)
         .addScaledVector(tangent, d * 0.016)
       cursor.quaternion.setFromUnitVectors(axis, v)
       cursor.updateMatrix()
@@ -128,7 +143,7 @@ export function volvox(root) {
   bodies.flush()
   dots.flush()
   waves.mesh.instanceMatrix.needsUpdate = true
-  const young = instances(inside, bead, 16 * 116, tissue('#ffffff', { opacity: 0.91 }))
+  const young = instances(inside, bead, 16 * 116, tissue('#ffffff', { opacity: 0.42, rim: 0.13 }))
   const gonidia = Array.from({ length: 16 }, (_, i) => {
     const y = 0.13 - (i + 0.5) / 15,
       a = 1.3 + 2.399963 * i,
@@ -149,9 +164,9 @@ export function volvox(root) {
         a = j * 2.39996,
         h = Math.sqrt(1 - q * q)
       const p = V(h * cos(a), q, h * sin(a))
-        .multiplyScalar(size * 1.171)
+        .multiplyScalar(size)
         .add(pos)
-      young.addAt(p, j % 2 ? '#dac138' : '#e9ed6f', 0.049)
+      young.addAt(p, j % 2 ? '#b3be60' : '#a5bc58', 0.024)
     }
     return { c, body, nucleus, size }
   })
@@ -164,10 +179,10 @@ export function volvox(root) {
     outer.visible = surface
     young.visible = juveniles > 0.01
     young.material.transparent = true
-    young.material.opacity = juveniles
-    young.material.depthWrite = juveniles >= 0.96
+    young.material.opacity = juveniles * 0.44
+    young.material.depthWrite = false
     for (const { body, nucleus } of gonidia) {
-      body.material.opacity = 0.94 - 0.31 * juveniles
+      body.material.opacity = 0.94 - 0.07 * juveniles
       nucleus.visible = juveniles < 0.65
     }
     glow.material.opacity = 0.09 + 0.11 * juveniles

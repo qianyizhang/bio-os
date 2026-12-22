@@ -1,3 +1,6 @@
+import { choose } from './language.js'
+import { pageLanguage } from './page-locale.js'
+
 // Cross-page returns contain only local ids and editorial offsets. Construct
 // the destination from a published chapter link. Never redirect to a supplied URL.
 const outline = document.querySelector('#outline details')
@@ -23,15 +26,20 @@ outline.addEventListener('click', (e) => {
 })
 const query = new URLSearchParams(location.search)
 const chapter = query.get('back')
+// The passage that opened the detour may differ from the one being read.
+const origin = query.get('passage') ?? location.hash.slice(1)
 const jump = Array.from(document.querySelectorAll('.jump')).find((a) => {
   const href = a.getAttribute('href')
-  return href === chapter + '&read=' + location.hash.slice(1)
+  return href === chapter + '&read=' + origin
 })
 if (jump) {
   const offset = Number(query.get('offset'))
   const back = document.getElementById('return')
-  back.textContent = '← 返回影片'
+  back.textContent = choose('← Return to film', '← 返回影片')
   back.href =
     jump.getAttribute('href') + (Number.isFinite(offset) && offset > 0 ? '&offset=' + offset : '')
   back.hidden = false
 }
+
+// Validate the unmodified local link before adding the language parameter.
+pageLanguage(jump && origin)

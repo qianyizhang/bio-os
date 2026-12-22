@@ -55,17 +55,17 @@ export function carbon(root) {
       tissue('#62ac43', { texture: 6, rim: 0.72, opacity: 0.57, side: T.DoubleSide, soft: true }),
     )
     skin.renderOrder = 4
-    for (let i = 0; i < 16; i++) {
-      const u = 0.09 + (0.82 * i) / 16
+    for (let i = 0; i < 7; i++) {
+      const u = 0.14 + (0.72 * i) / 6
       const organelle = ell(
         g,
-        tissue('#255f2e', { texture: 8 }),
+        tissue('#619d43', { texture: 3, soft: true, rim: 0.14 }),
         from(u).add(V(d * 0.38 * cos(i * 3), 0, 0.38 * sin(i * 3))),
-        0.21,
-        0.28,
-        0.19,
+        0.13,
+        0.27,
+        0.09,
       )
-      organelle.rotation.z = 0.44 * sin(u * PI)
+      organelle.rotation.z = -d * 0.62 * cos(u * PI)
     }
     tube(
       g,

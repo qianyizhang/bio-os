@@ -188,13 +188,13 @@ footer a {
   letter-spacing: -0.032em;
   margin-bottom: 0.65em;
 }
-.series h2 span,
+.series h2 > span:first-child,
 .num {
   display: inline-block;
   color: var(--accent);
   width: clamp(60px, 7vw, 110px);
 }
-.series h2 span {
+.series h2 > span:first-child {
   font-style: italic;
 }
 .journey {
@@ -311,7 +311,7 @@ details[open] > summary:after {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.chapters a span:last-child {
+.chapters a > span:last-child {
   margin-left: auto;
   font-size: 12px;
   color: var(--accent);
@@ -340,7 +340,11 @@ footer {
   --rule: #d6d8cf;
   color-scheme: light;
 }
+/* A passage link can enter the guide far below the introduction. */
 .reading header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
   height: 64px;
 }
 #reader {
@@ -354,8 +358,8 @@ footer {
 #outline {
   position: sticky;
   align-self: start;
-  top: 32px;
-  max-height: calc(100dvh - 55px);
+  top: 80px;
+  max-height: calc(100dvh - 96px);
   overflow: auto;
 }
 #outline summary {
@@ -375,7 +379,7 @@ footer {
 }
 #outline a b {
   font-weight: 450;
-  width: 18px;
+  min-width: 2.3em;
   flex: none;
   text-align: center;
   color: var(--accent);
@@ -433,7 +437,7 @@ footer {
 #reader section {
   border-top: 1px solid var(--rule);
   padding: 34px 0 20px;
-  scroll-margin-top: 15px;
+  scroll-margin-top: 88px;
 }
 #reader h2 {
   font: 600 clamp(24px, 2vw, 34px) / 1.35 var(--paper);
@@ -450,7 +454,7 @@ footer {
   display: grid;
   grid-template-columns: minmax(0, 740px) minmax(170px, 1fr);
   gap: 4%;
-  scroll-margin-top: 12vh;
+  scroll-margin-top: max(88px, 12vh);
 }
 .passage .text {
   align-self: start;
@@ -470,7 +474,7 @@ footer {
   font: clamp(18px, 1.42vw, 22px) / 1.94 var(--paper);
   margin: 0 0 1.12em;
   overflow-wrap: anywhere;
-  scroll-margin-top: 14vh;
+  scroll-margin-top: max(88px, 14vh);
 }
 .passage aside {
   padding-top: 4px;
@@ -527,7 +531,7 @@ footer {
   }
   #outline {
     z-index: 3;
-    top: 0;
+    top: 64px;
     background: var(--page);
     padding: 4px 0;
     border-bottom: 1px solid var(--rule);
@@ -541,8 +545,9 @@ footer {
     left: -12px;
   }
   #reader section,
-  .passage {
-    scroll-margin-top: 86px;
+  .passage,
+  .text p {
+    scroll-margin-top: 144px;
   }
 }
 @media (max-width: 740px) {
@@ -627,7 +632,7 @@ footer {
   .series h2 {
     font-size: 25px;
   }
-  .series h2 span {
+  .series h2 > span:first-child {
     width: 39px;
   }
   .watch {
@@ -876,4 +881,32 @@ html:has(#preview[open]) {
     gap: 5px;
     padding-inline: 7px;
   }
+}
+
+#language {
+  font: 600 14px/1.3 system-ui, sans-serif;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  min-width: 48px;
+  padding: 6px;
+  cursor: pointer;
+}
+#language:hover {
+  color: var(--text);
+}
+:lang(zh-Hans) .lead h1 {
+  font-size: clamp(46px, 6.1vw, 102px);
+  line-height: 1.16;
+  letter-spacing: 0;
+}
+html:lang(en) .text p {
+  line-height: 1.55;
+}
+@media (max-width: 480px) {
+  header nav { gap: 13px; font-size: 14px; }
+  .word { gap: 4px; font-size: 16px; }
+  .word svg { width: 24px; }
+  .buttons { flex-wrap: wrap; }
 }

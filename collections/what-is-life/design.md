@@ -8,9 +8,9 @@
 
 **Read** follows 王晓东's 《生命是什么？在人工智能时代重读薛定谔》, 知识分子, 20 December 2026. Keep the introduction, ten sections and closing reflection in order. Preserve the author's shift between an experimental result, his interpretation, an analogy and a question. All essay references go to the standalone reader. Only that page links to the original publication.
 
-**Self-contained by default.** Copy one directory and open it offline. Reading, playback, inspection, detours, credits and the evidence notes work with no server or outside assets. External references open only by choice. Preserve the supplied full text in a private local edition, excluding comments, platform controls and unprovided media. Keep that text outside Git and any public distribution pending clearance. The portable public edition uses original Chinese reading notes at the same passage addresses. Both editions come from one build.
+**Self-contained by default.** Copy one directory and open it offline. Reading, playback, inspection, detours, credits and the evidence notes work with no server or outside assets. External references open only by choice. Preserve the supplied full text in a private local edition, excluding comments, platform controls and unprovided media. Keep that text outside Git and any public distribution pending clearance. The portable public edition uses original Bio OS questions in English and Simplified Chinese at the same passage addresses. Both editions come from one build.
 
-**Explore** follows the argument of an independent English-language collection. Three series hold twelve journeys. The prologue and epilogue frame the collection. Enter at any chapter. Passage and chapter links are many-to-many. Keep the reader's exact place on a detour. Let a viewer go back to the relevant part of the essay from a chapter reached independently. Use durable names in links and resolve them to the current cut. Avoid fixed playback offsets as editorial identities.
+**Explore** follows the argument of an independent bilingual collection. Three series hold twelve journeys. The prologue and epilogue frame the collection. Enter at any chapter. Passage and chapter links are many-to-many. Keep the reader's exact place on a detour. Let a viewer go back to the relevant part of the essay from a chapter reached independently. Use durable names in links and resolve them to the current cut. Avoid fixed playback offsets as editorial identities.
 
 Film sources support the actual case shown. Link claims to the relevant experiment, figure or curated section with its species and conditions. An analogy can pose a question. A structural deposit can supply a shape. Neither supplies a measured trajectory. Keep editorial playback, the mechanism's progress and elapsed biological time separate. A missing scene or unanswered question is never evidence of biological absence.
 
@@ -22,7 +22,9 @@ Film sources support the actual case shown. Link claims to the relevant experime
 | Identity & Continuity | Stay close to one cell. Hold its position as material turns over or daughter cells appear. | Hepatocyte, nucleus, mitochondrion, egg, neuron |
 | Time & Evolution | Move between the returning rhythm of a molecule and the changing history of a planet. | KaiC, sunlight, oxygen, lineages, Earth |
 
-Give the reader quiet print typography with generous Chinese line spacing. Pair it with a dark, full-bleed film stage, crisp sans-serif controls, restrained color and a single subject large enough to inspect. Use stills from the actual film. Keep scientific limitations beside comparisons. Retain keyboard, steady-camera and narrow-window access. Favor silent, captioned motion with an inspection pause.
+Give the reader quiet print typography with comfortable line spacing in both languages. Pair it with a dark, full-bleed film stage, crisp sans-serif controls, restrained color and a single subject large enough to inspect. Use stills from the actual film. Keep scientific limitations beside comparisons. Retain keyboard, steady-camera and narrow-window access. Favor silent, captioned motion with an inspection pause.
+
+For visual comfort, avoid decorative fields of dark openings, repeated bright rims and gaps between beads that read as pits. Show the continuous membrane, tissue or matrix first. When an opening explains a crossing, preserve the particular opening and the path through it. For a location comparison, consider a longitudinal section. Keep sample counts legible with filled marks and exact numbers.
 
 ## Production order for the first edition
 

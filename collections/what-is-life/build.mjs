@@ -6,6 +6,8 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { record } from '../../journeys/source/studio/impact.mjs'
+import { titles, seriesZh, displayId, takeScales } from './source/titles.mjs'
+import { checkLocale } from './source/check-locale.mjs'
 import { sections, passages } from './source/passages.mjs'
 import { explore, reader } from './source/pages.mjs'
 import { clips, signature } from './source/preview.mjs'
@@ -83,12 +85,26 @@ for (const [index, j] of catalogue.entries()) {
       j.chapters.flatMap((c) => c.refs.map((id) => [id, labels[id]])),
     ),
   }
+  const locale = JSON.parse(read(folder + '/zh.json'))
+  locale.scales = takeScales
+  checkLocale(story, locale)
+  const chinese = titles[j.stem]
+  editorial.zh = {
+    id: displayId(id),
+    title: chinese.title,
+    series: seriesZh[editorial.series],
+    next: next && { stem: next.stem, id: displayId(next.id), title: titles[next.stem].title },
+    chapters: editorial.chapters.map((c) => ({ ...c, title: chinese.chapters[c.key] })),
+    passageLabels: Object.fromEntries(
+      passages.filter((p) => Object.hasOwn(editorial.passageLabels, p.id)).map((p) => [p.id, p.prompt]),
+    ),
+  }
   const { outputFiles, metafile } = await build({
     stdin: {
       contents: `import {play} from './source/player.js'
       import {story} from './${folder}/story.ts'
       import {builders} from './${folder}/scenes.js'
-      play(story,builders,${JSON.stringify(editorial)})`,
+      play(story,builders,${JSON.stringify(editorial)},${JSON.stringify(locale)})`,
       resolveDir: home,
     },
     nodePaths: [resolve(studio, 'node_modules')],
@@ -126,6 +142,9 @@ for (const [index, j] of catalogue.entries()) {
     metafile,
     [
       resolve(home, 'plan.md'),
+      resolve(home, folder, 'zh.json'),
+      resolve(home, 'source/catalogue.zh.json'),
+      resolve(home, 'source/titles.mjs'),
       resolve(home, 'source/releases.mjs'),
       resolve(home, 'source/passages.mjs'),
       resolve(home, 'source/film.css'),
@@ -138,9 +157,19 @@ for (const [index, j] of catalogue.entries()) {
   films.set(id, story)
   console.log(story.id, story.title, story.duration + ' s')
 }
+async function pageScript(name) {
+  const { outputFiles } = await build({
+    entryPoints: [resolve(home, 'source/' + name + '.js')],
+    bundle: true,
+    minify: true,
+    write: false,
+    target: 'es2022',
+  })
+  return outputFiles[0].text
+}
 const css = await style(read('source/style.css'))
-pages.set('essay.html', reader(css, read('source/reader.js'), essay))
-pages.set('index.html', explore(films, css, local, read('source/watch.js')))
+pages.set('essay.html', reader(css, await pageScript('reader'), essay))
+pages.set('index.html', explore(films, css, local, await pageScript('watch')))
 const assets = siteFiles.filter((name) => !name.endsWith('.html'))
 assert(
   readFileSync(resolve(home, 'site/preview.mp4')).includes(signature),

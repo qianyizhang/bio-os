@@ -55,7 +55,7 @@ export function carrier(root) {
 // tails bend around the lip. The radius is illustrative and has no units.
 export function boundary(parent, rupture = false) {
   const g = group(parent)
-  const balls = instances(g, bead, 2400, tissue('#ffffff', { rim: 0.38, soft: true }))
+  const balls = instances(g, bead, 2400, tissue('#ffffff', { rim: 0.12, soft: true, specular: 0x0e1114 }))
   const tails = instances(g, rod, 4700)
   const shapes = []
   const random = seed(8624)
@@ -106,7 +106,7 @@ export function boundary(parent, rupture = false) {
           w + side * (0.64 - (rupture ? lip * jitter : 0.03)),
           z + lean * dz,
         )
-        balls.addAt(head, side === 1 ? top : bottom, 0.213 * size)
+        balls.addAt(head, side === 1 ? top : bottom, 0.27 * size, 0.129 * size, 0.275 * size)
         for (const h of [-1, 1]) {
           const end = V(x + h * 0.064 + lean * dx * 0.21, w + 0.065 * side, z - 0.037 * h)
           tails.stick(

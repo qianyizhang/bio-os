@@ -270,7 +270,7 @@ export const story = journey({
     specimens: term(
       'Human samples',
       'Tissue observations',
-      'One dot is one tissue sample in the 2025 aging comparison. Filled gold denotes reported staining. An unfilled circle means signal was not detected.',
+      'Each block represents one tissue sample in the 2025 aging comparison. Gold indicates reported staining. Blue-gray means signal was not detected.',
       'people',
       'a',
     ),

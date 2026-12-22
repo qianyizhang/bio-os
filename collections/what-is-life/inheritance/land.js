@@ -120,21 +120,16 @@ function rootHair(parent, points, radius, color) {
 export function soil(root) {
   const rock = new T.DodecahedronGeometry(1, 0)
   const rng = seed(722)
-  const background = group(root),
-    grains = instances(background, rock, 1050, tissue('#8e6952', { soft: true, texture: 2 }))
-  const colors = ['#9e7960', '#b99677', '#a57656', '#766256', '#57423a']
-  for (let i = 0; i < 1050; i++) {
-    const r = 0.19 + 0.43 * rng()
-    grains.addAt(
-      [13 * rng() - 6.5, 11 * rng() - 5.5, -1.3 - rng() * 2.6],
-      colors[i % 5],
-      r,
-      r * 0.8,
-      r,
-      [i, rng() * tau, rng() * tau],
-    )
-  }
-  grains.flush()
+  const background = group(root)
+  // A shallow, continuous bank behind the roots. Resolve only the few
+  // aggregates that frame the water path in front of it.
+  const bank = grid(108, 80, (u, v) => {
+    const x = 20 * u - 10
+    const y = 16 * v - 8
+    return [x, y, -1.52 + 0.21 * sin(1.8 * x + sin(3 * y)) + 0.17 * cos(2 * y + x)]
+  })
+  mesh(background, bank, tissue('#795039', { texture: 1.7, soft: true, side: T.DoubleSide }))
+  const colors = ['#9e7960', '#b99677', '#a57656', '#897564', '#826250']
   const main = rootHair(
     root,
     [
@@ -167,17 +162,17 @@ export function soil(root) {
   const center = V(1.46, -0.31, 0.38)
   const bundles = []
   const cohort = group(root)
-  for (let j = 0; j < 21; j++) {
+  for (let j = 0; j < 13; j++) {
     const size = 0.32 + 0.27 * rng()
     const angle = j * 2.4
     const anchor = V(cos(angle), sin(angle), rng() - 0.5)
       .multiplyScalar(1.52 + 0.79 * rng())
       .add(center)
-    const pile = instances(cohort, rock, 38, tissue('#fcddbb', { texture: 3, soft: true }))
-    for (let i = 0; i < 38; i++) {
+    const pile = instances(cohort, rock, 7, tissue('#fcddbb', { texture: 3, soft: true }))
+    for (let i = 0; i < 7; i++) {
       const a = i * 2.41,
         r = size * rng(),
-        s = 0.08 + rng() * 0.17
+        s = 0.145 + rng() * 0.19
       pile.addAt([cos(a) * r, sin(a) * r, rng() * 0.41], colors[i % 5], s, 0.79 * s, 0.91 * s, [
         0.32 * i,
         i,

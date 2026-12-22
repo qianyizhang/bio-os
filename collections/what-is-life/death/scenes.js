@@ -10,8 +10,7 @@ import {
   instances,
   bead,
   tissue,
-  ring,
-  light,
+  cube,
   world,
   shot,
   seed,
@@ -19,12 +18,12 @@ import {
   sin,
   cos,
   PI,
-  tau,
   span,
   appear,
   gold,
   mint,
 } from '../../../journeys/source/metabolism/art.js'
+import { sweep } from '../art/body.js'
 import { caption } from '../art/caption.js'
 import { carrier, release, apoptosome } from './proteins.js'
 import { failure, removal, clearance, necroptosis } from './fates.js'
@@ -32,74 +31,50 @@ import { axon, whole } from './tissue.js'
 
 export function aging(root) {
   const g = group(root)
-  const rng = seed(284)
-  const tubes = group(g)
-  const fields = [
-    [-1.81, 0.79],
-    [2.17, 0.66],
-    [0.13, -2.86],
-  ]
-  const bands = [33, 27, 21, 15]
-  const profiles = instances(tubes, bead, fields.length * bands.reduce((a, b) => a + b) * 6)
+  // Compare the same longitudinal section twice. A continuous wall and
+  // pale lumen distinguish each tubule from the tissue between them.
+  const tissueBed = tissue('#38606b', { soft: true, texture: 2.4 })
+  const axis = (x) => 0.35 * sin(x * 0.92) - 0.13 * x
+  function ribbon(color, offset, width, depth, z) {
+    const path = Array.from({ length: 21 }, (_, i) => {
+      const x = (i - 10) * 0.41
+      const taper = 1 - ease(Math.abs(x), 3.5, 4.12)
+      return [x, axis(x) + offset, z, width * taper, depth * taper]
+    })
+    sweep(g, color, path, { steps: 80, sides: 32 })
+  }
+  ribbon(tissueBed, 0, 3.45, 0.37, -0.45)
+  for (const d of [-1, 1]) {
+    ribbon(tissue('#8171af', { soft: true, texture: 4 }), d * 1.87, 1.15, 0.41, -0.06)
+    ribbon(tissue('#a799cc', { soft: true, texture: 2 }), d * 1.87, 0.39, 0.19, 0.2)
+  }
   const sites = []
-  for (const [i, [x, y]] of fields.entries()) {
-    const w = i === 2 ? 1.75 : 1.87
-    const ringWall = mesh(
-      tubes,
-      new T.CylinderGeometry(w, w, 1.64, 72, 1, true),
-      tissue('#417491', { rim: 0.42, side: T.DoubleSide, texture: 4 }),
-    )
-    ringWall.position.set(x, y, -0.83)
-    ringWall.rotation.x = PI / 2
-    ring(tubes, '#90bdd1', [x, y, 0], w, 0.057)
-    ring(tubes, '#5d8a99', [x, y, -1.6], w, 0.044)
-    for (const [band, n] of bands.entries()) {
-      const r = w - 0.19 - 0.32 * band
-      for (let j = 0; j < n; j++) {
-        const a = tau * (j / n + 0.17 * band)
-        const p = V(x + r * cos(a), y + r * sin(a), 0.02 + rng() * 0.09)
-        const c = ['#9973bb', '#7667ae', '#426d98', '#648cb8'][band]
-        profiles.addAt(p, c, 0.191, 0.18, 0.197)
-        profiles.addAt(p.clone().add(V(0, 0, 0.146)), '#9bb1df', 0.079)
-        if (!band && j % 4 === 0) sites.push([p, true])
-        const u = p.clone()
-        for (let k = 1; k < 5; k++) profiles.addAt(u.setZ(-k * 0.34), c, 0.185)
-      }
+  const rng = seed(284)
+  for (const [row, offset] of [1.19, -2.55, -1.19, 2.55, 0].entries()) {
+    for (let j = 0; j < 8; j++) {
+      const x = -3.14 + 0.87 * j + 0.16 * rng()
+      sites.push({
+        p: V(x, axis(x) + offset + 0.15 * (rng() - 0.5), row < 4 ? 0.31 : 0.02),
+        inside: row < 4,
+        tilt: 0.29 * cos(x * 0.92) - 0.13,
+      })
     }
   }
-  profiles.flush()
-  const interstitium = instances(g, bead, 360)
-  for (let j = 0; j < 260; j++) {
-    const p = V(rng() * 9 - 4.5, rng() * 7 - 4, rng() * 0.41 - 0.28)
-    if (fields.some(([x, y]) => Math.hypot(p.x - x, p.y - y) < 2.16)) continue
-    interstitium.addAt(p, '#487e80', 0.221, 0.194, 0.189)
-    if (j % 3 === 0) sites.push([p, false])
-  }
-  interstitium.flush()
-  const markers = instances(g, bead, sites.length, tissue('#ffd25d', { glow: 0.56 }))
-  const glow = light(g, gold, 1.19, [0, 0, 0.43], 0.66)
-  const nearest = (inside, x, y) =>
-    sites
-      .filter(([, within]) => within === inside)
-      .map(([p]) => p)
-      .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]
-      .clone()
-      .add(V(0, 0, 0.19))
-  const selected = [nearest(true, -0.43, 1.64), nearest(false, 0.1, 0.58)]
+  const markers = instances(g, bead, sites.length, tissue('#ffd25d', { glow: 0.35 }))
+  const selected = [sites[3].p, sites.at(-5).p]
   const study = group(g)
-  caption(study, 'Inside', [-1.81, 0.79, 0.41], 0.37, '#e6ebe9')
-  caption(study, 'Between', [0.11, -0.49, 0.41], 0.37, '#e6ebe9')
+  caption(study, 'Inside', [-1.81, 1.8, 0.56], 0.4, '#f5f6fa')
+  caption(study, 'Between', [1.94, -0.26, 0.59], 0.4, '#f5f6fa')
   return (t, { settings, experiment, variant }) => {
     const older = experiment ? variant === 0 : t < 21.56
     const intensity = experiment ? 1 : span(t, 8, 11, 36, 42)
     markers.count = 0
-    for (const [p, inside] of sites)
-      if (inside === older) markers.addAt(p.clone().add(V(0, 0, 0.19)), gold, 0.154 * intensity)
+    for (const { p, inside, tilt } of sites)
+      if (inside === older)
+        markers.addAt(p, gold, 0.29 * intensity, 0.085 * intensity, 0.07 * intensity, [0, 0, tilt])
     markers.flush()
     study.visible = settings.anatomy && t > 2.22
     const focus = selected[older ? 0 : 1]
-    glow.position.copy(focus)
-    glow.material.opacity = 0.41 * intensity
     g.rotation.z = 0.061 * sin(t * 0.16)
     return {
       ...shot(t, [
@@ -110,7 +85,7 @@ export function aging(root) {
         [36, [0, -0.21, 0], 10.68, 0.09, 0.08],
         [43, [0, 0, 0], 13.14, -0.18, 0.33],
       ]),
-      marks: { tubule: world(g, [-1.82, 1.33, 0.08]), stain: world(g, focus) },
+      marks: { tubule: world(g, [-0.84, 1.72, 0.4]), stain: world(g, focus) },
       strip:
         t < 8
           ? 'Mouse testis · sections'
@@ -139,11 +114,11 @@ export function samples(root) {
     )
     for (let i = 0; i < total; i++) {
       const p = V(-0.95 + (i % 10) * 0.51, y + 0.51 - Math.floor(i / 10) * 0.51, 0)
-      ring(figures, i < positive ? '#bf9753' : '#7bacbe', p, 0.188, 0.027)
-      if (i < positive) ell(figures, tissue(gold, { glow: 0.47 }), p, 0.177)
+      const block = mesh(figures, cube, i < positive ? gold : '#7592a7', p)
+      block.scale.set(0.41, 0.25, 0.09)
     }
   })
-  caption(figures, 'One circle per sample', [0.08, -3, 0], 0.417, '#a5cfdf')
+  caption(figures, 'One block per sample', [0.08, -3, 0], 0.417, '#a5cfdf')
   return (t, { settings }) => {
     figures.visible = settings.anatomy
     return {

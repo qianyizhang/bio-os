@@ -2,6 +2,8 @@ import {
   T,
   V,
   clamp,
+  mesh,
+  cube,
   ell,
   group,
   bar,
@@ -26,6 +28,7 @@ import {
   violet,
   placeBar,
 } from '../../../journeys/source/metabolism/art.js'
+import { sweep } from '../art/body.js'
 import { opening } from './elephant.js'
 import { eggScene, beginning, spindle, building } from './first.js'
 import { strand } from '../art/strand.js'
@@ -34,36 +37,28 @@ import { oocyte } from '../art/embryo.js'
 export function futures(root) {
   const g = group(root)
   const cue = group(g)
-  for (let i = 0; i < 16; i++) {
-    const a = (tau * i) / 16
-    ell(
-      cue,
-      tissue('#8775bc', { texture: 3, soft: true }),
-      [2.96 + 0.27 * cos(a), 0.91 * sin(a) + 1.24, 0.96 * cos(a)],
-      0.48,
-      0.46,
-      0.36,
-    )
-  }
+  // An adjacent fold delivers the signal. Its contour stays open.
+  sweep(cue, tissue('#8775bc', { texture: 3, soft: true }), [
+    [3.44, -0.3, -0.35, 0.01],
+    [3.25, 0.42, 0.1, 0.34],
+    [3.06, 1.39, 0.34, 0.4],
+    [3.18, 2.17, 0.06, 0.43],
+    [3.76, 2.72, -0.47, 0.02],
+  ])
   const population = Array.from({ length: 56 }, (_, i) => {
     const x = i % 8,
       y = Math.floor(i / 8)
     const p = V(
-      (x - 3.5) * 0.719,
+      (x - 3.5) * 0.719 + 0.13 * sin(y * 2.3),
       (y - 3) * 0.65 - 0.022 * (x - 3.5) ** 2,
       0.27 * cos(x * 1.08 + y * 0.48),
     )
     const c = group(g, ...p.toArray())
-    const skin = ell(
-      c,
-      tissue('#a372bc', { soft: true, rim: 0.4, opacity: 0.747, texture: 3 }),
-      V(),
-      0.407,
-      0.4,
-      0.451,
-    )
-    skin.renderOrder = 2
-    const n = ell(c, tissue('#673578', { rim: 0.54 }), [0, 0, 0.19], 0.24)
+    const skin = mesh(c, cube, tissue('#a372bc', { soft: true, rim: 0.18, texture: 3 }))
+    skin.scale.set(0.77, 0.72, 0.69)
+    skin.rotation.z = -0.052 * (x - 3.5)
+    const n = ell(c, tissue('#ac80b1', { rim: 0.12 }), [0, 0, 0.31], 0.17, 0.1, 0.055)
+    n.rotation.z = 0.58 * sin(x + 3 * y)
     const selected = x >= 6 && y >= 5
     const v = selected
       ? V(1.39 + (x - 6) * 0.91, 1.12 + (y - 5) * 0.91, 0.14)
@@ -83,11 +78,13 @@ export function futures(root) {
       cyan = new T.Color('#478eab')
     for (const { c, n, skin, selected, p, v } of population) {
       c.position.copy(p).lerp(v, move)
-      c.position.z += 0.114 * sin(t * 0.39 + p.x)
+      c.position.z += 0.045 * sin(t * 0.39 + p.x)
       c.scale.setScalar(selected ? 1 + 0.16 * move : 1 - 0.18 * move)
       skin.material.color.copy(groupColor).lerp(selected ? amber : cyan, choose)
+      n.visible = selected && choose > 0
+      n.scale.z = 0.055 * choose
       n.material.color
-        .set('#673578')
+        .set('#ad82b8')
         .lerp(selected ? new T.Color('#ffbd52') : new T.Color('#3e778b'), choose)
     }
     signals.count = 0

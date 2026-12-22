@@ -1,3 +1,4 @@
+import { sceneText } from '../source/scene-text.js'
 import {
   T,
   mesh,
@@ -35,7 +36,7 @@ export function type(c, txt, x, y, size, color = ink, face = 'Georgia', align = 
   c.font = size + 'px ' + face
   c.textAlign = align
   c.textBaseline = 'middle'
-  c.fillText(txt, x, y)
+  c.fillText(sceneText(txt), x, y)
 }
 export function line(c, pts, tone = ink, w = 2) {
   c.strokeStyle = tone

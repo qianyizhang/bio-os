@@ -65,22 +65,8 @@ function nucleus(parent, scale = 1) {
     0.24,
     0.21,
   )
-  const pores = instances(g, new T.TorusGeometry(1, 0.28, 6, 12), 100)
-  const z = V(0, 0, 1)
-  for (let i = 0; i < 100; i++) {
-    const a = i * 2.39996,
-      h = 1 - (2 * (i + 0.5)) / 100
-    const n = V(Math.sqrt(1 - h * h) * cos(a), Math.sqrt(1 - h * h) * sin(a), h)
-    pores.addAt(
-      n.clone().multiply(V(0.964, 0.941, 0.884)),
-      '#c9c0f8',
-      0.032,
-      0.032,
-      0.032,
-      new T.Quaternion().setFromUnitVectors(z, n),
-    )
-  }
-  pores.flush()
+  // Let chromatin recede into the envelope. This shot tracks the nucleus,
+  // not transport through individual pores.
   for (let j = 0; j < 6; j++) {
     const path = Array.from({ length: 37 }, (_, i) => {
       const a = i * 0.12 + j * 1.63
@@ -89,7 +75,7 @@ function nucleus(parent, scale = 1) {
         y = sin(a) * d
       return [x, y, 0.78 * Math.sqrt(1 - x * x - y * y) + rng() * 0.05 - 0.055]
     })
-    tube(g, j % 2 ? '#aa74c9' : '#8373d6', path, 0.018, 110, 6)
+    tube(g, j % 2 ? '#8567ad' : '#7865ad', path, 0.015, 110, 6)
   }
   return g
 }
@@ -119,7 +105,7 @@ export function hepatocyte(parent) {
   const core = nucleus(g, 0.91)
   core.position.set(-0.22, 0.06, 0.2)
   const rough = group(surroundings)
-  const dots = instances(rough, bead, 900)
+  const dots = instances(rough, bead, 260)
   for (const sign of [-1, 1]) {
     for (let j = 0; j < 5; j++) {
       const shape = (u, v) => {
@@ -144,7 +130,7 @@ export function hepatocyte(parent) {
         66,
         6,
       )
-      for (let n = 0; n < 28; n++) dots.addAt(shape(rng(), 0.91 + 0.12 * rng()), '#efcedd', 0.022)
+      for (let n = 0; n < 11; n++) dots.addAt(shape(rng(), 0.91 + 0.12 * rng()), '#efcedd', 0.022)
     }
   }
   const organelles = []
@@ -175,10 +161,10 @@ export function hepatocyte(parent) {
     })
     tube(surroundings, '#d29a66', cisterna, 0.046, 32)
   }
-  for (let i = 0; i < 430; i++) {
+  for (let i = 0; i < 124; i++) {
     const a = rng() * tau,
       d = 0.87 + rng() * 0.98
-    const r = 0.011 + 0.049 * rng() ** 3
+    const r = 0.011 + 0.037 * rng() ** 3
     dots.addAt(
       [d * cos(a), d * sin(a), rng() * 0.98 - 0.36],
       ['#fab080', '#72bbd1', '#daedbc', '#ffb06c'][i % 4],
@@ -189,7 +175,7 @@ export function hepatocyte(parent) {
   const lumen = instances(surroundings, bead, 48, tissue('#f2bc8f', { rim: 0.8, opacity: 0.44 }))
   for (let i = 0; i < 48; i++) {
     const p = pointOnEnvelope(rng(), rng() * 0.2)
-    lumen.addAt(p.clone().multiplyScalar(0.83), '#ffc68b', 0.035 + rng() * 0.116)
+    lumen.addAt(p.clone().multiplyScalar(0.83), '#ffc68b', 0.022 + rng() * 0.065)
   }
   lumen.flush()
   const points = instances(surroundings, bead, 380, tissue('#4cbaba', { rim: 0.63 }))

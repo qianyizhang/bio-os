@@ -63,11 +63,11 @@ function epithelium(root) {
           ? '#59c499'
           : '#d86756'
         : ['#665d99', '#5b75ad', '#649baa'][layer]
-      const color = inside ? (focus ? '#aeffd5' : '#ffb178') : '#abcccb'
+      const color = inside ? (focus ? '#aeffd5' : '#ffb178') : '#78aeb6'
       const spin = [tilt, tilt * 2, tilt]
       const scale = 1 + 0.19 * rise
-      tiles.addAt([x, h, z], tone, 0.668, size * scale, 0.654, spin)
-      nuclei.addAt([x - 0.038, h + 0.41 * size * scale, z], color, 0.183, 0.141, 0.152, spin)
+      tiles.addAt([x, h, z], tone, 0.713, size * scale, 0.698, spin)
+      nuclei.addAt([x - 0.038, h + 0.48 * size * scale, z], color, 0.182, 0.043, 0.077, spin)
       if (inside && layer === 2 && disorder > 0.31) {
         const u = ease(disorder, 0.28 + resident * 0.22, 0.95)
         const x2 = x + 0.21 * sin(x * 4.29),

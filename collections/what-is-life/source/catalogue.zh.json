@@ -1,0 +1,198 @@
+{
+  "prologue": {
+    "title": "提问的艺术",
+    "question": "什么样的科学问题值得一生追问？",
+    "chapters": {
+      "conjectures": "一千个猜想",
+      "unease": "一位科学家的不安",
+      "dublin": "都柏林，1943 年",
+      "puzzles": "两道难题",
+      "later": "八十年后"
+    }
+  },
+  "j01": {
+    "title": "非周期性晶体",
+    "question": "分子怎样记住信息？",
+    "chapters": {
+      "motion": "永不停息的世界",
+      "numbers": "从无序到有序",
+      "gene": "小得出奇的基因",
+      "crystal": "携带信息的晶体",
+      "letters": "四个字母",
+      "copy": "复制，再复制",
+      "repair": "复制出错时",
+      "message": "读出信息"
+    }
+  },
+  "j02": {
+    "title": "借来的阳光",
+    "question": "生命的秩序从哪里来？",
+    "chapters": {
+      "order": "不易出现的排列",
+      "isolation": "任其自然",
+      "planet": "处在冷热之间的行星",
+      "photon": "从太阳出发的八分钟",
+      "light": "捕捉光",
+      "carbon": "用空气里的碳建造身体",
+      "food": "把阳光吃下去",
+      "heat": "重归于热",
+      "geology": "没有阳光的生命"
+    }
+  },
+  "j03": {
+    "title": "分子涡轮",
+    "question": "生命怎样利用趋向平衡的过程？",
+    "chapters": {
+      "problem": "缺失的环节",
+      "sides": "膜的两侧",
+      "electrons": "传递电子",
+      "gradient": "建立梯度",
+      "return": "回去的路",
+      "turn": "旋转的机器",
+      "spend": "用掉 ATP",
+      "leak": "膜漏了会怎样？",
+      "leaf": "同一原理，两种实现"
+    }
+  },
+  "j04": {
+    "title": "有记忆的河流",
+    "question": "细胞怎样保持自己的身份？",
+    "chapters": {
+      "genome": "四种细胞，同一套基因组",
+      "expression": "选择读什么",
+      "feedback": "维持一次选择",
+      "chromatin": "标记与折叠",
+      "turnover": "一切都会被替换吗？",
+      "division": "一个肝细胞分裂了",
+      "daughters": "分裂之后的记忆",
+      "reset": "主动遗忘",
+      "river": "河流与河床"
+    }
+  },
+  "j05": {
+    "title": "绵延不绝的谱系",
+    "question": "一代生命把什么传给了下一代？",
+    "chapters": {
+      "elephant": "怎样造出一头大象",
+      "egg": "卵细胞里装得下什么？",
+      "beginning": "从活细胞开始",
+      "building": "没有逐件蓝图，如何建造？",
+      "futures": "细胞的两种去向",
+      "forgetting": "必须忘记什么",
+      "survival": "必须留下什么",
+      "ancestry": "一代代往回追"
+    }
+  },
+  "j06": {
+    "title": "新生儿的年龄",
+    "question": "衰老的父母为什么能生出年轻的孩子？",
+    "chapters": {
+      "oocyte": "四十年前的起点",
+      "damage": "随年龄累积的是什么？",
+      "measures": "年龄的几种含义",
+      "clock": "倒走的时钟",
+      "repair": "重建与修复",
+      "partial": "不完全的重置",
+      "renewal": "一边生活，一边重建",
+      "brain": "八十岁的大脑"
+    }
+  },
+  "j07": {
+    "title": "死亡的发明",
+    "question": "生命为什么保留自我毁灭的机制？",
+    "chapters": {
+      "failure": "维持不下去时",
+      "carrier": "一位老朋友",
+      "release": "跨过一层膜",
+      "removal": "有序拆解",
+      "necroptosis": "另一种死亡方式",
+      "axon": "消失的轴突",
+      "whole": "为了整体而消失的部分",
+      "aging": "与我们一同变老的机制",
+      "cost": "保护的代价"
+    }
+  },
+  "j08": {
+    "title": "试管里的一天",
+    "question": "分子怎样计时？",
+    "chapters": {
+      "planet": "自转的行星",
+      "anticipation": "为夜晚做准备",
+      "constant": "拿走太阳",
+      "tube": "拿走细胞",
+      "forms": "四种分子状态",
+      "pace": "极慢的分子机器",
+      "setting": "校准时钟",
+      "history": "写进生命的行星周期"
+    }
+  },
+  "j09": {
+    "title": "奔跑，才能留在原地",
+    "question": "如果环境本身也在演化，会怎样？",
+    "chapters": {
+      "nature": "自然的含义",
+      "chase": "猎豹与羚羊",
+      "change": "改变一个种群",
+      "response": "对手也在适应",
+      "queen": "红皇后",
+      "limits": "军备竞赛之外",
+      "worlds": "彼此塑造的世界"
+    }
+  },
+  "j10": {
+    "title": "从众多到一体",
+    "question": "合作如何造就新的生命个体？",
+    "chapters": {
+      "origin": "细胞里的细菌",
+      "traces": "独立生活的痕迹",
+      "dependence": "从此密不可分",
+      "chloroplast": "获得利用阳光的能力",
+      "individual": "新型个体",
+      "labor": "分工",
+      "conflict": "内部的叛乱",
+      "constraints": "维系合作",
+      "unit": "谁才是个体？"
+    }
+  },
+  "j11": {
+    "title": "我们继承的世界",
+    "question": "从未成为我们祖先的生物，给我们留下了什么？",
+    "chapters": {
+      "earth": "陌生的地球",
+      "producers": "氧气的制造者",
+      "sinks": "氧气去了哪里？",
+      "air": "变化的大气",
+      "opportunity": "危机与机遇",
+      "soil": "有生命的地貌",
+      "inheritance": "DNA 之外的遗产",
+      "breath": "呼吸远古的历史"
+    }
+  },
+  "j12": {
+    "title": "生命应该记住什么？",
+    "question": "跨过不同的时间尺度，生命中有什么延续了下来？",
+    "chapters": {
+      "moment": "活着的一瞬",
+      "day": "一天",
+      "cell": "一个细胞的一生",
+      "lifetime": "人的一生",
+      "generation": "一代",
+      "ancestry": "数百万代",
+      "lineage": "数十亿年",
+      "choices": "记住、改变、遗忘",
+      "flows": "两股流",
+      "life": "生命是什么？"
+    }
+  },
+  "epilogue": {
+    "title": "生命的自问",
+    "question": "智能能否发现关于生命的更深一层的问题？",
+    "chapters": {
+      "question": "科学家的问题",
+      "abundance": "当猜想俯拾皆是",
+      "answer": "怎样才算回答？",
+      "conversation": "与另一种智能对话",
+      "next": "下一个问题"
+    }
+  }
+}

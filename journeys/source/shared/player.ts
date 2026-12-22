@@ -1,5 +1,8 @@
 type Camera = { yaw: number; pitch: number; playing: boolean; mode: number }
+type Translate = (label: string) => string
+const original: Translate = (label) => label
 type Controls = {
+  text?: Translate
   state: () => Camera
   play: (value: boolean) => void
   scrub: (seconds: number) => void
@@ -24,22 +27,23 @@ function hint(text: string, ms: number) {
   node.hidden = false
   timer = window.setTimeout(() => (node.hidden = true), ms)
 }
-export function cinemaMode(mode: number) {
+export function cinemaMode(mode: number, text = original) {
   const film = el('film')
   film.classList.toggle('cinema', !!mode)
   film.classList.toggle('clean', mode === 2)
-  if (mode === 1) hint('Space to play · C for clean video · Esc or double-click to return', 2600)
+  if (mode === 1) hint(text('Space to play · C for clean video · Esc or double-click to return'), 2600)
   else el('hint').hidden = true
 }
 export const clampPitch = (value: number) => Math.max(-1.5, Math.min(1.5, value))
-export function updateTip(hasLabels: boolean, isolated = false) {
+export function updateTip(hasLabels: boolean, isolated = false, text = original) {
   const tip = el('tip')
   const message = isolated
     ? 'Drag to rotate · Scroll to zoom'
     : hasLabels && !el('film').classList.contains('nolabel')
       ? 'Drag to orbit · Select a label to inspect'
       : 'Drag to orbit · Open Layers to look closer'
-  if (tip.textContent !== message) tip.textContent = message
+  const label = text(message)
+  if (tip.textContent !== label) tip.textContent = label
 }
 export function player(c: Controls) {
   const { button, state } = c,
@@ -87,7 +91,7 @@ export function player(c: Controls) {
       if (document.fullscreenElement) await document.exitFullscreen()
       else await document.documentElement.requestFullscreen()
     } catch {
-      hint('Full screen unavailable here. Use the browser’s View menu or C for Cinema.', 3700)
+      hint((c.text ?? original)('Full screen unavailable here. Use the browser’s View menu or C for Cinema.'), 3700)
     }
   })
   scrub.oninput = () => c.scrub(+scrub.value)

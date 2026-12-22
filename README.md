@@ -8,7 +8,7 @@ The atlas is an educational prototype. It uses a small GLP-1 model, a broader ca
 
 ## What Is Life?
 
-[Open What Is Life?](collections/what-is-life/site/index.html) and try the [72-second bilingual preview](collections/what-is-life/site/preview.mp4). Twelve interactive journeys and two short films connect to a [Chinese reading guide](collections/what-is-life/site/essay.html). Copy the [site folder](collections/what-is-life/site/) to read and watch offline.
+[Open What Is Life?](collections/what-is-life/site/index.html) and try the [72-second bilingual preview](collections/what-is-life/site/preview.mp4). Twelve interactive journeys and two short films connect to a [bilingual reading guide](collections/what-is-life/site/essay.html). Choose **中文** or **EN** in the collection to switch between English and Simplified Chinese. Copy the [site folder](collections/what-is-life/site/) to read and watch offline.
 
 The [production guide](collections/what-is-life/README.md) covers the private reading copy and standalone ZIP. [Film Studio](journeys/studio.html) compares shared subjects. Both belong to the full checkout, outside the atlas starter ZIP.
 
