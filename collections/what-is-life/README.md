@@ -1,6 +1,6 @@
 # What Is Life? · 生命是什么？
 
-[Open the collection](site/index.html) · [Read](site/essay.html) · [72-second preview](site/preview.mp4) · [Design](design.md) · [Chapter plan](plan.md) · [Film Studio](../../journeys/studio.html)
+[Watch online](https://qianyizhang.github.io/bio-os/) · [Open locally](site/index.html) · [Read](site/essay.html) · [72-second preview](site/preview.mp4) · [Design](design.md) · [Chapter plan](plan.md) · [Film Studio](../../journeys/studio.html)
 
 How does life keep going when its parts keep changing? Explore Wang Xiaodong’s questions through the reading guide or three series of silent, interactive films. The guide and films are available in English and Simplified Chinese. The [prologue](site/prologue.html) and [epilogue](site/epilogue.html) frame twelve journeys. The films run **1 hour 46 minutes** together.
 
@@ -39,6 +39,12 @@ npm --prefix journeys/source run test:life
 - Use `npm --prefix journeys/source run life -- --zip` for `releases/what-is-life.zip`. Add `--local` after `--zip` for `personal/what-is-life/what-is-life-private.zip`. Packaging uses Python 3’s standard library, the [explicit viewing file list](source/releases.mjs) and stable ZIP timestamps. A SHA-256 file is written beside each archive.
 - Extract a ZIP and pass the absolute folder containing its index to `npm --prefix journeys/source run test:life -- --site=/path/to/what-is-life`. For a private copy include `--local`. Use `--pages` to check the reading, preview and navigation without playing the full film suite.
 - The standard film build and `uv run python scripts/check.py --journeys` include the shareable edition. [Verification](../../docs/verification.md#standalone-collections) describes the checks and their limits.
+
+## Publish to GitHub Pages
+
+Build and check the shareable edition above. Push the updated `site/` files to `main`. The [Pages workflow](../../.github/workflows/life-pages.yml) publishes only the [viewing files](source/releases.mjs) from that folder. It checks the Git LFS preview against the cut list before deployment. The private edition stays local.
+
+Check the [deployment run](https://github.com/qianyizhang/bio-os/actions/workflows/life-pages.yml) and play the preview on the [live site](https://qianyizhang.github.io/bio-os/). To roll back, restore the last working viewing files and matching release inputs on `main` and push the correction.
 
 ## Edit both languages
 
