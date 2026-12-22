@@ -175,15 +175,15 @@ export function explore(films, style, local, script) {
         <h1 data-zh="生命是什么？">What Is Life?</h1>
         <p data-zh="组成生命的物质几乎都在不断更替，生命如何延续？">How does life keep going when almost everything it’s made of keeps changing?</p>
         <div class="buttons"><a class="primary" href="prologue.html">${play} ${word("Play prologue", "播放序章")}</a>
-        <a href="essay.html">${local ? word('Read the essay','阅读原文') : word('Reading guide','阅读导读')} ${arrow}</a></div></div>
+        <a href="essay.html">${local ? word('Read the essay','阅读原文') : word('Reading guide','阅读指南')} ${arrow}</a></div></div>
     </section>
     <div class="shelf">
-      <div class="opening"><p>${word("After", "从这篇文章出发")} <a href="essay.html" lang="zh-Hans">王晓东《生命是什么？》</a></p>
+      <div class="opening"><p>${word("After", "缘起于")} <a href="essay.html" lang="zh-Hans">王晓东《生命是什么？》</a></p>
       <p data-zh="${series.length} 个系列　·　${journeys.length} 段旅程　·　共 ${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分">${series.length} series　·　${journeys.length} journeys　·　${Math.floor(minutes / 60)}h ${minutes % 60}m in all</p></div>
       ${row(catalogue[0], films.get('Prologue'))}
       ${list}
       ${row(catalogue.at(-1), films.get('Epilogue'))}
-      <footer><a href="essay.html#10.ai">${local ? word('Return to the essay','返回原文') : word('Return to the guide','返回导读')} ${arrow}</a><a href="#" data-zh="回到开头 ↑">Back to top ↑</a></footer>
+      <footer><a href="essay.html#10.ai">${local ? word('Return to the essay','返回原文') : word('Return to the guide','返回阅读指南')} ${arrow}</a><a href="#" data-zh="回到开头 ↑">Back to top ↑</a></footer>
     </div>
   </main>
   ${preview()}`,
