@@ -118,7 +118,7 @@ export function samples(root) {
       block.scale.set(0.41, 0.25, 0.09)
     }
   })
-  caption(figures, 'One block per sample', [0.08, -3, 0], 0.417, '#a5cfdf')
+  caption(figures, 'One block per sample', [1.35, -2.35, 0], 0.417, '#a5cfdf')
   return (t, { settings }) => {
     figures.visible = settings.anatomy
     return {

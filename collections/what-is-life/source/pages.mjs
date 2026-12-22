@@ -55,7 +55,10 @@ function byPassage(p) {
 export function reader(style, script, local) {
   const lines = Object.entries(local ?? {})
   const nav = sections
-    .map((s) => `<a href="#s-${s.id}"><b>${s.id === 'intro' ? word('Intro', '序') : s.id}</b>${headingText(s)}</a>`)
+    .map((s) => {
+      const prefix = s.id === 'intro' ? '<b data-en="">序</b>' : '<b>' + s.id + '</b>'
+      return `<a href="#s-${s.id}">${prefix}${headingText(s)}</a>`
+    })
     .join('')
   const content = sections
     .map(
