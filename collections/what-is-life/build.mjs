@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { record } from '../../journeys/source/studio/impact.mjs'
 import { titles, seriesZh, displayId, takeScales } from './source/titles.mjs'
 import { checkLocale } from './source/check-locale.mjs'
-import { sections, passages } from './source/passages.mjs'
+import { sections, passages, paragraphIds } from './source/passages.mjs'
 import { explore, reader } from './source/pages.mjs'
 import { clips, signature } from './source/preview.mjs'
 import { catalogue, siteFiles } from './source/releases.mjs'
@@ -27,17 +27,24 @@ const read = (name) => readFileSync(resolve(home, name), 'utf8')
 const shared = (name) => readFileSync(resolve(studio, name), 'utf8')
 const films = new Map()
 const body = () => {
-  const text = read(resolve(personal, 'essay.json'))
+  const text = read('source/article.md').replaceAll('\r\n', '\n')
   if (
     createHash('sha256').update(text).digest('hex') !==
-    '6b8052c94e780540618b024e4972b26f7e4848ecc04960136ad60a18ce4ac80a'
+    'aaef2b00d28038633269a0f7b3e3f0518bd18c4ad72ede1886c358b96cb0a0fd'
   )
     throw Error(
       'Unrecognized essay edition. Check the paragraph boundaries before reusing passage links.',
     )
-  return JSON.parse(text)
+  // The pinned download uses one line per paragraph. The header and two
+  // illustration credits are typeset separately in the reader.
+  const lines = text.split('\n').filter((line) => line && !/^[#>-]/.test(line))
+  assert.equal(lines.length, paragraphIds.length)
+  assert(paragraphIds.every((id, i) => !i || id > paragraphIds[i - 1]))
+  assert.equal(passages[0].line, paragraphIds[0])
+  assert(passages.every((p) => paragraphIds.includes(p.line)))
+  return paragraphIds.map((id, i) => [id, lines[i]])
 }
-const essay = local ? body() : undefined
+const essay = body()
 const labels = Object.fromEntries(
   sections.flatMap((s) =>
     s.passages.map((p) => [p.id, (s.id === 'intro' ? 'Intro' : '§' + s.id) + ' · ' + p.topic]),
@@ -169,7 +176,7 @@ async function pageScript(name) {
 }
 const css = await style(read('source/style.css'))
 pages.set('essay.html', reader(css, await pageScript('reader'), essay))
-pages.set('index.html', explore(films, css, local, await pageScript('watch')))
+pages.set('index.html', explore(films, css, await pageScript('watch')))
 const assets = siteFiles.filter((name) => !name.endsWith('.html'))
 assert(
   readFileSync(resolve(home, 'site/preview.mp4')).includes(signature),
@@ -192,7 +199,7 @@ for (const [name, html] of pages)
 for (const [id, [metafile, extras]] of inputs) record(id, metafile, extras)
 if (local)
   for (const name of assets) copyFileSync(resolve(home, 'site', name), resolve(output, name))
-console.log(local ? 'Private reading copy' : 'Reading guide', output)
+console.log('Original essay', output)
 if (flags.includes('--zip')) {
   execFileSync(
     'python3',

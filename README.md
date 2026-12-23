@@ -8,9 +8,9 @@ The atlas is an educational prototype. It uses a small GLP-1 model, a broader ca
 
 ## What Is Life?
 
-[Open What Is Life?](https://qianyizhang.github.io/bio-os/) and try the 72-second bilingual preview. Twelve interactive journeys and two short films connect to a [bilingual reading guide](https://qianyizhang.github.io/bio-os/essay.html). Choose **中文** or **EN** in the collection to switch between English and Simplified Chinese. Copy the [site folder](collections/what-is-life/site/) and open [index.html](collections/what-is-life/site/index.html) to read and watch offline.
+[Open What Is Life?](https://qianyizhang.github.io/bio-os/) and try the 72-second bilingual preview. Twelve interactive journeys and two short films connect to [Wang Xiaodong’s Chinese essay](collections/what-is-life/site/essay.html) in this checkout. Choose **中文** or **EN** for the films and navigation. The essay stays in Chinese. Copy the [site folder](collections/what-is-life/site/) and open [index.html](collections/what-is-life/site/index.html) to read and watch offline.
 
-The [production guide](collections/what-is-life/README.md) covers the private reading copy and standalone ZIP. [Film Studio](journeys/studio.html) compares shared subjects. Both belong to the full checkout, outside the atlas starter ZIP.
+The [production guide](collections/what-is-life/README.md) covers the reading source and standalone ZIP. [Film Studio](journeys/studio.html) compares shared subjects. Both belong to the full checkout, outside the atlas starter ZIP.
 
 ## Offline films in the repository
 
@@ -172,4 +172,4 @@ The packager includes source, lockfiles, generated data, and the built preview. 
 
 ## License and sources
 
-Original code and authored documentation are released under [MIT](LICENSE). The [atlas credits](web/public/licenses/atlas.txt), [3D surface credits and licenses](web/public/licenses/organs.txt) and [instrument license](web/public/licenses/anatomy.txt) travel with the preview. Referenced publications, databases, labels, and their names remain under their respective terms. The repository stores original summaries and source metadata; it does not bundle copies of papers or prescribing-information PDFs. Source URLs and section locators are available in the app and in the `sources.yaml` and `claims.yaml` files under `knowledge/glp1/` and `knowledge/atlas/`.
+Original code and authored documentation are released under [MIT](LICENSE). The [atlas credits](web/public/licenses/atlas.txt), [3D surface credits and licenses](web/public/licenses/organs.txt) and [instrument license](web/public/licenses/anatomy.txt) travel with the preview. Referenced publications, databases, labels, and their names remain under their respective terms. The [Chinese essay](collections/what-is-life/source/article.md) by Wang Xiaodong in *The Intellectual* is excluded from the MIT license. See the [source and removal note](collections/what-is-life/README.md#essay-and-attribution). The world stores original summaries and source metadata; it does not bundle copies of papers or prescribing-information PDFs. Source URLs and section locators are available in the app and in the `sources.yaml` and `claims.yaml` files under `knowledge/glp1/` and `knowledge/atlas/`.

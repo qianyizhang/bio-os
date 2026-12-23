@@ -52,8 +52,7 @@ function byPassage(p) {
   return links.length ? `<aside aria-label="Related films" data-label-zh="相关影片">${links.join('')}</aside>` : ''
 }
 
-export function reader(style, script, local) {
-  const lines = Object.entries(local ?? {})
+export function reader(style, script, lines) {
   const nav = sections
     .map((s) => {
       const prefix = s.id === 'intro' ? '<b data-en="">序</b>' : '<b>' + s.id + '</b>'
@@ -68,12 +67,10 @@ export function reader(style, script, local) {
       ${s.passages
         .map((p) => {
           const until = passages[passages.indexOf(p) + 1]?.line ?? Infinity
-          const paragraphs = local
-            ? lines
-                .filter(([i]) => i >= p.line && i < until)
-                .map(([i, value]) => '<p lang="zh-Hans" id="p' + i + '">' + escape(value) + '</p>')
-                .join('\n')
-            : '<p data-en="' + escape(guide[p.id]) + '">' + escape(p.prompt) + '</p>'
+          const paragraphs = lines
+            .filter(([i]) => i >= p.line && i < until)
+            .map(([i, value]) => '<p lang="zh-Hans" id="p' + i + '">' + escape(value) + '</p>')
+            .join('\n')
           if (!paragraphs) throw Error('No text for ' + p.id)
           return `<div class="passage" id="${p.id}"><div class="text">${paragraphs}</div>${byPassage(p)}</div>`
         })
@@ -83,16 +80,16 @@ export function reader(style, script, local) {
     .join('\n')
   return shell(
     `
-    <main id="reader"${local ? '' : ' class="guide"'}>
+    <main id="reader">
     <nav aria-label="Contents" data-label-zh="文章目录" id="outline"><a id="return" hidden></a><details open><summary data-en="Contents">目录</summary>${nav}</details></nav>
     <article>
-      <div class="intro"><span class="kicker" data-en="${local ? 'Private edition · Original Chinese essay' : 'Bio OS · Reading guide'}">${local ? '本地阅读版 · 文章正文' : 'Bio OS · 中文导读'}</span>
+      <div class="intro">
       <h1 data-en="What Is Life?">生命是什么？</h1>
       <p class="subtitle" data-en="Rereading Schrödinger in the age of artificial intelligence">在人工智能时代重读薛定谔</p>
-      <div class="byline" data-en="Original essay by Wang Xiaodong · The Intellectual · 20 December 2026">${local ? '' : '原文作者　'}王晓东　《知识分子》　2026 年 12 月 20 日</div>
+      <div class="byline" data-en="Wang Xiaodong · The Intellectual · 20 December 2026">王晓东　《知识分子》　2026 年 12 月 20 日</div>
       <a href="https://mp.weixin.qq.com/s/oV3MRA6YNXeu7VwQQWe_ew" target="_blank" rel="noopener noreferrer">${word("Read the original on WeChat", "前往微信阅读原文")} ${arrow}</a>
-      <p class="scope" data-en="${local ? 'This private copy preserves the supplied Chinese essay. Bio OS added the introduction heading and film links.' : 'Bio OS wrote these questions in the order of the essay. Select a film to open the related chapter.'} Chapters marked Extension explore further questions raised by the essay.">${local ? '据提供的文字排版。引子标题和影片链接由 Bio OS 添加。仅供本地阅读。' : '以下问题由 Bio OS 按原文顺序编写。点击相应的影片可进入具体章节。'} 标有“延伸”的章节由 Bio OS 从原文的问题出发，另作探索。</p>
-      ${local ? '<details class="scope colophon" lang="zh-Hans"><summary data-en="Original credits and illustration notes">原文署名与配图说明</summary><p>撰文｜王晓东（北京生命科学研究所所长、资深研究员）</p><p>所提供的文字不含图片。引子配图来源为 Anthropic 官网，第一节配图来源为剑桥大学出版社。未收录讨论和平台控件。</p></details>' : ''}</div>
+      <p class="scope copyright" data-en="Copyright in the Chinese essay belongs to the original rights holders. Bio OS will remove it at the request of the author or a rights holder. Bio OS added the introduction heading, film links and films.">原文版权归作者及相关权利人所有。如作者或权利人要求，Bio OS 将撤下原文。引子标题、影片链接及影片由 Bio OS 添加。</p>
+      <details class="scope colophon" lang="zh-Hans"><summary data-en="Original credits and illustration notes">原文署名与配图说明</summary><p>撰文｜王晓东（北京生命科学研究所所长、资深研究员）</p><p>所提供的文字不含图片。引子配图来源为 Anthropic 官网，第一节配图来源为剑桥大学出版社。</p></details></div>
       ${content}
       <footer><a href="#reader" data-en="Back to top ↑">回到开头 ↑</a><a href="index.html">${word("Explore films", "探索影片")} ${arrow}</a></footer>
     </article>
@@ -152,7 +149,7 @@ function preview() {
   </dialog>`
 }
 
-export function explore(films, style, local, script) {
+export function explore(films, style, script) {
   const journeys = catalogue.filter((j) => j.series)
   const series = [...new Set(journeys.map((j) => j.series))]
   const list = series
@@ -175,7 +172,7 @@ export function explore(films, style, local, script) {
         <h1 data-zh="生命是什么？">What Is Life?</h1>
         <p data-zh="组成生命的物质几乎都在不断更替，生命如何延续？">How does life keep going when almost everything it’s made of keeps changing?</p>
         <div class="buttons"><a class="primary" href="prologue.html">${play} ${word("Play prologue", "播放序章")}</a>
-        <a href="essay.html">${local ? word('Read the essay','阅读原文') : word('Reading guide','阅读指南')} ${arrow}</a></div></div>
+        <a href="essay.html">${word('Read the essay in Chinese', '阅读原文')} ${arrow}</a></div></div>
     </section>
     <div class="shelf">
       <div class="opening"><p>${word("After", "缘起于")} <a href="essay.html" lang="zh-Hans">王晓东《生命是什么？》</a></p>
@@ -183,7 +180,7 @@ export function explore(films, style, local, script) {
       ${row(catalogue[0], films.get('Prologue'))}
       ${list}
       ${row(catalogue.at(-1), films.get('Epilogue'))}
-      <footer><a href="essay.html#10.ai">${local ? word('Return to the essay','返回原文') : word('Return to the guide','返回阅读指南')} ${arrow}</a><a href="#" data-zh="回到开头 ↑">Back to top ↑</a></footer>
+      <footer><a href="essay.html#10.ai">${word('Return to the essay', '返回原文')} ${arrow}</a><a href="#" data-zh="回到开头 ↑">Back to top ↑</a></footer>
     </div>
   </main>
   ${preview()}`,

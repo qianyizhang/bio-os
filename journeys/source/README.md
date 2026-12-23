@@ -119,6 +119,6 @@ Open `../../.artifacts/journeys/incretin/at-62/index.html`. Check the clean silh
 
 The studio replaces its working samples on each run. Clips sample deterministic seeks at 12 frames per second. Use actual playback to judge pacing and performance. From the repository root, `uv run python scripts/check.py --journeys` checks both products without recording clips.
 
-The [What Is Life? suite](../../collections/what-is-life/test.mjs) checks the film and reader destinations, the preview clock, repeated detours and the two reading editions. Only the shareable edition is required for an ordinary checkout.
+The [What Is Life? suite](../../collections/what-is-life/test.mjs) checks the film and reader destinations, the preview clock, repeated detours and the original Chinese text in both interface languages.
 
 The offline suite checks [the two Human Biology series and preview playback](studio/collection.test.mjs) and [arrival and return from either lineage companion](shared/connect.test.cjs). It checks detours, timing, cue visibility, narrow-screen control collisions and marrow sightlines and chromosome inheritance. Compare paired motion at the same event in successive builds. Check near geometry during travel, orbit and backward seeks. A central sightline test leaves side views and transient occlusion for visual review. These are teaching models with authored motion.

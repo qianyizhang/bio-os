@@ -8,7 +8,7 @@
 
 **Read** follows 王晓东's 《生命是什么？在人工智能时代重读薛定谔》, 知识分子, 20 December 2026. Keep the introduction, ten sections and closing reflection in order. Preserve the author's shift between an experimental result, his interpretation, an analogy and a question. All essay references go to the standalone reader. Only that page links to the original publication.
 
-**Self-contained by default.** Copy one directory and open it offline. Reading, playback, inspection, detours, credits and the evidence notes work with no server or outside assets. External references open only by choice. Preserve the supplied full text in a private local edition, excluding comments, platform controls and unprovided media. Keep that text outside Git and any public distribution pending clearance. The portable public edition uses original Bio OS questions in English and Simplified Chinese at the same passage addresses. Both editions come from one build.
+**Self-contained by default.** Copy one directory and open it offline. Reading, playback, inspection, detours, credits and the evidence notes work with no server or outside assets. External references open only by choice. Use the [supplied Chinese essay](source/article.md) as the main reading text in both interface languages. Preserve the paragraph order, headings, credits and passage addresses. See [attribution and publication scope](README.md#essay-and-attribution).
 
 **Explore** follows the argument of an independent bilingual collection. Three series hold twelve journeys. The prologue and epilogue frame the collection. Enter at any chapter. Passage and chapter links are many-to-many. Keep the reader's exact place on a detour. Let a viewer go back to the relevant part of the essay from a chapter reached independently. Use durable names in links and resolve them to the current cut. Avoid fixed playback offsets as editorial identities.
 
@@ -37,7 +37,7 @@ The original estimate of 8–15 minutes per journey guided pacing. The completed
 
 **Entry and exit.** The prologue presents two possible traces for a daily rhythm. Journey 08 supplies the cell-free clock evidence. The epilogue returns to a flat trace and asks what a population average might conceal. Its closing dialogue is scripted. The bilingual preview uses accelerated takes from the collection and a separate editing clock. Selecting a moment resolves that clock back to a chapter in its own film.
 
-**Reading and attribution.** Mark extensions in both paths. Keep the author’s prose separate from the questions, chapter titles, film captions and scientific notes written by Bio OS. The private copy preserves the supplied text. The shareable guide poses one original question or prompt per passage. Both editions use identical film files.
+**Reading and attribution.** Mark extensions in both paths. Keep the author’s prose separate from the questions, chapter titles, film captions and scientific notes written by Bio OS. Show the credit, original link and removal note above the essay. Keep film prompts in the player and the prose uninterrupted in the reader.
 
 ## Refinement
 

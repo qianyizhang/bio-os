@@ -340,7 +340,7 @@ footer {
   --rule: #d6d8cf;
   color-scheme: light;
 }
-/* A passage link can enter the guide far below the introduction. */
+/* A passage link can enter the essay far below the introduction. */
 .reading header {
   position: sticky;
   top: 0;
@@ -398,7 +398,6 @@ footer {
   max-width: 740px;
   margin-bottom: 34px;
 }
-.kicker,
 #reader a {
   color: var(--accent);
 }
@@ -412,8 +411,7 @@ footer {
 }
 .byline,
 .scope,
-.intro a,
-.kicker {
+.intro a {
   font-size: 14px;
   line-height: 1.7;
 }
@@ -491,17 +489,6 @@ footer {
   width: 10px;
   flex: none;
   margin-top: 2px;
-}
-@media (min-width: 1101px) {
-  .guide .passage {
-    grid-template-columns: 1.2fr 1fr;
-  }
-  .guide .passage aside {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(172px, 1fr));
-    column-gap: 18px;
-    align-content: start;
-  }
 }
 @media (max-width: 1100px) {
   .passage {

@@ -6,8 +6,7 @@ import { resolve } from 'node:path'
 import { releases, catalogue, siteFiles } from './source/releases.mjs'
 import { clips, previewLength } from './source/preview.mjs'
 import { readPlan } from './source/plan.mjs'
-import prompts from './source/guide.en.json' with { type: 'json' }
-import { passages } from './source/passages.mjs'
+import { passages, paragraphIds } from './source/passages.mjs'
 import { check } from '../../journeys/source/metabolism/check.cjs'
 
 const require = createRequire(new URL('../../journeys/source/package.json', import.meta.url))
@@ -80,18 +79,17 @@ try {
   const reader = html('essay')
   await p.goto(reader.href)
   assert.equal(await p.locator('a[href^="https://mp.weixin.qq.com/"]').count(), 1)
-  assert.equal(await p.locator('.colophon').count(), local ? 1 : 0)
+  assert(await p.locator('.copyright').isVisible())
+  assert.match(await p.textContent('.copyright'), /remove it at the request of the author/)
   const contents = await p.locator('.text p').allTextContents()
-  if (local) {
-    const original = JSON.parse(
-      readFileSync(new URL('../../personal/what-is-life/essay.json', import.meta.url), 'utf8'),
-    )
-    assert.deepEqual(contents, Object.values(original))
-  } else
-    assert.deepEqual(
-      contents,
-      passages.map((p) => prompts[p.id]),
-    )
+  const original = readFileSync(new URL('./source/article.md', import.meta.url), 'utf8')
+    .split(/\r?\n---\r?\n/)[1].trim().split(/\r?\n\r?\n/)
+    .filter((block) => !block.startsWith('## ') && !block.startsWith('> '))
+  assert.deepEqual(contents, original)
+  assert.deepEqual(
+    await p.locator('.text p[lang="zh-Hans"]').evaluateAll((ps) => ps.map((p) => p.id)),
+    paragraphIds.map((id) => 'p' + id),
+  )
   const index = await p.locator('.passage').evaluateAll((divs) => divs.map((d) => d.id))
   assert.deepEqual(
     index,
@@ -133,7 +131,7 @@ try {
   assert.equal(await p.locator('.chapters em').count(), extensions.length)
   assert.equal(
     await p.locator('.buttons a[href="essay.html"]').textContent(),
-    local ? 'Read the essay ↗' : 'Reading guide ↗',
+    'Read the essay in Chinese ↗',
   )
   for (const href of await p
     .locator('a[href^="essay.html#"]')
@@ -329,10 +327,8 @@ try {
   await p.keyboard.press('Escape')
   await p.click('.buttons a[href^="essay.html"]')
   await p.waitForSelector('#reader')
-  assert.deepEqual(
-    await p.locator('.text p').allTextContents(),
-    local ? contents : passages.map((p) => p.prompt),
-  )
+  assert.deepEqual(await p.locator('.text p').allTextContents(), contents)
+  assert.match(await p.textContent('.copyright'), /版权.*撤下原文/)
   await p.click('a.jump[href^="j04.html?lang=zh#chapter=genome"]')
   await p.waitForSelector('#heading:not(:empty)')
   assert.match(await p.textContent('#copy'), /[一-鿿]/)

@@ -2,7 +2,7 @@
 
 [Watch online](https://qianyizhang.github.io/bio-os/) · [Open locally](site/index.html) · [Read](site/essay.html) · [72-second preview](site/preview.mp4) · [Design](design.md) · [Chapter plan](plan.md) · [Film Studio](../../journeys/studio.html)
 
-How does life keep going when its parts keep changing? Explore Wang Xiaodong’s questions through the reading guide or three series of silent, interactive films. The guide and films are available in English and Simplified Chinese. The [prologue](site/prologue.html) and [epilogue](site/epilogue.html) frame twelve journeys. The films run **1 hour 46 minutes** together.
+How does life keep going when its parts keep changing? Read Wang Xiaodong’s original Chinese essay or explore three series of silent, interactive films. The navigation and films are available in English and Simplified Chinese. The essay stays in Chinese. The [prologue](site/prologue.html) and [epilogue](site/epilogue.html) frame twelve journeys. The films run **1 hour 46 minutes** together.
 
 Choose **中文** or **EN** in the header. The first visit follows the browser language. An explicit `?lang=en` or `?lang=zh` before a chapter fragment overrides the saved choice. Switching reloads the film paused at the same moment, including the active comparison or inspected term. Camera and layer settings return to their defaults. The preview has both languages on screen. Source titles retain their original wording.
 
@@ -15,16 +15,13 @@ Choose **中文** or **EN** in the header. The first visit follows the browser l
 
 Space plays or pauses. G opens the glossary. D opens the layers. M switches to a steady camera. C cycles through the cinema views. Escape steps back. The last cue offers a link to the next film. Nothing advances to another film on its own.
 
-## One folder per edition
+## Essay and attribution
 
 Copy the entire `site/` directory. Open `index.html` directly in a WebGL 2 browser, or serve that directory at any path. The films, preview, reading, controls, credits and evidence notes work offline. The optional links to research and to the original publication need a connection. Only `essay.html` links directly to the publication.
 
-| Edition | Viewing folder from the repository root | Contents |
-| --- | --- | --- |
-| Shareable | `collections/what-is-life/site/` | Original Bio OS reading questions in Wang’s order, with links to the relevant chapters. |
-| Private | `personal/what-is-life/site/` | The original Chinese essay with the same chapter links. The controls and section navigation follow the language choice. The source note retains the image credits. The supplied text contained no images. Discussion and platform controls are excluded. |
+[王晓东《生命是什么？在人工智能时代重读薛定谔》](https://mp.weixin.qq.com/s/oV3MRA6YNXeu7VwQQWe_ew) appeared in 《知识分子》 on 20 December 2026 according to the [supplied Markdown](source/article.md). The text belongs to its respective rights holders and falls outside the project’s MIT license. No redistribution permission is recorded here. Bio OS will remove the essay on request from the author or a rights holder.
 
-Keep the private edition and its ZIP local pending clearance to redistribute the text. Its input is a verified transcription in the ignored file `personal/what-is-life/essay.json`. The standard build has no dependency on that file. A missing or changed transcription stops the private build so a different paragraph order cannot inherit the old passage links unnoticed.
+The Markdown supplies the body for both output folders. The reader credits the two illustrations omitted from the download. Bio OS supplies the introduction heading, English navigation, links, films and notes. The [passage index](source/passages.mjs) preserves existing paragraph and chapter destinations. If the source changes, check paragraph boundaries, headings and credits against the new document before updating the digest in [the build](build.mjs).
 
 ## Build and check
 
@@ -35,14 +32,14 @@ npm --prefix journeys/source run life
 npm --prefix journeys/source run test:life
 ```
 
-- Add `-- --local` to either command for the private copy. Use `npm --prefix journeys/source run test:life -- 04` to check one journey or use `Prologue` or `Epilogue` as its name.
+- Add `-- --local` to either command to use the same reader in the legacy folder `personal/what-is-life/site/`. Use `npm --prefix journeys/source run test:life -- 04` to check one journey or use `Prologue` or `Epilogue` as its name.
 - Use `npm --prefix journeys/source run life -- --zip` for `releases/what-is-life.zip`. Add `--local` after `--zip` for `personal/what-is-life/what-is-life-private.zip`. Packaging uses Python 3’s standard library, the [explicit viewing file list](source/releases.mjs) and stable ZIP timestamps. A SHA-256 file is written beside each archive.
-- Extract a ZIP and pass the absolute folder containing its index to `npm --prefix journeys/source run test:life -- --site=/path/to/what-is-life`. For a private copy include `--local`. Use `--pages` to check the reading, preview and navigation without playing the full film suite.
-- The standard film build and `uv run python scripts/check.py --journeys` include the shareable edition. [Verification](../../docs/verification.md#standalone-collections) describes the checks and their limits.
+- Extract a ZIP and pass the absolute folder containing its index to `npm --prefix journeys/source run test:life -- --site=/path/to/what-is-life`. Use `--pages` to check the reading, preview and navigation without playing the full film suite.
+- The standard film build and `uv run python scripts/check.py --journeys` include the standard collection. [Verification](../../docs/verification.md#standalone-collections) describes the checks and their limits.
 
 ## Publish to GitHub Pages
 
-Build and check the shareable edition above. Push the updated `site/` files to `main`. The [Pages workflow](../../.github/workflows/life-pages.yml) publishes only the [viewing files](source/releases.mjs) from that folder. It checks the Git LFS preview against the cut list before deployment. The private edition stays local.
+Review redistribution rights before publishing. The source, generated reader and both ZIP builds now contain the full article. Pushing changes under `site/` to `main` triggers deployment. The [Pages workflow](../../.github/workflows/life-pages.yml) publishes only the [viewing files](source/releases.mjs) from that folder. It checks the Git LFS preview against the cut list before deployment. The legacy output folder stays local.
 
 Check the [deployment run](https://github.com/qianyizhang/bio-os/actions/workflows/life-pages.yml) and play the preview on the [live site](https://qianyizhang.github.io/bio-os/). To roll back, restore the last working viewing files and matching release inputs on `main` and push the correction.
 
@@ -51,7 +48,7 @@ Check the [deployment run](https://github.com/qianyizhang/bio-os/actions/workflo
 Use the same chapter key and cue offset in both languages. English film text lives in each `story.ts`. Its sibling `zh.json` supplies Chinese captions, labels, glossary entries, comparisons and evidence notes. The [locale check](source/check-locale.mjs) matches keys, highlighted phrases by color and comparison lengths. Read both versions for meaning, including study conditions, numbers and uncertainty.
 
 - [Catalogue](source/catalogue.zh.json) translates the [plan](plan.md). [Series names](source/titles.mjs) are shared across the home page and film headers.
-- [Guide](source/guide.en.json) translates the original prompts by passage ID. The private essay body is separate.
+- [Guide](source/guide.en.json) supplies English section headings and retains the Bio OS prompts for editorial reference. The prompts are separate from the essay.
 - [Scene lettering](source/scene.zh.json) covers action captions and text painted on objects. [Control labels](source/controls.zh.json) cover shared player controls. Keep the English wording in sync when editing these lookups.
 
 ## Change a scene
