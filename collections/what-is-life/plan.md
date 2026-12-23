@@ -4,21 +4,16 @@
 
 ## Current film and planned journeys
 
-Watch and Read each tell the whole argument. Explore answers independent questions in any order. Use stable slugs for journeys and stable keys for chapters. Both the film and the essay can take someone directly to a chapter and back.
-
-The [film](site/film.html) runs 19 minutes. Its [cut](film/cut.mjs) owns final timing, captions and links into the existing journeys. The thirteen [proposed journeys](storyboard.md#journeys), their slugs and the quieter reading layout remain future work. Keep the first-edition register below intact until migration.
+Watch follows the essay’s central puzzle in one self-contained story. Read preserves Wang’s full argument. Explore offers independent questions. Keep the existing journeys and their addresses while the thirteen [proposed journeys](storyboard.md#journeys) and quieter [reading layout](storyboard.md#read) await production.
 
 ### Watch
 
-What can last when the parts keep changing? The film brings two paths together early enough to test them. Energy flows through a living system. Hereditary information travels through successive living cells. The returning liver cell shows why these two ideas leave something to explain.
+The [film](site/film.html) runs nine minutes. [The cut](film/cut.mjs) gives every caption its own time on screen, including space for silence. [The context](film/context.mjs) changes the related chapter and passage as the subject changes. The [storyboard](storyboard.md#film) links to positions in this cut.
 
-- **0:00 · [One cell, two daughters](site/film.html#chapter=daughters)** — Why is the answer still surprising after we have seen DNA copied?
-- **1:30 · [Two paths through a cell](site/film.html#chapter=two-paths)** — What can a hereditary record and a supply of energy explain together?
-- **4:30 · [The work of staying the same](site/film.html#chapter=identity)** — How can a pattern outlast many of the molecules doing the work?
-- **7:30 · [A life begins again](site/film.html#chapter=renewal)** — What must be preserved, and what can be cleared to make a new beginning?
-- **10:30 · [Whose survival counts?](site/film.html#chapter=whole)** — When can the loss of a part help a whole persist?
-- **13:30 · [The air in the next breath](site/film.html#chapter=world)** — How can earlier life change the conditions inherited by later life?
-- **17:00 · [What a lifetime can leave](site/film.html#chapter=time)** — How does life carry a past forward while leaving room to begin again?
+- [0:00 · A living river · 一条活的河](site/film.html#chapter=river) — Follow protein replacement inside one recognizable mitochondrion. What keeps its working parts in repair?
+- [2:04 · Borrowed energy · 借来的力量](site/film.html#chapter=engine) — Follow its inner membrane from electron handoffs to a gradient and a turning ATP synthase. Notice the red traveler.
+- [3:58 · Across one membrane · 一膜之隔](site/film.html#chapter=crossing) — Stay with the carrier through a different possible outcome. Why might a body need to lose cells?
+- [5:55 · An ancient life within · 身体里的远古生命](site/film.html#chapter=partner) — Return to the intact organelle. Where do instructions for its parts come from? Trace the loop and the oxygen back through different histories. Let energy and inherited information meet in the opening cell.
 
 ### Read
 
@@ -44,12 +39,12 @@ Choose by question. The list is sorted by slug. Topics are filters, and each jou
 
 ### Where the previous cuts go
 
-- **Opening and ending.** Move the desk, Dublin and Wang’s closing reflection into the film. Move the test-tube prediction and the flat population trace into [the clock journey](storyboard.md#biological-clock). Keep the assays distinct.
+- **Opening and ending.** The film returns to Dublin and Wang’s closing reflection after the liver cell returns. Move the test-tube prediction and the flat population trace into [the clock journey](storyboard.md#biological-clock). Keep the assays distinct.
 - **Crystal, sunlight and turbine.** Open each with a problem that can be seen in one view. Give the crystal a copying error, sunlight separate paths for matter and energy, and the turbine a bypass.
-- **River, lineage, newborn and death.** Each gains a local comparison and returns to its opening case. Move the fibroblast reset into the film’s change of question. Give the axon a separate scale cue.
+- **River, lineage, newborn and death.** Each gains a local comparison and returns to its opening case. Keep the fibroblast reset with the reprogramming examples in Explore. Give the axon a separate scale cue.
 - **Clock and chase.** Begin with predictions a viewer can test. Close the clock at the limits of a measurement and the chase on a third participant that changes the comparison.
 - **Partners.** Split the old journey into [mitochondrial ancestry](storyboard.md#endosymbiosis) and [biological individuality](storyboard.md#individuality). A remnant genome and a reproducing group answer different questions.
-- **Planet and memory.** Follow a breath back to oxygen sources and sinks. Give the shore story its own journey about a familiar voice. Move the broad synthesis of time and inheritance into the central film.
+- **Planet and memory.** Follow a breath back to oxygen sources and sinks. Give the shore story its own journey about a familiar voice. The central film brings energy and inherited information together.
 
 ### Review and migration
 

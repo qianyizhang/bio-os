@@ -8,7 +8,7 @@
 
 The [central film](site/film.html) implements Watch. Read and Explore retain their first-edition destinations while the [journey plan](plan.md#explore) awaits production. See the [terms](../../GLOSSARY.md#collections-and-journeys).
 
-**Watch** tells the whole argument in one sitting. A viewer may never read the essay. Start from a living thing the viewer can recognize. Give them two ways to follow it, energy flowing through a system and information traveling through time. Let them discover what these ideas explain, then what remains puzzling. Return to Wang’s personal question about the kind of scientific problem worth a lifetime.
+**Watch** follows one question in one sitting. How can a living system keep going while its parts change? Someone who never reads the essay should recognize the returning cell, know what powers its renewal and see what can pass to the future. Let the viewer discover the two directions before naming them together. Energy flows through space. Information travels through time. Wang’s larger question about continuity remains open.
 
 **Read** presents 王晓东’s 《生命是什么？在人工智能时代重读薛定谔》 in the author’s order. Keep his voice, including his uncertainty, analogies, experimental observations and interpretations. Preserve the introduction, ten sections and closing reflection. Use the [Chinese source](source/article.md) in both interface languages. Keep the credit, original publication link and removal note above the essay. Clearly distinguish Bio OS additions. See [attribution](README.md#essay-and-attribution).
 
@@ -26,7 +26,9 @@ Copy one directory and open it offline. Reading, playback, inspection, return, c
 
 ## Direction
 
-Keep returning to familiar subjects for different reasons. A liver cell poses the identity problem. Its daughters test what a copy explains. A mitochondrion first powers work, later puts the same carrier in a different compartment, and eventually bears traces of an older partnership. Label changes in species, experimental system and scale on the cut.
+Start inside one liver cell. Establish a distinctive folded membrane, a red carrier and a small loop before they become important. Let the camera pick up a question from the previous action. A change of caption, subject label or detour needs no cut. Give the eye time to find the landmark before explaining its role.
+
+Keep the two outcomes separate. The red protein can leave the mitochondrion in one pathway to cell death. The developing hand is a separate example of tissue remodeling. Return explicitly to the intact mitochondrion before asking where the instructions come from. Use the same loop to introduce ancient kinship and the same oxygen pair to connect respiration to the world earlier life helped shape. Identify illustrative changes of system and scale and keep the underlying specimens in Sources.
 
 Give the reader quiet print typography with comfortable line spacing in both languages. Pair it with a dark, full-bleed film stage, crisp sans-serif controls, restrained color and a single subject large enough to inspect. Use stills from the actual film. Keep scientific limitations beside comparisons. Retain keyboard, steady-camera and narrow-window access. Favor silent, captioned motion with an inspection pause.
 
@@ -34,9 +36,9 @@ For visual comfort, avoid decorative fields of dark openings, repeated bright ri
 
 ## Review
 
-Read the film straight through with all detours closed. Ask a first-time viewer what the two paths explain and where each falls short. Try a fresh example such as the egg. Open a journey directly and ask what changed, what remained and how the viewer could tell. For one detour from each entrance, check that a viewer can return without searching. Record confusion separately from link checks.
+Screen the film with all detours closed. Ask a first-time viewer to point to the red protein before it crosses the membrane and to explain why the DNA loop matters. Can they distinguish energy for renewal, inherited instructions and the environment left by earlier life? Open a journey directly and ask what changed, what remained and how the viewer could tell. For one detour from each entrance, check that a viewer can return without searching. Record confusion separately from link checks.
 
-The [cut](film/cut.mjs) owns the playable film. The [plan](plan.md) describes the proposed transition for journeys and reading links. The [production guide](README.md) describes the current build.
+The [cut](film/cut.mjs) owns the timing and words. The [production map](film/scenes.js) owns the transitions. The [plan](plan.md) describes the proposed transition for journeys and reading links. The [production guide](README.md) describes the current build.
 
 ## Refinement
 

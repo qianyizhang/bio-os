@@ -165,7 +165,7 @@ for (const [index, j] of catalogue.entries()) {
   films.set(id, story)
   console.log(story.id, story.title, story.duration + ' s')
 }
-// The central film uses the same live Three.js sets with its own edit.
+// The central film owns its performance and resolves detours against the register.
 const central = await build({
   stdin: { contents: entry(films, read), resolveDir: home },
   nodePaths: [resolve(studio, 'node_modules')],

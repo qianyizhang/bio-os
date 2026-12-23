@@ -4,11 +4,11 @@
 
 ## Watch
 
-Start with two daughters of a liver cell. Why do they take up their parent’s work again? The 19-minute film follows this puzzle through seven chapters. Watch straight through or open the chapter title beside the playback controls to jump. [The crossing](site/film.html#chapter=two-paths&offset=142) places energy and inheritance in the same view. [Whose survival counts?](site/film.html#chapter=whole) revisits the mitochondrion.
+[What Is Life?](site/film.html) is a silent, nine-minute film. Pick out one mitochondrion in a liver cell and watch its proteins change. Follow its [inner membrane](site/film.html#chapter=engine) to the source of the work, stay with [a red protein](site/film.html#chapter=crossing) as it crosses the outer membrane and look again for [a small loop of DNA](site/film.html#chapter=partner&offset=34). Four chapters tell one story. All detours are optional.
 
-- **Read** opens the related passage in Wang Xiaodong’s original Chinese essay. **Go deeper** opens an optional journey chapter. **Resume film** closes the detour and restores the original playback state. **Sources** lists evidence and limits for the current view.
-- Click the scene or press Space to play or pause. Left and right step ten seconds. Use the camera button for a steady viewpoint within each cue. Reduced motion starts paused, keeps the camera steady and skips dissolves. The film is silent.
-- Choose **中文** or **EN** for the film and navigation. The first visit follows the browser language. An explicit `?lang=en` or `?lang=zh` before a chapter fragment overrides the saved choice. Changing language keeps the film position. Links such as `film.html#chapter=identity&offset=38` open paused. The offset is playback time within the chapter.
+- Click the picture or use Space to play or pause. Move the pointer or touch the screen to reveal the controls. Left and right step ten seconds. The chapter title opens a map. The camera button holds fixed views through each action. Reduced motion starts paused with the camera steady and skips dissolves. If WebGL 2 is unavailable, you can still open the complete transcript or the essay.
+- **Read** opens Wang Xiaodong’s Chinese essay at a related passage. **Go deeper** follows the subject on screen into a journey chapter. **Resume film** restores the exact position and playing or paused state. **Sources** gives the evidence and limits of the current view, a chapter transcript and credits.
+- Choose **中文** or **EN** to keep your place and speed in another language. The first visit follows the browser language. An explicit `?lang=en` or `?lang=zh` before a chapter fragment overrides the saved choice. A link such as [the crossing at 4:53](site/film.html#chapter=crossing&offset=55) opens paused. The offset is in seconds from the start of that chapter. An address from the previous cut offers the new chapter map.
 
 ## Explore
 
@@ -53,9 +53,11 @@ Check the [deployment run](https://github.com/qianyizhang/bio-os/actions/workflo
 
 ## Edit the film
 
-[The cut](film/cut.mjs) owns the chapter keys, optional detours and caption pairs. Each cue has a film start, a source chapter, source in and out times in seconds and both captions. The last field, when present, selects an [original set](film/scenes.js) with its own local clock. [The compiler](film/compile.mjs) resolves the existing 3D shots, bounds and evidence at build time. Split a cue if it would cross a source take. [Film context](film/context.mjs) narrows the source notes for the new framing. Inspect the [playing result](site/film.html) in motion after retiming a contributing shot.
+[The cut](film/cut.mjs) defines one clock in seconds, four chapter addresses and the two caption tracks. A subject may last through several lines and quiet holds. [Film context](film/context.mjs) connects it to evidence, a passage and a journey chapter, optionally at an offset. [The compiler](film/compile.mjs) checks the addresses, timing and evidence against the first-edition register. An offset inside a journey never drives the film.
 
-After the build, run `node collections/what-is-life/render-film.mjs --stills` for one video frame per caption. Omit `--stills` to export `releases/what-is-life-zh.mp4`. Add `--en` for English. The renderer needs Chrome, FFmpeg and FFprobe. These optional 720p, 24 fps screening copies have fixed captions. Keep the HTML for the interactive links and evidence.
+[Scenes](film/scenes.js) schedules the transitions. [The liver cell](film/cell.js) owns the camera path from the whole cell down to the [working membrane](film/respiration.js) and back. Every pose must be reproducible by seeking from either direction. Check the approaching subject, the change itself and the next scale in [the player](site/film.html), in motion and with a steady camera. Check a narrow window as well. The [storyboard](storyboard.md#film) records the intended visual connections.
+
+Run `node collections/what-is-life/render-film.mjs --stills` for title, chapter and caption samples after building. Omit `--stills` for `releases/what-is-life-zh.mp4`. Add `--en` for English. Chrome, FFmpeg and FFprobe produce silent 1080p, 24 fps screening copies. The renderer combines the actual scene and [lettering](film/lettering.js) layers. The HTML keeps the interactive links and evidence.
 
 ## Edit the journeys in both languages
 

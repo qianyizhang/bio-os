@@ -8,7 +8,7 @@ The atlas is an educational prototype. It uses a small GLP-1 model, a broader ca
 
 ## What Is Life?
 
-[Watch the 19-minute film](collections/what-is-life/site/film.html). Begin with a dividing liver cell, follow energy through a living system and trace inherited information through time. The film plays offline in English or Simplified Chinese. [Read Wang Xiaodong’s original essay](collections/what-is-life/site/essay.html) in Chinese or [explore the twelve journeys](collections/what-is-life/site/index.html) independently.
+[Watch the nine-minute film](collections/what-is-life/site/film.html). Follow one mitochondrion inside a liver cell. Its proteins come and go. How does the cell keep working, and where do the instructions for rebuilding come from? The film plays offline in English or Simplified Chinese. [Read Wang Xiaodong’s original essay](collections/what-is-life/site/essay.html) in Chinese or [explore the twelve journeys](collections/what-is-life/site/index.html) independently.
 
 Keep the [site folder](collections/what-is-life/site/) together for detours. The [published edition](https://qianyizhang.github.io/bio-os/) follows the latest Pages deployment. The [production guide](collections/what-is-life/README.md) covers the standalone ZIP and video export. The [plan](collections/what-is-life/plan.md) tracks the remaining journey work. [Film Studio](journeys/studio.html) compares shared subjects. The collection and Studio belong to the full checkout, outside the atlas starter ZIP.
 
