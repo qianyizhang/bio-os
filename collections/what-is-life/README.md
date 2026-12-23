@@ -2,6 +2,10 @@
 
 [Watch online](https://qianyizhang.github.io/bio-os/) · [Open locally](site/index.html) · [Read](site/essay.html) · [72-second preview](site/preview.mp4) · [Design](design.md) · [Chapter plan](plan.md) · [Film Studio](../../journeys/studio.html)
 
+**Next edition** · [Watch, Read and Explore](design.md) are the agreed direction. Review the [plan](plan.md) and [storyboard](storyboard.md) before changing the player or films. The instructions below describe the first edition in this checkout.
+
+## Current edition
+
 How does life keep going when its parts keep changing? Read Wang Xiaodong’s original Chinese essay or explore three series of silent, interactive films. The navigation and films are available in English and Simplified Chinese. The essay stays in Chinese. The [prologue](site/prologue.html) and [epilogue](site/epilogue.html) frame twelve journeys. The films run **1 hour 46 minutes** together.
 
 Choose **中文** or **EN** in the header. The first visit follows the browser language. An explicit `?lang=en` or `?lang=zh` before a chapter fragment overrides the saved choice. Switching reloads the film paused at the same moment, including the active comparison or inspected term. Camera and layer settings return to their defaults. The preview has both languages on screen. Source titles retain their original wording.
@@ -53,7 +57,7 @@ Use the same chapter key and cue offset in both languages. English film text liv
 
 ## Change a scene
 
-1. Look up the subject and its related paragraph in the [plan](plan.md). Keep the chapter key when adjusting its timing. A plus in the plan appears as **Extension** or **延伸** in the collection. The [passage index](source/passages.mjs) owns the reader’s address, Chinese question and English topic.
+1. Look up the subject and its related paragraph in the [first-edition register](plan.md#first-edition-register). Keep the chapter key when adjusting its timing. A plus in the plan appears as **Extension** or **延伸** in the collection. The [passage index](source/passages.mjs) owns the reader’s address, Chinese question and English topic.
 2. Follow the [register](source/releases.mjs) to the film’s `story.ts` for the question, scope, cues and references. Its `scenes.js` connects scenes to the [directed player](../../journeys/source/shared/directed.js). Edit the source and rebuild. The generated pages are outputs.
 3. Check a shared change in [Film Studio](../../journeys/source/studio/bench/README.md) and in the affected films. Inspect the motion, the return from an evidence detour and the narrow view. Review [structural inputs](structures/README.md), [DNA](crystal/README.md), [KaiC](clock/README.md) and [geography](art/planet/README.md) with their credits and limits.
 4. To update a still, select a clean camera moment in [posters.mjs](posters.mjs) and run `node collections/what-is-life/posters.mjs 04` after building. Omit the selection to update all posters. A new poster is needed before packaging.

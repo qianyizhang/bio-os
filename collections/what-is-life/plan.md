@@ -1,8 +1,65 @@
 # What Is Life? · 生命是什么？
 
-[Direction and scope](design.md) · [Terms](../../GLOSSARY.md)
+[Direction](design.md) · [Terms](../../GLOSSARY.md#collections-and-journeys) · [Storyboard](storyboard.md) · [First-edition register](#first-edition-register)
 
-The reader follows Wang’s order. Explore takes a second route through the argument. Twelve journeys contain 102 chapters. The prologue and epilogue add five each. Every row below has a destination in the [collection](site/index.html).
+## Next edition
+
+Watch and Read each tell the whole argument. Explore answers independent questions in any order. Use stable slugs for journeys and stable keys for chapters. Both the film and the essay can take someone directly to a chapter and back.
+
+The proposed [film](storyboard.md#film) runs 19 minutes. Thirteen [journeys](storyboard.md#journeys) have their own conclusions. The cut, titles, slugs, budgets and invitations below are provisional. The player, published routes and film sources still use the first edition.
+
+### Watch
+
+What can last when the parts keep changing? The film brings two paths together early enough to test them. Energy flows through a living system. Hereditary information travels through successive living cells. The returning liver cell shows why these two ideas leave something to explain.
+
+- **0:00 · [One cell, two daughters](storyboard.md#daughters)** — Why is the answer still surprising after we have seen DNA copied?
+- **1:30 · [Two paths through a cell](storyboard.md#two-paths)** — What can a hereditary record and a supply of energy explain together?
+- **4:30 · [The work of staying the same](storyboard.md#identity)** — How can a pattern outlast many of the molecules doing the work?
+- **7:30 · [A life begins again](storyboard.md#renewal)** — What must be preserved, and what can be cleared to make a new beginning?
+- **10:30 · [Whose survival counts?](storyboard.md#whole)** — When can the loss of a part help a whole persist?
+- **13:30 · [The air in the next breath](storyboard.md#world)** — How can earlier life change the conditions inherited by later life?
+- **17:00 · [What a lifetime can leave](storyboard.md#time)** — How does life carry a past forward while leaving room to begin again?
+
+### Read
+
+Preserve all 61 passage destinations in the original Chinese essay. The [reading plan](storyboard.md#read) proposes thirteen invitations at particular turns. Let the introduction and the final reflection stand alone. Keep evidence and optional alternatives available without inserting new questions into Wang’s prose.
+
+### Explore
+
+Choose by question. The list is sorted by slug. Topics are filters, and each journey has its own stable chapter keys.
+
+- [The molecular turbine](storyboard.md#atp-synthase) · How does a membrane help a cell make ATP?
+- [A day in a test tube](storyboard.md#biological-clock) · Can molecules keep time without a cell?
+- [The invention of death](storyboard.md#cell-death) · Why maintain machinery that can dismantle a cell?
+- [The river that remembers](storyboard.md#cell-identity) · How does a liver cell remain a liver cell?
+- [Running to stay still](storyboard.md#coevolution) · What happens when the environment evolves too?
+- [The aperiodic crystal](storyboard.md#dna-copying) · How can a molecule carry a message and make a copy?
+- [An old partner inside](storyboard.md#endosymbiosis) · What traces of a bacterium remain inside a cell?
+- [When many become one](storyboard.md#individuality) · When does a group of cells count as an individual?
+- [The unbroken lineage](storyboard.md#living-lineage) · What fits inside the beginning of an elephant?
+- [A familiar voice](storyboard.md#memory) · How can a memory outlast many of its molecules?
+- [The world in a breath](storyboard.md#oxygenated-earth) · Why didn’t oxygen fill the air as soon as life began making it?
+- [The age of a newborn](storyboard.md#rejuvenation) · Why can aging parents have young offspring?
+- [Borrowed sunlight](storyboard.md#sunlight) · What reaches a cell from a sunlit leaf?
+
+### Where the previous cuts go
+
+- **Opening and ending.** Move the desk, Dublin and Wang’s closing reflection into the film. Move the test-tube prediction and the flat population trace into [the clock journey](storyboard.md#biological-clock). Keep the assays distinct.
+- **Crystal, sunlight and turbine.** Open each with a problem that can be seen in one view. Give the crystal a copying error, sunlight separate paths for matter and energy, and the turbine a bypass.
+- **River, lineage, newborn and death.** Each gains a local comparison and returns to its opening case. Move the fibroblast reset into the film’s change of question. Give the axon a separate scale cue.
+- **Clock and chase.** Begin with predictions a viewer can test. Close the clock at the limits of a measurement and the chase on a third participant that changes the comparison.
+- **Partners.** Split the old journey into [mitochondrial ancestry](storyboard.md#endosymbiosis) and [biological individuality](storyboard.md#individuality). A remnant genome and a reproducing group answer different questions.
+- **Planet and memory.** Follow a breath back to oxygen sources and sinks. Give the shore story its own journey about a familiar voice. Move the broad synthesis of time and inheritance into the central film.
+
+### Review and migration
+
+Review the straight-through film with all links closed, then enter any journey cold. Try a chapter from the film and the essay. Check whether a reader can name what changed, what persisted and where the explanation stops. Review each new scientific bridge, translation and sequence in motion before release.
+
+The before snapshot is [what-is-life-before-rewrite](https://github.com/qianyizhang/bio-os/tree/what-is-life-before-rewrite) at `1c5e1b5`. During migration, inventory every old address. Where the same action survives, resolve the old key to it. For a split or an omitted case, keep the first-edition destination available until a faithful alternative exists. Do not redirect a specific comparison to an unrelated opening shot. Test saved URLs and preview cuts before switching the register.
+
+## First-edition register
+
+The following tables still drive the [current build](source/plan.mjs). Their order and numbers identify the existing 112 chapters in twelve journeys and two framing shorts. The new plan above leaves these inputs intact.
 
 The third column names passages on the [standalone essay page](site/essay.html) by section and subject. The first is the default reading destination. A reader arriving from another related passage can return to that passage. A plus marks an extension by Bio OS. Each film carries separate scientific evidence and limitations.
 

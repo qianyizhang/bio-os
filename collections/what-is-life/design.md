@@ -4,40 +4,39 @@
 
 [Editorial plan](plan.md) · [Shared language](../../GLOSSARY.md) · [Ownership decision](../../docs/adr/0001-collections-and-studio.md) · [Film craft](../../journeys/design.md)
 
-## Two ways in
+## Watch, Read and Explore
 
-**Read** follows 王晓东's 《生命是什么？在人工智能时代重读薛定谔》, 知识分子, 20 December 2026. Keep the introduction, ten sections and closing reflection in order. Preserve the author's shift between an experimental result, his interpretation, an analogy and a question. All essay references go to the standalone reader. Only that page links to the original publication.
+The three entrances and [terms](../../GLOSSARY.md#collections-and-journeys) are agreed. The [storyboard](storyboard.md) is a proposal for review. See the [first-edition register](plan.md#first-edition-register) for what plays today.
 
-**Self-contained by default.** Copy one directory and open it offline. Reading, playback, inspection, detours, credits and the evidence notes work with no server or outside assets. External references open only by choice. Use the [supplied Chinese essay](source/article.md) as the main reading text in both interface languages. Preserve the paragraph order, headings, credits and passage addresses. See [attribution and publication scope](README.md#essay-and-attribution).
+**Watch** tells the whole argument in one sitting. A viewer may never read the essay. Start from a living thing the viewer can recognize. Give them two ways to follow it, energy flowing through a system and information traveling through time. Let them discover what these ideas explain, then what remains puzzling. Return to Wang’s personal question about the kind of scientific problem worth a lifetime.
 
-**Explore** follows the argument of an independent bilingual collection. Three series hold twelve journeys. The prologue and epilogue frame the collection. Enter at any chapter. Passage and chapter links are many-to-many. Keep the reader's exact place on a detour. Let a viewer go back to the relevant part of the essay from a chapter reached independently. Use durable names in links and resolve them to the current cut. Avoid fixed playback offsets as editorial identities.
+**Read** presents 王晓东’s 《生命是什么？在人工智能时代重读薛定谔》 in the author’s order. Keep his voice, including his uncertainty, analogies, experimental observations and interpretations. Preserve the introduction, ten sections and closing reflection. Use the [Chinese source](source/article.md) in both interface languages. Keep the credit, original publication link and removal note above the essay. Clearly distinguish Bio OS additions. See [attribution](README.md#essay-and-attribution).
 
-Film sources support the actual case shown. Link claims to the relevant experiment, figure or curated section with its species and conditions. An analogy can pose a question. A structural deposit can supply a shape. Neither supplies a measured trajectory. Keep editorial playback, the mechanism's progress and elapsed biological time separate. A missing scene or unanswered question is never evidence of biological absence.
+**Explore** lets a visitor choose any question first. Each journey should make sense to someone arriving directly, without a prior film, reading assignment or familiarity with our terminology. Establish the setting, make one change observable and answer the question within the evidence. End on the outcome. Offer related questions by relevance. Drop visible numbering, required series and next-journey prompts. Topics may overlap.
+
+## Connections and return
+
+Every work must make sense with its links closed. Both Watch and Read can offer **Go deeper** at a turning point. Lead with one relevant journey chapter and explain what the detour lets someone see. Leave quiet passages alone. Offer other options under **Related**. Keep playback uninterrupted and hide optional detail until requested.
+
+A chapter needs enough context on arrival to identify the subject, scale and change. On a direct visit, offer the whole journey and any meaningful film or essay counterpart. When arriving by detour, **Resume** restores the actual origin, including the passage or paused chapter position and language. A default related passage cannot replace the origin. A second detour unwinds one step at a time. Chapter changes and language switches must preserve the available route back.
+
+Keep a single slug across languages, independent of the title and topic. A durable reference names the work and chapter, for example `cell-identity#division`. Derive time from the cut. Use offsets only to restore playback within that cut. Preserve old numbered links, including chapter keys, through explicit aliases or the archived first edition. Verify comparisons, inspection links, external bookmarks and the bilingual preview against their own clocks when migrating.
+
+Copy one directory and open it offline. Reading, playback, inspection, return, credits and evidence notes work without a server. Only the reader links to the original publication. **Sources** identifies the actual case shown, including system, conditions and limits. An illustration may suggest an idea. Evidence must support the inference. Separate editorial time, mechanism progress and measured biological time.
 
 ## Direction
 
-| Series | First impression | Recurring subjects |
-| --- | --- | --- |
-| Matter, Energy & Order | Resolve motion into a pattern. Let light, gradients and contact reveal where work happens. | DNA, sunlight, membranes, ATP |
-| Identity & Continuity | Stay close to one cell. Hold its position as material turns over or daughter cells appear. | Hepatocyte, nucleus, mitochondrion, egg, neuron |
-| Time & Evolution | Move between the returning rhythm of a molecule and the changing history of a planet. | KaiC, sunlight, oxygen, lineages, Earth |
+Keep returning to familiar subjects for different reasons. A liver cell poses the identity problem. Its daughters test what a copy explains. A mitochondrion first powers work, later puts the same carrier in a different compartment, and eventually bears traces of an older partnership. Label changes in species, experimental system and scale on the cut.
 
 Give the reader quiet print typography with comfortable line spacing in both languages. Pair it with a dark, full-bleed film stage, crisp sans-serif controls, restrained color and a single subject large enough to inspect. Use stills from the actual film. Keep scientific limitations beside comparisons. Retain keyboard, steady-camera and narrow-window access. Favor silent, captioned motion with an inspection pause.
 
 For visual comfort, avoid decorative fields of dark openings, repeated bright rims and gaps between beads that read as pits. Show the continuous membrane, tissue or matrix first. When an opening explains a crossing, preserve the particular opening and the path through it. For a location comparison, consider a longitudinal section. Keep sample counts legible with filled marks and exact numbers.
 
-## Production order for the first edition
+## Review before production
 
-1. Establish the shared review workbench and the smallest portable collection build.
-2. Direct **04 · The river that remembers** as the benchmark. Follow a liver cell, its changing constituents and two daughters. Test what a viewer can still identify without labels. Check the return to the reader.
-3. Stretch the same tools with **03** for molecular machinery, **08** for a cell-free clock and **11** for planetary time.
-4. Fill in the remaining journeys. Finish with **12** and the closing question. Revisit early work when late discoveries improve a shared asset.
+Read the film straight through with all detours closed. Ask a first-time viewer what the two paths explain and where each falls short. Try a fresh example such as the egg. Open a journey directly and ask what changed, what remained and how the viewer could tell. For one detour from each entrance, check that a viewer can return without searching. Record confusion separately from link checks.
 
-The original estimate of 8–15 minutes per journey guided pacing. The completed cuts range from 7:28 to 10:26. Give a subject time to move, show the consequence and let the viewer inspect it. Avoid padding a cut to an arbitrary length.
-
-**Entry and exit.** The prologue presents two possible traces for a daily rhythm. Journey 08 supplies the cell-free clock evidence. The epilogue returns to a flat trace and asks what a population average might conceal. Its closing dialogue is scripted. The bilingual preview uses accelerated takes from the collection and a separate editing clock. Selecting a moment resolves that clock back to a chapter in its own film.
-
-**Reading and attribution.** Mark extensions in both paths. Keep the author’s prose separate from the questions, chapter titles, film captions and scientific notes written by Bio OS. Show the credit, original link and removal note above the essay. Keep film prompts in the player and the prose uninterrupted in the reader.
+The [plan](plan.md) owns the proposed cut and the transition from existing films. Preserve the first edition until the storyboard has been reviewed. The [production guide](README.md) describes the current build.
 
 ## Refinement
 

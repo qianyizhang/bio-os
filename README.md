@@ -8,9 +8,9 @@ The atlas is an educational prototype. It uses a small GLP-1 model, a broader ca
 
 ## What Is Life?
 
-[Open What Is Life?](https://qianyizhang.github.io/bio-os/) and try the 72-second bilingual preview. Twelve interactive journeys and two short films connect to [Wang Xiaodong’s Chinese essay](collections/what-is-life/site/essay.html) in this checkout. Choose **中文** or **EN** for the films and navigation. The essay stays in Chinese. Copy the [site folder](collections/what-is-life/site/) and open [index.html](collections/what-is-life/site/index.html) to read and watch offline.
+[Open What Is Life?](https://qianyizhang.github.io/bio-os/) and try the 72-second bilingual preview. In the current edition, twelve interactive journeys and two short films connect to [Wang Xiaodong’s Chinese essay](collections/what-is-life/site/essay.html) in this checkout. Choose **中文** or **EN** for the films and navigation. The essay stays in Chinese. Copy the [site folder](collections/what-is-life/site/) and open [index.html](collections/what-is-life/site/index.html) to read and watch offline.
 
-The [production guide](collections/what-is-life/README.md) covers the reading source and standalone ZIP. [Film Studio](journeys/studio.html) compares shared subjects. Both belong to the full checkout, outside the atlas starter ZIP.
+The [production guide](collections/what-is-life/README.md) covers the reading source and standalone ZIP. The [next edition plan](collections/what-is-life/plan.md) separates Watch, Read and Explore. Its storyboard is under review. [Film Studio](journeys/studio.html) compares shared subjects. Both belong to the full checkout, outside the atlas starter ZIP.
 
 ## Offline films in the repository
 
