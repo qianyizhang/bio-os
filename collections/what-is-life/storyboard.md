@@ -1,8 +1,8 @@
-# What Is Life? · Storyboard for review
+# What Is Life? · Editorial storyboard
 
 [Plan](plan.md) · [Film](#film) · [Read](#read) · [Journeys](#journeys)
 
-Proposed editorial cut. Times in the first column are budgets, measured from the beginning of the film or the selected journey. The last column opens a **first-edition reference** at its own playback time. These frames indicate subject and composition. New shots, transitions, comparisons and captions remain to be made. Use Sources in each reference for the existing study and its limits. Recheck the new inference at every change of system.
+The [central film](site/film.html) has been built from the Watch boards. See [the cut](film/cut.mjs) for the current captions, individual cues and timing. The reading and journey boards are proposals. Times in the first column are editorial budgets, measured from the beginning of the film or the selected journey. The last column opens a **first-edition reference** at its own playback time. These frames indicate subject and composition. The reference frames predate the central film’s original scenes and final edits. Use Sources in each reference for the existing study and its limits. Recheck the new inference at every change of system.
 
 ## Film
 

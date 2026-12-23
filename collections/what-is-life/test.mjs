@@ -7,6 +7,7 @@ import { releases, catalogue, siteFiles } from './source/releases.mjs'
 import { clips, previewLength } from './source/preview.mjs'
 import { readPlan } from './source/plan.mjs'
 import { passages, paragraphIds } from './source/passages.mjs'
+import { checkFilm } from './film/test.mjs'
 import { check } from '../../journeys/source/metabolism/check.cjs'
 
 const require = createRequire(new URL('../../journeys/source/package.json', import.meta.url))
@@ -49,6 +50,7 @@ if (!process.argv.includes('--pages')) console.log('Directed film suite passed')
 // offline. Check every editorial address, then follow an actual round trip.
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 try {
+  if (!only) await checkFilm(browser, site)
   const p = await browser.newPage({
     offline: true,
     locale: 'en-US',
@@ -127,7 +129,7 @@ try {
     await p.locator('.chapters a').evaluateAll((as) => as.map((a) => a.getAttribute('href'))),
     catalogue.flatMap((j) => j.chapters.map((c) => j.stem + '.html#chapter=' + c.key)),
   )
-  assert.equal(await p.locator('.primary').getAttribute('href'), 'prologue.html')
+  assert.equal(await p.locator('.primary').getAttribute('href'), 'film.html')
   assert.equal(await p.locator('.chapters em').count(), extensions.length)
   assert.equal(
     await p.locator('.buttons a[href="essay.html"]').textContent(),

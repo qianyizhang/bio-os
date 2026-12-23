@@ -27,6 +27,7 @@ export const catalogue = plan.map((entry) => {
 if (catalogue.length !== Object.keys(releases).length) throw Error('Unplanned film in releases')
 export const siteFiles = [
   'index.html',
+  'film.html',
   'essay.html',
   'cover.webp',
   'preview.mp4',

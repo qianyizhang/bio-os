@@ -6,7 +6,7 @@
 
 ## Watch, Read and Explore
 
-The three entrances and [terms](../../GLOSSARY.md#collections-and-journeys) are agreed. The [storyboard](storyboard.md) is a proposal for review. See the [first-edition register](plan.md#first-edition-register) for what plays today.
+The [central film](site/film.html) implements Watch. Read and Explore retain their first-edition destinations while the [journey plan](plan.md#explore) awaits production. See the [terms](../../GLOSSARY.md#collections-and-journeys).
 
 **Watch** tells the whole argument in one sitting. A viewer may never read the essay. Start from a living thing the viewer can recognize. Give them two ways to follow it, energy flowing through a system and information traveling through time. Let them discover what these ideas explain, then what remains puzzling. Return to Wang’s personal question about the kind of scientific problem worth a lifetime.
 
@@ -32,11 +32,11 @@ Give the reader quiet print typography with comfortable line spacing in both lan
 
 For visual comfort, avoid decorative fields of dark openings, repeated bright rims and gaps between beads that read as pits. Show the continuous membrane, tissue or matrix first. When an opening explains a crossing, preserve the particular opening and the path through it. For a location comparison, consider a longitudinal section. Keep sample counts legible with filled marks and exact numbers.
 
-## Review before production
+## Review
 
 Read the film straight through with all detours closed. Ask a first-time viewer what the two paths explain and where each falls short. Try a fresh example such as the egg. Open a journey directly and ask what changed, what remained and how the viewer could tell. For one detour from each entrance, check that a viewer can return without searching. Record confusion separately from link checks.
 
-The [plan](plan.md) owns the proposed cut and the transition from existing films. Preserve the first edition until the storyboard has been reviewed. The [production guide](README.md) describes the current build.
+The [cut](film/cut.mjs) owns the playable film. The [plan](plan.md) describes the proposed transition for journeys and reading links. The [production guide](README.md) describes the current build.
 
 ## Refinement
 

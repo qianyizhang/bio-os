@@ -2,23 +2,23 @@
 
 [Direction](design.md) · [Terms](../../GLOSSARY.md#collections-and-journeys) · [Storyboard](storyboard.md) · [First-edition register](#first-edition-register)
 
-## Next edition
+## Current film and planned journeys
 
 Watch and Read each tell the whole argument. Explore answers independent questions in any order. Use stable slugs for journeys and stable keys for chapters. Both the film and the essay can take someone directly to a chapter and back.
 
-The proposed [film](storyboard.md#film) runs 19 minutes. Thirteen [journeys](storyboard.md#journeys) have their own conclusions. The cut, titles, slugs, budgets and invitations below are provisional. The player, published routes and film sources still use the first edition.
+The [film](site/film.html) runs 19 minutes. Its [cut](film/cut.mjs) owns final timing, captions and links into the existing journeys. The thirteen [proposed journeys](storyboard.md#journeys), their slugs and the quieter reading layout remain future work. Keep the first-edition register below intact until migration.
 
 ### Watch
 
 What can last when the parts keep changing? The film brings two paths together early enough to test them. Energy flows through a living system. Hereditary information travels through successive living cells. The returning liver cell shows why these two ideas leave something to explain.
 
-- **0:00 · [One cell, two daughters](storyboard.md#daughters)** — Why is the answer still surprising after we have seen DNA copied?
-- **1:30 · [Two paths through a cell](storyboard.md#two-paths)** — What can a hereditary record and a supply of energy explain together?
-- **4:30 · [The work of staying the same](storyboard.md#identity)** — How can a pattern outlast many of the molecules doing the work?
-- **7:30 · [A life begins again](storyboard.md#renewal)** — What must be preserved, and what can be cleared to make a new beginning?
-- **10:30 · [Whose survival counts?](storyboard.md#whole)** — When can the loss of a part help a whole persist?
-- **13:30 · [The air in the next breath](storyboard.md#world)** — How can earlier life change the conditions inherited by later life?
-- **17:00 · [What a lifetime can leave](storyboard.md#time)** — How does life carry a past forward while leaving room to begin again?
+- **0:00 · [One cell, two daughters](site/film.html#chapter=daughters)** — Why is the answer still surprising after we have seen DNA copied?
+- **1:30 · [Two paths through a cell](site/film.html#chapter=two-paths)** — What can a hereditary record and a supply of energy explain together?
+- **4:30 · [The work of staying the same](site/film.html#chapter=identity)** — How can a pattern outlast many of the molecules doing the work?
+- **7:30 · [A life begins again](site/film.html#chapter=renewal)** — What must be preserved, and what can be cleared to make a new beginning?
+- **10:30 · [Whose survival counts?](site/film.html#chapter=whole)** — When can the loss of a part help a whole persist?
+- **13:30 · [The air in the next breath](site/film.html#chapter=world)** — How can earlier life change the conditions inherited by later life?
+- **17:00 · [What a lifetime can leave](site/film.html#chapter=time)** — How does life carry a past forward while leaving room to begin again?
 
 ### Read
 

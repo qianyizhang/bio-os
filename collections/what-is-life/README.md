@@ -1,23 +1,27 @@
 # What Is Life? · 生命是什么？
 
-[Watch online](https://qianyizhang.github.io/bio-os/) · [Open locally](site/index.html) · [Read](site/essay.html) · [72-second preview](site/preview.mp4) · [Design](design.md) · [Chapter plan](plan.md) · [Film Studio](../../journeys/studio.html)
+[Watch](site/film.html) · [Read](site/essay.html) · [Explore](site/index.html) · [Published edition](https://qianyizhang.github.io/bio-os/) · [Journey preview](site/preview.mp4) · [Design](design.md) · [Plan](plan.md) · [Film Studio](../../journeys/studio.html)
 
-**Next edition** · [Watch, Read and Explore](design.md) are the agreed direction. Review the [plan](plan.md) and [storyboard](storyboard.md) before changing the player or films. The instructions below describe the first edition in this checkout.
+## Watch
 
-## Current edition
+Start with two daughters of a liver cell. Why do they take up their parent’s work again? The 19-minute film follows this puzzle through seven chapters. Watch straight through or open the chapter title beside the playback controls to jump. [The crossing](site/film.html#chapter=two-paths&offset=142) places energy and inheritance in the same view. [Whose survival counts?](site/film.html#chapter=whole) revisits the mitochondrion.
 
-How does life keep going when its parts keep changing? Read Wang Xiaodong’s original Chinese essay or explore three series of silent, interactive films. The navigation and films are available in English and Simplified Chinese. The essay stays in Chinese. The [prologue](site/prologue.html) and [epilogue](site/epilogue.html) frame twelve journeys. The films run **1 hour 46 minutes** together.
+- **Read** opens the related passage in Wang Xiaodong’s original Chinese essay. **Go deeper** opens an optional journey chapter. **Resume film** closes the detour and restores the original playback state. **Sources** lists evidence and limits for the current view.
+- Click the scene or press Space to play or pause. Left and right step ten seconds. Use the camera button for a steady viewpoint within each cue. Reduced motion starts paused, keeps the camera steady and skips dissolves. The film is silent.
+- Choose **中文** or **EN** for the film and navigation. The first visit follows the browser language. An explicit `?lang=en` or `?lang=zh` before a chapter fragment overrides the saved choice. Changing language keeps the film position. Links such as `film.html#chapter=identity&offset=38` open paused. The offset is playback time within the chapter.
 
-Choose **中文** or **EN** in the header. The first visit follows the browser language. An explicit `?lang=en` or `?lang=zh` before a chapter fragment overrides the saved choice. Switching reloads the film paused at the same moment, including the active comparison or inspected term. Camera and layer settings return to their defaults. The preview has both languages on screen. Source titles retain their original wording.
+## Explore
+
+The [first-edition journeys](site/index.html) keep their existing addresses. The [prologue](site/prologue.html) and [epilogue](site/epilogue.html) frame twelve journeys in three series. These fourteen works total 1 hour 46 minutes, separate from the central film. The bilingual preview samples those works. Switching languages within a journey returns paused at the same moment, including the active comparison or inspected term. Camera and layer settings return to their defaults.
 
 | Try this | What to look for |
 | --- | --- |
-| Play **Preview** on the home page. Pick a Chinese or English line in the transcript. | **Explore this moment** opens the full 3D scene at the matching point, even after a seek. |
+| Play **Journey preview** on the home page. Pick a Chinese or English line in the transcript. | **Explore this moment** opens the full 3D scene at the matching point, even after a seek. |
 | Open [The river that remembers](site/j04.html). Pause when the cell opens. | Drag to orbit, select a label, then choose **Back to film**. [Compare two cohorts of proteins](site/j04.html#chapter=turnover&offset=32&compare=1). |
 | Start at [a passage on gene regulation](site/essay.html#03.regulation). Enter a chapter, move ahead a few seconds and choose **Essay**. | **Return to film** or **返回影片** returns to the same point. **Sources** shows all the passages related to the chapter and the evidence for the scientific case. |
 | Compare the two individual traces in [Life asks itself](site/epilogue.html#chapter=answer&compare=1). | Their mean stays level in both cases. The comparison is an illustration. The evidence panel describes the measurements in cultured cells. |
 
-Space plays or pauses. G opens the glossary. D opens the layers. M switches to a steady camera. C cycles through the cinema views. Escape steps back. The last cue offers a link to the next film. Nothing advances to another film on its own.
+In a journey, Space plays or pauses. G opens the glossary. D opens the layers. M switches to a steady camera. C cycles through the cinema views. Escape steps back. The last cue offers a link to the next film. Nothing advances to another film on its own.
 
 ## Essay and attribution
 
@@ -38,7 +42,7 @@ npm --prefix journeys/source run test:life
 
 - Add `-- --local` to either command to use the same reader in the legacy folder `personal/what-is-life/site/`. Use `npm --prefix journeys/source run test:life -- 04` to check one journey or use `Prologue` or `Epilogue` as its name.
 - Use `npm --prefix journeys/source run life -- --zip` for `releases/what-is-life.zip`. Add `--local` after `--zip` for `personal/what-is-life/what-is-life-private.zip`. Packaging uses Python 3’s standard library, the [explicit viewing file list](source/releases.mjs) and stable ZIP timestamps. A SHA-256 file is written beside each archive.
-- Extract a ZIP and pass the absolute folder containing its index to `npm --prefix journeys/source run test:life -- --site=/path/to/what-is-life`. Use `--pages` to check the reading, preview and navigation without playing the full film suite.
+- Extract a ZIP and pass the absolute folder containing its index to `npm --prefix journeys/source run test:life -- --site=/path/to/what-is-life`. Use `--pages` to exercise the central film, reading, preview and navigation without running every journey.
 - The standard film build and `uv run python scripts/check.py --journeys` include the standard collection. [Verification](../../docs/verification.md#standalone-collections) describes the checks and their limits.
 
 ## Publish to GitHub Pages
@@ -47,7 +51,13 @@ Review redistribution rights before publishing. The source, generated reader and
 
 Check the [deployment run](https://github.com/qianyizhang/bio-os/actions/workflows/life-pages.yml) and play the preview on the [live site](https://qianyizhang.github.io/bio-os/). To roll back, restore the last working viewing files and matching release inputs on `main` and push the correction.
 
-## Edit both languages
+## Edit the film
+
+[The cut](film/cut.mjs) owns the chapter keys, optional detours and caption pairs. Each cue has a film start, a source chapter, source in and out times in seconds and both captions. The last field, when present, selects an [original set](film/scenes.js) with its own local clock. [The compiler](film/compile.mjs) resolves the existing 3D shots, bounds and evidence at build time. Split a cue if it would cross a source take. [Film context](film/context.mjs) narrows the source notes for the new framing. Inspect the [playing result](site/film.html) in motion after retiming a contributing shot.
+
+After the build, run `node collections/what-is-life/render-film.mjs --stills` for one video frame per caption. Omit `--stills` to export `releases/what-is-life-zh.mp4`. Add `--en` for English. The renderer needs Chrome, FFmpeg and FFprobe. These optional 720p, 24 fps screening copies have fixed captions. Keep the HTML for the interactive links and evidence.
+
+## Edit the journeys in both languages
 
 Use the same chapter key and cue offset in both languages. English film text lives in each `story.ts`. Its sibling `zh.json` supplies Chinese captions, labels, glossary entries, comparisons and evidence notes. The [locale check](source/check-locale.mjs) matches keys, highlighted phrases by color and comparison lengths. Read both versions for meaning, including study conditions, numbers and uncertainty.
 
@@ -65,4 +75,4 @@ Use the same chapter key and cue offset in both languages. English film text liv
 
 ## Scope
 
-The films extend questions in the essay with separately sourced examples. All narrative, including the closing AI dialogue, is authored. A structural reference gives a pose. Motion, scale transitions and timing are illustrative unless a measurement is identified. Each chapter explains its case and limits under **Sources**. A visual match cannot establish a biological mechanism.
+The films extend questions in the essay with separately sourced examples. Bio OS wrote the captions and the first-edition epilogue’s fictional dialogue. A structural reference gives a pose. Motion, scale transitions and timing are illustrative unless a measurement is identified. Each chapter explains its case and limits under **Sources**. A visual match cannot establish a biological mechanism.

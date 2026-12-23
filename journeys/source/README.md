@@ -18,7 +18,7 @@ Use `node build.mjs` followed by a [film ID](shared/films.ts) for one export, su
 
 To make a film available in the free explorer, follow [Extend the atlas](../../docs/extending-worlds.md#extend-the-atlas). Check the [film directory](../../knowledge/atlas/films.yaml) and [investigation offsets](../../knowledge/atlas/investigations.yaml) after retiming. Rebuild the atlas data and web app to refresh the embedded copies.
 
-The independent [What Is Life?](../../collections/what-is-life/README.md) build uses [the directed player](shared/directed.js) with its own destinations, titles and credits. It has a separate film register and directory. Its current numbers identify first-edition exports. The [next edition](../../collections/what-is-life/plan.md) assigns independent journeys stable slugs.
+The independent [What Is Life?](../../collections/what-is-life/README.md) build uses [the directed player](shared/directed.js) with its own destinations, titles and credits. Its [central film](../../collections/what-is-life/README.md#edit-the-film) uses the same 3D stage with its own cut and player. It has a separate film register and directory. Its current numbers identify first-edition exports. The [next edition](../../collections/what-is-life/plan.md) assigns independent journeys stable slugs.
 
 ## Direct a shot
 

@@ -1,3 +1,4 @@
+import { entry } from './film/compile.mjs'
 import { createRequire } from 'node:module'
 import { execFileSync } from 'node:child_process'
 import { dirname, resolve } from 'node:path'
@@ -164,6 +165,22 @@ for (const [index, j] of catalogue.entries()) {
   films.set(id, story)
   console.log(story.id, story.title, story.duration + ' s')
 }
+// The central film uses the same live Three.js sets with its own edit.
+const central = await build({
+  stdin: { contents: entry(films, read), resolveDir: home },
+  nodePaths: [resolve(studio, 'node_modules')],
+  bundle: true,
+  write: false,
+  target: 'es2022',
+  minify: true,
+  legalComments: 'none',
+  loader: { '.glsl': 'text', '.txt': 'text' },
+})
+const centralStyle = await style(read('film/style.css'))
+pages.set('film.html', read('film/page.html')
+  .replace('/*STYLE*/', () => centralStyle)
+  .replace('/*LICENSE*/', () => shared('node_modules/three/LICENSE'))
+  .replace('/*APP*/', () => central.outputFiles[0].text.replaceAll('</script', '<\\/script').replace(/[ \t]+$/gm, '')))
 async function pageScript(name) {
   const { outputFiles } = await build({
     entryPoints: [resolve(home, 'source/' + name + '.js')],

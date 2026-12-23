@@ -1,3 +1,4 @@
+import { duration as filmDuration } from '../film/cut.mjs'
 import { catalogue } from './releases.mjs'
 import { clips, previewLength } from './preview.mjs'
 import { sections, passages } from './passages.mjs'
@@ -30,7 +31,7 @@ function shell(body, style, read = false, script = '') {
 <style>${style}</style>
 <body class="${read ? 'reading' : 'exploring'}">
 <header><a class="word" href="index.html">${glyph} Bio OS ${word("What Is Life?", "生命是什么？")}</a>
-<nav aria-label="Collection" data-label-zh="影片集"><a href="essay.html" ${read ? 'aria-current="page"' : ''}>${word("Read", "阅读")}</a><a href="index.html" ${read ? '' : 'aria-current="page"'}>${word("Explore", "探索")}</a><button type="button" id="language">中文</button></nav></header>
+<nav aria-label="Collection" data-label-zh="影片集"><a href="film.html">${word("Watch", "观看")}</a><a href="essay.html" ${read ? 'aria-current="page"' : ''}>${word("Read", "阅读")}</a><a href="index.html" ${read ? '' : 'aria-current="page"'}>${word("Explore", "探索")}</a><button type="button" id="language">中文</button></nav></header>
 ${body}
 ${script ? '<script>' + script + '</script>' : ''}
 </body></html>\n`
@@ -167,16 +168,16 @@ export function explore(films, style, script) {
   <main>
     <section class="cover">
       <img data-zh-alt="肝细胞剖面，可见细胞质和细胞核" src="cover.webp" alt="A section through the cytoplasm and nucleus of a liver cell">
-      <a href="preview.mp4" id="watch" aria-haspopup="dialog">${play} ${word("Preview", "预告片")} · ${clock(previewLength)}</a>
+      <a href="preview.mp4" id="watch" aria-haspopup="dialog">${play} ${word("Journey preview", "旅程预告")} · ${clock(previewLength)}</a>
       <div class="lead"><p lang="zh-Hans" id="alternate-title" data-zh="What Is Life?">生命是什么？</p>
         <h1 data-zh="生命是什么？">What Is Life?</h1>
         <p data-zh="组成生命的物质几乎都在不断更替，生命如何延续？">How does life keep going when almost everything it’s made of keeps changing?</p>
-        <div class="buttons"><a class="primary" href="prologue.html">${play} ${word("Play prologue", "播放序章")}</a>
+        <div class="buttons"><a class="primary" href="film.html">${play} ${word("Watch film", "观看主片")} · ${clock(filmDuration)}</a>
         <a href="essay.html">${word('Read the essay in Chinese', '阅读原文')} ${arrow}</a></div></div>
     </section>
     <div class="shelf">
       <div class="opening"><p>${word("After", "缘起于")} <a href="essay.html" lang="zh-Hans">王晓东《生命是什么？》</a></p>
-      <p data-zh="${series.length} 个系列　·　${journeys.length} 段旅程　·　共 ${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分">${series.length} series　·　${journeys.length} journeys　·　${Math.floor(minutes / 60)}h ${minutes % 60}m in all</p></div>
+      <p data-zh="${series.length} 个系列　·　${journeys.length} 段旅程　·　共 ${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分">${series.length} series　·　${journeys.length} journeys　·　${Math.floor(minutes / 60)}h ${minutes % 60}m of journeys and shorts</p></div>
       ${row(catalogue[0], films.get('Prologue'))}
       ${list}
       ${row(catalogue.at(-1), films.get('Epilogue'))}
