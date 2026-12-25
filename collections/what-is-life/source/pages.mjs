@@ -44,7 +44,7 @@ ${title}
 <style>${style}</style>
 <body class="${read ? 'reading' : 'exploring'}">
 <header><a class="word" href="index.html">${glyph} Bio OS ${word("What Is Life?", "生命是什么？")}</a>
-<nav aria-label="Collection" data-label-zh="影片集"><a href="film.html">${word("Watch", "观看")}</a><a href="essay.html" ${read ? 'aria-current="page"' : ''}>${word("Read", "阅读")}</a><a href="index.html" ${read ? '' : 'aria-current="page"'}>${word("Explore", "探索")}</a><button type="button" id="language">中文</button></nav></header>
+<nav aria-label="Collection" data-label-zh="影片集"><a class="back-projects" href="https://qianyizhang.github.io/">${word("← Projects", "← 项目索引")}</a><a href="film.html">${word("Watch", "观看")}</a><a href="essay.html" ${read ? 'aria-current="page"' : ''}>${word("Read", "阅读")}</a><a href="index.html" ${read ? '' : 'aria-current="page"'}>${word("Explore", "探索")}</a><button type="button" id="language">中文</button></nav></header>
 ${body}
 ${script ? '<script>' + script + '</script>' : ''}
 </body></html>\n`
@@ -190,7 +190,7 @@ export function explore(films, style, script) {
     </section>
     <div class="shelf">
       <div class="opening"><p>${word("After ", "缘起于")}<a href="essay.html" lang="zh-Hans">王晓东《生命是什么？》</a></p>
-      <p data-zh="${series.length} 个系列　·　${journeys.length} 段旅程　·　共 ${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分钟">${series.length} series　·　${journeys.length} journeys　·　${Math.floor(minutes / 60)}h ${minutes % 60}m of journeys and shorts</p></div>
+      <p data-zh="${series.length} 个系列　·　${journeys.length} 段旅程　·　共 ${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分钟">${series.length} series　·　${journeys.length} journeys　·　${Math.floor(minutes / 60)}h ${minutes % 60}m total</p></div>
       ${row(catalogue[0], films.get('Prologue'))}
       ${list}
       ${row(catalogue.at(-1), films.get('Epilogue'))}
