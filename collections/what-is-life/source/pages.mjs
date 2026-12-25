@@ -19,15 +19,28 @@ const arrow = '<span aria-hidden="true">↗</span>'
 const clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
 const glyph =
   '<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="20" cy="20" r="16"/><ellipse cx="20" cy="20" rx="19" ry="9" transform="rotate(-46 20 20)"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>'
+const favicon =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23071419'/%3E%3Cg fill='none' stroke='%23a2ead7' stroke-width='2'%3E%3Ccircle cx='20' cy='20' r='13'/%3E%3Cellipse cx='20' cy='20' rx='16' ry='7.5' transform='rotate(-46 20 20)'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='3' fill='%23a2ead7'/%3E%3C/svg%3E"
 const play =
   '<svg width="15" height="16" viewBox="0 0 15 16" aria-hidden="true"><path fill="currentColor" d="M2 1.6v12.8L13 8z"/></svg>'
 function shell(body, style, read = false, script = '') {
+  const metaDescription = read
+    ? 'Read Wang Xiaodong’s What Is Life? alongside interactive 3D biology journeys in Bio OS.'
+    : 'Explore biology through interactive 3D journeys and short films in Bio OS: What Is Life?.'
+  const metaDescriptionZh = read
+    ? '在 Bio OS 中阅读王晓东《生命是什么？》原文，结合交互式三维生物学旅程探索其中的科学问题。'
+    : '在 Bio OS《生命是什么？》中，通过交互式三维旅程与短片探索生命的本质。'
+  const title = read
+    ? '<title data-en="Wang Xiaodong · What Is Life? · Bio OS">王晓东 · 生命是什么？ · Bio OS</title>'
+    : '<title data-zh="生命是什么？ · Bio OS">What Is Life? · Bio OS</title>'
   return `<!doctype html>
 <html lang="${read ? 'zh-Hans' : 'en'}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>${read ? '王晓东 · 生命是什么？' : 'What Is Life?'} · Bio OS</title>
+<meta name="description" content="${metaDescription}" data-zh-content="${metaDescriptionZh}">
+<link rel="icon" type="image/svg+xml" href="${favicon}">
+${title}
 <style>${style}</style>
 <body class="${read ? 'reading' : 'exploring'}">
 <header><a class="word" href="index.html">${glyph} Bio OS ${word("What Is Life?", "生命是什么？")}</a>
@@ -92,7 +105,7 @@ export function reader(style, script, lines) {
       <p class="scope copyright" data-en="Copyright in the Chinese essay belongs to the original rights holders. Bio OS will remove it at the request of the author or a rights holder. Bio OS added the introduction heading, film links and films.">原文版权归作者及相关权利人所有。如作者或权利人要求，Bio OS 将撤下原文。引子标题、影片链接及影片由 Bio OS 添加。</p>
       <details class="scope colophon" lang="zh-Hans"><summary data-en="Original credits and illustration notes">原文署名与配图说明</summary><p>撰文｜王晓东（北京生命科学研究所所长、资深研究员）</p><p>所提供的文字不含图片。引子配图来源为 Anthropic 官网，第一节配图来源为剑桥大学出版社。</p></details></div>
       ${content}
-      <footer><a href="#reader" data-en="Back to top ↑">回到开头 ↑</a><a href="index.html">${word("Explore films", "探索影片")} ${arrow}</a></footer>
+      <footer><a href="#reader" data-en="Back to top ↑">回到开头 ↑</a><span class="portfolio-links"><a href="https://qianyizhang.github.io/">${word('← Projects', '← 项目索引')}</a><a href="https://github.com/qianyizhang/bio-os" target="_blank" rel="noopener noreferrer">GitHub ${arrow}</a></span><a href="index.html">${word("Explore films", "探索影片")} ${arrow}</a></footer>
     </article>
     </main>`,
     style,
@@ -116,9 +129,9 @@ function row(j, film) {
   const heading = j.series ? 'h3' : 'h2'
   return `<article id="${j.stem}" class="journey${j.series ? '' : ' frame'}">
       ${j.series ? '<span class="num">' + j.id + '</span>' : ''}
-      <a class="still" href="${href}" aria-label="Play ${escape(j.title)}" data-label-zh="播放《${titles[j.stem].title}》"><img src="${j.stem}.webp" alt="" width="960" height="600">${play}</a>
+      <a class="still" href="${href}" aria-label="Play ${escape(j.title)}" data-label-zh="播放《${escape(titles[j.stem].title)}》"><img src="${j.stem}.webp" alt="" width="960" height="600">${play}</a>
       <div class="story">${j.series ? '' : '<small>' + word(j.id, displayId(j.id)) + '</small>'}
-      <${heading}><a href="${href}" data-zh="${titles[j.stem].title}">${escape(j.title)}</a></${heading}><p data-zh="${titles[j.stem].question}">${escape(j.question)}</p>
+      <${heading}><a href="${href}" data-zh="${escape(titles[j.stem].title)}">${escape(j.title)}</a></${heading}><p data-zh="${escape(titles[j.stem].question)}">${escape(j.question)}</p>
       ${description(j, film)}</div>
       <a class="watch" href="${href}">${play} ${word("Play", "播放")} · ${clock(film.duration)}</a></article>`
 }
@@ -126,7 +139,7 @@ function preview() {
   const transcript = clips
     .map(
       (c) =>
-        `<li><button type="button" data-link="${filmLink(c.stem, c.chapter)}" data-film-zh="${displayId(c.id)} · ${titles[c.stem].title}" data-film="${escape(c.id + ' · ' + c.title)}" data-from="${c.from}" data-to="${c.to}" data-start="${c.start}" data-end="${c.end}"><time>${clock(c.start)}</time><span>${escape(c.en)}<span lang="zh-Hans">${escape(c.zh)}</span></span></button></li>`,
+        `<li><button type="button" data-link="${filmLink(c.stem, c.chapter)}" data-film-zh="${escape(displayId(c.id) + ' · ' + titles[c.stem].title)}" data-film="${escape(c.id + ' · ' + c.title)}" data-from="${c.from}" data-to="${c.to}" data-start="${c.start}" data-end="${c.end}"><time>${clock(c.start)}</time><span><span lang="en">${escape(c.en)}</span><span lang="zh-Hans">${escape(c.zh)}</span></span></button></li>`,
     )
     .join('')
   return `<dialog id="preview" aria-labelledby="preview-title">
@@ -176,12 +189,12 @@ export function explore(films, style, script) {
         <a href="essay.html">${word('Read the essay in Chinese', '阅读原文')} ${arrow}</a></div></div>
     </section>
     <div class="shelf">
-      <div class="opening"><p>${word("After", "缘起于")} <a href="essay.html" lang="zh-Hans">王晓东《生命是什么？》</a></p>
-      <p data-zh="${series.length} 个系列　·　${journeys.length} 段旅程　·　共 ${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分">${series.length} series　·　${journeys.length} journeys　·　${Math.floor(minutes / 60)}h ${minutes % 60}m of journeys and shorts</p></div>
+      <div class="opening"><p>${word("After ", "缘起于")}<a href="essay.html" lang="zh-Hans">王晓东《生命是什么？》</a></p>
+      <p data-zh="${series.length} 个系列　·　${journeys.length} 段旅程　·　共 ${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分钟">${series.length} series　·　${journeys.length} journeys　·　${Math.floor(minutes / 60)}h ${minutes % 60}m of journeys and shorts</p></div>
       ${row(catalogue[0], films.get('Prologue'))}
       ${list}
       ${row(catalogue.at(-1), films.get('Epilogue'))}
-      <footer><a href="essay.html#10.ai">${word('Return to the essay', '返回原文')} ${arrow}</a><a href="#" data-zh="回到开头 ↑">Back to top ↑</a></footer>
+      <footer><a href="essay.html#10.ai">${word('Return to the essay', '返回原文')} ${arrow}</a><span class="portfolio-links"><a href="https://qianyizhang.github.io/">${word('← Projects', '← 项目索引')}</a><a href="https://github.com/qianyizhang/bio-os" target="_blank" rel="noopener noreferrer">GitHub ${arrow}</a></span><a href="#" data-zh="回到开头 ↑">Back to top ↑</a></footer>
     </div>
   </main>
   ${preview()}`,

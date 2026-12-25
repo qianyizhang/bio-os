@@ -332,6 +332,12 @@ footer {
   margin-bottom: 32px;
   border-bottom: 0;
 }
+.portfolio-links {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
 .reading {
   --page: #f8f6ef;
   --text: #192c2d;
@@ -887,6 +893,23 @@ html:has(#preview[open]) {
   font-size: clamp(46px, 6.1vw, 102px);
   line-height: 1.16;
   letter-spacing: 0;
+}
+html:lang(zh-Hans) .word span {
+  font-style: normal;
+}
+#alternate-title:lang(en) {
+  letter-spacing: 0.03em;
+  font-style: italic;
+}
+html:lang(zh-Hans) #preview li button > span {
+  display: flex;
+  flex-direction: column-reverse;
+}
+html:lang(zh-Hans) #preview [lang='zh-Hans'] {
+  color: var(--text);
+}
+html:lang(zh-Hans) #preview [lang='en'] {
+  color: var(--muted);
 }
 html:lang(en) .text p {
   line-height: 1.55;

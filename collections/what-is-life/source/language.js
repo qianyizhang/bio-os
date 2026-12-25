@@ -2,9 +2,11 @@
 // local links as well, leaving chapter fragments and external references alone.
 const key = 'bio-os.what-is-life.language'
 const valid = (value) => value === 'zh' || value === 'en'
-let preference = new URLSearchParams(location.search).get('lang')
+const fromUrl = new URLSearchParams(location.search).get('lang')
+let preference = valid(fromUrl) ? fromUrl : null
 try {
-  if (!valid(preference)) preference = localStorage.getItem(key)
+  if (preference) localStorage.setItem(key, preference)
+  else preference = localStorage.getItem(key)
 } catch {
   // Offline reading and private windows need no storage permission.
 }

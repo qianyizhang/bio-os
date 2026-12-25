@@ -1,4 +1,4 @@
-import { zh, choose, link, languageSwitch } from './language.js'
+import { zh, link, languageSwitch } from './language.js'
 
 export function pageLanguage(origin) {
   languageSwitch((url) => {
@@ -9,11 +9,12 @@ export function pageLanguage(origin) {
     if (origin) url.searchParams.set('passage', origin)
     if (current) url.hash = current.id
   })
-  document.title = choose('What Is Life?', '生命是什么？') + ' · Bio OS'
   for (const el of document.querySelectorAll('[data-zh]'))
     if (zh) el.textContent = el.dataset.zh
   for (const el of document.querySelectorAll('[data-en]'))
     if (!zh) el.textContent = el.dataset.en
+  for (const el of document.querySelectorAll('[data-zh-content]'))
+    if (zh) el.setAttribute('content', el.dataset.zhContent)
   for (const el of document.querySelectorAll('a[href]')) {
     const href = el.getAttribute('href')
     if (/^[\w-]+\.html\b/.test(href)) el.href = link(href)

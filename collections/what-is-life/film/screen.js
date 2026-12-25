@@ -23,10 +23,12 @@ function add(parent, tag, text) {
 export function screen({ chapters, segments, duration, refs, credits }) {
   const name = choose('What Is Life?', '生命是什么？')
   document.title = name + ' · Bio OS'
+  const desc = document.querySelector('meta[name="description"]')
+  if (zh && desc?.dataset.zhContent) desc.setAttribute('content', desc.dataset.zhContent)
   get('home').href = link('index.html')
   get('home').lastElementChild.textContent = name
-  label('home', choose('Back to the collection', '返回作品集'))
-  get('sources').textContent = choose('Sources', '来源与依据')
+  label('home', choose('Back to the collection', '返回影片集'))
+  get('sources').textContent = choose('Sources', '来源')
   get('deeper').firstElementChild.textContent = choose('Go deeper', '深入探索')
   get('read').textContent = choose('Read', '阅读')
   get('resume').textContent = choose('← Resume film', '← 继续观看')
@@ -281,7 +283,7 @@ export function screen({ chapters, segments, duration, refs, credits }) {
   }
   get('sources').onclick = () => {
     const source = subject()
-    open(choose('Sources and limits', '来源与依据'))
+    open(choose('Sources and limits', '来源与局限'))
     add(notes, 'small', clock(sec) + ' · ' + local(current().title))
     add(notes, 'h3', local(source.label))
     if (line) add(notes, 'p', local(line.text))

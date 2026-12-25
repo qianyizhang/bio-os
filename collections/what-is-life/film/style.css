@@ -111,6 +111,9 @@ header {
   font: italic 21px var(--serif);
   gap: 13px;
 }
+html:lang(zh-Hans) #home {
+  font-style: normal;
+}
 .tools {
   gap: clamp(16px, 2.25vw, 40px);
 }
