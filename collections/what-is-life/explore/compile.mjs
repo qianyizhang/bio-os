@@ -306,12 +306,13 @@ export function entry({ story, locale, editorial, scenes, folders }) {
     'import * as newShots from "./explore/scenes.js"',
     'import {play} from "./source/player.js"',
     'import {detours} from "./explore/detour.js"',
+    'import {illuminate} from "./explore/light.js"',
     'import {retime} from "./explore/scenes.js"',
     'play(' +
       JSON.stringify(story) +
-      ',{' +
+      ',illuminate({' +
       builders.join(',') +
-      '},' +
+      '}),' +
       JSON.stringify(editorial) +
       ',' +
       JSON.stringify(locale) +

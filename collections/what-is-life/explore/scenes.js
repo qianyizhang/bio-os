@@ -28,8 +28,42 @@ import { strand, factor } from '../art/strand.js'
 import { pineCone } from '../chase/cone.js'
 import { choose } from '../source/language.js'
 
-// An optical section through a glass tube. All the silhouettes share the
-// same round base. The two hairlines are reflections on the front surface.
+// A long strip light and a warm return card reflected in the curved
+// glass. Grazing angles catch the edge while the middle stays clear.
+function glassFinish() {
+  return new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    vertexShader: `
+      varying vec3 axis, sight;
+      void main(){
+        vec4 p=modelViewMatrix*vec4(position,1.);
+        sight=-p.xyz;
+        axis=normalMatrix*normal;
+        gl_Position=projectionMatrix*p;
+      }`,
+    fragmentShader: `
+      varying vec3 axis, sight;
+      float softbox(float x, float spread){
+        return exp(-x*x/spread);
+      }
+      void main(){
+        vec3 n=normalize(axis), v=normalize(sight);
+        vec3 r=reflect(-v,n);
+        float edge=pow(1.-clamp(abs(dot(n,v)),0.,1.),3.);
+        float left=softbox(r.x+.82,.006)+.45*softbox(r.x+.92,.025);
+        float right=softbox(r.x-.69,.0012)+.42*softbox(r.x-.84,.003);
+        float height=.58+.42*smoothstep(-.58,.45,r.y);
+        float shine=(left+right)*height*smoothstep(-.83,-.28,r.z);
+        float lip=softbox(n.y+.74,.019);
+        vec3 tint=mix(vec3(.23,.69,.97),vec3(.88,.98,1.),clamp(shine+edge,0.,1.));
+        float alpha=.028+.74*edge+.24*shine+.085*lip;
+        gl_FragColor=vec4(tint,alpha*(gl_FrontFacing?1.:.38));
+        #include <colorspace_fragment>
+      }`,
+  })
+}
 function glass(parent, x, liquid) {
   const g = group(parent, x, 0, 0)
   const shell = group(g)
@@ -37,43 +71,64 @@ function glass(parent, x, liquid) {
     const a = (PI * i) / 48
     return new T.Vector2(0.74 * sin(a), -1.21 - 0.74 * cos(a))
   })
-  const skin = (points, color, opacity) =>
-    mesh(
-      shell,
-      new T.LatheGeometry([...bowl, ...points.map((p) => new T.Vector2(...p))], 72),
-      tissue(color, { opacity, side: T.DoubleSide, rim: 1.4, shine: 96 }),
-    )
-  skin(
-    [
-      [0.74, 1.87],
-      [0.79, 1.94],
-    ],
-    '#87cbe1',
-    0.115,
+  const jacket = mesh(
+    shell,
+    new T.LatheGeometry(
+      [
+        ...bowl,
+        new T.Vector2(0.74, 1.8),
+        new T.Vector2(0.742, 1.865),
+        new T.Vector2(0.755, 1.9),
+        new T.Vector2(0.786, 1.93),
+        new T.Vector2(0.783, 1.97),
+        new T.Vector2(0.753, 1.99),
+        new T.Vector2(0.72, 1.96),
+        new T.Vector2(0.702, 1.91),
+      ],
+      96,
+    ),
+    glassFinish(),
   )
-  ring(shell, '#95c9da', [0, 1.94, 0], 0.79, 0.042).rotation.x = PI / 2
-  for (const a of [-1.13, 1.25]) {
-    const glint = tissue('#bce8ff', { opacity: 0.49, glow: 0.5 })
-    bar(
+  jacket.renderOrder = 5
+  for (const [y, r] of [
+    [1.987, 0.76],
+    [1.934, 0.789],
+    [1.917, 0.719],
+  ]) {
+    ring(
       shell,
-      glint,
-      [0.745 * sin(a), -1.19, 0.745 * cos(a)],
-      [0.745 * sin(a), 1.81, 0.745 * cos(a)],
-      0.012,
-    )
+      tissue('#a3deef', { opacity: 0.55, rim: 1.4, shine: 95 }),
+      [0, y, 0],
+      r,
+      0.009,
+    ).rotation.x = PI / 2
   }
   if (liquid) {
-    skin(
-      [
-        [0.74, 0.58],
-        [0.72, 0.54],
-        [0.63, 0.52],
-        [0, 0.52],
-      ],
-      '#2dbda9',
-      0.19,
-    ).scale.setScalar(0.974)
-    ring(shell, '#42c8bc', [0, 0.53, 0], 0.714, 0.014).rotation.x = PI / 2
+    const water = mesh(
+      shell,
+      new T.LatheGeometry(
+        [
+          ...bowl,
+          new T.Vector2(0.74, 0.59),
+          new T.Vector2(0.726, 0.546),
+          new T.Vector2(0.69, 0.527),
+          new T.Vector2(0.6, 0.52),
+          new T.Vector2(0, 0.52),
+        ],
+        96,
+      ),
+      tissue('#119f96', { opacity: 0.19, side: T.DoubleSide, shine: 89, rim: 0.73 }),
+    )
+    water.scale.setScalar(0.966)
+    ring(
+      shell,
+      tissue('#6eead3', { opacity: 0.74, glow: 0.27 }),
+      [0, 0.528, 0],
+      0.698,
+      0.01,
+    ).rotation.x = PI / 2
+    ring(shell, tissue('#9ef8ee', { opacity: 0.57 }), [0, 0.542, 0], 0.709, 0.006).rotation.x =
+      PI / 2
     const rng = seed(87)
     for (let i = 0; i < 76; i++) {
       const a = i * 2.4,
@@ -82,9 +137,20 @@ function glass(parent, x, liquid) {
         shell,
         i % 3 ? '#7cd3c8' : '#b99ae5',
         [r * cos(a), rng() * 1.91 - 1.47, r * sin(a)],
-        0.01 + rng() * 0.024,
+        0.008 + rng() ** 2 * 0.021,
       )
     }
+  }
+  if (!liquid) {
+    const column = mesh(
+      shell,
+      new T.LatheGeometry(
+        [...bowl, new T.Vector2(0.74, 1.63), new T.Vector2(0.66, 1.57), new T.Vector2(0, 1.57)],
+        72,
+      ),
+      tissue('#368dac', { opacity: 0.12, rim: 0.9, side: T.DoubleSide }),
+    )
+    column.scale.setScalar(0.96)
   }
   return { g, shell }
 }
@@ -95,6 +161,9 @@ function assay(root, action) {
   const samples = (single ? [0] : [-1.36, 1.36]).map((x, i) => {
     const { g, shell } = glass(root, x, true)
     const protein = cytochrome(g).g
+    protein.traverse((o) => {
+      if (o.isMesh && o.material.side === T.DoubleSide) o.material.color.set('#ff513c')
+    })
     const label = (en, zh, color) => caption(g, choose(en, zh), [0, -2.34, 0], 0.39, color)
     const active = label(
       restore && i ? 'Restored' : 'Active',
@@ -102,7 +171,7 @@ function assay(root, action) {
       '#8ef5da',
     )
     const low = label('Less active', '活性减弱', '#ffcf98')
-    const glow = light(g, mint, 3.1, [0, -0.56, 0], 0.32)
+    const glow = light(g, mint, 3.1, [0, -0.56, -0.4], 0.32)
     return { g, shell, protein, active, low, glow }
   })
   return (t, { experiment, variant, settings, reduce }) => {
@@ -116,7 +185,7 @@ function assay(root, action) {
       const show = !single && (experiment || !i || t >= (restore ? 25 : 24))
       s.active.visible = show && present > 0.5
       s.low.visible = show && present <= 0.5
-      s.glow.material.opacity = 0.05 + present * 0.28
+      s.glow.material.opacity = 0.05 + present * 0.17
       s.shell.visible = settings.anatomy
       s.protein.rotation.set(0.31 * sin(time * 0.25), time * 0.23, 0.2)
       s.protein.position.set(
@@ -124,7 +193,7 @@ function assay(root, action) {
         -0.51 + 0.09 * sin(time * 0.49) + 0.86 * (1 - present),
         0.04,
       )
-      appear(s.protein, present, 0.028)
+      appear(s.protein, present, 0.031)
     }
     const last = samples.at(-1)
     const pose = single
@@ -162,13 +231,13 @@ function plot(root, reveal) {
   for (let i = 0; i <= 3; i++) {
     const x = point(i).x
     bar(frame, '#396175', [x, -1.55, -0.2], [x, 1.54, -0.2], 0.011)
-    if (i) caption(frame, choose('Day ' + i, '第 ' + i + ' 天'), [x - 1.04, -1.92, 0], 0.32)
+    if (i) caption(frame, choose('Day ' + i, '第 ' + i + ' 天'), [x - 1.04, -1.92, 0], 0.37)
   }
   caption(
     frame,
     choose('Fraction of KaiC with phosphate', '带磷酸基团的 KaiC 比例'),
     [0, 2.01, 0],
-    0.37,
+    0.425,
   )
   bar(frame, '#427b94', [-3.12, -1.54, 0], [3.12, -1.54, 0], 0.018)
   const line = tube(
@@ -179,6 +248,8 @@ function plot(root, reveal) {
     240,
     8,
   )
+  // The moving point belongs at the visible end of the swept tube.
+  const tracePath = line.userData.path
   const cursor = ell(root, '#fbffcb', V(), 0.084)
   light(cursor, '#7cfbd2', 8)
   const options = [gold, mint].map((color, i) => {
@@ -198,14 +269,14 @@ function plot(root, reveal) {
         ? 1
         : 0.04 + 0.96 * ease(t, 0, 18)
     line.geometry.setDrawRange(0, Math.ceil(u * 80) * 48)
-    cursor.position.copy(point(u))
+    cursor.position.copy(tracePath.getPointAt(u / 3))
     options.forEach((g, i) => (g.visible = !reveal && (experiment ? variant === i : t >= 24)))
     frame.visible = settings.anatomy
     return {
       ...shot(t, [
-        [0, [-0.09, 0, 0], 9.3, -0.12, 0.09],
-        [25, [0, 0, 0], 9, 0, 0],
-        [62, [0, 0, 0], 9.2, 0.08, 0.05],
+        [0, [-0.09, 0, 0], 8.3, -0.12, 0.09],
+        [25, [0, 0, 0], 8.3, 0, 0],
+        [62, [0, 0, 0], 8.35, 0.08, 0.05],
       ]),
       marks: { rhythm: cursor },
       tint: '#113847',
@@ -226,7 +297,7 @@ function duplex(root, x, y, scale) {
     const p = Array.from({ length: 70 }, (_, i) =>
       V((i - 34.5) * 0.045, side * 0.31 * cos(i * 0.145), side * 0.31 * sin(i * 0.145)),
     )
-    const mat = tissue(sky, { glow: 0.24 })
+    const mat = tissue(sky, { glow: 0.24, shine: 60, rim: 0.62 })
     const rail = tube(g, mat, p, 0.073, 80)
     for (let i = 2; i < p.length; i += 4) bar(g, mat, p[i], V(p[i].x, 0, 0), 0.032)
     return rail
@@ -265,13 +336,15 @@ function generations(root, second) {
   const samples = [-2.3, 0, 2.3].map((x, i) => {
     const { g, shell } = glass(root, x, false)
     const band = (y, color) =>
-      mesh(g, new T.CylinderGeometry(0.718, 0.718, 0.106, 60), tissue(color, { glow: 0.45 }), [
+      mesh(g, new T.CylinderGeometry(0.711, 0.711, 0.073, 60), tissue(color, { glow: 0.45 }), [
         0,
         y,
         0,
       ])
     const mark = band(i ? 0 : -1.09, i ? mint : sky)
     if (i === 2) band(1.09, gold)
+    const glint = light(mark, i ? mint : sky, 2.6, [0, 0, 0], 0.24)
+    glint.scale.y = 0.74
     caption(
       g,
       [choose('Heavy', '重'), choose('Round 1', '第一代'), choose('Round 2', '第二代')][i],
@@ -282,7 +355,7 @@ function generations(root, second) {
   })
   const copies = group(root)
   for (let i = 0; i < 4; i++) {
-    const { rails } = duplex(copies, 0, [1.36, 0.88, 0.24, -0.24][i], 0.43)
+    const { rails } = duplex(copies, 0, [1.36, 0.88, 0.24, -0.24][i], 0.49)
     rails[0].material.color.set(i < 2 ? gold : sky)
     rails[1].material.color.set(gold)
   }
