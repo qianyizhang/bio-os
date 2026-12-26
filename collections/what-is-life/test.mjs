@@ -1,3 +1,5 @@
+import { checkQuestions, checkReturns } from './explore/test.mjs'
+import { questions } from './source/questions.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -22,7 +24,9 @@ const html = (name) => new URL(name + '.html', site)
 const markup = readFileSync(new URL('./plan.md', import.meta.url), 'utf8')
 assert.throws(() => readPlan(markup.replace('03.river', '03.missing')), /Unknown passage/)
 assert.throws(() => readPlan(markup.replace('| numbers |', '| motion |')), /repeated key/)
-assert(!only || Object.hasOwn(releases, only), 'Select a released film')
+const question = questions.find((q) => q.slug === only)
+assert(!only || question || Object.hasOwn(releases, only), 'Select a released film')
+if (!process.argv.includes('--pages') && (!only || question)) await checkQuestions(site, only)
 for (const { id, folder, chapters } of catalogue) {
   if (process.argv.includes('--pages') || (only && id !== only)) continue
   const { story } = await import('./' + folder + '/story.ts')
@@ -50,7 +54,10 @@ if (!process.argv.includes('--pages')) console.log('Directed film suite passed')
 // offline. Check every editorial address, then follow an actual round trip.
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 try {
-  if (!only) await checkFilm(browser, site)
+  if (!only) {
+    await checkFilm(browser, site)
+    await checkReturns(browser, site)
+  }
   const p = await browser.newPage({
     offline: true,
     locale: 'en-US',
@@ -85,7 +92,9 @@ try {
   assert.match(await p.textContent('.copyright'), /remove it at the request of the author/)
   const contents = await p.locator('.text p').allTextContents()
   const original = readFileSync(new URL('./source/article.md', import.meta.url), 'utf8')
-    .split(/\r?\n---\r?\n/)[1].trim().split(/\r?\n\r?\n/)
+    .split(/\r?\n---\r?\n/)[1]
+    .trim()
+    .split(/\r?\n\r?\n/)
     .filter((block) => !block.startsWith('## ') && !block.startsWith('> '))
   assert.deepEqual(contents, original)
   assert.deepEqual(
@@ -99,14 +108,20 @@ try {
   )
   // A tall list of related chapters must not stretch the target accent below the text.
   await p.setViewportSize({ width: 1440, height: 850 })
-  assert(await p.locator('.passage .text').evaluateAll((blocks) =>
-    blocks.every((block) => {
-      const last = block.lastElementChild
-      return block.getBoundingClientRect().bottom <=
-        last.getBoundingClientRect().bottom + parseFloat(getComputedStyle(last).marginBottom) + 1
-    }),
-  ))
+  assert(
+    await p.locator('.passage .text').evaluateAll((blocks) =>
+      blocks.every((block) => {
+        const last = block.lastElementChild
+        return (
+          block.getBoundingClientRect().bottom <=
+          last.getBoundingClientRect().bottom + parseFloat(getComputedStyle(last).marginBottom) + 1
+        )
+      }),
+    ),
+  )
   await p.setViewportSize({ width: 1270, height: 800 })
+  assert.equal(await p.locator('.invitation').count(), 11)
+  assert.equal(await p.locator('.jump:visible').count(), 0)
   const extensions = catalogue.flatMap((j) => j.chapters.filter((ch) => ch.extra))
   assert.equal(await p.locator('.jump em').count(), extensions.flatMap((ch) => ch.refs).length)
   const links = await p
@@ -130,6 +145,18 @@ try {
     catalogue.flatMap((j) => j.chapters.map((c) => j.stem + '.html#chapter=' + c.key)),
   )
   assert.equal(await p.locator('.primary').getAttribute('href'), 'film.html')
+  assert.deepEqual(
+    await p
+      .locator('#questions .start')
+      .evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+    questions.map((q) => q.slug + '.html'),
+  )
+  assert.deepEqual(
+    await p
+      .locator('#questions details a')
+      .evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+    questions.flatMap((q) => q.chapters.map(([key]) => q.slug + '.html#chapter=' + key)),
+  )
   assert.equal(await p.locator('.chapters em').count(), extensions.length)
   assert.equal(
     await p.locator('.buttons a[href="essay.html"]').textContent(),
@@ -209,7 +236,7 @@ try {
   await p.waitForSelector('#heading:not(:empty)')
   assert.equal(p.url(), new URL(entry, site).href)
   assert(await p.locator('#stale').isHidden())
-  const active = only ?? '04'
+  const active = question ? '04' : (only ?? '04')
   const path = catalogue.find((j) => j.id === active)
   const { story } = await import('./' + releases[active] + '/story.ts')
   const chapter = path.chapters.find((c) => c.refs.length > 1) ?? path.chapters[0]
@@ -224,6 +251,7 @@ try {
     const a = p.locator(
       '[id="' + ref + '"] a[href^="' + path.stem + '.html#chapter=' + chapter.key + '&"]',
     )
+    await p.check('#legacy-links')
     await a.focus()
     await a.press('Enter')
     await p.waitForSelector('#heading:not(:empty)')
@@ -331,6 +359,7 @@ try {
   await p.waitForSelector('#reader')
   assert.deepEqual(await p.locator('.text p').allTextContents(), contents)
   assert.match(await p.textContent('.copyright'), /版权.*撤下原文/)
+  await p.check('#legacy-links')
   await p.click('a.jump[href^="j04.html?lang=zh#chapter=genome"]')
   await p.waitForSelector('#heading:not(:empty)')
   assert.match(await p.textContent('#copy'), /[一-鿿]/)
@@ -344,7 +373,10 @@ try {
   await p.click('#close')
   await p.click('#companion')
   await p.waitForSelector('#return:visible')
-  await p.locator('.passage').nth(18).evaluate((a) => a.scrollIntoView())
+  await p
+    .locator('.passage')
+    .nth(18)
+    .evaluate((a) => a.scrollIntoView())
   await p.click('#language')
   await p.waitForSelector('html[lang=en] #return:visible')
   await p.click('#language')

@@ -2,9 +2,9 @@
 
 [Direction](design.md) · [Terms](../../GLOSSARY.md#collections-and-journeys) · [Storyboard](storyboard.md) · [First-edition register](#first-edition-register)
 
-## Current film and planned journeys
+## Current edition
 
-Watch follows the essay’s central puzzle in one self-contained story. Read preserves Wang’s full argument. Explore offers independent questions. Keep the existing journeys and their addresses while the thirteen [proposed journeys](storyboard.md#journeys) and quieter [reading layout](storyboard.md#read) await production.
+Watch follows the essay’s central puzzle in one self-contained story. Read preserves Wang’s full argument. Explore offers independent questions. The [gallery](site/index.html#questions) opens ten journeys in any order. The [first edition](site/index.html#archive) keeps its original addresses and clocks.
 
 ### Watch
 
@@ -17,44 +17,32 @@ The [film](site/film.html) runs nine minutes. [The cut](film/cut.mjs) gives ever
 
 ### Read
 
-Preserve all 61 passage destinations in the original Chinese essay. The [reading plan](storyboard.md#read) proposes thirteen invitations at particular turns. Let the introduction and the final reflection stand alone. Keep evidence and optional alternatives available without inserting new questions into Wang’s prose.
+Keep the Chinese essay and all 61 passage addresses. The [reading storyboard](storyboard.md#read) identifies ten invitations and one close look. The reader can reveal the original links separately.
 
 ### Explore
 
-Choose by question. The list is sorted by slug. Topics are filters, and each journey has its own stable chapter keys.
+The [question register](source/questions.mjs) owns the bilingual titles, stable slugs, chapter keys, editorial durations, passage links and optional neighbors. The ten journeys have four chapters each. Together they run 31:30. The order below carries no prerequisites.
 
-- [The molecular turbine](storyboard.md#atp-synthase) · How does a membrane help a cell make ATP?
-- [A day in a test tube](storyboard.md#biological-clock) · Can molecules keep time without a cell?
-- [The invention of death](storyboard.md#cell-death) · Why maintain machinery that can dismantle a cell?
-- [The river that remembers](storyboard.md#cell-identity) · How does a liver cell remain a liver cell?
-- [Running to stay still](storyboard.md#coevolution) · What happens when the environment evolves too?
-- [The aperiodic crystal](storyboard.md#dna-copying) · How can a molecule carry a message and make a copy?
-- [An old partner inside](storyboard.md#endosymbiosis) · What traces of a bacterium remain inside a cell?
-- [When many become one](storyboard.md#individuality) · When does a group of cells count as an individual?
-- [The unbroken lineage](storyboard.md#living-lineage) · What fits inside the beginning of an elephant?
-- [A familiar voice](storyboard.md#memory) · How can a memory outlast many of its molecules?
-- [The world in a breath](storyboard.md#oxygenated-earth) · Why didn’t oxygen fill the air as soon as life began making it?
-- [The age of a newborn](storyboard.md#rejuvenation) · Why can aging parents have young offspring?
-- [Borrowed sunlight](storyboard.md#sunlight) · What reaches a cell from a sunlit leaf?
+- [Did the red protein help trigger cell death?](site/cell-death.html) · [Storyboard](storyboard.md#cell-death)
+- [Can molecules keep time without a cell?](site/biological-clock.html) · [Storyboard](storyboard.md#biological-clock)
+- [Which cells swim, and which make the next generation?](site/individuality.html) · [Storyboard](storyboard.md#individuality)
+- [Where do the original DNA strands go after two rounds of copying?](site/dna-copying.html) · [Storyboard](storyboard.md#dna-copying)
+- [What if protons take a shortcut around the motor?](site/atp-synthase.html) · [Storyboard](storyboard.md#atp-synthase)
+- [Can a cell keep its place on DNA as it divides?](site/cell-identity.html) · [Storyboard](storyboard.md#cell-identity)
+- [Does a new life start at zero?](site/rejuvenation.html) · [Storyboard](storyboard.md#rejuvenation)
+- [After lunch, what can cycle back to a leaf?](site/sunlight.html) · [Storyboard](storyboard.md#sunlight)
+- [Could water hold oxygen while the air had very little?](site/oxygenated-earth.html) · [Storyboard](storyboard.md#oxygenated-earth)
+- [Who shapes a pine cone, a bird or a squirrel?](site/coevolution.html) · [Storyboard](storyboard.md#coevolution)
 
-### Where the previous cuts go
+### Editorial choices
 
-- **Opening and ending.** The film returns to Dublin and Wang’s closing reflection after the liver cell returns. Move the test-tube prediction and the flat population trace into [the clock journey](storyboard.md#biological-clock). Keep the assays distinct.
-- **Crystal, sunlight and turbine.** Open each with a problem that can be seen in one view. Give the crystal a copying error, sunlight separate paths for matter and energy, and the turbine a bypass.
-- **River, lineage, newborn and death.** Each gains a local comparison and returns to its opening case. Keep the fibroblast reset with the reprogramming examples in Explore. Give the axon a separate scale cue.
-- **Clock and chase.** Begin with predictions a viewer can test. Close the clock at the limits of a measurement and the chase on a third participant that changes the comparison.
-- **Partners.** Split the old journey into [mitochondrial ancestry](storyboard.md#endosymbiosis) and [biological individuality](storyboard.md#individuality). A remnant genome and a reproducing group answer different questions.
-- **Planet and memory.** Follow a breath back to oxygen sources and sinks. Give the shore story its own journey about a familiar voice. The central film brings energy and inherited information together.
+The film carries the opening, closing, mitochondrial ancestry and the return to the cell. The clock borrows the epilogue’s prediction. The egg and the age estimate share one question. The memory recap stays in the archive. A molecular lifetime alone cannot explain a remembered voice.
 
-### Review and migration
-
-Review the straight-through film with all links closed, then enter any journey cold. Try a chapter from the film and the essay. Check whether a reader can name what changed, what persisted and where the explanation stops. Review each new scientific bridge, translation and sequence in motion before release.
-
-The before snapshot is [what-is-life-before-rewrite](https://github.com/qianyizhang/bio-os/tree/what-is-life-before-rewrite) at `1c5e1b5`. During migration, inventory every old address. Where the same action survives, resolve the old key to it. For a split or an omitted case, keep the first-edition destination available until a faithful alternative exists. Do not redirect a specific comparison to an unrelated opening shot. Test saved URLs and preview cuts before switching the register.
+The [first-edition preview](site/preview.mp4) uses the original clocks. Keep each original chapter, inspection and comparison on the corresponding numbered page. Only link directly to a recut when the new address is intended. A matching subject does not imply a matching playback offset.
 
 ## First-edition register
 
-The following tables still drive the [current build](source/plan.mjs). Their order and numbers identify the existing 112 chapters in twelve journeys and two framing shorts. The new plan above leaves these inputs intact.
+The following tables still drive the [current build](source/plan.mjs). Their order and numbers identify the existing 112 chapters in twelve journeys and two framing shorts. They remain the source of the first-edition exports and the context records used in Watch.
 
 The third column names passages on the [standalone essay page](site/essay.html) by section and subject. The first is the default reading destination. A reader arriving from another related passage can return to that passage. A plus marks an extension by Bio OS. Each film carries separate scientific evidence and limitations.
 

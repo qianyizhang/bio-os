@@ -1,3 +1,5 @@
+import { detours } from '../explore/detour.js'
+import { questions } from './questions.mjs'
 import { choose } from './language.js'
 import { pageLanguage } from './page-locale.js'
 
@@ -28,18 +30,25 @@ const query = new URLSearchParams(location.search)
 const chapter = query.get('back')
 // The passage that opened the detour may differ from the one being read.
 const origin = query.get('passage') ?? location.hash.slice(1)
-const jump = Array.from(document.querySelectorAll('.jump')).find((a) => {
+const legacy = Array.from(document.querySelectorAll('.jump')).find((a) => {
   const href = a.getAttribute('href')
   return href === chapter + '&read=' + origin
 })
-if (jump) {
+const question = questions.find((q) =>
+  q.chapters.some(
+    ([key, , , , id]) => q.slug + '.html#chapter=' + key === chapter && id === origin,
+  ),
+)
+const route = legacy?.getAttribute('href') ?? (question && chapter + '&read=' + origin)
+if (route) {
   const offset = Number(query.get('offset'))
   const back = document.getElementById('return')
   back.textContent = choose('← Return to film', '← 返回影片')
-  back.href =
-    jump.getAttribute('href') + (Number.isFinite(offset) && offset > 0 ? '&offset=' + offset : '')
+  back.href = route + (Number.isFinite(offset) && offset > 0 ? '&offset=' + offset : '')
   back.hidden = false
 }
 
 // Validate the unmodified local link before adding the language parameter.
-pageLanguage(jump && origin)
+pageLanguage(route && origin)
+const visit = detours(choose('Resume reading', '继续阅读'))
+for (const a of document.querySelectorAll('.invitation')) visit(a)

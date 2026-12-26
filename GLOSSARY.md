@@ -50,7 +50,7 @@ A way to discover related journeys. A journey may belong to several topics. Topi
 
 **Series**
 
-A grouping used by Human Biology and the first edition of What Is Life? The new What Is Life? plan uses topics.
+A grouping used by Human Biology and the first edition of What Is Life? The current What Is Life? gallery offers independent questions.
 
 **Slug**
 
@@ -86,7 +86,7 @@ A timed caption, focus change or instruction inside a shot or scene.
 | --- | --- |
 | Watch · 观看 | Play the central film. |
 | Read · 阅读 | Open the essay. |
-| Explore · 探索 | Choose an independent journey by question or topic. |
+| Explore · 探索 | Choose an independent journey by its question. |
 | Go deeper · 深入探索 | Open the relevant chapter of a journey. |
 | Related · 相关内容 | Offer another subject with a reason to follow it. |
 | Sources · 来源与依据 | Inspect the evidence and limits for the current explanation. |

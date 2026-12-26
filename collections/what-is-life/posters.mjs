@@ -1,3 +1,4 @@
+import { questions } from './source/questions.mjs'
 // Capture the real, clean film stage. Requires Chrome with WebP.
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
@@ -9,6 +10,7 @@ const { chromium } = createRequire(new URL('../../journeys/source/package.json',
 )
 
 const times = {
+  ...Object.fromEntries(questions.map((q) => [q.slug, q.poster])),
   Prologue: ['dublin', 15],
   Epilogue: ['next', 26],
   12: ['moment', 4],
@@ -24,7 +26,8 @@ const times = {
   '04': ['genome', 45],
   '08': ['tube', 38],
 }
-const ids = process.argv.length > 2 ? process.argv.slice(2) : catalogue.map((f) => f.id)
+const all = [...catalogue, ...questions.map((q) => ({ id: q.slug, stem: q.slug }))]
+const ids = process.argv.length > 2 ? process.argv.slice(2) : all.map((f) => f.id)
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 try {
   const p = await browser.newPage({ offline: true, reducedMotion: 'no-preference' })
@@ -61,7 +64,7 @@ try {
     )
   }
   for (const id of ids) {
-    const film = catalogue.find((j) => j.id === id)
+    const film = all.find((j) => j.id === id)
     assert(film, 'Unknown film ' + id)
     await capture(film.stem, film.stem, times[id], 960, 600)
     if (id === '04') await capture(film.stem, 'cover', ['river', 6], 1650, 1100)

@@ -1,3 +1,4 @@
+import { questions, invitation } from './questions.mjs'
 import { duration as filmDuration } from '../film/cut.mjs'
 import { catalogue } from './releases.mjs'
 import { clips, previewLength } from './preview.mjs'
@@ -43,8 +44,8 @@ function shell(body, style, read = false, script = '') {
 ${title}
 <style>${style}</style>
 <body class="${read ? 'reading' : 'exploring'}">
-<header><a class="word" href="index.html">${glyph} Bio OS ${word("What Is Life?", "生命是什么？")}</a>
-<nav aria-label="Collection" data-label-zh="影片集"><a class="back-projects" href="https://qianyizhang.github.io/">${word("← Projects", "← 项目索引")}</a><a href="film.html">${word("Watch", "观看")}</a><a href="essay.html" ${read ? 'aria-current="page"' : ''}>${word("Read", "阅读")}</a><a href="index.html" ${read ? '' : 'aria-current="page"'}>${word("Explore", "探索")}</a><button type="button" id="language">中文</button></nav></header>
+<header><a class="word" href="index.html">${glyph} Bio OS ${word('What Is Life?', '生命是什么？')}</a>
+<nav aria-label="Collection" data-label-zh="影片集"><a class="back-projects" href="https://qianyizhang.github.io/">${word('← Projects', '← 项目索引')}</a><a href="film.html">${word('Watch', '观看')}</a><a href="essay.html" ${read ? 'aria-current="page"' : ''}>${word('Read', '阅读')}</a><a href="index.html#questions" ${read ? '' : 'aria-current="page"'}>${word('Explore', '探索')}</a><button type="button" id="language">中文</button></nav></header>
 ${body}
 ${script ? '<script>' + script + '</script>' : ''}
 </body></html>\n`
@@ -63,7 +64,15 @@ function byPassage(p) {
         `<a class="jump" href="${target}">${play}<span>${word(j.id + ' · ' + ch.title, displayId(j.id) + ' · ' + titles[j.stem].chapters[ch.key])}${ch.extra ? '<em data-en="Extension">延伸</em>' : ''}</span></a>`,
       )
     }
-  return links.length ? `<aside aria-label="Related films" data-label-zh="相关影片">${links.join('')}</aside>` : ''
+  const q = invitation(p.id)
+  const feature = q
+    ? `<a class="invitation" href="${q.slug}.html#chapter=${q.chapters[0][0]}&amp;read=${p.id}">${play}${word(...q.question)}</a>`
+    : p.id === '08.partners'
+      ? `<a class="invitation" href="j10.html#chapter=traces&amp;offset=50&amp;read=08.partners">${play}${word('Inside the mitochondrial ribosome', '走进线粒体核糖体')}</a>`
+      : ''
+  return links.length
+    ? `<aside aria-label="Related films" data-label-zh="相关影片">${feature}<div class="first-links">${links.join('')}</div></aside>`
+    : ''
 }
 
 export function reader(style, script, lines) {
@@ -95,17 +104,17 @@ export function reader(style, script, lines) {
   return shell(
     `
     <main id="reader">
-    <nav aria-label="Contents" data-label-zh="文章目录" id="outline"><a id="return" hidden></a><details open><summary data-en="Contents">目录</summary>${nav}</details></nav>
+    <nav aria-label="Contents" data-label-zh="文章目录" id="outline"><a id="return" hidden></a><details open><summary data-en="Contents">目录</summary>${nav}</details><label class="legacy-option"><input type="checkbox" id="legacy-links">${word('First-edition links', '显示初版链接')}</label></nav>
     <article>
       <div class="intro">
       <h1 data-en="What Is Life?">生命是什么？</h1>
       <p class="subtitle" data-en="Rereading Schrödinger in the age of artificial intelligence">在人工智能时代重读薛定谔</p>
       <div class="byline" data-en="Wang Xiaodong · The Intellectual · 20 December 2026">王晓东　《知识分子》　2026 年 12 月 20 日</div>
-      <a href="https://mp.weixin.qq.com/s/oV3MRA6YNXeu7VwQQWe_ew" target="_blank" rel="noopener noreferrer">${word("Read the original on WeChat", "前往微信阅读原文")} ${arrow}</a>
+      <a href="https://mp.weixin.qq.com/s/oV3MRA6YNXeu7VwQQWe_ew" target="_blank" rel="noopener noreferrer">${word('Read the original on WeChat', '前往微信阅读原文')} ${arrow}</a>
       <p class="scope copyright" data-en="Copyright in the Chinese essay belongs to the original rights holders. Bio OS will remove it at the request of the author or a rights holder. Bio OS added the introduction heading, film links and films.">原文版权归作者及相关权利人所有。如作者或权利人要求，Bio OS 将撤下原文。引子标题、影片链接及影片由 Bio OS 添加。</p>
       <details class="scope colophon" lang="zh-Hans"><summary data-en="Original credits and illustration notes">原文署名与配图说明</summary><p>撰文｜王晓东（北京生命科学研究所所长、资深研究员）</p><p>所提供的文字不含图片。引子配图来源为 Anthropic 官网，第一节配图来源为剑桥大学出版社。</p></details></div>
       ${content}
-      <footer><a href="#reader" data-en="Back to top ↑">回到开头 ↑</a><span class="portfolio-links"><a href="https://qianyizhang.github.io/">${word('← Projects', '← 项目索引')}</a><a href="https://github.com/qianyizhang/bio-os" target="_blank" rel="noopener noreferrer">GitHub ${arrow}</a></span><a href="index.html">${word("Explore films", "探索影片")} ${arrow}</a></footer>
+      <footer><a href="#reader" data-en="Back to top ↑">回到开头 ↑</a><span class="portfolio-links"><a href="https://qianyizhang.github.io/">${word('← Projects', '← 项目索引')}</a><a href="https://github.com/qianyizhang/bio-os" target="_blank" rel="noopener noreferrer">GitHub ${arrow}</a></span><a href="index.html">${word('Explore films', '探索影片')} ${arrow}</a></footer>
     </article>
     </main>`,
     style,
@@ -133,8 +142,24 @@ function row(j, film) {
       <div class="story">${j.series ? '' : '<small>' + word(j.id, displayId(j.id)) + '</small>'}
       <${heading}><a href="${href}" data-zh="${escape(titles[j.stem].title)}">${escape(j.title)}</a></${heading}><p data-zh="${escape(titles[j.stem].question)}">${escape(j.question)}</p>
       ${description(j, film)}</div>
-      <a class="watch" href="${href}">${play} ${word("Play", "播放")} · ${clock(film.duration)}</a></article>`
+      <a class="watch" href="${href}">${play} ${word('Play', '播放')} · ${clock(film.duration)}</a></article>`
 }
+function question(q) {
+  let time = 0
+  const chapters = q.chapters.map(([key, seconds, en, zh]) => {
+    const start = time
+    time += seconds
+    return `<a href="${filmLink(q.slug, key)}"><time>${clock(start)}</time>${word(en, zh)}</a>`
+  })
+  return `<article class="question" id="${q.slug}">
+    <a class="start" href="${q.slug}.html">
+      <div class="art"><img width="960" height="600" src="${q.slug}.webp" alt=""><span>${play} ${clock(time)}</span></div>
+      <h3>${word(...q.question)}</h3>
+    </a>
+    <details><summary>${word(...q.name)}</summary>${chapters.join('')}</details>
+  </article>`
+}
+
 function preview() {
   const transcript = clips
     .map(
@@ -143,7 +168,7 @@ function preview() {
     )
     .join('')
   return `<dialog id="preview" aria-labelledby="preview-title">
-    <div class="slate"><h2 id="preview-title" data-zh="影片集预告">Collection preview</h2>
+    <div class="slate"><h2 id="preview-title" data-zh="初版预告">First-edition preview</h2>
     <button class="close" type="button" aria-label="Close preview" data-label-zh="关闭预告" autofocus>×</button></div>
     <div id="screen">
       <video playsinline preload="none" src="preview.mp4" poster="cover.webp" aria-label="What Is Life? A silent preview with Chinese and English captions" data-label-zh="《生命是什么？》中英双语字幕无声预告"></video>
@@ -155,7 +180,7 @@ function preview() {
       </div>
     </div>
     <p id="media-error" data-zh="本地预告无法播放。请阅读下方字幕或直接打开影片。" hidden>Unable to play the local preview. Use the transcript below or open a film directly.</p>
-    <div class="now"><span id="current-film"></span><a id="enter">${word("Explore this moment", "进入这一幕")} ${arrow}</a></div>
+    <div class="now"><span id="current-film"></span><a id="enter">${word('Explore this moment', '进入这一幕')} ${arrow}</a></div>
     <details><summary data-zh="中英字幕">Transcript · 中英字幕</summary>
       <p data-zh="预告中的片段经过加速。选择一行字幕即可重播。">Selected scenes are accelerated. Choose a line to replay it.</p>
       <ol>${transcript}</ol>
@@ -175,25 +200,27 @@ export function explore(films, style, script) {
       return `<section class="series" id="series-${index + 1}"><h2><span>${['I', 'II', 'III'][index]}</span>${word(name, seriesZh[name])}</h2>${rows}</section>`
     })
     .join('')
-  const minutes = Math.round([...films.values()].reduce((time, f) => time + f.duration, 0) / 60)
+
   return shell(
     `
   <main>
     <section class="cover">
       <img data-zh-alt="肝细胞剖面，可见细胞质和细胞核" src="cover.webp" alt="A section through the cytoplasm and nucleus of a liver cell">
-      <a href="preview.mp4" id="watch" aria-haspopup="dialog">${play} ${word("Journey preview", "旅程预告")} · ${clock(previewLength)}</a>
       <div class="lead"><p lang="zh-Hans" id="alternate-title" data-zh="What Is Life?">生命是什么？</p>
         <h1 data-zh="生命是什么？">What Is Life?</h1>
         <p data-zh="组成生命的物质几乎都在不断更替，生命如何延续？">How does life keep going when almost everything it’s made of keeps changing?</p>
-        <div class="buttons"><a class="primary" href="film.html">${play} ${word("Watch film", "观看主片")} · ${clock(filmDuration)}</a>
+        <div class="buttons"><a class="primary" href="film.html">${play} ${word('Watch film', '观看主片')} · ${clock(filmDuration)}</a>
         <a href="essay.html">${word('Read the essay in Chinese', '阅读原文')} ${arrow}</a></div></div>
     </section>
     <div class="shelf">
-      <div class="opening"><p>${word("After ", "缘起于")}<a href="essay.html" lang="zh-Hans">王晓东《生命是什么？》</a></p>
-      <p data-zh="${series.length} 个系列　·　${journeys.length} 段旅程　·　共 ${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分钟">${series.length} series　·　${journeys.length} journeys　·　${Math.floor(minutes / 60)}h ${minutes % 60}m total</p></div>
+      <section id="questions" aria-labelledby="choose"><div class="selection"><h2 id="choose">${word('What would you like to find out?', '你想弄明白什么？')}</h2><span>${word('10 journeys · About 3 minutes each', '10 段旅程 · 每段约 3 分钟')}</span></div><div class="questions">${questions.map(question).join('')}</div></section>
+      <div class="original"><details id="archive"><summary>${word('First edition · 12 journeys and two shorts', '初版 · 12 段旅程与两部短片')}</summary>
+      <div class="opening"><p>${word('After ', '缘起于')}<a href="essay.html" lang="zh-Hans">王晓东《生命是什么？》</a></p>
+      </div>
       ${row(catalogue[0], films.get('Prologue'))}
       ${list}
       ${row(catalogue.at(-1), films.get('Epilogue'))}
+      </details><a href="preview.mp4" id="watch" aria-haspopup="dialog">${play} ${word('First-edition preview', '初版预告')} · ${clock(previewLength)}</a></div>
       <footer><a href="essay.html#10.ai">${word('Return to the essay', '返回原文')} ${arrow}</a><span class="portfolio-links"><a href="https://qianyizhang.github.io/">${word('← Projects', '← 项目索引')}</a><a href="https://github.com/qianyizhang/bio-os" target="_blank" rel="noopener noreferrer">GitHub ${arrow}</a></span><a href="#" data-zh="回到开头 ↑">Back to top ↑</a></footer>
     </div>
   </main>

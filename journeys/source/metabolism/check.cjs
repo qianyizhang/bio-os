@@ -59,8 +59,10 @@ async function check(story, extra, edition) {
         .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
       if (edition) {
         assert(internal.length)
-        assert(internal.every((href) => href.startsWith('essay.html?') && href.includes('#')))
-        edition.checkNotes?.(b, internal)
+        const reading = internal.filter((href) => href.startsWith('essay.html?') && href.includes('#'))
+        assert(reading.length)
+        assert.deepEqual(internal.filter((href) => !reading.includes(href)).sort(), edition.related ?? [])
+        edition.checkNotes?.(b, reading)
       } else assert.deepEqual(internal, [])
       await click('#close')
       await click('#glossary')

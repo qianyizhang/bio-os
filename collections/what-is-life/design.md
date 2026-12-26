@@ -6,7 +6,7 @@
 
 ## Watch, Read and Explore
 
-The [central film](site/film.html) implements Watch. Read and Explore retain their first-edition destinations while the [journey plan](plan.md#explore) awaits production. See the [terms](../../GLOSSARY.md#collections-and-journeys).
+The [central film](site/film.html) implements Watch. Read offers optional detours into [ten independent journeys](plan.md#explore). The first edition keeps its own addresses. See the [terms](../../GLOSSARY.md#collections-and-journeys).
 
 **Watch** follows one question in one sitting. How can a living system keep going while its parts change? Someone who never reads the essay should recognize the returning cell, know what powers its renewal and see what can pass to the future. Let the viewer discover the two directions before naming them together. Energy flows through space. Information travels through time. Wang’s larger question about continuity remains open.
 
@@ -38,7 +38,7 @@ For visual comfort, avoid decorative fields of dark openings, repeated bright ri
 
 Screen the film with all detours closed. Ask a first-time viewer to point to the red protein before it crosses the membrane and to explain why the DNA loop matters. Can they distinguish energy for renewal, inherited instructions and the environment left by earlier life? Open a journey directly and ask what changed, what remained and how the viewer could tell. For one detour from each entrance, check that a viewer can return without searching. Record confusion separately from link checks.
 
-The [cut](film/cut.mjs) owns the timing and words. The [production map](film/scenes.js) owns the transitions. The [plan](plan.md) describes the proposed transition for journeys and reading links. The [production guide](README.md) describes the current build.
+The [cut](film/cut.mjs) owns the timing and words. The [production map](film/scenes.js) owns the transitions. The [plan](plan.md) describes the current choices for journeys and reading links. The [production guide](README.md) describes the current build.
 
 ## Refinement
 

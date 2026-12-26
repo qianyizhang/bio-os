@@ -1,3 +1,4 @@
+import { questions } from './questions.mjs'
 import { plan } from './plan.mjs'
 
 // Editorial order and chapter addresses belong to the plan. The folders are
@@ -26,6 +27,7 @@ export const catalogue = plan.map((entry) => {
 })
 if (catalogue.length !== Object.keys(releases).length) throw Error('Unplanned film in releases')
 export const siteFiles = [
+  ...questions.flatMap(({ slug }) => [slug + '.html', slug + '.webp']),
   'index.html',
   'film.html',
   'essay.html',

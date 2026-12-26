@@ -1,6 +1,16 @@
 import { choose, zh, link } from './language.js'
 import { pageLanguage } from './page-locale.js'
 
+const archive = document.getElementById('archive')
+function revealArchive() {
+  const item = document.getElementById(location.hash.slice(1))
+  if (item && archive.contains(item)) {
+    archive.open = true
+    item.scrollIntoView()
+  }
+}
+revealArchive()
+addEventListener('hashchange', revealArchive)
 pageLanguage()
 if (zh) {
   document.getElementById('alternate-title').lang = 'en'
@@ -76,7 +86,10 @@ for (const cut of cuts)
   }
 movie.ontimeupdate = movie.onseeking = movie.onseeked = sync
 movie.onplay = movie.onpause = () => {
-  toggle.setAttribute('aria-label', movie.paused ? choose('Play preview', '播放预告') : choose('Pause preview', '暂停预告'))
+  toggle.setAttribute(
+    'aria-label',
+    movie.paused ? choose('Play preview', '播放预告') : choose('Pause preview', '暂停预告'),
+  )
   icon.setAttribute('d', movie.paused ? playIcon : 'M1 2h4v12H1zM9 2h4v12H9z')
   sync()
 }
@@ -93,7 +106,10 @@ movie.onclick = toggle.onclick = () => {
 }
 function fit(on) {
   preview.classList.toggle('fit', on)
-  expand.setAttribute('aria-label', on ? choose('Restore preview', '退出全屏') : choose('Full screen', '全屏'))
+  expand.setAttribute(
+    'aria-label',
+    on ? choose('Restore preview', '退出全屏') : choose('Full screen', '全屏'),
+  )
 }
 expand.onclick = async () => {
   if (document.fullscreenElement === screenArea) return document.exitFullscreen()

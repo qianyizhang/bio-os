@@ -20,8 +20,7 @@ function marked(value, source) {
 sameKeys(guide, sections.flatMap((s) => [s.id, ...s.passages.map((p) => p.id)]))
 Object.values(guide).forEach(text)
 
-export function checkLocale(story, locale) {
-  const title = titles[story.id]
+export function checkLocale(story, locale, title = titles[story.id]) {
   text(title.title)
   text(title.question)
   const keys = story.beats.map((b) => b.key)
