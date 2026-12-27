@@ -1,10 +1,10 @@
 import { surfaceGeometry } from '../shared/density.js'
-import shells from '../assets/globin-shells.json'
+import shells from '../assets/prepared/globin-shells.json'
 import { T, V, group, sin, cos, PI, seed } from '../metabolism/art.js'
 import { batch, tube, mat } from '../shared/shapes.js'
 import { distantSurface, staticBand, band, blade, basePlate } from '../shared/forms.js'
 import { messageAt, anticodonY, peptideY } from './message.js'
-import core from '../assets/nucleosome.json'
+import core from '../assets/prepared/nucleosome.json'
 // Soft context around the focused actors. These repeat representative shapes, never a population estimate.
 // The DNA and the coarse histone envelope share the same 2CV5 center.
 function chromatin(parent, surface) {

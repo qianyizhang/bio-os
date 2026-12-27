@@ -30,7 +30,7 @@ import { trace } from '../art/proteins.js'
 import { caption } from '../art/caption.js'
 import { chloroplast } from '../art/energy.js'
 import { cyanobacterium } from '../clock/actors.js'
-import ribosome from '../structures/3J9M.json'
+import ribosome from '../../../journeys/source/assets/prepared/3J9M.json'
 
 export function bacterium(root) {
   const g = group(root)

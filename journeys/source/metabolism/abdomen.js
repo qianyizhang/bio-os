@@ -1,7 +1,7 @@
 // s1233 organs stay in one frame. The bowel, spine, thorax and skin are
 // separately fitted teaching exteriors. All luminal and flow paths are authored.
 import body from '../assets/metabolism/body.json'
-import organs from '../assets/metabolism/abdomen.json'
+import organs from '../assets/prepared/abdomen.json'
 import { refine } from '../rbc/smooth.mjs'
 import {
   T,
@@ -73,7 +73,9 @@ function part(key) {
   }
   if (key === 'pancreas') softenSteps(pos, idx)
   if (key !== 'spine') [pos, idx] = refine(pos, idx, key === 'intestine' ? 0.58 : 0.78)
-  if (['stomach', 'gallbladder', 'heart', 'pancreas'].includes(key)) [pos, idx] = refine(pos, idx, 0.83)
+  // The gland's islet reveal is the limiting close-up. A second global
+  // subdivision mostly adds hidden faces. Preserve the thoracic fit.
+  if (key === 'heart') [pos, idx] = refine(pos, idx, 0.83)
   out.setAttribute('position', new T.BufferAttribute(pos, 3))
   out.setIndex(idx)
   out.computeVertexNormals()

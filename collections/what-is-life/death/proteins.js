@@ -20,7 +20,7 @@ import {
 import { bilayer } from '../../../journeys/source/metabolism/membrane.js'
 import { respiratoryChain } from '../turbine/machines.js'
 import { cytochrome, trace } from '../art/proteins.js'
-import model from '../structures/3JBT.json'
+import model from '../../../journeys/source/assets/prepared/3JBT.json'
 
 export function carrier(root) {
   const r = respiratoryChain(root)

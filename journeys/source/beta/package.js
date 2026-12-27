@@ -1,4 +1,4 @@
-import insulin from '../assets/metabolism/1TRZ.json'
+import insulin from '../assets/prepared/1TRZ.json'
 import {
   T,
   V,

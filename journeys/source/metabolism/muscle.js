@@ -32,8 +32,8 @@ import { protein, sugar, hex, drift, carrier } from './molecules.js'
 import { bilayer } from './membrane.js'
 import { flow } from './blood.js'
 import { fusion } from './fusion.js'
-import ir from '../assets/metabolism/6PXV.json'
-import transport from '../assets/metabolism/7WSN.json'
+import ir from '../assets/prepared/6PXV.json'
+import transport from '../assets/prepared/7WSN.json'
 
 export function fibers(root) {
   const tissueGroup = group(root),

@@ -25,7 +25,7 @@ import {
 import { connector, insulinCopies, insulinPair, drift } from './molecules.js'
 import { bilayer } from './membrane.js'
 import { fusion } from './fusion.js'
-import insulin from '../assets/metabolism/1TRZ.json'
+import insulin from '../assets/prepared/1TRZ.json'
 import { band } from '../shared/forms.js'
 import { flow } from './blood.js'
 

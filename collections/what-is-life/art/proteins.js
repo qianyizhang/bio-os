@@ -1,10 +1,10 @@
 import { T, V, group, tissue, ell, light, bar } from '../../../journeys/source/metabolism/art.js'
 import { band } from '../../../journeys/source/shared/forms.js'
-import horse from '../structures/1HRC.json'
+import horse from '../../../journeys/source/assets/prepared/1HRC.json'
 
 // The packed runs use tenths of an angstrom. Reproduce backbone topology
 // without drawing a fictitious straight line across gaps in the deposit.
-export function trace(parent, runs, project, color, width = 1.43) {
+export function trace(parent, runs, project, color, width = 1.43, facets = 6) {
   const material = tissue(color, { rim: 0.44, shine: 19, side: T.DoubleSide })
   for (const points of runs) {
     const path = points.map((p) => project(...p.map((v) => v / 10)))
@@ -21,7 +21,7 @@ export function trace(parent, runs, project, color, width = 1.43) {
         .lerp(guide[Math.ceil(i / 2)], (i % 2) * 0.5)
         .normalize(),
     )
-    const ribbon = band(parent, material, n, 6)
+    const ribbon = band(parent, material, n, facets)
     ribbon.trace(new T.CatmullRomCurve3(path).getPoints(n), width, 0.53, axis)
     ribbon.frustumCulled = true
   }

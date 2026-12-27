@@ -9,6 +9,9 @@ import assert from 'node:assert/strict'
 import { clips, signature, previewLength } from './source/preview.mjs'
 import { catalogue } from './source/releases.mjs'
 
+import { verifyModels } from '../../journeys/source/studio/models.mjs'
+
+verifyModels()
 const base = dirname(fileURLToPath(import.meta.url))
 const require = createRequire(resolve(base, '../../journeys/source/package.json'))
 const { build } = require('esbuild')

@@ -15,7 +15,7 @@ import {
 } from '../metabolism/art.js'
 import { envelope } from './forms.js'
 import { surfaceGeometry } from './density.js'
-import overview from '../assets/precursor.json'
+import overview from '../assets/prepared/precursor.json'
 import { mitochondrion } from './mitochondrion.js'
 import { batch } from './shapes.js'
 
@@ -232,7 +232,7 @@ export function erythroblast(root, group, keep, rnd) {
     [0.45, 2.684, 0.23, 0.42, 0.1],
     [1.09, 2.805, 0.175, 0.146, 0.32],
   ]) {
-    const { g } = mitochondrion(shell)
+    const { g } = mitochondrion(shell, { background: true })
     g.scale.setScalar(size)
     g.position.set(r * cos(a), r * sin(a), depth)
     g.rotation.set(0.54 * sin(2 * a + 0.52), 0.43 * cos(1.68 * a), a + PI / 2 + turn, 'ZXY')

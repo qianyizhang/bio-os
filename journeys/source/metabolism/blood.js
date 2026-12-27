@@ -1,12 +1,12 @@
+import { flowHeight } from '../assets/prepared/red-cell.mjs'
 import { T, V, grid, instances, tissue, tau, cos, sin, point, loop, seed } from './art.js'
 // A biconcave profile of revolution with outward-facing normals. Relative size and orientation in small
 // teaching vessels are chosen for visibility, never a hematocrit.
 export const disc = grid(42, 26, (u, v) => {
   const a = u * tau,
     t = v * Math.PI,
-    r = sin(t),
-    x = r * r
-  return [r * cos(a), cos(t) * (0.207 + 2.003 * x - 1.123 * x * x) * 0.56, r * sin(a)]
+    r = sin(t)
+  return [r * cos(a), cos(t) * flowHeight(r), r * sin(a)]
 })
 export function flow(parent, path, r, n, period = 8) {
   const cells = instances(parent, disc, n, tissue('#fff0df', { rim: 0.39, shine: 28, glow: 0.06 }))

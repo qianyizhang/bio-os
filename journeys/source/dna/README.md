@@ -39,9 +39,9 @@ The DNA close-up uses bases 132–184 of [V00499.1](https://www.ebi.ac.uk/ena/br
 
 At the ribosome, the film enlarges individual nucleosides from 1EHZ around the active triplet. It shows the start excerpt and the final stop separately, leaving the intervening sequence out. The folded globins use the alpha-carbon traces and the helix ranges in Protein Data Bank (PDB) entry 2HHB. The two-residue annotation on the alpha chain is drawn as a turn. The ribbon widens over helical regions. Heme appears in its deposited pocket. The intervening motion illustrates folding and does not reconstruct kinetics.
 
-The ordinary build uses [machines](models.json), [shared globins](../assets/2hhb.json), their [surface envelopes](../assets/globin-shells.json) and the [reduced anatomy](../assets/overview.json), [precursor landmarks](../assets/precursor.json) and [nucleosome paths](../assets/nucleosome.json). See the [shared build guide](../README.md) for preparation order. To regenerate the machine and globin coordinates, verify [structures.sha256](structures.sha256), then run [models.py](models.py) from this directory. The verified extraction environment used Python 3.12, gemmi 0.7.5, NumPy 2.5.5, SciPy 1.18.1 and scikit-image 0.26.0.
+The ordinary build uses [machines](../assets/prepared/models.json), [shared globins](../assets/prepared/2hhb.json), their [surface envelopes](../assets/prepared/globin-shells.json) and the [reduced anatomy](../assets/overview.json), [precursor landmarks](../assets/prepared/precursor.json) and [nucleosome paths](../assets/prepared/nucleosome.json). Follow [shared model review](../../../docs/shared-models.md) to update the working set. The [molecular package](https://github.com/qianyizhang/med-assets/tree/main/models/molecular) owns the deposits, environment pins and [expression recipe](https://github.com/qianyizhang/med-assets/blob/main/models/molecular/recipes/expression.py).
 
-| Local deposit | Derived asset |
+| Deposit | Derived asset |
 | --- | --- |
 | [8XRJ](https://www.rcsb.org/structure/8XRJ) | Human RNA polymerase II, author chains A–L, smoothed density surface |
 | [6QZP](https://www.rcsb.org/structure/6QZP) | Human ribosome, large and small subunits separated by chain prefix, excluding the S6 transfer RNA (tRNA) chain |

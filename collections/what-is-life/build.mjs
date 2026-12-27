@@ -16,6 +16,9 @@ import { explore, reader } from './source/pages.mjs'
 import { clips, signature } from './source/preview.mjs'
 import { catalogue, siteFiles } from './source/releases.mjs'
 
+import { verifyModels } from '../../journeys/source/studio/models.mjs'
+
+verifyModels()
 const home = dirname(fileURLToPath(import.meta.url))
 const studio = resolve(home, '../../journeys/source')
 const require = createRequire(resolve(studio, 'package.json'))
@@ -218,6 +221,7 @@ for (const q of questions) {
 }
 // The central film owns its performance and resolves detours against the register.
 const central = await build({
+  metafile: true,
   stdin: { contents: entry(films, read), resolveDir: home },
   nodePaths: [resolve(studio, 'node_modules')],
   bundle: true,
@@ -227,6 +231,27 @@ const central = await build({
   legalComments: 'none',
   loader: { '.glsl': 'text', '.txt': 'text' },
 })
+inputs.set('film', [
+  central.metafile,
+  [
+    'film/compile.mjs',
+    'film/context.mjs',
+    'film/cut.mjs',
+    'film/page.html',
+    'film/style.css',
+    'plan.md',
+    'source/plan.mjs',
+    'source/catalogue.zh.json',
+    'source/direction.ts',
+    '../../journeys/source/metabolism/evidence.ts',
+    '../../journeys/source/metabolism/direction.ts',
+    'source/questions.mjs',
+    'source/releases.mjs',
+    'source/passages.mjs',
+    'source/titles.mjs',
+    ...catalogue.flatMap(({ folder }) => [folder + '/story.ts', folder + '/zh.json']),
+  ].map((name) => resolve(home, name)),
+])
 const centralStyle = await style(read('film/style.css'))
 pages.set(
   'film.html',

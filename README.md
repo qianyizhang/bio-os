@@ -60,7 +60,7 @@ Personal exploration is stored in your browser and can be exported. Exploring a 
 
 ## Develop with Codex
 
-For a Git checkout, install [Git LFS](https://git-lfs.com/) before cloning. Run `git lfs install` once, then `git lfs pull` from the repository root to fetch the collection previews, anatomy meshes and compressed molecular structures. The release ZIP already contains its assets.
+For a Git checkout, install [Git LFS](https://git-lfs.com/) before cloning. Run `git lfs install` once, then `git lfs pull` from the repository root to fetch the collection previews and anatomy meshes. [Prepared biological models](docs/shared-models.md) travel in Git. The source deposits for rebuilding them live in med-assets. The release ZIP already contains its assets.
 
 Requirements: Python 3.11+, [uv](https://docs.astral.sh/uv/), Node.js 22.23.4+ and npm 9.6.5+. Use Node.js 24 for the tested path.
 

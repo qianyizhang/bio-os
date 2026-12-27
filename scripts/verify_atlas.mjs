@@ -261,7 +261,12 @@ async function discovery() {
   for (const url of editions) {
     const response = await page.request.get(url);
     assert.ok(response.ok(), url);
-    assert.match(await response.text(), /<title>/i);
+    // The bilingual edition stores its alternate title on the title element.
+    const title = await page.evaluate(
+      (html) => new DOMParser().parseFromString(html, "text/html").title.trim(),
+      await response.text(),
+    );
+    assert.ok(title, "Missing collection title at " + url);
   }
   await sheet("close");
   const before = await journal();

@@ -132,7 +132,7 @@ export function production(root) {
   )
   tube(root, tissue('#dc5268', { opacity: 0.41 }), path, 0.62, 91, 26)
   const animate = flow(root, path, 0.46, 18, 14)
-  const power = mitochondrion(backdrop)
+  const power = mitochondrion(backdrop, { background: true })
   power.g.scale.setScalar(0.22)
   power.g.position.set(1.78, -2.09, 0.3)
   power.g.rotation.z = 0.24

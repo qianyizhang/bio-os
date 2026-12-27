@@ -1,5 +1,5 @@
 import * as T from 'three'
-import shells from '../assets/globin-shells.json'
+import shells from '../assets/prepared/globin-shells.json'
 const cache = new WeakMap()
 export function surfaceGeometry(packed) {
   if (!cache.has(packed)) {

@@ -49,7 +49,7 @@ The bridge between series is hemoglobin. Visit [the iron site that binds oxygen]
 
 Keep **meaning** and **mesh density** separate. A distant organ needs the right contour, orientation and attachments. A working section needs its moving boundaries. A molecular view can switch between a readable ribbon, an enclosing surface and a targeted cutaway. Preserve the same landmarks through each switch. Remove a detail if it obscures the action or shimmers at the intended viewing size. Add a dimension only where a source and projection support it.
 
-Use [shared assets](source/assets/) for stable shapes, [shared geography](source/shared/geography.js) for landmarks and [the playback timeline](source/shared/timeline.ts) for pacing. New films may reuse a place without following the same individual. Record the source frame, modifications, credit and review limits before promoting an asset to a shared library. The [authoring guide](source/README.md) describes what is reusable today.
+Follow [shared model admission](../docs/shared-models.md) for reusable masters. Use [shared assets](source/assets/) for stable shapes, [shared geography](source/shared/geography.js) for landmarks and [the playback timeline](source/shared/timeline.ts) for pacing. New films may reuse a place without following the same individual. Record the source frame, modifications, credit and review limits before promoting an asset to a shared library. The [authoring guide](source/README.md) describes what is reusable today.
 
 ## Choose a transition by the biological relationship
 

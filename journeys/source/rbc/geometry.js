@@ -1,3 +1,4 @@
+import { restingHeight } from '../assets/prepared/red-cell.mjs'
 import { grid, stain, tissue } from '../metabolism/art.js'
 import { fascicle } from '../shared/fascicle.js'
 import { revealPath } from '../shared/reveal.js'
@@ -5,8 +6,8 @@ import { globinSkin } from '../shared/density.js'
 import * as T from 'three'
 import { mesh, mat, ball, tor, batch } from '../shared/shapes.js'
 import { chip, globinRibbon, band } from '../shared/forms.js'
-import atlas from './atlas.json'
-import models from '../assets/2hhb.json'
+import oxygen from '../assets/prepared/2dn1.json'
+import models from '../assets/prepared/2hhb.json'
 import { V, clamp, mix, ease, span, group, seed, sin, cos, PI, TAU } from '../shared/geometry.js'
 export { V, clamp, mix, ease, span, group, seed, sin, cos, PI, TAU }
 export const red = '#ff775f',
@@ -111,7 +112,7 @@ export function disc(parent, tint = '#d12e39', res = 56) {
         c = cos(a),
         x = r * cos(b),
         y = r * sin(b)
-      const z = c * mix(0.15 + 0.62 * r * r - 0.28 * r ** 4, 0.96, round)
+      const z = c * mix(restingHeight(r), 0.96, round)
       if (sickle) return crescent(v, x, y, z, sickle)
       if (retained) {
         // Only a short tongue of the flexible rim enters the splenic slit.
@@ -219,7 +220,7 @@ export function hemoglobin(parent) {
   const scale = 0.098
   function site(k) {
     const [base, atoms] = models[k],
-      [oxy, bound, pair] = atlas.oxy[k]
+      [oxy, bound, pair] = oxygen[k]
     const p = group(g)
     const vec = (xyz) => V(...xyz.slice(0, 3)).multiplyScalar(scale)
     const a = base.slice(1).map(vec),

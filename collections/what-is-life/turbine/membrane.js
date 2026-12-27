@@ -25,6 +25,7 @@ import {
   appear,
   loop,
 } from '../../../journeys/source/metabolism/art.js'
+import { fold } from '../../../journeys/source/assets/prepared/mitochondrion.mjs'
 import { mitochondrion } from '../../../journeys/source/shared/mitochondrion.js'
 import { bilayer } from '../../../journeys/source/metabolism/membrane.js'
 import { carrier } from '../../../journeys/source/metabolism/molecules.js'
@@ -52,7 +53,7 @@ export function problem(root) {
 }
 export function arrival(root) {
   const mito = mitochondrion(root)
-  const lip = group(mito.g, -0.014, -0.32, 0.03)
+  const lip = group(mito.g, ...fold(6, 0.5, 0))
   const mark = light(lip, '#ffcd82', 1.15, V(), 0.58)
   return (t, { settings }) => {
     mark.visible = settings.anatomy

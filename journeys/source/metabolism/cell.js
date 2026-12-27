@@ -122,7 +122,7 @@ export function organelles(bulk, rng = seed(229)) {
     [3.04, -0.41, -0.18, 1.32],
   ]
   for (const [x, y, z, a] of positions) {
-    const { g } = mitochondrion(bulk)
+    const { g } = mitochondrion(bulk, { background: true })
     g.scale.setScalar(0.348)
     g.rotation.z = a
     g.position.set(x, y, z)

@@ -198,7 +198,7 @@ function organelles(parent, lite) {
   const organ = range(lite ? 5 : 10, (i) => {
     const a = i * 2.4 + 0.31
     const dir = V(cos(a), sin(a), 0.4 * sin(i * 2 + 0.7) - 0.15).normalize()
-    const o = mitochondrion(parent).g
+    const o = mitochondrion(parent, { background: true }).g
     o.rotation.set(0.4 * sin(i), -0.64 * cos(i), a + 1.7 + 0.52 * sin(i * 31))
     return { o, dir, placement: 0.77 + 0.1 * rng(), size: 0.063 + 0.02 * rng() }
   })

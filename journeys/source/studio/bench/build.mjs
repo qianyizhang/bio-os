@@ -4,6 +4,9 @@ import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 
+import { verifyModels } from '../models.mjs'
+
+verifyModels()
 const here = dirname(fileURLToPath(import.meta.url))
 const read = (path) => readFileSync(resolve(here, path), 'utf8')
 const [arg, ...extra] = process.argv.slice(2)

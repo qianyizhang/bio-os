@@ -4,6 +4,8 @@ Check the source contracts, then exercise the built browser. Dated sections belo
 
 ## Standalone collections
 
+For a shared input change, follow [shared model review](shared-models.md) before accepting the rebuilt shots.
+
 Run `uv run python scripts/check.py --journeys` in the full checkout for both collections, Film Studio and the GLP-1 rehearsal alongside the world and web checks. The [film production guide](../journeys/source/README.md#review) covers motion samples. The [independent collection](../collections/what-is-life/README.md#build-and-check) has a separate offline directory and ZIP.
 
 - In [Watch](../collections/what-is-life/site/film.html), open the chapter map, switch language, inspect Sources, and return from both a reading and a journey detour. Verify the original time and playing or paused state. On a narrow screen, follow the same red carrier from the electron handoff at 4:19 through the opening at 4:53. Compare the DNA loop at 6:30 with the ancestral illustration at 6:36. Check both directions of flow at 8:13, the closing title, replay and recovery from an obsolete chapter link.
@@ -17,7 +19,7 @@ Automated coverage checks links, timing and rendered interaction. Review the und
 
 ## Media and review evidence
 
-- Run `git lfs pull` before building from Git. [Git LFS](../.gitattributes) stores published MP4 previews, binary anatomy meshes and compressed molecular structures. Keep the preview exceptions in [the ignore rules](../.gitignore) aligned with the offline collections.
+- Run `git lfs pull` before building from Git. [Git LFS](../.gitattributes) stores published MP4 previews and binary anatomy meshes. The shared molecular packages retain their own deposits in med-assets. Keep the preview exceptions in [the ignore rules](../.gitignore) aligned with the offline collections.
 - Prefer WebP for raster images. JPEG works well for photographs and review frames. Use lossless WebP for fine text or transparency and PNG when a consumer requires it.
 - Keep working captures in `.artifacts/`. Publish selected before/after images, comparison videos and reports as [pull request artifacts](https://docs.github.com/en/pull-requests/reference/pull-request-artifacts) on the relevant PR at the full tested commit. Match the shot, time and viewport. Summarize the result and limitations in the PR and verify the attachment opens.
 - Keep original evidence needed for future review independently of the PR. If there is no PR, keep comparisons local. Exclude private material from shared artifacts.
