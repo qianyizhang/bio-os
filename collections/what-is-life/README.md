@@ -46,7 +46,7 @@ npm --prefix journeys/source run test:life
 
 ## Publish to GitHub Pages
 
-Review redistribution rights before publishing. The source, generated reader and both ZIP builds now contain the full article. Pushing changes under `site/` to `main` triggers deployment. The [Pages workflow](../../.github/workflows/life-pages.yml) publishes only the [viewing files](source/releases.mjs) from that folder. It checks the Git LFS preview against the cut list before deployment. The legacy output folder stays local.
+Review redistribution rights before publishing. The source, generated reader and both ZIP builds now contain the full article. Pushing changes under `site/` to `main` triggers deployment. The [Pages workflow](../../.github/workflows/life-pages.yml) publishes only the [viewing files](source/releases.mjs) from that folder. Pull requests run the same package checks, including the offline model pins and the Git LFS preview signature. Only builds from `main` can upload and deploy the Pages artifact. The legacy output folder stays local.
 
 Check the [deployment run](https://github.com/qianyizhang/bio-os/actions/workflows/life-pages.yml) and play the preview on the [live site](https://qianyizhang.github.io/bio-os/). To roll back, restore the last working viewing files and matching release inputs on `main` and push the correction.
 
