@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { execFileSync, spawn } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { clips, signature, previewLength } from './source/preview.mjs'
@@ -17,12 +17,13 @@ const require = createRequire(resolve(base, '../../journeys/source/package.json'
 const { build } = require('esbuild')
 const { chromium } = require('playwright')
 const out = resolve(base, '../../.artifacts/life/preview')
-const movie = resolve(out, 'preview.mp4')
 mkdirSync(out, { recursive: true })
 const stills = process.argv.includes('--stills')
 const frameRate = 24
 const viewport = stills ? { width: 1280, height: 720 } : { width: 1920, height: 1080 }
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
+const scratch = stills ? null : mkdtempSync(resolve(out, 'encode-'))
+const movie = scratch && resolve(scratch, 'preview.mp4')
 const encoder = stills
   ? null
   : spawn(
@@ -129,7 +130,7 @@ try {
     assert.equal(Number(metadata.format.duration), previewLength)
     assert.equal(metadata.format.tags.comment, signature)
     assert.equal(Number(metadata.streams[0].nb_frames), previewLength * frameRate)
-    const smaller = resolve(out, 'web.mp4')
+    const smaller = resolve(scratch, 'web.mp4')
     execFileSync('ffmpeg', [
       '-hide_banner',
       '-v',
@@ -152,10 +153,13 @@ try {
       '+faststart',
       smaller,
     ])
-    copyFileSync(smaller, resolve(base, 'site/preview.mp4'))
-    console.log('Preview and full-resolution master', movie)
+    const preview = resolve(base, 'site/preview.mp4')
+    assert(readFileSync(smaller).includes(signature), 'Missing preview signature')
+    renameSync(smaller, preview)
+    console.log('Built preview', preview)
   }
 } finally {
   if (encoder && !encoder.stdin.writableEnded) encoder.stdin.end()
+  if (scratch) rmSync(scratch, { recursive: true, force: true })
   await browser.close()
 }
