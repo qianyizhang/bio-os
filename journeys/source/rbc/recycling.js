@@ -18,7 +18,7 @@ import {
 import { disc } from './geometry.js'
 import { mesh, ball } from '../shared/shapes.js'
 import { envelope } from '../shared/density.js'
-import carrier from '../assets/transferrin.json'
+import carrier from '../assets/prepared/transferrin.json'
 
 // One membrane runs from the back of the macrophage over a scalloped
 // leading lip and into the cup. Only its opening advances over the cargo.

@@ -22,10 +22,10 @@ import {
 import { protein, drift } from '../metabolism/molecules.js'
 import { bilayer } from '../metabolism/membrane.js'
 import { revealPath } from '../shared/reveal.js'
-import native from '../assets/metabolism/6X18.json'
-import analogue from '../assets/metabolism/7KI0.json'
-import peptidase from '../assets/metabolism/1NU8.json'
-import albumin from '../assets/metabolism/1E7H.json'
+import native from '../assets/prepared/6X18.json'
+import analogue from '../assets/prepared/7KI0.json'
+import peptidase from '../assets/prepared/1NU8.json'
+import albumin from '../assets/prepared/1E7H.json'
 
 const rose = '#ff639d',
   lilac = '#b491ff'

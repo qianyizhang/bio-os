@@ -1,3 +1,4 @@
+import { fusionProfile, vesicle as dimensions } from '../assets/prepared/membrane.mjs'
 import { T, V, group, mesh, grid, mix, sin, cos, PI, ease } from './art.js'
 
 import { sectionFace, cutMaterial, leafletMaterial, outer, inner } from './membrane.js'
@@ -7,12 +8,13 @@ import { sectionFace, cutMaterial, leafletMaterial, outer, inner } from './membr
 // leaflet. A single meridian drives the cut surface, both leaflets and cargo
 // attachment sites. Shape and timing are illustrative.
 export function fusion(parent, r = 1.45) {
-  const g = group(parent),
-    radius = 2.06 * r,
-    h = 0.114 * r
+  const g = group(parent)
+  const { radius, half: h } = dimensions(r)
   const rim = cutMaterial(1.33 / h)
   function piece(rows) {
-    const surfaces = [outer, inner].map((color) => mesh(g, grid(48, rows), leafletMaterial(h, color)))
+    const surfaces = [outer, inner].map((color) =>
+      mesh(g, grid(48, rows), leafletMaterial(h, color)),
+    )
     const edges = [-1, 1].map(() => mesh(g, sectionFace(rows, rows === 64 ? 66 : 46), rim))
     return { surfaces, edges }
   }
@@ -26,31 +28,10 @@ export function fusion(parent, r = 1.45) {
     return { p: V(sign * p.x, p.y, p.z), angle: sign * Math.atan2(tangent.y, tangent.x) }
   }
   function update(dock, open) {
-    const approach = -r * (1.24 + 1.16 * (1 - dock))
-    const settle = ease(open, 0.37, 1)
-    const visible = open > 0.001
-    const aperture = r * (0.074 * ease(open, 0, 0.064) + 0.586 * ease(open, 0.026, 0.57))
-    // In section, a second arc turns from the sac into the flat sheet.
-    // Its circle must be tangent to both, with room for both leaflets at
-    // the waist. Solve for the bend radius from the centre separation.
-    const neck = h + aperture
-    const separation = r - approach
-    const bend = separation - neck - Math.sqrt(2 * separation * (r - neck))
-    const lip = bend + neck
-    const turn = visible ? PI - Math.atan2(lip, -approach - bend) : PI
-    const join = visible ? mix(lip, radius, settle) : 0
-    const cap = visible ? 46 : 64
-    const arc = Array.from({ length: 65 }, (_, i) => {
-      const a = (turn * i) / cap
-      const b = PI / 2 + (turn * (64 - i)) / 18
-      const p =
-        i <= cap
-          ? V(r * sin(a), approach - r * cos(a), 0)
-          : V(lip + bend * cos(b), bend * (sin(b) - 1), 0)
-      return p.lerp(V((radius * i) / 64, 0, 0), settle)
-    })
+    const { points, approach, settle, aperture, join, visible } = fusionProfile(r, dock, open)
+    const arc = points.map((p) => V(...p))
     line = new T.CatmullRomCurve3(arc)
-    const sheet = Array.from({ length: 23 }, (_, i) => V(mix(visible ? join : 0, radius, i / 22), 0, 0))
+    const sheet = Array.from({ length: 23 }, (_, i) => V(mix(join, radius, i / 22), 0, 0))
     const pose = ({ surfaces, edges }, points, enabled = true) => {
       for (const obj of [...surfaces, ...edges]) obj.visible = enabled
       if (!enabled) return

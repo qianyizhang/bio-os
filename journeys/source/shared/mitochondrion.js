@@ -1,12 +1,11 @@
-import { T, V, grid, mesh, merge, tissue, curve, PI, sin, cos } from '../metabolism/art.js'
+import { T, V, grid, mesh, merge, tissue, curve, stain } from '../metabolism/art.js'
+import { shell, cut, fold, foldCount } from '../assets/prepared/mitochondrion.mjs'
 
-// An open volume with two envelopes. The folded inner membrane is a continuous
-// surface, visible both in the cell and at higher magnification.
-let mitochondrionModel
-export function mitochondrion(parent) {
-  // Only the pose changes between copies and between magnifications.
-  mitochondrionModel ??= foldedMitochondrion()
-  const g = mitochondrionModel.clone()
+// Choose detail by the role of the copy. Never switch meshes mid-approach.
+const templates = new Map()
+export function mitochondrion(parent, { background = false } = {}) {
+  if (!templates.has(background)) templates.set(background, section(background))
+  const g = templates.get(background).clone()
   parent.add(g)
   return {
     g,
@@ -18,60 +17,50 @@ export function mitochondrion(parent) {
   }
 }
 
-function foldedMitochondrion() {
+function section(background) {
   const g = new T.Group()
-  const x0 = (u) => 3.1 * (2 * u - 1)
-  const curveY = (x) => 0.055 * x * x - 0.18 + 0.116 * sin(x * 2)
-  const radius = (x) => Math.sqrt(Math.max(0, 1 - (x / 3.106) ** 4)) * (1 + 0.055 * sin(x * 3.1))
-  function envelope(offset) {
-    return grid(
-      45,
-      84,
-      (u, v) => {
-        const x = x0(v),
-          a = PI * 0.97 + u * PI * 1.08,
-          r = radius(x) * offset
-        return [x, r * cos(a) + curveY(x), r * sin(a)]
-      },
-      true,
-    )
-  }
-  mesh(g, envelope(1.13), tissue('#d16a57', { side: T.DoubleSide, texture: 2 })).name = 'outer'
-  mesh(g, envelope(0.96), tissue('#992d4b', { side: T.DoubleSide, texture: 3 })).name = 'inner'
-  const edges = [],
-    pleats = [],
-    rims = []
-  for (const s of [-1, 1]) {
-    const line = Array.from({ length: 50 }, (_, i) => {
-      const x = 3.09 * (i / 24.5 - 1)
-      return [x, s * 1.107 * radius(x) + curveY(x), 0.11 * radius(x)]
-    })
-    edges.push(new T.TubeGeometry(curve(...line), 96, 0.067, 10))
-  }
-  const sections = 36
-  for (let j = 0; j < 13; j++) {
-    const mid = -2.59 + j * 0.427,
-      side = j % 2 ? -1 : 1
-    const shape = (u, v) => {
-      const a = u * PI
-      // Bend the cut edge with the sheet. Keep both roots on the inner wall
-      // and leave the open matrix between neighboring crests.
-      const reach = Math.pow(sin(a), 0.44)
-      const bend = 0.054 * sin(4.3 * reach + 1.86 * j + v) * reach
-      const width = 0.124 + 0.015 * cos(j * 2.7) + 0.019 * sin(reach * 7 + j)
-      const x = mid + width * cos(a) + bend - 0.072 * v
-      const depth = 1.23 + 0.22 * sin(4.16 * j) + 0.07 * sin(5 * v + j)
-      const wall = radius(x) * 0.96
-      const z = wall * (0.08 * cos(2 * a) + reach * 0.085 * sin(5 * a + j) - v * 0.72)
-      const y = curveY(x) + side * (1 - (depth / 0.96) * reach) * Math.sqrt(wall ** 2 - z ** 2)
-      return V(x, y, z)
+  const [around, along, across, depth] = background ? [12, 32, 14, 4] : [36, 80, 36, 10]
+  function envelope(layer) {
+    const geo = grid(around, along, (u, v) => shell(layer, u, v), true)
+    // Collapse each terminal row to one pole. Drop zero-area triangles.
+    const last = along * (around + 1)
+    const faces = []
+    const ids = geo.index.array.map((i) => (i <= around ? 0 : Math.min(i, last)))
+    for (let i = 0; i < ids.length; i += 3) {
+      const a = ids[i],
+        b = ids[i + 1],
+        c = ids[i + 2]
+      if (a !== b && a !== c && b !== c) faces.push(a, b, c)
     }
-    pleats.push(grid(sections, 10, shape))
-    const lip = Array.from({ length: sections + 1 }, (_, k) => shape(k / sections, 0))
-    rims.push(new T.TubeGeometry(curve(...lip), 60, 0.019, 7))
+    geo.setIndex(faces)
+    geo.computeVertexNormals()
+    return geo
   }
-  merge(g, tissue('#ffb578', { shine: 44 }), edges).name = 'edges'
-  merge(g, tissue('#e9624a', { side: T.DoubleSide, texture: 4 }), pleats).name = 'folds'
-  merge(g, '#f8885e', rims).name = 'rim'
+  const side = T.DoubleSide
+  mesh(g, envelope(1), tissue('#c95c52', { side, texture: 2 })).name = 'outer'
+  mesh(g, envelope(0), tissue('#862442', { side, texture: 3 })).name = 'inner'
+  // Two ridges and a shadowed interval keep the inner and outer edges distinct.
+  const band = grid(background ? 4 : 8, along * 2, cut)
+  const gap = new T.Color('#8a2435')
+  const inner = new T.Color('#ffa165'),
+    outer = new T.Color('#ffcb88')
+  stain(band, (u) => gap.clone().lerp(u < 0.5 ? inner : outer, Math.abs(Math.sin(Math.PI * 2 * u))))
+  mesh(g, band, tissue('#ffffff', { side, vertexColors: true, shine: 33 })).name = 'edges'
+  const pleats = [],
+    rims = []
+  for (let j = 0; j < foldCount; j++) {
+    const sheet = grid(across, depth, (u, v) => fold(j, u, v))
+    const root = new T.Color('#ae3343'),
+      crest = new T.Color('#ff8159')
+    stain(sheet, (u, v) =>
+      root.clone().lerp(crest, (0.5 + 0.5 * Math.sin(Math.PI * u)) * (1 - 0.8 * v)),
+    )
+    pleats.push(sheet)
+    const lip = Array.from({ length: across + 1 }, (_, k) => V(...fold(j, k / across, 0)))
+    rims.push(new T.TubeGeometry(curve(...lip), background ? 24 : 56, 0.021, background ? 4 : 6))
+  }
+  merge(g, tissue('#ffffff', { side, vertexColors: true, texture: 3, shine: 31 }), pleats).name =
+    'folds'
+  merge(g, tissue('#ffab6b', { shine: 36 }), rims).name = 'rim'
   return g
 }

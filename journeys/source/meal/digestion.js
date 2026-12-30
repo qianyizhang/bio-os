@@ -1,7 +1,7 @@
 import { envelope } from '../shared/forms.js'
 import { revealPath } from '../shared/reveal.js'
-import amylase from '../assets/metabolism/1HNY.json'
-import sodiumCarrier from '../assets/metabolism/7WMV.json'
+import amylase from '../assets/prepared/1HNY.json'
+import sodiumCarrier from '../assets/prepared/7WMV.json'
 import {
   T,
   V,

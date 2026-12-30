@@ -30,13 +30,13 @@ import {
 import { disc } from '../metabolism/blood.js'
 import { hex, sugar, drift } from '../metabolism/molecules.js'
 import { globinRibbon, distantSurface } from '../shared/forms.js'
-import shells from '../assets/globin-shells.json'
+import shells from '../assets/prepared/globin-shells.json'
 import { globinSkin, surfaceGeometry } from '../shared/density.js'
 import { heme } from '../shared/shapes.js'
 import { revealPath } from '../shared/reveal.js'
-import chains from '../assets/2hhb.json'
+import chains from '../assets/prepared/2hhb.json'
 
-// N relative to Val B1 Cα, from atoms 1071–1077 in dna/2hhb.pdb.
+// N relative to Val B1 Cα, from atoms 1071–1077 in the pinned 2HHB deposit.
 const aminoTerminus = V(...chains.B[0][0]).add(V(0.51, -0.367, 1.34))
 
 // Open a local section of the biconcave membrane. Inside, reuse reduced
@@ -206,7 +206,7 @@ export function glycation(root) {
     heme(root, atoms, 1, V())
   }
   const pocket = V(...chains.B[1].find((a) => a[3] === 'Fe').slice(0, 3))
-  // Coordinates relative to Val B1 Cα, from atoms 1071–1077 in dna/2hhb.pdb.
+  // Coordinates relative to Val B1 Cα, from atoms 1071–1077 in the pinned 2HHB deposit.
   // The native terminus is in the structure. Chemistry beyond N is schematic.
   const ca = V(...chains.B[0][0]),
     N = aminoTerminus.clone()

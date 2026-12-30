@@ -1,4 +1,5 @@
-import { T, V, merge, grid, group, stain, tissue, ease, sin, cos, mix } from './art.js'
+import { patch } from '../assets/prepared/membrane.mjs'
+import { T, merge, grid, group, stain, tissue, ease, sin, cos } from './art.js'
 
 // The same cyan outer and lavender inner leaflets continue around a fusion
 // pore. Along the exposed section, resolve the paired tails only when large
@@ -89,33 +90,12 @@ export function bilayer(
   const rim = [],
     surfaces = []
   const depthSteps = Math.max(16, Math.ceil((deep / half) * 2.6))
-  const xAt = ([center, w], sign, d) => center + sign * (typeof w === 'function' ? w(d) : w)
   for (let k = 1; k < sides.length; k++) {
     const left = sides[k - 1],
       right = sides[k]
     const width = (right[0] - left[0]) / half
     const widthSteps = Math.max(14, Math.ceil(width * 2.9))
-    const site = (u, v, s) => {
-      const d = (v - 0.5) * deep
-      const X = xAt(left, 1, d),
-        Y = xAt(right, -1, d)
-      const x = mix(X, Y, u),
-        a = x / half,
-        b = d / half
-      const across = Math.min(1, Math.min(x - X, Y - x) / half)
-      const fade = flat ? ease(across, 0, 0.94) : 1
-      const wave = 0.044 * sin(1.12 * a + 0.51 * b) + 0.04 * cos(0.81 * a - 0.7 * b)
-      const bevel = flat ? 0 : 1 - ease(Math.min(across, 1.6 * v, 1.6 * (1 - v)), 0, 0.23)
-      const thickness =
-        1 - 0.093 * bevel + fade * (0.047 * sin(0.68 * b + 1.4 * a) + 0.033 * cos(a * 3 + b))
-      const h = profile(x, d) + half * (wave * fade + s * thickness)
-      const round = flat ? 0 : 0.13 * half * (1 - s * s)
-      return V(
-        x + round * (ease(u, 0.94, 1) + ease(u, 0, 0.06) - 1),
-        h,
-        d + round * (ease(v, 0.94, 1) + ease(v, 0, 0.06) - 1),
-      )
-    }
+    const site = patch(left, right, deep, half, flat, profile)
     for (const sign of [-1, 1]) {
       const tint = new T.Color(sign > 0 ? color : bottom)
       const face = grid(widthSteps, depthSteps, (u, v) => site(u, v, sign), sign > 0)

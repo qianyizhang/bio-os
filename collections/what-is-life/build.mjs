@@ -1,3 +1,5 @@
+import { questions } from './source/questions.mjs'
+import { compileQuestion, entry as questionEntry } from './explore/compile.mjs'
 import { entry } from './film/compile.mjs'
 import { createRequire } from 'node:module'
 import { execFileSync } from 'node:child_process'
@@ -14,6 +16,9 @@ import { explore, reader } from './source/pages.mjs'
 import { clips, signature } from './source/preview.mjs'
 import { catalogue, siteFiles } from './source/releases.mjs'
 
+import { verifyModels } from '../../journeys/source/studio/models.mjs'
+
+verifyModels()
 const home = dirname(fileURLToPath(import.meta.url))
 const studio = resolve(home, '../../journeys/source')
 const require = createRequire(resolve(studio, 'package.json'))
@@ -104,7 +109,9 @@ for (const [index, j] of catalogue.entries()) {
     next: next && { stem: next.stem, id: displayId(next.id), title: titles[next.stem].title },
     chapters: editorial.chapters.map((c) => ({ ...c, title: chinese.chapters[c.key] })),
     passageLabels: Object.fromEntries(
-      passages.filter((p) => Object.hasOwn(editorial.passageLabels, p.id)).map((p) => [p.id, p.prompt]),
+      passages
+        .filter((p) => Object.hasOwn(editorial.passageLabels, p.id))
+        .map((p) => [p.id, p.prompt]),
     ),
   }
   const { outputFiles, metafile } = await build({
@@ -124,28 +131,7 @@ for (const [index, j] of catalogue.entries()) {
     legalComments: 'none',
     loader: { '.glsl': 'text', '.txt': 'text' },
   })
-  const dots = story.beats
-    .map((_, i) => `<circle cx="${9 + 10 * i}" cy="10" r="2.35" fill="#8aa6b0"/>`)
-    .join('')
-  const parts = {
-    TITLE: story.title + ' · What Is Life?',
-    ID: story.id,
-    BRAND: `<a class="brand" href="index.html#${story.id}" aria-label="Back to all journeys"><svg viewBox="0 0 24 24"><path d="M16 4 8 12l8 8" stroke-width="2"/></svg>What Is Life?<span>${id} · ${story.title}</span></a>`,
-    MAP: `<button id="map" aria-label="Chapter map"><svg viewBox="0 0 ${8 + 10 * story.beats.length} 20" aria-hidden="true">${dots}<g id="where"><circle id="spot" r="4" fill="#acebda"/></g></svg><span id="place"></span></button>`,
-    EXTRA:
-      shared('metabolism/panels.html') +
-      '<div role="status" id="stale" hidden>That chapter is unavailable. <a href="index.html#' +
-      story.id +
-      '">Choose a chapter</a></div>',
-  }
-  const html = template
-    .replace(/<!--(TITLE|ID|BRAND|MAP|EXTRA)-->/g, (_, key) => parts[key])
-    .replace('/*UI*/', () => filmCss)
-    .replace('/*LICENSE*/', () => shared('node_modules/three/LICENSE'))
-    .replace('/*APP*/', () =>
-      outputFiles[0].text.replaceAll('</script', '<\\/script').replace(/[ \t]+$/gm, ''),
-    )
-  pages.set(story.id + '.html', html)
+  render(story, id, outputFiles, true)
   inputs.set(story.id, [
     metafile,
     [
@@ -165,8 +151,77 @@ for (const [index, j] of catalogue.entries()) {
   films.set(id, story)
   console.log(story.id, story.title, story.duration + ' s')
 }
+function render(story, id, outputFiles, legacy) {
+  const dots = story.beats
+    .map((_, i) => `<circle cx="${9 + 10 * i}" cy="10" r="2.35" fill="#8aa6b0"/>`)
+    .join('')
+  const parts = {
+    TITLE: story.title + ' · What Is Life?',
+    ID: story.id,
+    BRAND: `<a class="brand" href="index.html#${story.id}" aria-label="Back to all journeys"><svg viewBox="0 0 24 24"><path d="M16 4 8 12l8 8" stroke-width="2"/></svg>What Is Life?<span>${legacy ? id + ' · ' : ''}${story.title}</span></a>`,
+    MAP: `<button id="map" aria-label="Chapter map"><svg viewBox="0 0 ${8 + 10 * story.beats.length} 20" aria-hidden="true">${dots}<g id="where"><circle id="spot" r="4" fill="#acebda"/></g></svg><span id="place"></span></button>`,
+    EXTRA:
+      shared('metabolism/panels.html') +
+      '<div role="status" id="stale" hidden>That chapter is unavailable. <a href="index.html#' +
+      story.id +
+      '">Choose a chapter</a></div>',
+  }
+  const html = (
+    legacy ? template : template.replace('<main id=film', '<main class=question id=film')
+  )
+    .replace(/<!--(TITLE|ID|BRAND|MAP|EXTRA)-->/g, (_, key) => parts[key])
+    .replace('/*UI*/', () => (legacy ? filmCss : questionCss))
+    .replace('/*LICENSE*/', () => shared('node_modules/three/LICENSE'))
+    .replace('/*APP*/', () =>
+      outputFiles[0].text.replaceAll('</script', '<\\/script').replace(/[ \t]+$/gm, ''),
+    )
+  pages.set(story.id + '.html', html)
+}
+const questionCss = await style(filmCss + read('explore/player.css') + read('explore/detour.css'))
+for (const q of questions) {
+  const cut = await compileQuestion(q)
+  const { outputFiles, metafile } = await build({
+    stdin: { contents: questionEntry(cut), resolveDir: home },
+    nodePaths: [resolve(studio, 'node_modules')],
+    bundle: true,
+    write: false,
+    metafile: true,
+    target: 'es2022',
+    minify: true,
+    legalComments: 'none',
+    loader: { '.glsl': 'text', '.txt': 'text' },
+  })
+  render(cut.story, q.slug, outputFiles, false)
+  const paths = [
+    'source/questions.mjs',
+    'explore/cuts.mjs',
+    'explore/compile.mjs',
+    'explore/player.css',
+    'explore/inserts.mjs',
+    'source/film.css',
+    'explore/detour.css',
+    'film/cut.mjs',
+    'source/passages.mjs',
+    'source/direction.ts',
+    ...cut.folders.flatMap((folder) => [folder + '/story.ts', folder + '/zh.json']),
+  ]
+  inputs.set(q.slug, [
+    metafile,
+    [
+      ...paths.map((p) => resolve(home, p)),
+      ...[
+        'shared/page.html',
+        'shared/ui.css',
+        'metabolism/style.css',
+        'metabolism/panels.html',
+      ].map((p) => resolve(studio, p)),
+    ],
+  ])
+  console.log(q.slug, cut.story.duration + ' s')
+}
 // The central film owns its performance and resolves detours against the register.
 const central = await build({
+  metafile: true,
   stdin: { contents: entry(films, read), resolveDir: home },
   nodePaths: [resolve(studio, 'node_modules')],
   bundle: true,
@@ -176,11 +231,37 @@ const central = await build({
   legalComments: 'none',
   loader: { '.glsl': 'text', '.txt': 'text' },
 })
+inputs.set('film', [
+  central.metafile,
+  [
+    'film/compile.mjs',
+    'film/context.mjs',
+    'film/cut.mjs',
+    'film/page.html',
+    'film/style.css',
+    'plan.md',
+    'source/plan.mjs',
+    'source/catalogue.zh.json',
+    'source/direction.ts',
+    '../../journeys/source/metabolism/evidence.ts',
+    '../../journeys/source/metabolism/direction.ts',
+    'source/questions.mjs',
+    'source/releases.mjs',
+    'source/passages.mjs',
+    'source/titles.mjs',
+    ...catalogue.flatMap(({ folder }) => [folder + '/story.ts', folder + '/zh.json']),
+  ].map((name) => resolve(home, name)),
+])
 const centralStyle = await style(read('film/style.css'))
-pages.set('film.html', read('film/page.html')
-  .replace('/*STYLE*/', () => centralStyle)
-  .replace('/*LICENSE*/', () => shared('node_modules/three/LICENSE'))
-  .replace('/*APP*/', () => central.outputFiles[0].text.replaceAll('</script', '<\\/script').replace(/[ \t]+$/gm, '')))
+pages.set(
+  'film.html',
+  read('film/page.html')
+    .replace('/*STYLE*/', () => centralStyle)
+    .replace('/*LICENSE*/', () => shared('node_modules/three/LICENSE'))
+    .replace('/*APP*/', () =>
+      central.outputFiles[0].text.replaceAll('</script', '<\\/script').replace(/[ \t]+$/gm, ''),
+    ),
+)
 async function pageScript(name) {
   const { outputFiles } = await build({
     entryPoints: [resolve(home, 'source/' + name + '.js')],
@@ -191,7 +272,7 @@ async function pageScript(name) {
   })
   return outputFiles[0].text
 }
-const css = await style(read('source/style.css'))
+const css = await style(read('source/style.css') + read('explore/detour.css'))
 pages.set('essay.html', reader(css, await pageScript('reader'), essay))
 pages.set('index.html', explore(films, css, await pageScript('watch')))
 const assets = siteFiles.filter((name) => !name.endsWith('.html'))

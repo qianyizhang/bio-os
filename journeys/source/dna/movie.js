@@ -30,8 +30,8 @@ import { nuclearPore, exportCoat } from './pore.js'
 import { surroundings } from './surroundings.js'
 import { measurements } from './scale.js'
 import * as T from 'three'
-import machines from './models.json'
-import globins from '../assets/2hhb.json'
+import machines from '../assets/prepared/models.json'
+import globins from '../assets/prepared/2hhb.json'
 const data = { ...machines, ...globins }
 const $ = (id) => document.getElementById(id),
   film = $('film'),

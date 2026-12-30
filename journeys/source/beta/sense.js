@@ -1,6 +1,6 @@
-import transporter from '../assets/metabolism/4PYP.json'
-import kinase from '../assets/metabolism/1V4S.json'
-import potassium from '../assets/metabolism/6C3P.json'
+import transporter from '../assets/prepared/4PYP.json'
+import kinase from '../assets/prepared/1V4S.json'
+import potassium from '../assets/prepared/6C3P.json'
 import {
   V,
   group,

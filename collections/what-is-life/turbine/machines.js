@@ -16,9 +16,10 @@ import {
 } from '../../../journeys/source/metabolism/art.js'
 import { bilayer } from '../../../journeys/source/metabolism/membrane.js'
 import { trace, cytochrome } from '../art/proteins.js'
-import mammal from '../structures/6ZPO.json'
-import plant from '../structures/6FKF.json'
-import chain from '../structures/5GUP.json'
+import assemblies from '../../../journeys/source/assets/prepared/synthase.json'
+import mammal from '../../../journeys/source/assets/prepared/6ZPO.json'
+import plant from '../../../journeys/source/assets/prepared/6FKF.json'
+import chain from '../../../journeys/source/assets/prepared/5GUP.json'
 
 // A reference and a moving interpretation share the same origin. In the
 // latter remove IF1 before rotating anything. Positive Y faces the head.
@@ -34,24 +35,29 @@ function buildMotor(leaf) {
   stator.name = 'stator'
   inhibitor.name = 'inhibitor'
   const data = leaf ? plant : mammal
-  const xyz = leaf
-    ? (x, y, z) => V(x - 186.6, z - 119.9, 172.8 - y)
-    : (x, y, z) => V(x - 279, z - 267.9, 271.3 - y)
-  const rotors = leaf ? [3, 8, 9] : [4, 5, 6, 8]
-  const top = leaf ? [1, 2] : [2, 3]
+  const spec = assemblies[leaf ? '6FKF' : '6ZPO']
+  const [ox, oy, oz] = spec.origin
+  const xyz = (x, y, z) => V(x - ox, z - oz, oy - y)
+  const top = spec.head
   let blades = 0
   const sites = []
   for (const [e, runs] of data.traces) {
-    const bound = !leaf && e === 7
-    const parent = bound ? inhibitor : top.includes(e) ? head : rotors.includes(e) ? rotor : stator
+    const bound = e === spec.inhibitor
+    const parent = bound
+      ? inhibitor
+      : top.includes(e)
+        ? head
+        : spec.rotor.includes(e)
+          ? rotor
+          : stator
     const shade = bound
       ? '#ff7196'
       : parent === rotor
-        ? e === 8
+        ? e === spec.ring
           ? blades++
-            ? '#dc9349'
-            : '#fff5a3'
-          : '#ffe080'
+            ? '#c27a31'
+            : '#ffef88'
+          : '#ffce50'
         : parent === head
           ? e === top[0]
             ? leaf
@@ -61,9 +67,14 @@ function buildMotor(leaf) {
               ? '#84d477'
               : '#54daca'
           : e === (leaf ? 7 : 10)
-            ? '#c2a3f7'
-            : '#8674c7'
-    trace(parent, runs, xyz, shade, 1.62)
+            ? '#ceb6ff'
+            : '#8476bd'
+    // Keep the tracked gold blade and shaft readable against the stationary support.
+    const accent = parent === rotor && (e !== spec.ring || blades === 1)
+    const first = parent.children.length
+    trace(parent, runs, xyz, shade, accent ? 1.88 : 1.62, 4)
+    // Keep each ribbon traceable to its deposited entity during isolation.
+    for (const ribbon of parent.children.slice(first)) ribbon.userData.entity = e
     if (e === top[1]) {
       const center = V()
       const points = runs.flat()

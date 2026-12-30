@@ -6,9 +6,11 @@ import { localize } from './localize.mjs'
 
 // Chapter offsets are relative to their own cut. Read and Explore carry only
 // resolved local destinations. A comparison is a detour, never a saved claim.
-export function play(original, builders, editorial, locale) {
+export function play(original, builders, editorial, locale, detours) {
   const plan = zh ? editorial.zh : editorial
-  const story = zh ? { ...localize(original, locale), title: plan.title, number: plan.id } : original
+  const story = zh
+    ? { ...localize(original, locale), title: plan.title, number: plan.id }
+    : original
   addEventListener('hashchange', () => location.reload())
   const params = new URLSearchParams(location.hash.slice(1))
   const back = params.get('read')
@@ -19,7 +21,9 @@ export function play(original, builders, editorial, locale) {
   title.before(button)
   filmLanguage(story, () => current(), back)
   title.innerHTML =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c4-1 8-1 10 1 2-2 6-2 10-1V5c-3-1-7-1-10 1v14"/></svg><span>' + choose('Essay', '阅读') + '</span>'
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c4-1 8-1 10 1 2-2 6-2 10-1V5c-3-1-7-1-10 1v14"/></svg><span>' +
+    choose('Essay', '阅读') +
+    '</span>'
   title.setAttribute('aria-label', choose('Read this passage', '阅读本段'))
   const beats = story.beats.map((b, i) => ({ ...b, ...plan.chapters[i] }))
   function essay(b, sec, anchor) {
@@ -30,12 +34,19 @@ export function play(original, builders, editorial, locale) {
     return link('essay.html?' + query + '#' + anchor)
   }
   const cover = document.querySelector('.brand')
+  const visit = detours?.(choose('Resume journey', '返回旅程'))
   const onward = document.createElement('a')
   onward.id = 'onward'
   onward.href = link(plan.next ? plan.next.stem + '.html' : 'essay.html#10.ai')
   onward.textContent = plan.next
     ? plan.next.id + ' · ' + plan.next.title + ' →'
     : choose('Return to the closing passage →', '回到结尾的段落 →')
+  if (plan.related) {
+    onward.href = link(plan.related.stem + '.html')
+    onward.textContent = choose('Related · ', '相关问题 · ') + plan.related.title + ' ↗'
+    visit(onward)
+    if (zh) cover.querySelector('span').textContent = plan.title
+  }
   document.getElementById('story').append(onward)
   function connect({ seek, state, play }) {
     current = state
@@ -58,9 +69,12 @@ export function play(original, builders, editorial, locale) {
     return true
   }
   const credits =
-    '<details><summary>' + choose('Geometry & credits', '模型与致谢') + '</summary><p>' +
+    '<details><summary>' +
+    choose('Geometry & credits', '模型与致谢') +
+    '</summary><p>' +
     story.credits +
-    choose(' Three.js is bundled with its license.', '影片附有 Three.js 及其许可。') + '</p></details>'
+    choose(' Three.js is bundled with its license.', '影片附有 Three.js 及其许可。') +
+    '</p></details>'
   directedFilm({ ...story, beats }, builders, story.prepare ?? [], {
     connect,
     text,
@@ -88,8 +102,10 @@ export function play(original, builders, editorial, locale) {
         .getElementById('map')
         .setAttribute(
           'aria-label',
-          choose('Chapter ' + (b.index + 1) + ' · ' + b.title + '. Open the route map',
-            '第 ' + (b.index + 1) + ' 章 · ' + b.title + '。打开章节列表'),
+          choose(
+            'Chapter ' + (b.index + 1) + ' · ' + b.title + '. Open the route map',
+            '第 ' + (b.index + 1) + ' 章 · ' + b.title + '。打开章节列表',
+          ),
         )
     },
     onNotes(notes, b, sec) {
@@ -107,6 +123,18 @@ export function play(original, builders, editorial, locale) {
         box.append(a)
       }
       notes.querySelector('p').after(box)
+      function invitation(href, text) {
+        const anchor = document.createElement('a')
+        anchor.className = 'related'
+        anchor.textContent = text + ' ↗'
+        anchor.href = link(href)
+        box.after(anchor)
+        visit(anchor)
+      }
+      if (plan.counterpart)
+        invitation(plan.counterpart, choose('See this moment in Watch', '观看主片对应片段'))
+      if (plan.extra) invitation(plan.extra.href, plan.extra.title)
+      if (plan.related) invitation(plan.related.stem + '.html', plan.related.title)
     },
   })
 }

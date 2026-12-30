@@ -17,7 +17,7 @@ def main() -> int:
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     # A checkout without Git LFS can silently ship pointer text as a mesh or film.
-    for pattern in ("web/public/anatomy/*.bin", "journeys/source/*/*.gz",
+    for pattern in ("web/public/anatomy/*.bin",
                     "journeys/previews/*.mp4", "collections/what-is-life/site/*.mp4"):
         for asset in root.glob(pattern):
             with asset.open("rb") as stream:
@@ -36,12 +36,14 @@ def main() -> int:
         ("Build world, schema, and types", [sys.executable, "-m", "bio_os", "build"]),
         ("Check browser types and components", [npm, "--prefix", "web", "run", "check"]),
         ("Test exploration imports and Codex handoffs", [npm, "--prefix", "web", "test"]),
-        ("Build static browser application", [npm, "--prefix", "web", "run", "build"]),
     ]
+    films = [npm, "--prefix", "journeys/source"]
+    # The web endpoints embed the films. Never package yesterday's exports.
     if args.journeys:
-        films = [npm, "--prefix", "journeys/source"]
+        steps.append(("Build offline films", [*films, "run", "build"]))
+    steps.append(("Build static browser application", [npm, "--prefix", "web", "run", "build"]))
+    if args.journeys:
         steps.extend([
-            ("Build offline films", [*films, "run", "build"]),
             ("Test films in Chrome", [*films, "test"]),
             ("Check the offline GLP-1 rehearsal", [*films, "run", "rehearse"]),
         ])

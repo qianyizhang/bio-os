@@ -2,13 +2,14 @@ import {
   T,
   V,
   clamp,
+  mix,
   mesh,
   ell,
   group,
   tube,
   instances,
   rod,
-  bead,
+  stain,
   tissue,
   grid,
   light,
@@ -26,7 +27,6 @@ import {
   gold,
   sky,
 } from '../../../journeys/source/metabolism/art.js'
-import { stain } from '../../../journeys/source/metabolism/art.js'
 import { chloroplast } from '../art/energy.js'
 import { waterSplit } from '../art/matter.js'
 
@@ -162,51 +162,78 @@ export function lightScene(root) {
 }
 export function excite(root) {
   const membrane = group(root)
-  const tails = instances(membrane, rod, 1900),
-    heads = instances(membrane, bead, 950)
-  const rng = seed(432)
-  for (let k = 0; k < 19; k++)
-    for (let j = 0; j < 26; j++) {
-      const x = (j - 12.5) * 0.45,
-        z = (k - 9) * 0.38
-      if (x * x + z * z < 2.89 * 2.89) continue
-      for (const d of [-1, 1]) {
-        const y = d * 0.62 + 0.16 * sin(x * 0.82 - z * 0.21)
-        heads.addAt([x, y, z], d > 0 ? '#358887' : '#1d6b7a', 0.214)
-        for (const s of [-1, 1])
-          tails.stick(
-            [x + s * 0.059, y, z],
-            [x + s * 0.079 + 0.096 * rng(), y - 0.62 * d, z + 0.057],
-            0.067,
-            '#27756e',
-          )
-      }
-    }
-  heads.flush()
-  tails.flush()
+  // The protein cluster interrupts a continuous membrane. Turn the near
+  // edge down to reveal the two faces without a grid of bright particles.
+  const sheet = grid(196, 84, (u, v) => {
+    const a = u * tau
+    const b = v * tau
+    const x = cos(a),
+      z = sin(a)
+    const edge = 1 / Math.pow((x / 6.5) ** 8 + (z / 4.5) ** 8, 0.125)
+    const outer = 0.5 + (0.5 * Math.tanh(1.65 * sin(b))) / Math.tanh(1.65)
+    const r = mix(2.55, edge, outer)
+    const wave = 0.14 * sin(r * x * 0.92 - 0.41 * r * z) + 0.052 * sin(3 * a + 2 * b)
+    const ridge =
+      0.053 * cos(15 * a + 3 * outer) * Math.exp(-outer * 3) + 0.032 * sin(2.8 * r * x + 4 * r * z)
+    const y = 0.57 * Math.tanh(4 * cos(b)) + wave + ridge
+    return [x * r, y, z * r]
+  })
+  stain(sheet, (u, v) => {
+    const y = cos(tau * v)
+    const color = new T.Color('#113647').lerp(new T.Color('#16716c'), ease(y, -0.14, 0.14))
+    const occlusion = 0.49 + 0.51 * ease(sin(tau * v), -1, -0.56)
+    return color.multiplyScalar(
+      occlusion * (0.34 + 0.66 * ease(Math.abs(y), 0.02, 0.4) + 0.065 * sin(tau * (5 * u + 3 * v))),
+    )
+  })
+  mesh(
+    membrane,
+    sheet,
+    tissue('#ffffff', {
+      vertexColors: true,
+      texture: 4,
+      soft: true,
+      side: T.DoubleSide,
+      shine: 30,
+    }),
+  )
   const core = group(root)
+  // Tilt each pigment toward the incoming path. Keep the raised rim
+  // above its support so it never intersects the illuminated face.
+  const cap = new T.LatheGeometry(
+    [
+      [0, -0.18],
+      [0.34, -0.12],
+      [0.389, -0.045],
+      [0.379, 0.018],
+      [0.316, 0.061],
+      [0, 0.073],
+    ].map(([x, y]) => new T.Vector2(x, y)),
+    32,
+  )
   const antenna = Array.from({ length: 26 }, (_, i) => {
     const r = i < 15 ? 2.48 : i < 24 ? 1.55 : 0.46,
       a = i < 15 ? (tau * i) / 15 : i < 24 ? (tau * (i - 15)) / 9 : 0.34 + PI * i
     const x = r * cos(a),
       z = r * sin(a)
     const g = group(core, x, 0, z)
+    const height = 1.24 + 0.095 * sin(a * 5 + i * 0.39)
     const disc = ell(
       g,
-      tissue(i < 24 ? '#4f9a46' : '#b38b2b', { rim: 0.24, soft: true, texture: 4 }),
+      tissue(i < 24 ? '#377c43' : '#9b6923', { rim: 0.24, soft: true, texture: 4 }),
       [0, 0.24, 0],
       0.56,
-      1.04,
+      height - 0.34,
       0.51,
     )
     const p = mesh(
       g,
-      new T.CylinderGeometry(0.39, 0.39, 0.115, 6),
-      tissue(i < 24 ? '#97ca4a' : '#f1b946', { rim: 0.56 }),
-      [0, 1.26 + 0.12 * sin(a * 5), 0],
+      cap,
+      tissue(i < 24 ? '#8fc544' : '#f1b946', { rim: 0.45, texture: 4, shine: 42 }),
+      [0, height, 0],
     )
     p.rotation.set(0.23 + 0.28 * cos(a), a, 0.21 * sin(a))
-    ell(p, tissue('#e1e59d'), [0, 0.08, 0], 0.066)
+    ell(p, tissue('#e1e59d'), [0, 0.079, 0], 0.065, 0.034, 0.065)
     return { disc, p }
   })
   const pulse = ell(root, tissue('#ffec91', { glow: 1.62 }), V(), 0.13)

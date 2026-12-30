@@ -132,7 +132,7 @@ def anatomy() -> bytes:
     )
     abdomen = json.loads(
         checked(
-            FILMS / "assets/metabolism/abdomen.json",
+            FILMS / "assets/prepared/abdomen.json",
             "9fb7a8b24a2697f06a532311764690daa2612b465b4dd2e5e11049a89eebebd2",
         )
     )
@@ -218,7 +218,7 @@ def structures() -> bytes:
     through Fe and both O atoms preserves Fe–O length in this projection.
     All other projected distances can be foreshortened.
     """
-    pdb = checked(FILMS / "rbc/2DN1.pdb", "4251fa525fb3378c87094495d39e449fb2368aad40d94c3ee8f2e61c130e44e1")
+    pdb = checked(ROOT.parent / "med-assets/models/molecular/source/2DN1.pdb", "4251fa525fb3378c87094495d39e449fb2368aad40d94c3ee8f2e61c130e44e1")
     atoms = {}
     for line in pdb.decode().splitlines():
         if line.startswith(("ATOM  ", "HETATM")) and line[16] in " A":
@@ -261,8 +261,8 @@ def structures() -> bytes:
         if n == m and math.dist(p, q) < (2.11 if "FE" in (name, other) else 1.85)
     ]
     model = selected_meshes(
-        FILMS / "dna/models.json", ("large", "small"),
-        "370aa4e53cbf2950a5e1850d5f106750e9cdfa133de3e9034665c831706cb64b",
+        FILMS / "assets/prepared/models.json", ("large", "small"),
+        "30aae3f1f3a18f1021bf88a0af2855ca3db9095672a9bc19d6ebe2501d0f48e7",
     )
     clouds = []
     for key in ("large", "small"):

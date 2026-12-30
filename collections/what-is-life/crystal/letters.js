@@ -22,7 +22,7 @@ import {
   sky,
 } from '../../../journeys/source/metabolism/art.js'
 import { glyph } from '../art/caption.js'
-import data from './1bna.json'
+import data from '../../../journeys/source/assets/prepared/1bna.json'
 
 const shades = { A: '#ffbb56', T: '#ed8179', C: '#72ceee', G: '#58d8ac' }
 const complement = { A: 'T', T: 'A', G: 'C', C: 'G' }

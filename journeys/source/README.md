@@ -18,11 +18,11 @@ Use `node build.mjs` followed by a [film ID](shared/films.ts) for one export, su
 
 To make a film available in the free explorer, follow [Extend the atlas](../../docs/extending-worlds.md#extend-the-atlas). Check the [film directory](../../knowledge/atlas/films.yaml) and [investigation offsets](../../knowledge/atlas/investigations.yaml) after retiming. Rebuild the atlas data and web app to refresh the embedded copies.
 
-The independent [What Is Life?](../../collections/what-is-life/README.md) build uses [the directed player](shared/directed.js) with its own destinations, titles and credits. Its [central film](../../collections/what-is-life/README.md#edit-the-film) uses the same 3D stage with its own cut and player. It has a separate film register and directory. Its current numbers identify first-edition exports. The [next edition](../../collections/what-is-life/plan.md) assigns independent journeys stable slugs.
+The independent [What Is Life?](../../collections/what-is-life/README.md) build uses [the directed player](shared/directed.js) with its own destinations, titles and credits. Its [central film](../../collections/what-is-life/README.md#edit-the-film) uses the same 3D stage with its own cut and player. It has a separate film register and directory. Its current numbers identify first-edition exports. The [ten independent journeys](../../collections/what-is-life/plan.md#explore) use stable slugs such as `cell-death`. Use these slugs in the review and affected commands.
 
 ## Direct a shot
 
-1. For Human Biology, choose the film in [the registry](shared/films.ts). For What Is Life?, use its [chapter register and authoring guide](../../collections/what-is-life/README.md#change-a-scene). Each release has a folder, a browser test and a review time in film seconds. Add reciprocal related moments only where a viewer can follow a real connection. A standalone film can use an empty `related` object.
+1. For Human Biology, choose the film in [the registry](shared/films.ts). For What Is Life?, use its [chapter register and authoring guide](../../collections/what-is-life/README.md#change-a-first-edition-scene). Each release has a folder, a browser test and a review time in film seconds. Add reciprocal related moments only where a viewer can follow a real connection. A standalone film can use an empty `related` object.
 2. For a timed close-up, follow the right-heart insert in [the timeline](shared/timeline.ts). The surrounding motion holds at coordinate 263 for 52 playback seconds. The `inspection` record sets `closer` to `valves` and `at.valves` to 18 seconds inside the shot. Moving an earlier cut moves the glossary destination with it. The [circulation renderer](rbc/circuit.js) samples the local clock. Keep the camera and mechanism choreography in the film.
 3. Connect a term to a visible actor with `labels` or to an insert with `timeline.target`. Choose a film-local source or reuse [shared references](shared/refs.ts). Keys like `precursor` are local to a story.
 4. For a world-backed shot, follow [the rehearsal](studio/rehearsal/build.mjs). Its first shot selects `glp1r`, `receptor_activation` and `c_receptor_signaling`. The [resolver](shared/world.ts) checks participation and citations. Use compiled cases for alternative outcomes. From the repo root, run `uv run bio-os build` after world edits, then `npm --prefix journeys/source run rehearse`. Open `.artifacts/journeys/GLP1-rehearsal.html` and switch glucose to **Unspecified**. The receptor remains available and insulin output reads **not predicted**.
@@ -49,37 +49,48 @@ A full build writes [the collection](../index.html) from [its template](collecti
 
 ## Rebuilding the checked-in geometry
 
-Use the table below as the asset index. Keep a reusable shape beside its loader and link existing credits and preparation code. Add a row only for a new shared asset. No separate receipt or sync step is required. Prepared files can move back to med-assets independently of film direction.
+The [shared model handoff](../../docs/shared-models.md) governs the
+[prepared working set](assets/prepared/) and its [lock](assets/med-assets.lock.json).
+A full build checks the local set first. Edit admitted shapes and packing recipes
+in med-assets. Keep shot-specific fits and motion with their readers.
 
-The [mitochondrion](shared/mitochondrion.js) exposes the outer and inner surfaces, folds and cut edges of each copy. Geometry and materials are shared. Keep changes to visibility on the individual mesh.
+The [mitochondrion adapter](shared/mitochondrion.js) loads the [shared section](assets/prepared/mitochondrion.mjs) and exposes the outer and inner surfaces, folds and cut edges of each copy. Geometry and materials are shared. Keep changes to visibility on the individual mesh.
 
 For moving parts, follow [division](shared/division.js). The group owns local geometry, markers give camera targets and `animate` sets a pose directly. The red cell wrapper selects the lighter geometry and maps a shorter clock onto the same poses. Check both consumers before changing a shared landmark.
 
-Ordinary builds need only the prepared files. The following order reproduces both levels of anatomy and the molecular surfaces. See the film guides for source credits and Python dependencies. The anatomy steps read a sibling med-assets checkout.
+Ordinary builds use the checked-in working set. For an update, follow
+[shared model review](../../docs/shared-models.md). To reproduce the local
+film-specific derivatives from this directory, use Python 3.12 with the
+[cell dependencies](https://github.com/qianyizhang/med-assets/blob/main/models/molecular/recipes/cell.txt)
+and installed Studio dependencies. The atlas extractor, torso and heart
+packers read the hydrated med-assets checkout. Run in a disposable checkout
+first and compare each output. The bowel exterior feeds the body packer.
 
 ```sh
+python ../../scripts/extract_anatomy.py
 node rbc/prepare-torso.mjs
 node assets/pack-overview.mjs
-node assets/pack-core.mjs
 PYTHON=python node assets/pack-heart.mjs
 PYTHON=python node assets/pack-volume.mjs
 python rbc/check_torso.py
-(cd dna && shasum -a 256 -c structures.sha256 && python models.py)
-python assets/prepare_surfaces.py
-python assets/prepare_fork.py
-python assets/prepare_motor.py
+node assets/metabolism/pack-body.mjs
 python rbc/prepare.py
+node ../../collections/what-is-life/crystal/pack-reader.mjs
+python ../../scripts/prepare_atlas.py --check
 ```
+
+The [molecular recipes](https://github.com/qianyizhang/med-assets/tree/main/models/molecular) include the [Life references](../../collections/what-is-life/structures/README.md).
+The [cell forms](https://github.com/qianyizhang/med-assets/tree/main/models/cell_forms) supply the biconcave profiles, fitted cell envelopes, membrane sections and mitochondrial shape.
 
 | Prepared geometry | Source and limits |
 | --- | --- |
 | [Full body](rbc/torso.json) and [overview](assets/overview.json) | BodyParts3D skeleton with grouped TotalSegmentator organs. Signed coordinates in 1/32 mm. Preserve the marrow opening and the vertebral contours in the approach. See [notices](rbc/organ-notices.txt). |
 | [Heart](assets/heart.json) | med-assets `heart/Cardiac_Atlas_Animated/Heart_Cutaway_Animated.glb`. Fitted valve assemblies and 25 synchronized samples. [Section preparation](assets/heart_section.py) uses NumPy, SciPy and scikit-image to build the chamber walls, vessel branches and cut surface. The [valve packer](assets/pack-heart.mjs) also builds the earlier front section for comparison only. The [volume packer](assets/pack-volume.mjs) stores the intact mesh and compressed tissue field in [heart-volume.json](assets/heart-volume.json). Both use the [same edge checks](assets/simplify-wall.mjs). The wall motion and simplified cords are authored for this film. Its local coordinates serve the enlarged section only. |
-| [Traces and hemes](assets/2hhb.json) and [envelopes](assets/globin-shells.json) | [2HHB](https://www.rcsb.org/structure/2HHB), centered in angstroms. Envelopes approximate the deoxygenated structure. They do not measure changes in volume as oxygen binds. |
-| [Precursor landmarks](assets/precursor.json) | [Pore core](https://www.rcsb.org/structure/7TBJ) in nanometers and [ribosomal subunits](https://www.rcsb.org/structure/6QZP) in angstroms. [The gene film packer](dna/models.py) reduces the same deposits for the cell views in 01 and 02. Both landmarks are enlarged. |
-| [Nucleosome](assets/nucleosome.json) | Human histone and DNA traces from [2CV5](https://www.rcsb.org/structure/2CV5). The [packer](assets/pack-core.mjs) uses a pinned local deposit. |
-| [Metabolic series](assets/metabolism/README.md) | Shared abdominal frame and selected protein traces and envelopes. The [abdomen](metabolism/abdomen.js) places authored routes over the organ meshes. Keep the prepared files local while iterating. |
-| [Transferrin](assets/transferrin.json) | [3V83](https://www.rcsb.org/structure/3V83) chain A, recentered between iron sites and rotated to align them. The two lobes are a smoothed density surface. [Local input](assets/3V83.pdb.gz) under the [Protein Data Bank dedication](https://www.rcsb.org/pages/usage-policy). |
+| [Traces and hemes](assets/prepared/2hhb.json) and [envelopes](assets/prepared/globin-shells.json) | [2HHB](https://www.rcsb.org/structure/2HHB), centered in angstroms. Envelopes approximate the deoxygenated structure. They do not measure changes in volume as oxygen binds. |
+| [Precursor landmarks](assets/prepared/precursor.json) | [Pore core](https://www.rcsb.org/structure/7TBJ) in nanometers and [ribosomal subunits](https://www.rcsb.org/structure/6QZP) in angstroms. [The gene film packer](https://github.com/qianyizhang/med-assets/blob/main/models/molecular/recipes/expression.py) reduces the same deposits for the cell views in 01 and 02. Both landmarks are enlarged. |
+| [Nucleosome](assets/prepared/nucleosome.json) | Human histone and DNA traces from [2CV5](https://www.rcsb.org/structure/2CV5). The [packer](https://github.com/qianyizhang/med-assets/blob/main/models/molecular/recipes/core.mjs) uses a pinned local deposit. |
+| [Metabolic series](assets/metabolism/README.md) | Shared abdominal frame and selected protein traces and envelopes. The [abdomen](metabolism/abdomen.js) places authored routes over the organ meshes. Keep the placement and original notices with the film. |
+| [Transferrin](assets/prepared/transferrin.json) | [3V83](https://www.rcsb.org/structure/3V83) chain A, recentered between iron sites and rotated to align them. The two lobes are a smoothed density surface. [Pinned input](https://github.com/qianyizhang/med-assets/blob/main/models/molecular/source/3V83.pdb.gz) under the [Protein Data Bank dedication](https://www.rcsb.org/pages/usage-policy). |
 
 ## Review
 

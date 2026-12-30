@@ -22,7 +22,7 @@ import {
   mint,
 } from '../../../journeys/source/metabolism/art.js'
 import { trace } from '../art/proteins.js'
-import coordinates from './1tf7.json'
+import coordinates from '../../../journeys/source/assets/prepared/1tf7.json'
 
 let prototype
 const point = (x, y, z) => {

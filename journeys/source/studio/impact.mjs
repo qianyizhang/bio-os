@@ -12,6 +12,13 @@ export function record(id, metafile, extra = []) {
   for (const output of Object.values(metafile.outputs))
     for (const [name, file] of Object.entries(output.inputs))
       if (file.bytesInOutput && !name.startsWith('<')) files.add(relative(root, resolve(name)))
+  // The reduced crystal reader is a film-specific derivative. Follow its
+  // inputs only in bundles where the reduced file survived tree shaking.
+  const crystal = '../../collections/what-is-life/crystal/'
+  if (files.has(crystal + 'reader.json')) {
+    files.add(crystal + 'pack-reader.mjs')
+    files.add('assets/prepared/models.json')
+  }
   mkdirSync(dir, { recursive: true })
   writeFileSync(resolve(dir, id + '.json'), JSON.stringify([...files].sort()))
 }

@@ -30,8 +30,8 @@ import { protein, drift, energy, domain, insulinCopies, hex } from '../metabolis
 import { bilayer } from '../metabolism/membrane.js'
 import { fusion } from '../metabolism/fusion.js'
 import { band, envelope } from '../shared/forms.js'
-import insulin from '../assets/metabolism/1TRZ.json'
-import native from '../assets/metabolism/6X18.json'
+import insulin from '../assets/prepared/1TRZ.json'
+import native from '../assets/prepared/6X18.json'
 
 // The orange alpha subunit starts in the same complex as the previous shot.
 // An illustrated effector and messenger icons take over as the camera moves

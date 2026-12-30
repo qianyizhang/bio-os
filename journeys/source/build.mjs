@@ -2,6 +2,9 @@ import { films, destinations } from './shared/films.ts'
 import fs from 'node:fs'
 import { build, transform } from 'esbuild'
 import { record } from './studio/impact.mjs'
+import { verifyModels } from './studio/models.mjs'
+
+verifyModels()
 const extras = new Set()
 function read(f) {
   extras.add(f)

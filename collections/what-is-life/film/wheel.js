@@ -1,6 +1,6 @@
 import { V, group, light, ease, sin } from '../../../journeys/source/metabolism/art.js'
 import { trace } from '../art/proteins.js'
-import model from '../structures/3JBT.json'
+import model from '../../../journeys/source/assets/prepared/3JBT.json'
 
 // Start with the same molecule from the respiratory chain. Its heme stays
 // visible as the other subunits approach. Only the other six copies need a

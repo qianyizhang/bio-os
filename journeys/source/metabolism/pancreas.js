@@ -32,6 +32,10 @@ import { abdomen, isletSite } from './abdomen.js'
 import { flow } from './blood.js'
 import { hex, drift } from './molecules.js'
 
+const insetScale = 0.785
+const isletEntry = [0, 0.05, 0.12]
+const isletSpan = 5.66
+
 export function organ(root) {
   const body = abdomen(root)
   const beacon = light(root, mint, 34, isletSite)
@@ -57,7 +61,7 @@ export function organ(root) {
   intact.morphAttributes = { position: [pos], normal: [recess.attributes.normal], color: [tint] }
   outer.material.vertexColors = true
   outer.updateMorphTargets()
-  return (t, { settings }) => {
+  return (t, { settings, chapter }) => {
     const open = ease(t, 7, 21)
     const approach = ease(t, 32, 50)
     const section = span(t, 18, 24, 34, 40)
@@ -78,8 +82,14 @@ export function organ(root) {
     beacon.material.opacity = 0.62 * ease(t, 28, 35) * (1 - approach)
     beacon.scale.setScalar(34 - 28 * approach)
     outer.morphTargetInfluences[0] = ease(t, 32, 43)
-    appear(site, ease(t, 34, 44), 0.785)
-    if (site.visible) miniature.animate(t - 52, settings)
+    // Recess the small inset until the vessel ends reach the surrounding
+    // wall. Scaling at a fixed depth left both ends suspended during entry.
+    site.position.z = isletSite.z - 1.3 * (1 - ease(t, 37, 40))
+    appear(site, ease(t, 34, 44), insetScale)
+    // The next scene is held at its opening pose during the dissolve.
+    // Match the camera and flow clock before the two images overlap.
+    const entry = chapter ? chapter.seconds - chapter.dissolve : 52
+    if (site.visible) miniature.animate(Math.min(0, t - entry), settings)
     const view = shot(t, [
       [0, [5, 64, 31], 592, 0.27, 0.1],
       [8, [6, 35, 34], 326, 0.45, 0.16],
@@ -88,7 +98,13 @@ export function organ(root) {
       [32, [-7, 1, 31], 191, 0.23, 0.13, -0.28],
       [38, [9, 18, 31], 105, 0.21, 0.17, -0.07],
       [44, [14, 24, 40], 39, -0.19, 0.1],
-      [52, isletSite.clone().add(V(0, 0.039, 0.094)), 4.44, -0.12, 0.16],
+      [
+        entry,
+        isletSite.clone().addScaledVector(V(...isletEntry), insetScale),
+        isletSpan * insetScale,
+        -0.12,
+        0.16,
+      ],
     ])
     return {
       ...view,
@@ -99,7 +115,8 @@ export function organ(root) {
         duct: h > 0.6 ? drop : point(body.ductLine, 0.55),
         islet: isletSite,
       },
-      strip: t < 17 ? 'Behind the stomach' : t < 31 ? 'Duct → intestine' : 'Islet · enlarged example',
+      strip:
+        t < 17 ? 'Behind the stomach' : t < 31 ? 'Duct → intestine' : 'Islet · enlarged example',
     }
   }
 }
@@ -255,10 +272,12 @@ export function isletModel(parent, inset = false) {
     acinarModel ??= acinarField()
     around.add(acinarModel.clone())
   }
+  // Both scales use one path, including the buried ends. Changing its length
+  // between scenes would shift every cell that follows arc length.
   const bloodPaths = [
     curve(
-      inset ? [-7.11, -0.48, -5.26] : [-9.61, -1.76, -2.39],
-      inset ? [-4.92, 0.35, -2.65] : [-5.87, 0.12, 0.853],
+      [-9.61, -1.76, -3.18],
+      [-5.87, 0.12, 0.853],
       [-3.11, 1, 1.03],
       [-2.02, 0.1, 1.55],
       [-1.17, -0.42, 2.09],
@@ -266,8 +285,8 @@ export function isletModel(parent, inset = false) {
       [1.33, -0.51, 1.84],
       [2.64, 0.38, 1.09],
       [3.45, 1.33, 0.48],
-      inset ? [5.09, 1.88, -2.39] : [5.86, 1.48, 0.867],
-      inset ? [6.86, 2.92, -4.81] : [9.16, 3.64, -2.45],
+      [5.86, 1.48, 0.867],
+      [9.16, 3.64, -4.58],
     ),
     curve(
       [-3.11, 1, 1.03],
@@ -335,7 +354,9 @@ export function isletModel(parent, inset = false) {
     if (v.length() > 1) continue
     v.multiply(V(2.36, 2.07, 2.01))
     if (
-      clearance.some(({ points, radius }) => points.some((p) => p.distanceTo(v) < r * 0.92 + radius)) ||
+      clearance.some(({ points, radius }) =>
+        points.some((p) => p.distanceTo(v) < r * 0.92 + radius),
+      ) ||
       cells.some((b) => b.p.distanceTo(v) < (r + b.r) * 0.94)
     )
       continue
@@ -428,7 +449,13 @@ export function isletModel(parent, inset = false) {
       for (let i = 0; i < 16; i++) {
         const path = bloodPaths[i % 3]
         const u = loop(i * 0.239 + time * 0.045)
-        free.addAt(point(path, u).add(V(0.09, 0, 0.105)), i % 3 ? gold : '#ffcf72', 0.035, 0.037, 0.037)
+        free.addAt(
+          point(path, u).add(V(0.09, 0, 0.105)),
+          i % 3 ? gold : '#ffcf72',
+          0.035,
+          0.037,
+          0.037,
+        )
       }
       free.flush()
       const glucose = sugar.move(entryPath, arrival, amount, 0.072 * (1 - ease(arrival, 0.924, 1)))
@@ -450,7 +477,7 @@ export function island(root) {
       amount: span(t, 29, 32, 50, 54),
     })
     const view = shot(t, [
-      [0, [0, 0.05, 0.12], 5.66, -0.12, 0.16],
+      [0, isletEntry, isletSpan, -0.12, 0.16],
       [9, [0, 0, 0], 11.08, 0.39, 0.16],
       [15, [-2.12, 0.6, 0.66], 10.23, 0.27, 0.35],
       [20, [-0.18, 0.11, 1.1], 8.23, 0.2, 0.12],

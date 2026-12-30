@@ -22,9 +22,13 @@ export async function checkFilm(browser, site) {
     }, t)
   const movie = page.frameLocator('#visit iframe')
   const cues = focus.flatMap(([, , lines]) => lines)
-  async function journey(t, id, seconds) {
+  async function journey(t, id, seconds, primary = false) {
     await jump(t)
-    await page.click('#deeper')
+    if (primary) await page.click('#deeper')
+    else {
+      await page.click('#sources')
+      await page.click('#related')
+    }
     await movie.locator('#heading:not(:empty)').waitFor()
     assert.equal(await movie.locator('#film').getAttribute('data-movie'), id)
     assert.equal(await movie.locator('#scrub').inputValue(), String(seconds))
@@ -117,6 +121,13 @@ export async function checkFilm(browser, site) {
     const bar = await page.locator('.timeline').boundingBox()
     assert(again.y + again.height < bar.y)
     await page.setViewportSize({ width: 390, height: 844 })
+    await journey(207, 'atp-synthase', 0, true)
+    await journey(289, 'cell-death', 0, true)
+    await journey(382, 'j10', 106, true)
+    await journey(443, 'oxygenated-earth', 0, true)
+    await journey(466, 'cell-identity', 0, true)
+    await jump(67.25)
+    assert(await page.locator('#deeper').isHidden())
     await journey(67.25, 'j04', 220)
     await journey(175, 'j03', 153)
     await journey(210, 'j03', 261)
@@ -142,6 +153,8 @@ export async function checkFilm(browser, site) {
       chapters[1].start + 0.1,
     )
     assert.equal(await page.textContent('#map span'), chapters[1].title[0])
+    await jump(202)
+    await page.click('#play')
     await page.click('#deeper')
     await movie.locator('#heading:not(:empty)').waitFor()
     const paused = Number(await time())

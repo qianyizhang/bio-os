@@ -41,14 +41,14 @@ npm test
 | [Shared division model](../shared/division.js) | Reduced detail for the chromosome, spindle, membrane and right daughter shared with the cell cycle film |
 | [geometry.js](geometry.js) | Red cell, proteins, binding sites, capillary, air spaces and the shared [muscle bundle](../shared/fascicle.js) |
 | [movie.js](movie.js) | Playback, local ruler, clock and optional comparisons |
-| [prepare.py](prepare.py) | Build [atlas.json](atlas.json) from source coordinates and tabulate the oxygen curve |
+| [prepare.py](prepare.py) | Tabulate the oxygen reference curve in [atlas.json](atlas.json). |
 | [Shared components](../shared/) | Erythroblast, ribbons, primitives, glossary, view controls and return links |
 
 ## Data and limits
 
 Ordinary builds use the checked-in data. To refresh the anatomy, run `node rbc/prepare-torso.mjs` from `journeys/source` with the original `med-assets` repository beside `bio-os`. The script checks [pinned input digests](torso-inputs.json). Run `python rbc/check_torso.py` with NumPy and SciPy to check the packed organ surfaces against the frame and each other. The test detects transverse edge and triangle crossings. It allows the aorta to meet the heart shell and excludes coplanar faces, tangencies and complete containment. It does not establish anatomical registration. The reduction preserves extra detail at junctions around the selected opening. Both body models keep that lattice. The separate motion test casts rays against the displayed struts during the guided approach. It checks the central sightline, leaving arbitrary orbit angles for visual review.
 
-Run `python rbc/prepare.py` for the oxygen reference and binding sites. Regeneration was tested with Python 3.12 and NumPy 2.5.5. Regenerating the deoxygenated input follows the [companion extraction instructions](../dna/README.md).
+Run `python rbc/prepare.py` for the oxygen reference curve. The [aligned sites](../assets/prepared/2dn1.json) and [deoxygenated chains](../assets/prepared/2hhb.json) come from the [molecular reference package](https://github.com/qianyizhang/med-assets/tree/main/models/molecular).
 
 **Anatomy and credits**
 

@@ -7,7 +7,7 @@ import {
   tube,
   instances,
   rod,
-  cube,
+  stain,
   bead,
   tissue,
   ring,
@@ -15,7 +15,6 @@ import {
   light,
   world,
   shot,
-  seed,
   ease,
   mix,
   sin,
@@ -38,67 +37,152 @@ export function gas(root, scale = 1) {
   g.scale.setScalar(scale)
   return { g, carbon, ends }
 }
+// Bend one continuous epidermal sheet down the inside of the aperture.
+// A warped Voronoi field gives shared, interlocking walls with shallow
+// grooves. The same distance field drives both relief and pigmentation.
+function epidermis(root) {
+  const hash = (i, j) => {
+    const a = sin(i * 127.1 + j * 311.7) * 43758.5453
+    return a - Math.floor(a)
+  }
+  function pavement(x, y) {
+    const u = 0.62 * x + 0.14 * sin(2.7 * y + 0.7 * x) + 0.072 * sin(4.8 * x - 3.3 * y)
+    const v = 0.69 * y + 0.17 * cos(2.4 * x - 0.6 * y) + 0.064 * sin(4.2 * y + 2.6 * x)
+    const ix = Math.floor(u),
+      iy = Math.floor(v)
+    let near = 8,
+      next = 8,
+      tint = 0
+    for (let i = ix - 1; i <= ix + 1; i++)
+      for (let j = iy - 1; j <= iy + 1; j++) {
+        const a = u - i - 0.19 - 0.62 * hash(i, j),
+          b = v - j - 0.19 - 0.62 * hash(j + 13, i - 16)
+        const d = a * a + b * b
+        if (d < near) {
+          next = near
+          near = d
+          tint = hash(i + 43, j)
+        } else if (d < next) next = d
+      }
+    return [Math.sqrt(next) - Math.sqrt(near), tint]
+  }
+  const colors = []
+  const columns = 320,
+    rows = 146
+  const skin = grid(
+    columns,
+    rows,
+    (u, v) => {
+      const a = u * tau,
+        rim = ease(v, 0, 0.09),
+        r = 1 + 7 * Math.pow(Math.max(0, v - 0.075), 1.74)
+      const x = r * 1.82 * cos(a) * (1 + 0.055 * cos(2 * a)),
+        y = r * 2.18 * sin(a)
+      const [border, tint] = pavement(x, y)
+      const swell = ease(border, 0, 0.23)
+      const wall = 1 - ease(border, 0.012, 0.082)
+      const z =
+        -1.32 + 1.31 * rim + 0.22 * swell + 0.07 * sin(x * 1.7 - y * 1.1) + 0.05 * cos(x + y * 2.3)
+      const color = new T.Color('#0e5248').lerp(new T.Color('#63a63e'), 0.14 + 0.72 * tint)
+      color.multiplyScalar(
+        (0.36 + 0.64 * rim) * (0.6 + 0.4 * swell) * (1 - 0.45 * ease(r, 1.05, 2.07)),
+      )
+      color.lerp(new T.Color('#bee377'), 0.39 * wall * rim)
+      colors.push(color)
+      return [x, y, z]
+    },
+    true,
+  )
+  const normals = skin.attributes.normal
+  for (let j = 0; j <= rows; j++) {
+    const i = (columns + 1) * j
+    const n = V()
+      .fromBufferAttribute(normals, i)
+      .add(V().fromBufferAttribute(normals, i + columns))
+      .normalize()
+    for (const end of [i, i + columns]) normals.setXYZ(end, n.x, n.y, n.z)
+  }
+  stain(skin, (u, v) => colors[Math.round(v * rows) * (columns + 1) + Math.round(u * columns)])
+  mesh(
+    root,
+    skin,
+    tissue('#ffffff', {
+      vertexColors: true,
+      side: T.DoubleSide,
+      texture: 3.6,
+      soft: true,
+      shine: 23,
+      rim: 0.24,
+    }),
+  )
+}
+
 export function carbon(root) {
   const wall = group(root)
-  const rng = seed(652)
+  epidermis(wall)
   const guards = [-1, 1].map((d) => {
     const g = group(root)
-    const from = (u) => V(d * (0.52 + 0.69 * sin(u * PI)), (u - 0.5) * 4.57, 0)
+    const from = (u) => V(d * (0.24 + 1.01 * sin(u * PI)), (u - 0.5) * 4.74, 0)
     const contour = grid(82, 44, (u, v) => {
-      const r = Math.pow(Math.max(0, sin(PI * u)), 0.38) * 0.92
+      const r = Math.pow(Math.max(0, sin(PI * u)), 0.67) * 0.93
       const a = v * tau
       return from(u).add(V(d * r * cos(a), 0, r * 0.94 * sin(a)))
     })
     const skin = mesh(
       g,
       contour,
-      tissue('#62ac43', { texture: 6, rim: 0.72, opacity: 0.57, side: T.DoubleSide, soft: true }),
+      tissue('#68c552', { texture: 3.5, rim: 0.62, opacity: 0.48, side: T.DoubleSide, soft: true }),
     )
     skin.renderOrder = 4
     for (let i = 0; i < 7; i++) {
       const u = 0.14 + (0.72 * i) / 6
       const organelle = ell(
         g,
-        tissue('#619d43', { texture: 3, soft: true, rim: 0.14 }),
-        from(u).add(V(d * 0.38 * cos(i * 3), 0, 0.38 * sin(i * 3))),
-        0.13,
-        0.27,
+        tissue('#a6e348', { texture: 5, soft: true, rim: 0.31, glow: 0.14 }),
+        from(u).add(V(d * 0.28 * cos(i * 3.7 + d), 0, 0.3 + 0.09 * sin(i * 3 + d))),
+        0.123 + 0.033 * cos(i * 1.4 + d),
+        0.21 + 0.05 * sin(i * 3.58 + d),
         0.09,
       )
-      organelle.rotation.z = -d * 0.62 * cos(u * PI)
+      organelle.rotation.z = -d * 0.78 * cos(u * PI) + 0.36 * sin(i * 16 + d)
     }
     tube(
       g,
-      '#bcda68',
+      tissue('#c6f078', { glow: 0.22, rim: 0.4 }),
       Array.from({ length: 42 }, (_, i) => {
-        const u = i / 41
-        return from(u).add(V(-d * 0.84 * Math.pow(Math.max(0, sin(PI * u)), 0.38), 0, 0.17))
+        const u = 0.066 + (0.868 * i) / 41
+        return from(u).add(V(-d * 0.84 * Math.pow(Math.max(0, sin(PI * u)), 0.67), 0, 0.17))
       }),
-      0.068,
+      0.043,
       74,
       6,
     )
+    // The ribs sit on the convex side of the wall and move with it.
+    const rib = tissue('#ace777', { opacity: 0.32, glow: 0.11 })
+    for (let j = 1; j < 27; j++) {
+      const u = j / 27
+      tube(
+        g,
+        rib,
+        Array.from({ length: 12 }, (_, i) => {
+          const a = (0.14 + (0.72 * i) / 11) * PI,
+            t = u + 0.021 * cos(a) * cos(PI * u)
+          const r = 0.935 * Math.pow(sin(PI * t), 0.67)
+          return from(t).add(V(d * r * cos(a), 0, r * 0.94 * sin(a)))
+        }),
+        0.009,
+        14,
+        5,
+      )
+    }
     return { d, g, skin }
   })
-  for (let i = 0; i < 13; i++)
-    for (let j = 0; j < 13; j++) {
-      const x = (i - 6) * 1.44 + 0.53 * (j % 2),
-        y = (j - 6) * 1.34
-      if (x * x + y * y < 8.7) continue
-      const cell = mesh(
-        wall,
-        cube,
-        tissue(rng() < 0.54 ? '#357952' : '#44824b', { soft: true, texture: 3 }),
-        [x, y, -0.42 + 0.12 * rng()],
-      )
-      cell.scale.set(1.37, 1.26, 1.53)
-      cell.rotation.z = 0.12 * (rng() - 0.5)
-    }
   const air = gas(root, 0.56)
   return (t, { settings }) => {
     const open = ease(t, 1.8, 11)
     for (const { d, g, skin } of guards) {
-      g.position.x = d * (-0.214 + open * 0.42)
+      g.scale.x = 0.96 + open * 0.07
+      g.position.x = d * (-0.21 + open * 0.4)
       skin.visible = settings.anatomy
     }
     wall.visible = settings.anatomy

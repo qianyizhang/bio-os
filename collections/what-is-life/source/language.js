@@ -1,20 +1,31 @@
 // A file: browser may isolate storage per document. Carry explicit choices on
 // local links as well, leaving chapter fragments and external references alone.
-const key = 'bio-os.what-is-life.language'
-const valid = (value) => value === 'zh' || value === 'en'
-const fromUrl = new URLSearchParams(location.search).get('lang')
-let preference = valid(fromUrl) ? fromUrl : null
+const sharedKey = 'lang'
+const legacyKey = 'bio-os.what-is-life.language'
+const normalize = (value) => {
+  if (!value) return null
+  const lower = value.trim().toLowerCase()
+  if (lower === 'zh' || lower.startsWith('zh-')) return 'zh'
+  if (lower === 'en' || lower.startsWith('en-')) return 'en'
+  return null
+}
+const fromUrl = normalize(new URLSearchParams(location.search).get('lang'))
+let preference = fromUrl
 try {
-  if (preference) localStorage.setItem(key, preference)
-  else preference = localStorage.getItem(key)
+  if (preference) {
+    localStorage.setItem(sharedKey, preference)
+    localStorage.setItem(legacyKey, preference)
+  } else {
+    preference = normalize(localStorage.getItem(sharedKey) ?? localStorage.getItem(legacyKey))
+  }
 } catch {
   // Offline reading and private windows need no storage permission.
 }
-export const zh = valid(preference) ? preference === 'zh' : /^zh\b/i.test(navigator.language)
+export const zh = preference === 'zh'
 export const choose = (en, cn) => zh ? cn : en
 
 export function link(path) {
-  if (!valid(preference)) return path
+  if (!preference) return path
   const [page, hash] = path.split('#')
   return page + (page.includes('?') ? '&' : '?') + 'lang=' + preference + (hash ? '#' + hash : '')
 }
@@ -31,7 +42,8 @@ export function languageSwitch(resume) {
     const next = choose('zh', 'en')
     url.searchParams.set('lang', next)
     try {
-      localStorage.setItem(key, next)
+      localStorage.setItem(sharedKey, next)
+      localStorage.setItem(legacyKey, next)
     } catch {
       // The URL still carries the choice.
     }

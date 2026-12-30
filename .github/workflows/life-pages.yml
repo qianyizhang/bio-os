@@ -1,6 +1,14 @@
 name: Publish What Is Life?
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - collections/what-is-life/**
+      - journeys/source/**
+      - scripts/prepare_atlas.py
+      - scripts/extract_anatomy.py
+      - .github/workflows/life-pages.yml
   push:
     branches: [main]
     paths:
@@ -12,12 +20,12 @@ on:
 permissions: {}
 
 concurrency:
-  group: github-pages
+  group: github-pages-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
   package:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -27,8 +35,19 @@ jobs:
           sparse-checkout: |
             collections/what-is-life/site
             collections/what-is-life/source
+            collections/what-is-life/crystal
+            journeys/source/assets
+            journeys/source/rbc
+            journeys/source/studio
+            scripts
           lfs: true
           persist-credentials: false
+      - name: Verify the offline model selection
+        run: |
+          node --input-type=module <<'JS'
+          import { verifyModels } from './journeys/source/studio/models.mjs'
+          console.log('Verified', verifyModels(), 'prepared models')
+          JS
       - name: Stage the shareable edition
         working-directory: collections/what-is-life
         run: |
@@ -37,6 +56,7 @@ jobs:
           import { siteFiles } from './source/releases.mjs'
           import { signature } from './source/preview.mjs'
 
+          if (new Set(siteFiles).size !== siteFiles.length) throw Error('Duplicate viewing filename')
           mkdirSync('pages')
           for (const name of siteFiles) {
             const path = 'site/' + name
@@ -49,10 +69,12 @@ jobs:
           }
           JS
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main'
         with:
           path: collections/what-is-life/pages
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: package
     runs-on: ubuntu-latest
     permissions:

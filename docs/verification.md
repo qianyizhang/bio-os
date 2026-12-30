@@ -4,11 +4,14 @@ Check the source contracts, then exercise the built browser. Dated sections belo
 
 ## Standalone collections
 
+For a shared input change, follow [shared model review](shared-models.md) before accepting the rebuilt shots.
+
 Run `uv run python scripts/check.py --journeys` in the full checkout for both collections, Film Studio and the GLP-1 rehearsal alongside the world and web checks. The [film production guide](../journeys/source/README.md#review) covers motion samples. The [independent collection](../collections/what-is-life/README.md#build-and-check) has a separate offline directory and ZIP.
 
 - In [Watch](../collections/what-is-life/site/film.html), open the chapter map, switch language, inspect Sources, and return from both a reading and a journey detour. Verify the original time and playing or paused state. On a narrow screen, follow the same red carrier from the electron handoff at 4:19 through the opening at 4:53. Compare the DNA loop at 6:30 with the ancestral illustration at 6:36. Check both directions of flow at 8:13, the closing title, replay and recovery from an obsolete chapter link.
-- Open a chapter from a secondary passage in the Chinese essay. Scrub, open **Essay** or **阅读**, switch languages and return twice. The passage, chapter and playback position should agree. Try the last frame and the link to the next film. A missing chapter should offer a local recovery link.
-- In the preview, pause and seek between cuts. The link to the interactive scene must use that chapter’s clock. Try the transcript, the expanded view and Escape. Check a short portrait phone and a landscape phone, including a comparison with a long scope note.
+- In Explore, try a question from the gallery and a chapter from its disclosure. Switch language in a comparison, then inspect its evidence. In Read, open a question, follow a second detour and return twice. Check that the original paragraph and language remain in place.
+- Enable **First-edition links** and open a chapter from a secondary passage in the Chinese essay. Scrub, open **Essay** or **阅读**, switch languages and return twice. The passage, chapter and playback position should agree. Try the last frame and the link to the next film. A missing chapter should offer a local recovery link.
+- In the first-edition preview, pause and seek between cuts. The link to the interactive scene must use that chapter’s clock. Try the transcript, the expanded view and Escape. Check a short portrait phone and a landscape phone, including a comparison with a long scope note.
 - Run the [reader and film suite](../collections/what-is-life/test.mjs) against the extracted viewing folder with Chrome offline. Compare the body to the supplied Markdown in both interface languages. Check the rights notice, paragraph anchors and film links. The ZIP contains the rendered essay. Keep the Markdown source, Studio and review captures out of the ZIP.
 - In [Film Studio](../journeys/source/studio/bench/README.md), orbit a model, compare the same time with a layer hidden and restore the view from its link. Use the pinned comparison test after changing a shared effect. Check the transition in each affected film as well as the isolated pose.
 
@@ -16,7 +19,7 @@ Automated coverage checks links, timing and rendered interaction. Review the und
 
 ## Media and review evidence
 
-- Run `git lfs pull` before building from Git. [Git LFS](../.gitattributes) stores published MP4 previews, binary anatomy meshes and compressed molecular structures. Keep the preview exceptions in [the ignore rules](../.gitignore) aligned with the offline collections.
+- Run `git lfs pull` before building from Git. [Git LFS](../.gitattributes) stores published MP4 previews and binary anatomy meshes. The shared molecular packages retain their own deposits in med-assets. Keep the preview exceptions in [the ignore rules](../.gitignore) aligned with the offline collections.
 - Prefer WebP for raster images. JPEG works well for photographs and review frames. Use lossless WebP for fine text or transparency and PNG when a consumer requires it.
 - Keep working captures in `.artifacts/`. Publish selected before/after images, comparison videos and reports as [pull request artifacts](https://docs.github.com/en/pull-requests/reference/pull-request-artifacts) on the relevant PR at the full tested commit. Match the shot, time and viewport. Summarize the result and limitations in the PR and verify the attachment opens.
 - Keep original evidence needed for future review independently of the PR. If there is no PR, keep comparisons local. Exclude private material from shared artifacts.

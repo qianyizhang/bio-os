@@ -1,3 +1,4 @@
+import { questions } from '../source/questions.mjs'
 import assert from 'node:assert/strict'
 import { context, credits, notes } from './context.mjs'
 import { chapters, focus, duration } from './cut.mjs'
@@ -49,7 +50,17 @@ export function compile(films, read) {
       assert(en && zh)
       return { at, out, text: [en, zh] }
     })
+    const deeper = questions.find((q) => q.watch === key)
+    const invitation = deeper
+      ? { title: deeper.question, href: deeper.slug + '.html#chapter=' + deeper.chapters[0][0] }
+      : key === 'genome'
+        ? {
+            title: ['Who builds the mitochondrial ribosome?', '谁制造线粒体核糖体？'],
+            href: 'j10.html#chapter=traces&offset=50',
+          }
+        : null
     return {
+      invitation,
       start,
       end,
       key,

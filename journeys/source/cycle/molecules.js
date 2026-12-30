@@ -4,9 +4,9 @@ import { mesh, mat, tube, batch } from '../shared/shapes.js'
 import { staticBand, band, basePlate, blade } from '../shared/forms.js'
 import { grid, tissue } from '../metabolism/art.js'
 import { surfaceGeometry } from '../shared/density.js'
-import motorData from '../assets/motor.json'
-import enzyme from '../assets/fork.json'
-import core from '../assets/nucleosome.json'
+import motorData from '../assets/prepared/motor.json'
+import enzyme from '../assets/prepared/fork.json'
+import core from '../assets/prepared/nucleosome.json'
 const { sin, cos, PI } = Math,
   seq = (n, f) => Array.from({ length: n }, (_, i) => f(i))
 const base = basePlate()

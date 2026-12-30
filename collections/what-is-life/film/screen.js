@@ -184,7 +184,8 @@ export function screen({ chapters, segments, duration, refs, credits }) {
       get('map').lastElementChild.textContent = local(s.title)
       get('prev').disabled = index === 0
       get('next').disabled = index === chapters.length - 1
-      const invite = local(segment.title)
+      const invite = local(segment.invitation?.title ?? segment.title)
+      get('deeper').hidden = !segment.invitation
       label('deeper', choose('Go deeper · ', '深入探索 · ') + invite)
       get('deeper').lastElementChild.textContent = invite
       label('read', choose('Read Wang’s passage', '阅读王晓东的原文段落'))
@@ -308,6 +309,12 @@ export function screen({ chapters, segments, duration, refs, credits }) {
       panel.close()
       get('read').click()
     }
+    const related = add(notes, 'button', choose('Related · ', '相关片段 · ') + local(source.title))
+    related.id = 'related'
+    related.onclick = () => {
+      panel.close()
+      detour(source.href, local(source.title))
+    }
     const script = add(notes, 'details', '')
     add(script, 'summary', choose('Chapter transcript', '本章字幕'))
     transcript(script, index)
@@ -337,7 +344,10 @@ export function screen({ chapters, segments, duration, refs, credits }) {
   }
   get('read').onclick = () =>
     detour('essay.html#' + subject().passage, choose('Essay · Wang Xiaodong', '原文 · 王晓东'))
-  get('deeper').onclick = () => detour(subject().href, local(subject().title))
+  get('deeper').onclick = () => {
+    const invite = subject().invitation
+    if (invite) detour(invite.href, local(invite.title))
+  }
 
   function arrive() {
     const params = new URLSearchParams(location.hash.slice(1))
