@@ -56,7 +56,7 @@ Check the [deployment run](https://github.com/qianyizhang/bio-os/actions/workflo
 
 [Scenes](film/scenes.js) schedules the transitions. [The liver cell](film/cell.js) owns the camera path from the whole cell down to the [working membrane](film/respiration.js) and back. Every pose must be reproducible by seeking from either direction. Check the approaching subject, the change itself and the next scale in [the player](site/film.html), in motion and with a steady camera. Check a narrow window as well. The [storyboard](storyboard.md#film) records the intended visual connections.
 
-Run `node collections/what-is-life/render-film.mjs --stills` for title, chapter and caption samples after building. Omit `--stills` for `releases/what-is-life-zh.mp4`. Add `--en` for English. Chrome, FFmpeg and FFprobe produce silent 1080p, 24 fps screening copies. The renderer combines the actual scene and [lettering](film/lettering.js) layers. The HTML keeps the interactive links and evidence.
+Use `node collections/what-is-life/render-film.mjs --stills` for frame checks. For an optional silent 1080p/24 fps export, omit `--stills` for Chinese or replace it with `--en` for English. Chrome, FFmpeg and FFprobe produce `releases/what-is-life-{zh,en}.mp4`. The interactive film renders its own scenes and [lettering](film/lettering.js). Follow [media retention](../../docs/verification.md#media-and-review-evidence) after export.
 
 ## Edit the journeys in both languages
 
@@ -76,7 +76,7 @@ Use the same chapter key and cue offset in both languages. English film text liv
 2. Follow the [register](source/releases.mjs) to the film’s `story.ts` for the question, scope, cues and references. Its `scenes.js` connects scenes to the [directed player](../../journeys/source/shared/directed.js). Edit the source and rebuild. The generated pages are outputs.
 3. Check a shared change in [Film Studio](../../journeys/source/studio/bench/README.md) and in the affected films. Inspect the motion, the return from an evidence detour and the narrow view. Review [structural inputs](structures/README.md), [DNA](crystal/README.md), [KaiC](clock/README.md) and [geography](art/planet/README.md) with their credits and limits.
 4. To update a still, select a clean camera moment in [posters.mjs](posters.mjs) and run `node collections/what-is-life/posters.mjs 04` after building. Omit the selection to update all posters. A new poster is needed before packaging.
-5. When one of the [preview shots](source/preview.mjs) changes, run `node collections/what-is-life/render-preview.mjs --stills` to review the composition. Omit `--stills` to render all frames with Chrome, FFmpeg and FFprobe. The 1080p master and working frames stay in `.artifacts/life/preview/`. The smaller 720p copy ships in the collection. Rebuild the pages after changing the cut list.
+5. After a [preview shot](source/preview.mjs) changes, review `node collections/what-is-life/render-preview.mjs --stills`. Omit `--stills` to replace the 720p `site/preview.mp4`. The encoder removes its temporary files. Rebuild the pages after changing the cut list.
 
 ## Scope
 
