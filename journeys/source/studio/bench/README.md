@@ -19,7 +19,7 @@ Run these commands from [journeys/source](../..).
 | Find uses of a collection shader | `npm run affected -- ../../collections/what-is-life/memory/dusk.glsl` | The report follows surviving imports. A named event offers a review time, with no guarantee the effect is visible at that instant. |
 | Compare two exports | `npm run review -- j04 --before=/path/to/previous/site` | Before and after stills and sampled motion under `.artifacts/journeys/j04/` at the repo root |
 | Save a live reference before a refinement | `npm run studio -- --pin` | One local executable snapshot under `journeys/.artifacts/studio/`. Pinning again replaces it. Use only your own trusted local build. |
-| Review the change | `npm run studio -- --compare` | Open [comparison.html](../../../.artifacts/studio/comparison.html) locally. The two short IDs identify the actual renderer bundles. |
+| Review the change | `npm run studio -- --compare` | Open the generated `journeys/.artifacts/studio/comparison.html` from the repository root. The two short IDs identify the actual renderer bundles. |
 | Update the ordinary study | `npm run studio` | Updates the shared review page without embedding the earlier version |
 | Check the comparison | `node studio/bench/test.mjs --compare` | Exercise both linked cameras, seek, layers, opening the film and revision switching. Requires a pinned comparison build. |
 
